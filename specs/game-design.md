@@ -1,0 +1,278 @@
+# Game Design Specification
+
+Authoritative gameplay, physics, controls, vehicles, weapons, destruction, slow-motion camera,
+arenas, HUD, debug telemetry, and match rules specification for **Car Wars** (Godot 4).
+
+> **Numbers rule:** every number in this file is an **initial default**. From T-004 on, the live
+> source of truth for numbers is `game/config/default_tuning.json` (ADR 0009). When a tuned value
+> diverges from this spec, update the JSON — not this file — unless the *design intent* changes.
+
+## 1. Core Loop & Content Philosophy
+
+- **Everything unlocked from minute one:** All 4 vehicles and all 3 3D arenas are immediately
+  playable in both 2P Wireless and Solo modes — zero paywalls or unlock grind.
+- **Local player profile:** Saved locally (`user://profile.json`) with player nickname, preferred
+  vehicle, settings (gyro sensitivity, tilt on/off, audio toggles, haptics toggle, debug overlay
+  toggle, language override), and match win/loss stats.
+- **Bilingual UI (`en` + `pl`):** Auto-detected from device locale via `game/translations/strings.csv`
+  with manual override in Settings.
+
+```
+Title Screen (Nickname + Stats + Quick Debug toggle)
+  ├── Solo vs. AI Bot (Easy / Normal / Hard) ──► Garage & Arena Select ──┐
+  └── 2P Wireless ──► 1-Tap Nearby / LAN List ──► Shared Lobby ──────────┼──► 3-2-1 Countdown
+                      (Host advertises,           (Both pick any car,    │    (auto-zeros gyro)
+                       Guest taps Host)            Host picks arena,     │           │
+                                                   both tap READY)       │           ▼
+                                                                         │    3D Arena Battle
+                                                                         │   (Best of 3 Rounds)
+                                                                         │           │
+                                                                         │           ▼
+                                                                         └─── Match Results ──► Rematch / Lobby
+```
+
+### 1.1 Round Start State
+- Both cars spawn at the arena's two opposing spawn points, full HP, **no Standard Weapon**,
+  **0 Special charges**, Boost meter `50`, throttle state `STOP`.
+- During the `3-2-1` countdown cars are frozen; gyro neutral is captured at `1`.
+
+## 2. Controls Specification (Landscape Only)
+
+The game runs in `sensor_landscape`. Controls keep the screen clear of virtual thumbsticks while
+remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005, amended by ADR 0011).
+
+### 2.0 Touch Zones (multi-touch, ADR 0011)
+
+| Zone | Area | Accepts |
+|---|---|---|
+| **Top strip** | top `12%` of screen height | Pause / `DBG` / `TUNE` buttons only — no gestures |
+| **Left half** | `x < 0.5 * viewport_width` (below top strip) | Throttle gestures: Swipe Up, Double Swipe Up, Swipe Down (+ steer pads when tilt is off) |
+| **Right half** | `x >= 0.5 * viewport_width` (below top strip, excluding Special button rect) | Tap / hold = fire Standard Weapon |
+| **Special button** | bottom-right golden button (`≥ 96 dp`) | Tap = fire Special |
+
+- Each touch (`index`) is **owned by the zone where it started** for its whole lifetime, so the left
+  thumb can swipe while the right thumb holds fire. A finger sliding across the center never
+  switches zones.
+- The split position is tunable (`controls.touch_split_x`, default `0.5`).
+
+### 2.1 Steering — Tilt (ADR 0011)
+
+- **Primary source (all platforms):** Godot `Input.get_gravity()` (on Android backed by the fused
+  `TYPE_GRAVITY` sensor) converted to a landscape roll angle, low-pass filtered
+  (`controls.gyro_smoothing_hz`) and optionally blended with `Input.get_gyroscope()` for
+  responsiveness. No Android plugin is needed for steering.
+- **Optional upgrade:** `TYPE_GAME_ROTATION_VECTOR` via the `CarWarsNearby` plugin is added **only**
+  if playtests show the gravity path is too noisy or laggy (decision recorded as a new ADR).
+- **Mapping:** Tilting phone left steers left (`steer in [-1.0, 0.0)`), tilting right steers right
+  (`steer in (0.0, +1.0]`). Handles both landscape orientations (`SCREEN_LANDSCAPE` and
+  `SCREEN_REVERSE_LANDSCAPE`) by flipping the sign.
+- **Calibration:** Neutral tilt is auto-captured at every `3-2-1` round countdown and can be
+  re-centered anytime from the Pause overlay.
+- **Response curve:**
+  - Deadzone: `±4°` → `steer = 0.0`.
+  - Full lock: `±35°` default (Settings presets: Low `45°` / Medium `35°` / High `25°`).
+  - Curve: `sign(x) * pow(abs(x), 1.35)` applied to the normalized value after the deadzone.
+- **Tilt OFF mode (Settings, all devices):** two on-screen steer pads (`◀` `▶`) in the bottom-left
+  corner of the left zone; throttle swipes still work in the rest of the left zone. Also used on the
+  Android emulator.
+- **Desktop fallback:** `A / D` steer, `W / S` = Swipe Up / Down, `Shift` boost, `Space` fire
+  Standard Weapon, `E` fire Special, `F3` toggle Debug Overlay, `F4` toggle `TUNE` panel.
+
+### 2.2 Throttle, Brake, Reverse & Boost — Swipe State Machine
+
+`DRIVE` means **full automatic throttle** (arcade auto-accelerate); the player never holds a gas
+pedal. Vertical swipes in the **left zone** drive the **Throttle State Machine**:
+
+| Gesture | Recognition Threshold | Effect |
+|---|---|---|
+| **Swipe Up** | `dy < -48 dp` within `300 ms`, `abs(dy) > 1.5 * abs(dx)` | `REVERSE → STOP`, `STOP → DRIVE`; in `DRIVE` no change |
+| **Double Swipe Up** | Two Swipe Ups within `450 ms` (start of 1st to end of 2nd) | Activates **Boost** (`1.8 s`, `+55%` top speed, forward impulse, exhaust flames, FOV kick) if meter `≥ 40`; always ends in `DRIVE`. If meter `< 40`, plays a "denied" blip |
+| **Swipe Down** | `dy > +48 dp` within `300 ms`, `abs(dy) > 1.5 * abs(dx)` | If `forward_speed > 2.0 m/s`: **Brake** → `STOP` (skid marks, brake lights); if `≤ 2.0 m/s`: `REVERSE` (max `35%` top speed) |
+
+- `STOP` actively brakes to a standstill and holds; it is not a coast state.
+- **Boost meter (`0..100`):** starts each round at `50`; recharges passively at `12/s` (`+18/s`
+  extra while drifting); `+50` on Boost Pads; triggering Boost costs `40`.
+
+### 2.3 Dual Weapon Firing & Aim-Assist
+
+Each vehicle holds **two independent weapon slots**:
+
+1. **Slot 1 — Standard Weapon (right zone tap/hold):** a tap fires once; holding auto-fires at the
+   weapon's cooldown rate. With no Standard Weapon, the tap does nothing (HUD card flashes "EMPTY").
+2. **Slot 2 — Vehicle Special (golden button):** lights up with charge pips when charges are loaded.
+3. **Aim-Assist (all weapons fire along the car's forward axis, then get corrected):**
+   - **Ballistic / plasma / rocket-salvo:** snaps toward the opponent within a `±15°` horizontal cone
+     and `45 m` when line-of-sight is clear.
+   - **Homing weapons** (Homing Missile, Swarm Storm): lock-on within a `±45°` forward cone, shown
+     by an on-screen lock diamond. Without lock they fly straight.
+   - **Sky Mortar:** auto-targets the opponent anywhere within `75 m` (Section 6.1).
+
+## 3. Clocks: Simulation Time vs. Real Time
+
+Slow-mo uses `Engine.time_scale`, which also slows physics, `Timer`s, and `_process` delta. To stay
+correct every timed rule declares its clock:
+
+| Clock | Used for |
+|---|---|
+| **Simulation time** (scaled) | Physics, weapon cooldowns, projectile flight, boost duration, mine arming/lifetime, pickup respawns, round timer, compactor phases, auto-righting |
+| **Real time** (`Time.get_ticks_msec()`, unscaled) | Gesture windows (`300/450 ms`), slow-mo durations and the slow-mo cooldown, network send rates, interpolation buffer, timeouts/heartbeats, countdown `3-2-1`, UI animations, haptics |
+
+All timer helpers live in `game/core/` (`SimClock` / `RealClock`) so the choice is explicit.
+
+## 4. Driving Physics & Destruction
+
+### 4.1 Arcade Raycast Vehicle Physics (`RigidBody3D` + 4 `RayCast3D`, Jolt)
+- Bouncy chassis pitch/roll on acceleration, braking, and cornering, paired with responsive,
+  high-grip arcade steering.
+- **Auto-righting:** tilted past `75°` for `> 0.8 s` → torque smoothly rights the car onto its wheels.
+- **Heavy ramming:** car-to-car hits deal `0–20 dmg`, scaled by closing speed above `8 m/s` and by
+  mass ratio (the heavier car takes less). Each pair of cars has a `0.5 s` ram-damage cooldown.
+
+### 4.2 Explosions & Progressive Vehicle Damage
+- **Visual damage states:**
+  - `60%–31% HP`: sparks on impacts + light grey hood smoke.
+  - `≤ 30% HP`: thick black smoke + flickering engine flames + low-HP heartbeat pulse.
+  - `0% HP` (**Total Wreck KO**): multi-stage explosion — `OmniLight3D` flash, shockwave ring,
+    `GPUParticles3D` fireball + smoke column, **4 detached wheels + 3–5 generic scrap pieces**
+    (primitive meshes tinted with the car's paint — the Kenney models have separate wheels but no
+    separate hood/bumper) launched as temporary physics debris (despawn after `4 s`), and the
+    blackened chassis tumbling.
+- **Specials are tide-turners:** one fully landed Special = `35%–70%` of an enemy's max HP, with
+  oversized VFX, shockwaves, and screen shake.
+
+### 4.3 Slow-Motion Destruction Camera (`SlowMoDirector`)
+- **KO Takedown:** `time_scale = 0.22` for `1.6 s` real time; camera swings toward the wreck,
+  vignette, bass boom, rumble, then eases back to `1.0x`. Always fires, ignores the cooldown, and
+  overrides any active Heavy Impact slow-mo.
+- **Heavy Impact:** `time_scale = 0.35` for `0.6 s` real time. Triggers (subject to an `8 s` real-time
+  cooldown):
+  - a single hit or burst dealing `≥ 40 dmg`,
+  - any **Special** connecting with the opponent (once per Special activation),
+  - the **Compactor crush** moment,
+  - a **2+ barrel chain explosion** damaging a car.
+- Player input stays live during slow-mo (it simply acts in slowed physics).
+- **2P:** only the Host decides slow-mo and broadcasts `slow_mo_trigger`; Guest applies it locally
+  (specs/networking.md).
+
+## 5. Vehicle Roster (MVP: 4 Vehicles)
+
+Built on CC0 Kenney Car Kit `.glb` models (`garbage-truck.glb`, `sedan-sports.glb`, `truck.glb`,
+`race-future.glb` — exact file names verified in T-002) with P1/P2 paint trims and `HoodMount` /
+`RoofMount` `Marker3D` points. Extra moving parts (compactor scoop, subwoofers, missile rack) are
+built from simple primitive meshes in the vehicle's `.tscn`.
+
+| Vehicle | Archetype | Top speed | HP | Handling | Boost | Signature **Special** |
+|---|---|---|---|---|---|---|
+| **Crusher** (`veh:crusher`) | Armored garbage truck | `23 m/s` | `165` | 2/5 | 3/5 | **Hydraulic Compactor** (`spc:compactor`, 1 charge, `60 dmg`) — see 5.1 |
+| **Interceptor** (`veh:interceptor`) | Muscle coupe | `34 m/s` | `95` | 4/5 | 5/5 | **Twin Plasma Overdrive** (`spc:twin_plasma`, 2 charges, `32 dmg` each) — fast twin-beam volley (`±15°` aim-assist) detonating in a blue-white blast with strong backward knockback (`12 m/s` impulse) |
+| **Bruiser** (`veh:bruiser`) | Lifted off-road pickup | `28 m/s` | `135` | 3/5 | 3/5 | **Bass Quake** (`spc:bass_quake`, 2 charges, `30 dmg` each) — `14 m` radius ground shockwave (full damage within `6 m`, linear falloff to `50%` at edge) launching cars and barrels `8 m` up |
+| **Viper** (`veh:viper`) | Agile combat buggy | `32 m/s` | `90` | 5/5 | 4/5 | **Swarm Storm** (`spc:swarm_storm`, 1 salvo, `6 × 10 dmg`) — 6 micro-missiles launch vertically, then home onto the opponent from above (each with `±45°` lock; unlocked missiles scatter) |
+
+### 5.1 Hydraulic Compactor (Crusher) — Exact Behavior
+1. **Capture check:** on activation, the opponent must be within a **front** cone of `9 m` / `±30°`
+   with clear line-of-sight. If not, the scoop slams shut on air (charge spent, short `0.4 s` jaw
+   animation) — committing is the risk.
+2. **Grab (`0.35 s` sim):** victim switched to kinematic (`freeze = true`) and tweened onto the
+   `CompactorBay` attach point above the truck. Victim inputs are ignored; Crusher keeps driving at
+   `50%` top speed.
+3. **Crush (`1.3 s` sim):** jaws grind, sparks and scrap particles; `60 dmg` applied as 4 ticks of
+   `15`. The first tick triggers Heavy Impact slow-mo. The victim is immune to other damage sources
+   while grabbed.
+4. **Eject:** victim unfrozen and launched backward-up with `18 m` effective throw
+   (`weapons.compactor_eject_impulse`), `1.0 s` invulnerability.
+5. **Fail-safes:** grab is cancelled (victim ejected immediately) if Crusher is KO'd, flips past
+   `75°`, falls off the arena, or the round ends.
+
+## 6. Weapons & Arena Pickups
+
+### 6.1 Standard Weapons (from `?` Crates)
+
+| Weapon | ID | Ammo | Cooldown | Behavior | Damage |
+|---|---|---|---|---|---|
+| **Sky Mortar** | `wpn:sky_mortar` | 3 shells | `1.10 s` | Shell rises to a `28 m` apex with a whistle, then falls on the opponent's **predicted** position (lead from current velocity) plus uniform random scatter in a `0–3.5 m` disc. A pulsing ground ring appears `0.55 s` before impact so a Boost or hard turn can dodge. Design target: ~70% hit rate vs. a non-dodging target (verified by a headless statistical test, not a hard-coded probability) | `30` + upward blast |
+| **Homing Missile** | `wpn:homing_missile` | 3 missiles | `0.80 s` | Seeker locks in a `±45°` forward cone, turns at `homing_turn_rate_deg`, thick smoke trail, triggers `INCOMING!` on target. A Boost plus sharp turn can outrun it | `24` + knockback |
+| **Rocket Salvo** | `wpn:rocket_salvo` | 2 salvos × 3 rockets | `0.95 s` | Fast 3-rocket pack, slight spread, gentle micro-homing (`±18°`) | `12 × 3` (`36` max) |
+| **Auto-Cannon** | `wpn:autocannon` | 40 rounds | `0.12 s` | Twin gatling with tracers, `±15°` aim-assist, shreds barrels | `3` / hit |
+| **Proximity Mine** | `wpn:mine` | 3 mines | `0.60 s` | Drops behind the car; `0.6 s` arm delay, `3.8 m` trigger radius, `25 s` lifetime, max 3 active per player (oldest removed) | `30` + skyward launch |
+
+**Balance target:** a light car (`90 HP`) should survive one fully landed Standard Weapon pickup
+(max potential `≤ 120 dmg` incl. misses, realistic landed `40–90`). A typical round lasts
+`45–90 s`. A headless balance test asserts each pickup's max potential damage stays in range.
+
+### 6.2 Pickups & Contested Objectives
+
+| Pickup | Visual | Respawn (sim) | Effect |
+|---|---|---|---|
+| **`?` Weapon Crate** | Spinning cyan/orange `?` cube | `8 s` | Random Standard Weapon (uniform, seeded by the match seed on the Host) |
+| **Golden Special Crate** | Large gold prism + light beam at the arena hotspot | first spawn `20 s` into the round, then `18 s` after pickup | Sets Special charges to the vehicle's maximum |
+| **Repair Kit** | Green cross crate | `14 s` | `+40 HP` (capped at max HP) |
+| **Boost Pad** | Glowing ground chevrons | always active, `3 s` per-car cooldown | `+50` Boost meter + speed kick |
+
+**Pickup rules:**
+- `?` Crate gives the **same** weapon you hold → ammo refilled to max. A **different** weapon →
+  replaces the current one (old pod removed, new pod attached).
+- Golden Crate with charges left → refilled to max (never above).
+- Repair Kit at full HP is **not** consumed (stays on the pad).
+- Pickups are collected on overlap by the first car (Host decides ties in 2P).
+
+## 7. Interactive 3D Arenas (MVP: 3 Maps)
+
+### 7.1 Common Arena Contract (every arena)
+- Playable area `110–140 m` across, bounded by walls or (Rooftop only) a fall-off edge.
+- 2 opposing spawn points; 4–6 `?` crate pads; 1 Golden Crate hotspot; 2 Repair pads; 2–4 Boost Pads.
+- **≤ 48 interactive props** (barrels + breakable guardrail segments) — fits the `u64` props bitmask.
+- A **bot waypoint graph** (≥ 16 nodes, with jump/ramp links) in the arena's layout data.
+- Built from small reusable prefab `.tscn` files (`barrel.tscn`, `ramp.tscn`, `crate_pad.tscn`,
+  `pillar.tscn`) placed by a per-arena **layout file** (`game/arenas/<id>/layout.json` read by a
+  shared `arena_builder.gd`). Terrain features (mesas, pits, helipad) use primitive meshes with
+  materials — no Blender, no hand-edited vertex data.
+- Explosive barrels: `25 dmg` AoE within `6.5 m` (linear falloff), chain-detonate neighbours within
+  the radius after a `0.15 s` delay.
+
+### 7.2 The Three Arenas
+1. **Desert Canyon (`arena:desert_canyon`)** — red-rock mesas, two opposing jump ramps over a
+   central plateau (Golden Crate), 4 sandstone pillars, barrel clusters.
+2. **Scrapyard Ring (`arena:scrapyard_ring`)** — shipping containers, sunken central pit with 4
+   entry ramps (Golden Crate ringed by barrels), raised perimeter ring with 4 Boost Pads.
+3. **Rooftop Helipad (`arena:rooftop_helipad`)** — dusk skyscraper roof, raised central `H` pad
+   (Golden Crate), corner ramps, HVAC blocks, barrels, and **breakable perimeter guardrails**.
+   Falling off: `-35 HP`, respawn at the nearest rooftop spawn with `1.0 s` invulnerability
+   (falling off at `≤ 35 HP` is a KO).
+
+## 8. Match Rules
+
+- **1v1 Best of 3 rounds**, `120 s` per round (sim time). One life per round (no respawn except
+  Rooftop fall-off).
+- **Timeout:** higher HP **percentage** wins. Exact tie → **Sudden Death**: `30 s`, all damage `×2`.
+  Still tied → drawn round (no pip). A match is capped at 5 rounds; if still undecided, total damage
+  dealt across the match decides.
+- **Pause:** Solo pauses the simulation. In 2P the Pause menu is an overlay only (simulation keeps
+  running); backgrounding the app is handled as a disconnect (specs/networking.md §6).
+
+## 9. Solo AI Bot
+
+The bot drives through the same `PlayerInput` interface as a human (steer, throttle state, fire
+flags) — no cheating physics. It navigates the arena's waypoint graph and switches between
+`SEEK_PICKUP`, `CHASE`, `ATTACK`, `EVADE` (incoming warning) and `RECOVER` (stuck > 2 s → reverse).
+
+| Difficulty | Reaction delay | Aim noise | Uses Special | Uses Boost / dodges | Top speed |
+|---|---|---|---|---|---|
+| Easy | `0.6 s` | `±12°` | random, often wasted | rarely / never | `85%` |
+| Normal | `0.35 s` | `±6°` | when in range | sometimes / 50% | `95%` |
+| Hard | `0.15 s` | `±2°` | optimal range & LOS | smartly / 85% | `100%` |
+
+## 10. Camera, HUD, Audio, Platform & Debug Overlay
+
+- **Camera (`SpringArm3D`):** `~18°` downward pitch, Boost FOV pullback, trauma-based shake, slow-mo
+  framing on big impacts & KOs.
+- **Situational Awareness (No Minimap):** off-screen enemy edge arrow (with distance) + flashing
+  `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
+- **HUD Layout:** top HP bars + round pips + timer + Pause; bottom-left `R / STOP / DRIVE / BOOST`
+  pill + Boost meter; bottom-right Standard Weapon card + **Golden Special Button**.
+- **Platform behavior:** screen kept awake during matches; haptics toggle in Settings; quality
+  preset `High` / `Low` with automatic downgrade to `Low` when FPS `< 50` for `5 s`
+  (halves particle counts, disables shadows).
+- **Debug Overlay & `COPY FOR AI` (`FlightRecorder`):** toggle in Settings, `F3`, or 3-finger tap
+  (the gesture is enabled only while "Debug gestures" is on in Settings — default on for builds
+  `< v1.0.0`). Shows Screen/Arena ID, FPS, net role & RTT, gyro/throttle state, coordinates, the
+  event ring buffer, and a 1-tap `COPY FOR AI` button ([docs/debug-protocol.md](../docs/debug-protocol.md)).

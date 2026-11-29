@@ -1,0 +1,32 @@
+# Godot 4
+.godot/
+game/.godot/
+*.translation
+export_credentials.cfg
+
+# Build outputs & Android / Gradle
+build/
+**/build/
+android-plugin/.gradle/
+android-plugin/local.properties
+game/android/build/
+game/addons/carwars_nearby/bin/*.aar
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# AI tool state, pulled bug reports & local secrets
+.claude/
+.copilot/
+.gemini/
+.bug-reports/
+.env
+.env.*
