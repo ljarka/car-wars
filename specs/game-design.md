@@ -287,7 +287,8 @@ pooled swept queries (ray/shape cast from previous to current position each tick
   `pillar.tscn` in `game/arenas/prefabs/`) placed by a per-arena **layout file**
   (`game/arenas/<id>/layout.json` read by a shared `arena_builder.gd`); the arena's own `.tscn`
   holds only environment, lighting, and terrain primitives. Terrain features (mesas, pits, helipad)
-  use primitive meshes + primitive collision shapes with materials — no Blender, no hand-edited
+  use kit meshes or script-generated meshes (ADR 0016: `tools/assets/`, scripted Blender allowed)
+  over primitive collision shapes, with the shared `world_surface` shader — no hand-edited
   vertex data, no inline collision hulls.
 - Explosive barrels: `25 dmg` AoE within `6.5 m` (linear falloff), chain-detonate neighbours within
   the radius after a `0.15 s` delay. Barrels and guardrails are **static** (`props` layer hit

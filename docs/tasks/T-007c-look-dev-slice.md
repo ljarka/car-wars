@@ -2,7 +2,7 @@
 
 - **Status:** queued (after T-007b) — **completes `v0.1.0` Obtainium Playtest Milestone!**
 - **Read first (context budget):** [ADR 0016](../decisions/0016-visual-identity-and-look-dev-gate.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [specs/game-design.md](../../specs/game-design.md) (§4.2, §7, §10), `game/assets/AGENTS.md`, `game/arenas/AGENTS.md` (sandbox), `game/sim/chassis/AGENTS.md`
-- **Touch ONLY:** `game/assets/look/` (`world_environment_base.tres`, `sandbox_palette.tres`, `world_surface.gdshader`, `blob_shadow.*`, `AGENTS.md`), `game/assets/` (new CC0 textures / particle flipbooks / fonts / icons + `LICENSE-ASSETS.md`), `game/sim/vfx/` (dust, skid marks, exhaust flame, explosion sample), `game/ui/theme/carwars_theme.tres`, `game/arenas/sandbox/` (apply the look), `game/vehicles/prototype/` (rim term, brake lights), `scripts/check-boundaries.sh` (ADR 0016 checks), `docs/screenshots/look-target/`, shared files (`camera.*`, `vfx.*` local tuning keys)
+- **Touch ONLY:** `game/assets/look/` (`world_environment_base.tres`, `sandbox_palette.tres`, `world_surface.gdshader`, `blob_shadow.*`, `AGENTS.md`), `game/assets/` (new CC0 textures / particle flipbooks / fonts / icons + `LICENSE-ASSETS.md`), `game/assets/generated/`, `tools/assets/`, `scripts/build-assets.sh`, `game/sim/vfx/` (dust, skid marks, exhaust flame, explosion sample), `game/ui/theme/carwars_theme.tres`, `game/arenas/sandbox/` (apply the look), `game/vehicles/prototype/` (rim term, brake lights), `scripts/check-boundaries.sh` (ADR 0016 checks), `docs/screenshots/look-target/`, shared files (`camera.*`, `vfx.*` local tuning keys)
 
 ## Goal
 Decide what Car Wars looks like **once**, on one small scene, with the owner's approval — before
@@ -19,7 +19,10 @@ three arenas, four cars and every menu are built in that style.
 3. `carwars_theme.tres` (OFL fonts, styleboxes, palette) applied to the `DBG` overlay, the `TUNE`
    panel and one sample HUD strip (HP bar + weapon card mock-up).
 4. Any CC0 pack added is listed in `LICENSE-ASSETS.md`; prefer kit meshes over primitives where a
-   fitting piece exists (item 3).
+   fitting piece exists (item 3). **Asset pipeline (item 6):** `scripts/build-assets.sh` +
+   `tools/assets/README.md` (pinned Blender version, how to run) and the first generated set —
+   a rock/mesa, a ramp and a wall segment from a seeded `blender --background --python` script
+   into `game/assets/generated/` — used in the sandbox; set the triangle budget here.
 5. `check-boundaries.sh` gains the ADR 0016 checks (arena uses base environment + palette, UI
    scenes use the theme, particle materials have a texture).
 6. Captures with `./scripts/capture-scene.sh`: wide sandbox view, chase-cam view while boosting,

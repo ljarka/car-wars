@@ -1,6 +1,6 @@
 # 0016 — Visual Identity: Shared Look, Juice Budget & an Owner-Approved Look Target
 
-- Status: Accepted (amends 0003)
+- Status: Accepted (amends 0003; revised 2026-11-29: owner allows scripted Blender and local Mac tools)
 - Date: 2026-11-29
 
 ## Context
@@ -45,10 +45,26 @@ UI consistency — all plain-text assets an agent can write once and reuse.
    2–3 feedback rounds). From then on every visual task compares its own `capture-scene.sh` PNGs
    with the look target and names the differences in its hand-off note; a scene that does not use
    the shared environment, shader and theme is not done.
-6. **Open owner decisions (defaults apply until changed by a new ADR):**
-   - Scripted Blender (`blender --background --python`) for procedural rocks/terrain: **not used**;
-     the zero-Blender rule of ADR 0003 stands.
-   - A paid, single-style asset pack: **not used**; everything stays CC0.
+6. **Local authoring tools are allowed (owner decision, 2026-11-29).** Scripted Blender
+   (`blender --background --python`) and any other tool that runs on the owner's Mac Studio
+   (image/texture processing, mesh tools, local generators) may be used to **make assets** —
+   rocks, mesas, ramps, containers, arena set pieces, vehicle add-ons (scoop, missile rack),
+   textures, decals, flipbooks, skies. This lifts the "zero Blender" rule of ADR 0003. Rules:
+   - **Scripts are the source, outputs are committed.** Every generated asset has a committed,
+     deterministic generator under `tools/assets/<name>/` (fixed seeds, pinned tool version noted
+     in `tools/assets/README.md`), run through `./scripts/build-assets.sh [name]`; the resulting
+     `.glb` / `.png` / `.ogg` goes into `game/assets/generated/` with its `.import` file. No
+     hand-edited binary without a script that reproduces it.
+   - **CI and `verify.sh` never need these tools:** they only consume the committed outputs.
+     `build-assets.sh` is a local (macOS) step, like `capture-scene.sh`.
+   - Generated meshes keep the low-poly, flat-shaded style and a triangle budget (set in T-007c);
+     gameplay collision stays primitive shapes or import-generated simple hulls — never inline
+     hulls in `.tscn` (ADR 0008 blob rule).
+   - Own generated assets are released as CC0 and listed in `LICENSE-ASSETS.md` with their
+     generator path. A tool or model whose output licence is unclear is not used.
+   - The agent inspects every generated asset with `capture-scene.sh` (turntable capture) before
+     committing it.
+7. **Still not used:** a paid, single-style asset pack (everything shipped stays CC0 or our own).
 
 ## Consequences
 
@@ -59,6 +75,9 @@ UI consistency — all plain-text assets an agent can write once and reuse.
 - Taste remains the owner's job: agents can match a reference, they cannot originate one reliably.
 
 ## How to verify it still holds
+
+- `check-boundaries.sh`: every file under `game/assets/generated/` has a generator directory in
+  `tools/assets/` and an entry in `LICENSE-ASSETS.md`.
 
 - `check-boundaries.sh`: every arena scene references `world_environment_base.tres` and a palette
   resource; no `.tscn` under `game/ui/` lacks the shared theme; no `GPUParticles3D` material

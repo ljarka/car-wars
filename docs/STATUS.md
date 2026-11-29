@@ -114,8 +114,11 @@ compactor snap rule, `appCategory` in the plugin manifest).
 - **Visual identity ([ADR 0016](decisions/0016-visual-identity-and-look-dev-gate.md)):** shared
   environment + palettes, `world_surface` shader, required juice budget, UI theme, more CC0
   sources, and **T-007c look-dev slice with an owner-approved look target** before any arena,
-  roster car, VFX, HUD or menu task. Defaults pending owner decision: no scripted Blender, no paid
-  asset pack.
+  roster car, VFX, HUD or menu task. **Owner decision:** scripted Blender and any tool that
+  runs on the owner's Mac Studio may generate assets (`tools/assets/` → `build-assets.sh`, outputs
+  committed, CI never needs the tools); a paid asset pack is still not used.
+
+Pass 4 was the last specification review before implementation: **start T-001**.
 
 **Not verified, to confirm in T-009 on real phones:** Nearby `BandwidthInfo` quality semantics,
 what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocation` discovery.
