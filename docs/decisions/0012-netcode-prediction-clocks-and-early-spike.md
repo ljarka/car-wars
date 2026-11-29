@@ -18,12 +18,14 @@ windows. Finally, the roadmap put 2P — the mission's primary value — at the 
 
 1. **Guest predicts its own car** with the same `chassis_physics.gd` and the same session tuning
    (ADR 0009), one input per physics tick, keeping a history ring buffer `seq → state`
-   (`net.prediction_history`). Each snapshot carries `last_input_seq`; Guest compares Host's state of
-   its car with its own history entry for that seq and blends the error into the current state
-   (`net.prediction_blend`, no rollback). **Hard snap** (+ `reset_physics_interpolation()`) above
-   `net.prediction_snap_m` (`4 m`) or on respawn, round start, and for the **whole** Compactor grab
-   in which the Guest car is the victim (local chassis disabled, car follows Host data). Opponent is
-   interpolated with a `100 ms` playout buffer keyed by snapshot `tick` (extrapolate ≤ `150 ms`).
+   (`net.prediction_history`). Each snapshot carries `u32 snapshot_seq`, `u32 sim_tick`, and
+   `last_input_seq`; Guest compares Host's state of its car with its own history entry for that seq
+   and blends the error into the current state (`net.prediction_blend`, no rollback). **Hard snap**
+   (+ `reset_physics_interpolation()`) above `net.prediction_snap_m` (`4 m`) or on respawn, round
+   start, and for the **whole** Compactor grab in which the Guest car is the victim — driven strictly
+   by snapshot `status_flags` bit 5 (`grabbed_in_compactor`) as the single source of truth. Opponent
+   is interpolated with a `100 ms` playout buffer keyed by `sim_tick` (ordered/deduplicated by
+   `snapshot_seq` during slow-mo; extrapolate ≤ `150 ms`).
 2. **Input packets carry per-tick inputs in batches:** every packet contains the newest
    `1–4` per-tick inputs (newest seq + count), so any send rate (`net.input_send_hz`, default `60`
    on LAN, `30` on Nearby) delivers every tick, and one lost unreliable packet loses nothing. One-shot
@@ -39,8 +41,11 @@ windows. Finally, the roadmap put 2P — the mission's primary value — at the 
    that fail send `boost_denied` / `special_denied` events. Guest predicts a Boost only when the
    newest snapshot shows meter `≥ cost`.
 5. **Explicit clocks:** gameplay rules run on scaled `SimClock`; gesture windows, slow-mo
-   durations/cooldown, network rates, buffers, and timeouts run on unscaled `RealClock`. Physics ticks
-   per real second stay `60` during slow-mo (ADR 0002), so tick-based seqs remain valid.
+   durations/cooldown, network rates, buffers, and timeouts run on unscaled `RealClock` (virtualized
+   per-frame under `--fixed-fps 60` headless tests, ADR 0006). Because slow-mo lowers physics tick
+   rate to `60 * time_scale` (ADR 0002), snapshots carry monotonic `snapshot_seq` alongside
+   `sim_tick` and the Host input queue briefly widens its overflow cap (`> 8` for `0.25 s`) across
+   `time_scale` transitions.
 6. **Early spike:** T-008 (LAN driving sync with prediction) and T-009 (minimal Nearby + RTT probe)
    come right after `v0.1.0`, ending in a go/no-go ADR before combat is built.
 7. Snapshot fields sized for real content: `u64` props bitmask (≤ 48 props), `u16` pickups bitmask,

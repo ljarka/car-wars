@@ -20,7 +20,8 @@ The modular dual-slot `WeaponLoadout` + `WeaponRegistry` plug-in system, visible
    cooldown); pickup rules §6.2. Pads added to the sandbox.
 6. **Authority (ADR 0015):** all mutations guarded; emits `weapon_fired`, `hit_confirmed`
    (Auto-Cannon aggregated per `100 ms`), `pickup_collected`, `boost_denied`; sandbox `CYCLE WEAPON`
-   button enabled. Codec: mines in `ProjectileSnapshot`, pickups bitmask, weapon id/ammo fields.
+   action registered via `Tuning.register_sandbox_action(...)` (no edit to `tuning_panel.gd`).
+   Codec: mines in `ProjectileSnapshot`, pickups bitmask, weapon id/ammo fields.
 7. Tests: crate pickup & rules, mount attachment, aim-assist edges, Auto-Cannon hits, Mine detonation
    + 3-mine cap; loopback test asserts the Guest receives `pickup_collected` and sees the mine.
 

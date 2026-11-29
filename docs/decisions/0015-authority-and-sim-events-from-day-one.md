@@ -41,8 +41,9 @@ be rewritten for a Guest. That retrofit is the biggest remaining schedule risk.
 
 ## How to verify it still holds
 
-- `check-boundaries.sh` fails when a script under `game/sim/`, `game/vehicles/`, or `game/arenas/`
-  calls a mutation API (`apply_damage`, `set_hp`, `consume_pickup`, `destroy_prop`, `add_charges`,
-  `SlowMoDirector.request`) outside a function whose first statement is the authority guard
-  (`if not Authority.is_authority: return`) — rule documented in `game/sim/AGENTS.md`.
+- Every mutation API (`apply_damage`, `set_hp`, `consume_pickup`, `destroy_prop`, `add_charges`,
+  `SlowMoDirector.request`) enforces `assert(Authority.is_authority, ...)` in debug builds and
+  early-returns if `not Authority.is_authority`; `check-boundaries.sh` statically bans calls to
+  those mutation APIs from `game/ui/` and `game/input/` (simple, bash-3.2-safe grep, no fragile
+  GDScript function-body parsing).
 - `tests/sim/test_net_loopback.gd` covers every event kind listed in `sim_event_schema.gd`.

@@ -20,14 +20,15 @@ physics in non-obvious ways.
    `state.get_space_state().intersect_ray(...)`. `RayCast3D` nodes may exist only for
    editor/debug visualization and are never the gameplay data source (avoids one-step cache jitter).
 3. **Time-scale rules (`Engine.time_scale`, slow-mo):**
-   - Expected engine behavior (asserted by a T-001 spike test, update this ADR if it fails): the
-     number of physics ticks per *real* second stays `60`; each tick's `delta` / `state.step` is
-     multiplied by `time_scale`.
+   - Expected engine behavior (asserted by a T-001 spike test, update this ADR if it fails): Godot
+     scales frame delta *before* the fixed physics accumulator, so **`delta` / `state.step` stays
+     `1.0 / 60.0`**, while the number of physics ticks per *real* second drops to `60 * time_scale`
+     (e.g. `~13.2 Hz` at `0.22x`).
    - Continuous effects (thrust, springs, damping, grip, auto-righting torque) use `apply_force` /
      `apply_torque`, or `impulse * state.step`. **Never** apply a fixed per-tick impulse.
    - One-shot impulses (boost kick, explosion, eject) are applied once per event, not per tick.
-   - Simulation time is accumulated from scaled `delta` (`SimClock`), never derived from
-     `Engine.get_physics_frames()` or a hard-coded `1.0 / 60.0`.
+   - Simulation time is accumulated from `_physics_process(delta)` (`SimClock`), never derived from
+     wall-clock `Time.get_ticks_msec()`.
    - `Engine.time_scale` is never set to `0` (simulation freeze = `get_tree().paused`).
 4. **Collision layers** (named in `project.godot` by T-001, never renumbered):
 
@@ -64,6 +65,7 @@ physics in non-obvious ways.
 - `game/tests/sim/` asserts acceleration, braking, reverse, boost, ramp launch, ram damage,
   auto-righting, and **identical trajectories (within tolerance) at `time_scale` 1.0 vs 0.25 when
   compared in simulation time**.
-- `game/tests/unit/test_engine_time_scale.gd` (T-001) asserts the tick/delta behavior above.
-- `game/tests/sim/test_engine_time_scale_resume.gd` (T-001) asserts pause/resume and
-  disconnect/reconnect slow-mo restore paths always return to `Engine.time_scale = 1.0`.
+- `game/tests/sim/test_engine_time_scale.gd` (T-001) asserts the tick-rate / `state.step` behavior
+  above.
+- `game/tests/sim/test_slow_mo_and_damage.gd` (T-012) asserts pause/resume and disconnect/reconnect
+  slow-mo restore paths always return to `Engine.time_scale = 1.0`.

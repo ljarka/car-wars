@@ -18,11 +18,13 @@ pipeline must exist from Phase 0. Upgrades must never require uninstalling (that
    - decodes `CARWARS_KEYSTORE_BASE64` into `$RUNNER_TEMP/release.jks` and exports via
      `GODOT_ANDROID_KEYSTORE_RELEASE_PATH/USER/PASSWORD` (3 secrets total; PKCS12 keystores use one
      password for store and key);
-   - **version from the tag** (`vMAJOR.MINOR.PATCH[-PRE.N]`, anything else fails):
-     `version/name = MAJOR.MINOR.PATCH[-PRE.N]` (no `v`),
-     `version/code = MAJOR*1000000 + MINOR*10000 + PATCH*100 + (N for prereleases, 99 for finals)`,
-     `N ∈ 1..98`. The script also fails if the code is not greater than the newest published release's
-     code. Deterministic, reproducible locally, independent of workflow run numbers;
+   - **version from the tag** (`vMAJOR.MINOR.PATCH[-(alpha|beta|rc).N]`, anything else fails):
+     `version/name = MAJOR.MINOR.PATCH[-(alpha|beta|rc).N]` (no `v`),
+     `version/code = MAJOR*1000000 + MINOR*10000 + PATCH*100 + channel_offset`, where
+     `channel_offset` is `N` for `alpha`, `30 + N` for `beta`, `60 + N` for `rc` (`N ∈ 1..29`), and
+     `99` for finals — guaranteeing `alpha.N < beta.N < rc.N < final`. The script also fails if the
+     code is not greater than the newest published release's code (handling `0` prior releases cleanly).
+     Deterministic, reproducible locally, independent of workflow run numbers;
    - publishes exactly one asset `car-wars-<tag>.apk` with `gh release create`, adding `--prerelease`
      for tags containing `-`.
 3. **Two export presets:** `Android` (release, package `io.carwars.game`, name "Car Wars") and

@@ -38,10 +38,14 @@ merge failures.
    (autoload `AndroidBridge`), which no-ops on desktop/headless. Plugin callbacks from Play Services
    threads are posted with `runOnRenderThread { emitSignal(...) }`; GDScript connects with
    `CONNECT_DEFERRED`.
-6. **Merged manifest checks** (full `verify.sh`, via `aapt2 dump xmltree` / `apkanalyzer`): contains
-   `android:appCategory="game"` (Android 16 large-screen orientation exemption), `sensorLandscape`,
-   and exactly the permission set of specs/networking.md § Permissions, with no manifest-merger
-   conflicts (`tools:replace` used where Godot's preset and the AAR overlap).
+6. **Manifest ownership & merged manifest checks** (full `verify.sh`, via `aapt2 dump xmltree` /
+   `apkanalyzer`): `android:appCategory="game"` (with `tools:replace="android:appCategory"`, Android
+   16 large-screen orientation exemption) and **all** Nearby/Bluetooth/Location permissions (with
+   exact `maxSdkVersion` and `usesPermissionFlags="neverForLocation"`) live **exclusively** in
+   `android-plugin/src/main/AndroidManifest.xml` — never in `game/export_presets.cfg` (which cannot
+   express those attributes) and never in the gitignored `game/android/build/`. The merged manifest
+   check asserts `appCategory="game"`, `sensorLandscape`, and the exact permission set of
+   specs/networking.md § Permissions with zero merger conflicts.
 
 ## Consequences
 

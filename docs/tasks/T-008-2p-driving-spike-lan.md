@@ -14,14 +14,19 @@ processes/devices.
 1. `MatchTransport` interface + `LoopbackMatchTransport` (latency/jitter/drop knobs, deterministic
    seed) + minimal `LanMatchTransport` (join by IP; discovery comes in T-023).
 2. `net_codec.gd`: batched `InputPacket` (`12 + 4·n` B with `match_id_hash`) and
-   `StateSnapshotPacket` (includes `match_id_hash`) with header + cars
-   (props/pickups/projectiles encoded empty); round-trip + exact size tests; reliable JSON framing
-   (`0x10`, `≤ 30 000 B` assert) with `ping`/`pong`.
-3. `host_session.gd`: sets `Authority.is_authority = true`, runs the second car from
-   `host_input_queue.gd` (one input per tick, starvation/overflow rules §3.3), sends snapshots at
-   `30 Hz` real time. `guest_session.gd`: `is_authority = false`, own car predicted
-   (`guest_prediction.gd`: history ring, `last_input_seq` blend, snap rules + interpolation reset),
-   opponent via `snapshot_interpolator.gd` (`100 ms`, by `tick`, extrapolate ≤ `150 ms`).
+   `StateSnapshotPacket` (`101 + 19·N` B, max `405 B`: `match_id_hash`, monotonic `snapshot_seq`,
+   `sim_tick`, `last_input_seq`, header + cars; props/pickups/projectiles encoded empty); round-trip
+   + exact size tests; reliable JSON framing (`0x10`, `≤ 30 000 B` assert) with `ping`/`pong` and
+   generic `combat_event` envelope (`match_id`, `event_seq`, `kind`, `data`).
+3. `host_session.gd`: sets `Authority.is_authority = true`, uses a default spike `match_id` (`1`)
+   until T-022/T-023 `match_start`, forwards every `Authority.sim_event` as a reliable `combat_event`
+   (so T-010..T-017 can extend `test_net_loopback.gd` without modifying `game/net/`), runs the second
+   car from `host_input_queue.gd` (one input per tick, starvation/overflow rules §3.3 incl. widened
+   cap across `time_scale` transitions), sends snapshots at `30 Hz` real time. `guest_session.gd`:
+   `is_authority = false`, re-emits received `combat_event`s on `Authority` (dropping stale
+   `event_seq`), own car predicted (`guest_prediction.gd`: history ring, `last_input_seq` blend,
+   snap rules + interpolation reset), opponent via `snapshot_interpolator.gd` (`100 ms`, keyed by
+   `sim_tick` + `snapshot_seq` deduplication for slow-mo, extrapolate ≤ `150 ms`).
 4. `net_spike.tscn`: Host / Join-by-IP, live RTT, jitter, snapshot gaps, input starvation,
    correction magnitude; all logged as `[NET]`.
 5. Loopback sim test (`--fixed-fps 60`): 10 s scripted inputs at `80 ms` RTT, `20 ms` jitter,

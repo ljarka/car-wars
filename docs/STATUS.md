@@ -50,7 +50,26 @@ Consistency & feasibility pass over all specs (owner-approved defaults; change v
   ([ADR 0007](decisions/0007-ai-flight-recorder-and-screenshots.md)).
 - **Tasks:** prototype car + sandbox with target car in T-007, sandbox bar enabled per feature,
   static barrels (Bass Quake detonates them), match/HUD and bot split (T-017/T-018), numbering
-  now `T-001`–`T-025`.
+  now `T-001`–`T-025` (with `T-004a`/`T-004b`).
+
+## Pre-T-001 Technical Audit (2026-11-29, pass 3)
+
+- **Godot `Engine.time_scale` & `RealClock`:** corrected ADR 0002/0012 & T-001 (`state.step` stays
+  `1/60`, physics tick rate drops to `60 * time_scale`); added virtual per-frame `RealClock` for
+  `--fixed-fps 60` headless tests; `chase_camera` raycasts in `_process` (unscaled) with physics
+  interpolation off; Compactor uses `tween_method` against live `CompactorBay` + velocity zeroing.
+- **Android / Nearby / Obtainium:** all Nearby/BT/Location permissions (with `neverForLocation` on
+  `BLUETOOTH_SCAN` & `NEARBY_WIFI_DEVICES`, `ACCESS_COARSE_LOCATION` + `ACCESS_FINE_LOCATION`
+  `maxSdkVersion="32"`) and `android:appCategory="game"` live exclusively in
+  `android-plugin/src/main/AndroidManifest.xml`; Nearby `in_flight` decrements on `CANCELED` and
+  resets on connect/disconnect; `version/code` encodes `alpha`/`beta`/`rc` channels cleanly.
+- **2P sync:** added `u32 snapshot_seq` + `i16 pitch` (`405 B` max snapshot); Compactor victim
+  freeze driven solely by snapshot bit 5 + Guest-Crusher lag tolerance & smooth `eject` blend;
+  `prop_destroyed` filtered by `round_index`; Guest restores local `sim` overrides on 2P teardown.
+- **Task DAG:** T-008 forwards `Authority.sim_event` ↔ `combat_event`; T-004 split into `T-004a` /
+  `T-004b`; `T-006` includes `haptics_director.gd` and replaces bash function-body parsing with
+  runtime `assert(Authority.is_authority)` + UI/input grep; sandbox actions use
+  `Tuning.register_sandbox_action(...)`; `test_engine_time_scale_resume` moved to T-012.
 
 ## Key Workflows Locked In
 

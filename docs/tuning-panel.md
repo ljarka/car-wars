@@ -42,7 +42,9 @@ tune parameters directly on the phone and hand the exact delta JSON to an AI age
     `Weapons`, `Slow-Mo`, `Camera`, `Haptics`, `Bot`, `Net` — `Net` only in debug builds).
   - Touch-friendly slider (or toggle for `bool`) + `-` / `+` fine-step buttons + exact value badge.
   - Modified parameters highlight in **amber** with a `*` badge and an inline `↺` reset.
-- **Solo Sandbox quick-test bar** (hidden in 2P). Buttons appear disabled until their feature exists:
+- **Solo Sandbox quick-test bar** (hidden in 2P). Features register their own action callbacks via
+  `Tuning.register_sandbox_action(id, callable)` so later tasks enable buttons without editing
+  `tuning_panel.gd`; unregistered buttons appear disabled until their feature exists:
   - **`REFILL BOOST`** (T-007), **`CYCLE WEAPON`** through Sky Mortar / Homing Missile / Rocket Salvo /
     Auto-Cannon / Mine (T-010/T-011), **`REFILL SPECIAL`** (T-013),
     **`DUMMY: IDLE / CIRCLE`** for the sandbox target car (T-007),
@@ -114,3 +116,5 @@ In **2P Wireless** matches:
   session config as **defaults + Host diff** in memory (its own `sim` overrides are ignored for the
   session, never overwritten in `user://tuning_overrides.json`), so both phones simulate identical
   physics and weapon numbers while each player keeps their own controls, camera, and haptics.
+- On 2P session teardown (`ENDED`, `leave_lobby`, disconnect), Guest restores its own local `sim`
+  overrides in memory so subsequent Solo play uses the player's saved overrides again.

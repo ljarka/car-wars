@@ -113,21 +113,26 @@ Each vehicle holds **two independent weapon slots**:
 
 ## 3. Clocks: Simulation Time vs. Real Time
 
-Slow-mo uses `Engine.time_scale`, which also slows physics, `Timer`s, `Tween`s, `AnimationPlayer`s,
-and `_process` delta. Physics still ticks `60` times per **real** second with a scaled `delta`
-(asserted by a T-001 engine test, ADR 0002), so per-tick impulses are forbidden and simulation time
-is accumulated from scaled `delta`. Audio pitch is **not** scaled by the engine (the audio director
-pitch-shifts during slow-mo). `Engine.time_scale` is never set to `0`; freezing uses
+Slow-mo uses `Engine.time_scale`, which scales the frame delta before the fixed physics accumulator
+and slows `Timer`s, `Tween`s, `AnimationPlayer`s, and `_process` delta. In Godot 4, each physics
+tick's `delta` / `state.step` stays **`1.0 / 60.0`**, while the number of physics ticks per **real**
+second drops to `60 * time_scale` (e.g. `~13.2 Hz` at `0.22x`; asserted by a T-001 engine test,
+ADR 0002). Per-tick impulses are still forbidden (continuous forces/torques only) and simulation time
+is accumulated from `_physics_process(delta)`. Audio pitch is **not** scaled by the engine (the
+audio director pitch-shifts during slow-mo). `Engine.time_scale` is never set to `0`; freezing uses
 `get_tree().paused`. To stay correct every timed rule declares its clock:
 
 | Clock | Used for |
 |---|---|
 | **Simulation time** (scaled) | Physics, weapon cooldowns, projectile flight, boost duration, mine arming/lifetime, pickup respawns, round timer, compactor phases, auto-righting |
-| **Real time** (`Time.get_ticks_msec()`, unscaled) | Gesture windows (`300/450 ms`), slow-mo durations and the slow-mo cooldown, network send rates, interpolation buffer, timeouts/heartbeats, countdown `3-2-1`, UI animations, haptics |
+| **Real time** (`RealClock`, unscaled) | Gesture windows (`300/450 ms`), slow-mo durations and the slow-mo cooldown, network send rates, interpolation buffer, timeouts/heartbeats, countdown `3-2-1`, UI animations, haptics |
 
 All timer helpers live in `game/core/` (`SimClock` / `RealClock`) so the choice is explicit.
-Real-time UI animations use `Tween.set_ignore_time_scale(true)` and
-`get_tree().create_timer(t, true, false, true)` (ignore time scale).
+`RealClock.now_ms()` reads `Time.get_ticks_msec()` in production, and switches to a deterministic
+virtual clock stepped by `1000.0 / 60.0 ms` per frame under `--fixed-fps 60` headless tests so
+fast-forwarded simulations advance real-time timers cleanly. Real-time UI animations use
+`Tween.set_ignore_time_scale(true)` and `get_tree().create_timer(t, true, false, true)` (ignore time
+scale).
 
 ## 4. Driving Physics & Destruction
 
@@ -192,21 +197,26 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 
 ### 5.1 Hydraulic Compactor (Crusher) — Exact Behavior
 1. **Capture check:** on activation, the opponent must be within a **front** cone of `9 m` / `±30°`
-   with clear line-of-sight. If not, the scoop slams shut on air (charge spent, short `0.4 s` jaw
-   animation) — committing is the risk.
+   with clear line-of-sight (in 2P, Host applies a small lag-compensated capture tolerance for Guest
+   inputs; see specs/networking.md §3.5). If not, the scoop slams shut on air (short `0.4 s` jaw
+   animation, `1.5 s` whiff cooldown; charge is **not** lost on a miss in 2P/Solo so latency never
+   eats a Golden Crate).
 2. **Grab (`0.35 s` sim):** victim switched to kinematic (`freeze_mode = FREEZE_MODE_KINEMATIC`,
    `freeze = true`), its chassis forces, auto-righting, and fall-off checks disabled, a collision
    exception added between victim and Crusher (`add_collision_exception_with`, both ways), and moved
-   onto the `CompactorBay` marker by a tween running in the **physics** process. Victim inputs are
-   ignored; Crusher keeps driving at `weapons.compactor_drive_scale` (`50%`) top speed.
+   onto the live `CompactorBay` marker by a `tween_method` interpolating `t ∈ [0..1]` against the
+   current `CompactorBay.global_transform` in `TWEEN_PROCESS_PHYSICS` (never a static
+   `tween_property`). Victim inputs are ignored; Crusher keeps driving at
+   `weapons.compactor_drive_scale` (`50%`) top speed.
 3. **Crush (`1.3 s` sim):** jaws grind, sparks and scrap particles; `60 dmg` applied as 4 ticks of
    `15`. The first tick triggers Heavy Impact slow-mo. The victim is immune to other damage sources
    while grabbed.
 4. **Eject:** the eject position (behind-above the truck) is checked with a `ShapeCast3D` of the
    victim's hull; if blocked, the nearest free of 4 fallback offsets is used (never unfreeze inside
-   geometry). Victim unfrozen, `reset_physics_interpolation()`, launched backward-up with `18 m`
-   effective throw (`weapons.compactor_eject_impulse`), `1.0 s` invulnerability; the collision
-   exception is removed after `0.5 s`.
+   geometry). Zero `linear_velocity` and `angular_velocity`, unfreeze victim,
+   `reset_physics_interpolation()`, launch backward-up with `18 m` effective throw
+   (`weapons.compactor_eject_impulse`), `1.0 s` invulnerability; the collision exception is removed
+   after `0.5 s`.
 5. **Fail-safes:** grab is cancelled (victim ejected immediately) if Crusher is KO'd, flips past
    `75°`, falls off the arena, the round ends, or the whole sequence exceeds
    `weapons.compactor_timeout_ms` (hard timeout). Every exit path re-enables the victim's chassis.
@@ -304,8 +314,11 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
 
 ## 10. Camera, HUD, Audio, Platform & Debug Overlay
 
-- **Camera (`SpringArm3D`):** `~18°` downward pitch, Boost FOV pullback, trauma-based shake, slow-mo
-  framing on big impacts & KOs.
+- **Camera (`SpringArm3D` / custom raycast rig):** `~18°` downward pitch, Boost FOV pullback,
+  trauma-based shake, slow-mo framing on big impacts & KOs. Camera rig disables physics
+  interpolation (`PHYSICS_INTERPOLATION_MODE_OFF`) and updates its follow/collision raycast in
+  `_process` using unscaled delta so KO slow-mo framing stays smooth at 60/120 Hz even when physics
+  ticks slow to `~13 Hz`.
 - **Situational Awareness (No Minimap):** off-screen enemy edge arrow (with distance) + flashing
   `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
 - **HUD Layout:** top HP bars + round pips + timer + Pause; bottom-left `R / STOP / DRIVE / BOOST`

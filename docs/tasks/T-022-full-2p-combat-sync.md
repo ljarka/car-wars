@@ -15,11 +15,13 @@ Guest *present* all of it correctly and runs a complete Best-of-3 over lossy loo
    `match_start` with `match_id` + `seed` + `tuning_diff`, and stale-packet guards
    (`match_id_hash`, monotonic `event_seq`).
 2. Session tuning (§4.3): Host sends only `sim` overrides; Guest session config = defaults + diff
-   (in memory), its `local` overrides kept, nothing written to disk; `sim` tabs read-only in `TUNE`
-   on both phones; sandbox bar hidden; protocol/schema/default hash mismatch → `reject`.
-3. Guest presentation: `time_scale` from snapshots only; Compactor victim/crusher rendering rules;
-   prop event precedence; projectile extrapolate-then-hide; `boost_denied` / `special_denied`
-   feedback; VFX/HUD/haptics from received events through the same `sim_event` path.
+   (in memory), its `local` overrides kept, nothing written to disk, and Guest's own `sim` overrides
+   are restored in memory on session end/disconnect; `sim` tabs read-only in `TUNE` on both phones;
+   sandbox bar hidden; protocol/schema/default hash mismatch → `reject`.
+3. Guest presentation: `time_scale` from snapshots only; Compactor victim freeze/unfreeze from
+   snapshot bit 5 and Guest-Crusher smooth `eject` blend; `prop_destroyed` filtered by `round_index`
+   with single-play explosion VFX; projectile `pitch` + extrapolate-then-hide; `boost_denied` /
+   `special_denied` feedback; VFX/HUD/haptics from received events through the same `sim_event` path.
 4. Test (`--fixed-fps 60`, `80 ms` RTT, `20 ms` jitter, `5%` drop): a scripted full match where both
    sides end with identical round results, HP within tolerance, barrels identical, a Compactor grab
    on the Guest car, slow-mo mirrored, `tuning_diff` applied and Guest's overrides file untouched;

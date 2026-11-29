@@ -42,14 +42,19 @@ Runs on `ubuntu-latest`:
    - `GODOT_ANDROID_KEYSTORE_RELEASE_USER="${{ secrets.CARWARS_KEY_ALIAS }}"`
    - `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${{ secrets.CARWARS_KEYSTORE_PASSWORD }}"`
 4. **Version from the tag (`scripts/release-version.sh`, unit-tested by `verify.sh`):**
-   - `version/name = MAJOR.MINOR.PATCH[-PRE.N]` (no leading `v`; Obtainium strips the `v` of the tag).
-   - `version/code = MAJOR*1000000 + MINOR*10000 + PATCH*100 + (N for prereleases, 99 for finals)`,
-     `N ∈ 1..98` — e.g. `v0.1.0-alpha.1` → `10001`, `v0.1.0` → `10099`, `v0.2.0` → `20099`.
+   - `version/name = MAJOR.MINOR.PATCH[-(alpha|beta|rc).N]` (no leading `v`; Obtainium strips the `v` of the tag).
+   - `version/code = MAJOR*1000000 + MINOR*10000 + PATCH*100 + channel_offset`, where `channel_offset`
+     is `N` for `alpha`, `30 + N` for `beta`, `60 + N` for `rc` (`N ∈ 1..29`), and `99` for finals
+     — e.g. `v0.1.0-alpha.1` → `10001`, `v0.1.0-beta.1` → `10031`, `v0.1.0-rc.1` → `10061`,
+     `v0.1.0` → `10099`, `v0.2.0` → `20099`.
    - Fails if the code is not greater than the code of the newest published release
-     (`gh release list` + same formula), so Android and Obtainium always accept the upgrade.
+     (`gh release list` + same formula; handles `0` prior releases cleanly), so Android and
+     Obtainium always accept the upgrade.
    - Deterministic and reproducible locally; independent of workflow run numbers.
-5. **Build & export (`scripts/export-release-apk.sh`):** writes name/code into a temporary copy of
-   `export_presets.cfg` values, builds the plugin release `.aar`, runs
+5. **Build & export (`scripts/export-release-apk.sh`):** writes name/code into `export_presets.cfg`
+   for the export and restores it via `trap` (no committed diff; release keystore fields in
+   `export_presets.cfg` stay empty so `GODOT_ANDROID_KEYSTORE_RELEASE_*` env vars always take
+   effect), builds the plugin release `.aar`, runs
    `godot --headless --path game --export-release "Android" "build/car-wars-${GITHUB_REF_NAME}.apk"`
    and verifies the signature with `apksigner verify`.
    Produces **one single signed APK asset** `car-wars-vX.Y.Z.apk` (`arm64-v8a` + `x86_64`).

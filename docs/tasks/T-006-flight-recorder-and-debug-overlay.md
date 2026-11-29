@@ -2,7 +2,7 @@
 
 - **Status:** queued (after T-005)
 - **Read first (context budget):** [docs/debug-protocol.md](../debug-protocol.md), [ADR 0007](../decisions/0007-ai-flight-recorder-and-screenshots.md), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), [specs/networking.md](../../specs/networking.md) §4.1 (event list), `game/core/AGENTS.md`, `game/platform/AGENTS.md`
-- **Touch ONLY:** `game/sim/authority.gd`, `game/core/sim_event_schema.gd`, `game/core/flight_recorder.gd`, `game/ui/debug_overlay.gd`, `game/ui/debug_overlay.tscn`, `scripts/pull-bug-report.sh`, `scripts/check-boundaries.sh` (authority guard rule), `game/tests/unit/test_flight_recorder.gd`, `game/tests/unit/test_sim_events.gd`, shared files
+- **Touch ONLY:** `game/sim/authority.gd`, `game/sim/haptics_director.gd` (connect `Authority.sim_event`), `game/core/sim_event_schema.gd`, `game/core/flight_recorder.gd`, `game/ui/debug_overlay.gd`, `game/ui/debug_overlay.tscn`, `scripts/pull-bug-report.sh`, `scripts/check-boundaries.sh` (authority UI/input ban), `game/tests/unit/test_flight_recorder.gd`, `game/tests/unit/test_sim_events.gd`, shared files
 
 ## Goal
 The authority model every later gameplay task builds on, plus the 150-event `FlightRecorder`,
@@ -11,7 +11,10 @@ toggleable `DBG` overlay, and 1-tap `COPY FOR AI` Markdown + PNG exporter.
 ## Requirements
 1. `Authority` autoload (ADR 0015): `is_authority`, `local_slot`, `emit(kind, data)` → `sim_event`;
    debug builds validate `data` against `sim_event_schema.gd` (all kinds from networking §4.1, with
-   field names/types). `check-boundaries.sh` gains the guard rule from ADR 0015.
+   field names/types). `check-boundaries.sh` bans calls to mutation APIs (`apply_damage`, `set_hp`,
+   `consume_pickup`, `destroy_prop`, `add_charges`, `SlowMoDirector.request`) from `game/ui/` and
+   `game/input/` (simple bash-3.2 grep; runtime `assert(Authority.is_authority)` guards the APIs
+   themselves). Connect `HapticsDirector` to `Authority.sim_event`.
 2. `FlightRecorder` (`RefCounted`, owned by a tiny autoload or the overlay): pre-allocated 150-entry
    ring (`[INP]`, `[PHY]`, `[WPN]`, `[VFX]`, `[NET]`, `[ERR]`) fed by `Authority.sim_event`, input,
    and error hooks; `format_markdown_report(category, snapshot)` matching docs/debug-protocol.md.

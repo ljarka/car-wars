@@ -22,8 +22,10 @@ target car as the main scene, and the schema-driven **`TUNE` drawer (`ui:tuning_
    - Tabs generated from schema categories; rows from `tuning_row.tscn` (slider/toggle, `-`/`+`,
      value, amber `*`, `↺`); `sim` categories read-only when `Authority` reports a 2P session.
    - `COPY DIFF JSON`, `PASTE JSON` (all-or-nothing, lists rejected keys), `RESET TAB`, `RESET ALL`.
-   - Sandbox bar per docs/tuning-panel.md §2 (`REFILL BOOST`, `DUMMY: IDLE / CIRCLE` active; other
-     buttons present but disabled).
+   - Sandbox bar per docs/tuning-panel.md §2: reads registered callbacks from
+     `Tuning.register_sandbox_action(id, callable)` so later tasks enable `CYCLE WEAPON`,
+     `REFILL SPECIAL`, and `TOGGLE BOT AI` without editing `tuning_panel.gd`; T-007 registers
+     `REFILL BOOST` and `DUMMY: IDLE / CIRCLE` (unregistered buttons stay disabled).
 5. Tests: sim (sandbox loads, player car drives `10 s` without anomaly, dummy circles); unit/scene
    (row count matches schema, edit → diff contains exactly the key, paste rejects bad patches,
    `RESET ALL` clears).

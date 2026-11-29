@@ -65,7 +65,8 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 - **T-003** — GitHub Actions `ci.yml` + signed `release.yml` (semver version codes) for **Obtainium** ([docs/release-and-obtainium.md](../docs/release-and-obtainium.md)).
 
 ### Phase 1 — Driving, Controls, `COPY FOR AI` & `TUNE` Lab (`→ v0.1.0`)
-- **T-004** — `TuningConfig` (JSON schema, scopes, defaults hash), `SimClock`/`RealClock`, split raycast chassis, `ThrottleStateMachine` & `SpringArm3D` chase cam.
+- **T-004a** — `TuningConfig` (JSON schema, scopes, canonical hashes), `SimClock`/`RealClock` (virtual test clock), `ThrottleStateMachine` & `BoostMeter`.
+- **T-004b** — Split raycast chassis (`suspension`, `drive_model`, `ram_detector`, `auto_righting`) & slow-mo-safe `chase_camera`.
 - **T-005** — Gravity-based tilt steering, touch zones & swipe/tap controls, tilt-off pads, orientation lock & `HapticsDirector` waveforms.
 - **T-006** — `Authority` + sim event schema, `FlightRecorder` ring buffer, `DBG` overlay & `COPY FOR AI` + `pull-bug-report.sh`.
 - **T-007** — Prototype car, sandbox arena (prefabs + target car) as main scene & schema-driven `TUNE` panel (`COPY DIFF JSON`, `PASTE JSON`, sandbox bar).

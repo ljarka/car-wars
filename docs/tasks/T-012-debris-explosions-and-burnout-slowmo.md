@@ -23,9 +23,10 @@ Multi-stage explosions, flying debris, progressive smoke/fire hull states, and t
    for snapshots; on Guest only applies the snapshot value; restores `1.0` on scene change, pause,
    disconnect, round end, `_exit_tree`; never sets `0`. Drives camera framing and `HapticsDirector`
    rumble.
-5. Tests: thresholds, cooldown, KO override, restoration in every exit path (incl. freeing the scene
-   mid-slow-mo), real-time tweens unaffected by `time_scale`; loopback — Guest `Engine.time_scale`
-   follows the snapshot field and returns to `1.0`.
+5. Tests: thresholds, cooldown, KO override, restoration in every exit path (incl. pause/resume,
+   disconnect/reconnect, and freeing the scene mid-slow-mo), real-time tweens unaffected by
+   `time_scale`; loopback — Guest `Engine.time_scale` follows the snapshot field and returns to
+   `1.0`.
 
 ## Done when
 - `./scripts/verify.sh` green; slow-mo duration & scale are live-tunable in `TUNE`.

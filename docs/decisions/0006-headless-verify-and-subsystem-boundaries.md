@@ -23,8 +23,11 @@ deterministic CLI failures. Two engine facts make a naive setup silently green:
    `godot --headless --path game --fixed-fps 60 res://tests/runner/test_runner.tscn -- <args>` so
    autoloads (`Tuning`, `Authority`, …) exist exactly as in the game, and `--fixed-fps 60` makes
    every frame advance exactly `1/60 s` of game time as fast as the CPU allows (a 120 s bot round
-   does not take 120 s). The runner:
-   - first `load()`s **every** `.gd` under `res://` (excluding `addons/`) and fails if any returns
+   does not take 120 s). Under `--fixed-fps 60`, the runner switches `RealClock` into virtual mode
+   (`+1000.0 / 60.0 ms` per frame) so real-time timers (network latency, slow-mo durations, `3-2-1`
+   countdowns) advance deterministically without sleeping. The runner:
+   - first `load()`s **every** `.gd` under `res://` (excluding `tests/fixtures/` and third-party
+     addons; our own `addons/carwars_nearby/*.gd` is parse-checked too) and fails if any returns
      `null` or `can_instantiate() == false` for a non-abstract script;
    - discovers `tests/unit/test_*.gd` (pure, fast) and `tests/sim/test_*.gd` (scene/physics/match);
    - exits with `get_tree().quit(failures > 0 ? 1 : 0)`; every sim test has a tick budget.

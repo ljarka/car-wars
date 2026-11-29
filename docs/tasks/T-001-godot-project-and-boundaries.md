@@ -20,16 +20,18 @@ fixed collision layers, and build a test/verify pipeline that **cannot be silent
    `assets`, `translations`, `tests`), each with `<dir>/AGENTS.md` (`< 60` lines) using the 4
    headings `Scope`, `Files`, `Public API`, `Tests` (ADR 0008).
 4. `strings.csv` (`keys,en,pl`) + `game/ui/boot_placeholder.tscn` as main scene.
-5. Test runner = `game/tests/runner/test_runner.tscn` + `.gd` (ADR 0006): loads every `.gd` first,
-   discovers `tests/unit/test_*.gd` and `tests/sim/test_*.gd` (`--unit` / `--sim` args), supports
-   `await` of physics frames, per-test tick budget, exit code via `get_tree().quit(code)`.
+5. Test runner = `game/tests/runner/test_runner.tscn` + `.gd` (ADR 0006): loads every `.gd` first
+   (including `addons/carwars_nearby/*.gd` once present, skipping `tests/fixtures/`), discovers
+   `tests/unit/test_*.gd` and `tests/sim/test_*.gd` (`--unit` / `--sim` args), supports `await` of
+   physics frames, per-test tick budget, exit code via `get_tree().quit(code)`.
    Tests: `tests/unit/test_smoke.gd`, `tests/unit/test_runner_self_check.gd` (detects the broken
    fixture in `tests/fixtures/`, which the normal load skips).
 6. **Engine spike test** `tests/sim/test_engine_time_scale.gd` (`--fixed-fps 60`): with
-   `Engine.time_scale = 0.25` assert one physics tick per frame and `delta == 0.25 / 60`; a falling
-   `RigidBody3D` covers the same distance in *simulation* time at `1.0` and `0.25`. If any assertion
-   fails, stop and update ADR 0002 before T-004. Add `tests/sim/test_engine_time_scale_resume.gd`
-   to assert pause/resume + disconnect/reconnect paths always restore `Engine.time_scale = 1.0`.
+   `Engine.time_scale = 0.25` assert `state.step == 1.0 / 60.0` (constant) and physics ticks per
+   real frame drop to `~0.25` (≈ 15 ticks over 60 frames); a falling `RigidBody3D` covers the same
+   distance in *simulation* time at `1.0` and `0.25`. If any assertion fails, stop and update
+   ADR 0002 before T-004b. *(Slow-mo pause/resume & disconnect restore tests live in T-012 where
+   `SlowMoDirector` is built.)*
 7. `scripts/check-boundaries.sh` + `scripts/verify.sh` (macOS bash 3.2 compatible, portable timeout
    in `scripts/lib/`): caps & blob rule, AGENTS headings/limits, `game/core/` purity, single
    `CarWarsNearby` access point, `tr()` keys, untracked `.uid`/`.import` check, stderr scan against

@@ -33,8 +33,9 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-001 Pinned Godot, Jolt, strict typing, scene test runner & `check-boundaries.sh`](T-001-godot-project-and-boundaries.md) | 0.1 | `game/` skeleton, `scripts/` | **ready** |
 | [T-002 Kenney kits, Kotlin v2 plugin stub, Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | queued (after T-001) |
 | [T-003 GitHub Actions `ci.yml` + signed `release.yml` for Obtainium](T-003-github-actions-and-obtainium.md) | 0.3 | `.github/workflows/`, `scripts/` | queued (after T-002) |
-| [T-004 `TuningConfig`, clocks, split raycast chassis, throttle & chase cam](T-004-tuning-config-and-chassis-physics.md) | 1.1 | `game/core/`, `game/sim/` | queued (after T-003) |
-| [T-005 Tilt steering, touch zones, gestures, orientation lock & haptics](T-005-camera-gyro-and-gestures.md) | 1.2 | `game/core/`, `game/input/` (+ `game/sim/haptics_director.gd`) | queued (after T-004) |
+| [T-004a `TuningConfig`, clocks (`SimClock`/`RealClock`), throttle & boost meter](T-004a-tuning-config-clocks-and-throttle.md) | 1.1a | `game/config/`, `game/core/` | queued (after T-003) |
+| [T-004b Split raycast chassis & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/` | queued (after T-004a) |
+| [T-005 Tilt steering, touch zones, gestures, orientation lock & haptics](T-005-camera-gyro-and-gestures.md) | 1.2 | `game/core/`, `game/input/` (+ `game/sim/haptics_director.gd`) | queued (after T-004b) |
 | [T-006 `Authority` + sim events, `FlightRecorder`, `DBG` overlay & `COPY FOR AI`](T-006-flight-recorder-and-debug-overlay.md) | 1.3 | `game/core/`, `game/ui/` (+ `game/sim/authority.gd`) | queued (after T-005) |
 | [T-007 Prototype car, sandbox arena & live `TUNE` panel](T-007-live-tuning-panel-and-json-patch.md) | 1.4 (`→ v0.1.0`) | scene assembly (`vehicles/prototype`, `arenas/`), `game/ui/` | queued (after T-006) |
 | [T-008 2P driving spike: transports, codec, input queue & Guest prediction](T-008-2p-driving-spike-lan.md) | 1b.1 | `game/net/`, `game/core/` | queued (after T-007) |
