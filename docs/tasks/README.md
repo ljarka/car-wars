@@ -53,7 +53,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-002 Kenney kits, Kotlin v2 plugin stub (full manifest), Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | waiting for owner: Kenney kits, phone model, APK install |
 | [T-003 GitHub Actions `ci.yml` + signed `release.yml` for Obtainium](T-003-github-actions-and-obtainium.md) | 0.3 | `.github/workflows/`, `scripts/` | done (live tag: waiting for owner: keystore secrets) |
 | [T-004a `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`](T-004a-tuning-config-clocks-and-throttle.md) | 1.1a | `game/config/`, `game/core/` | done |
-| [T-004b Split raycast chassis (control modes) & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/chassis/` | **ready** |
+| [T-004b Split raycast chassis (control modes) & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/chassis/` | in progress (Claude Code, 2026-11-30) |
 | [T-005 Tilt steering, touch zones, gestures, orientation lock & haptics](T-005-camera-gyro-and-gestures.md) | 1.2 | `game/core/`, `game/input/` (+ `game/sim/haptics_director.gd`) | queued (after T-004b) |
 | [T-006a `Authority`, sim events, replication hooks & `FlightRecorder`](T-006a-authority-sim-events-and-flight-recorder.md) | 1.3a | `game/sim/authority.gd`, `game/core/` | queued (after T-005) |
 | [T-006b `DBG` overlay, `COPY FOR AI` & `pull-bug-report.sh`](T-006b-debug-overlay-and-copy-for-ai.md) | 1.3b | `game/ui/`, `scripts/` | queued (after T-006a) |
