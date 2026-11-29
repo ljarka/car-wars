@@ -70,9 +70,9 @@
 
 ## Constraints
 
-- **Target platform:** Android (`minSdk 26`; `targetSdk 36` if the pinned Gradle build template supports it, else its default (35 for Godot 4.5); `compileSdk`, AGP, Kotlin and **JDK** = template values from `config.gradle` — recorded in T-002; `arm64-v8a` + `x86_64` for emulator), landscape orientation (`sensor_landscape`, locked per round), `android:appCategory="game"`.
+- **Target platform:** Android (`minSdk 26`; **`targetSdk 36`, `compileSdk 36`, build-tools `36.1.0`, NDK `29.0.14206865`, AGP `8.6.1`, Gradle `8.11.1`, Kotlin `2.1.21`, JDK `17`** = Godot 4.6.3 template values from `config.gradle`, recorded in T-002; `play-services-nearby 19.3.0` (newest readable by Kotlin 2.1); `arm64-v8a` + `x86_64` for emulator), landscape orientation (`sensor_landscape`, locked per round), `android:appCategory="game"`.
 - **Android packages:** `io.carwars.game` (release, Obtainium) · `io.carwars.game.debug` (debug/CI, side by side).
-- **Pinned engine:** **`4.6.3-stable`** in `.godot-version` (chosen in T-001: latest patch of the mature 4.6 line; installed by `./scripts/install-godot.sh`; changed only in a dedicated upgrade task + ADR) · **Target test devices:** `<owner's phones, recorded in T-002>`.
+- **Pinned engine:** **`4.6.3-stable`** in `.godot-version` (chosen in T-001: latest patch of the mature 4.6 line; installed by `./scripts/install-godot.sh`; changed only in a dedicated upgrade task + ADR) · **Target test devices:** `waiting for owner (T-002)`; emulator check: AVD `Medium_Phone_API_37.0` (arm64, API 37).
 - **Performance budget:** Locked **60 FPS** on the target devices (≈ ≤ 150 draw calls, ≤ 16 active projectiles, quality auto-downgrade per game-design §10; `mobile` renderer, low-poly `.glb` meshes, pooled projectiles/particles, compact binary `StreamPeerBuffer` packets with zero per-frame JSON allocations).
 - **Language convention:** Code, comments, file names, commit messages, and docs in **English**; in-game player-facing text in **English (`en`) and Polish (`pl`)**.
 - **No secrets in git:** Android release keystores, `export_credentials.cfg`, `.env`, and AI tool state stay gitignored.

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Single quality gate (ADR 0006): ./scripts/verify.sh [--quick | --windowed-smoke]
 #   --quick           version + project settings + import + boundaries + load-all + tests/unit (< 30 s)
-#   (full, default)   --quick + tests/sim + tests/net_real   (Gradle/APK/manifest steps: T-002)
+#   (full, default)   --quick + tests/sim + tests/net_real + Android: toolchain (android-env.sh),
+#                     version alignment, android-plugin JUnit + AARs, debug APK export, manifest
 #   --windowed-smoke  local, non-CI: windowed renderer smoke tier + lit-cube capture
 # Every Godot run is time-limited, its output scanned for errors (minus known-engine-noise.txt and
 # lines between TestLog markers), and must end with the runner's CARWARS_RUNNER_DONE line.
@@ -57,6 +58,30 @@ run_tests() { # <name> <timeout> <extra godot args...> -- <runner args...>
     || cw_die "$name: runner did not report CARWARS_RUNNER_DONE failures=0"
 }
 
+# Fails when android-plugin/ or the export plugin drift from the pinned build template.
+check_android_versions() {
+  local props=android-plugin/gradle.properties exp=game/addons/carwars_nearby/carwars_nearby_export_plugin.gd
+  local bad=0 key want got
+  prop() { sed -n "s/^carwars\.$1=//p" "$props"; }
+  for pair in agpVersion:androidGradlePlugin kotlinVersion:kotlinVersion compileSdk:compileSdk; do
+    key="${pair%%:*}"; want="$(cw_template_value "${pair#*:}")"; got="$(prop "$key")"
+    [ "$want" = "$got" ] || { echo "drift: $key=$got, template has $want"; bad=1; }
+  done
+  want="$(cw_template_value javaVersion | sed -E 's/.*VERSION_([0-9]+).*/\1/')"
+  [ "$(prop javaVersion)" = "$want" ] || { echo "drift: javaVersion, template has $want"; bad=1; }
+  [ "$(prop godotVersion)" = "$(cw_godot_maven_version)" ] \
+    || { echo "drift: godotVersion != $(cw_godot_maven_version)"; bad=1; }
+  grep -q "play-services-nearby:$(prop nearbyVersion)\"" "$exp" \
+    || { echo "drift: NEARBY_DEP in $exp != $(prop nearbyVersion)"; bad=1; }
+  grep -q "kotlin-stdlib:$(prop kotlinVersion)\"" "$exp" \
+    || { echo "drift: KOTLIN_DEP in $exp != $(prop kotlinVersion)"; bad=1; }
+  want="$(sed -n 's/^distributionUrl=//p' "$CW_ANDROID_BUILD/gradle/wrapper/gradle-wrapper.properties")"
+  [ "$(sed -n 's/^distributionUrl=//p' android-plugin/gradle/wrapper/gradle-wrapper.properties)" = "$want" ] \
+    || { echo "drift: android-plugin Gradle wrapper != template ($want)"; bad=1; }
+  [ "$bad" -eq 0 ] || cw_die "Android versions drifted from the build template"
+  echo "AGP $(prop agpVersion), Kotlin $(prop kotlinVersion), compileSdk $(prop compileSdk), JDK $(prop javaVersion), godot $(prop godotVersion), nearby $(prop nearbyVersion): aligned"
+}
+
 step "Godot version (pinned $CW_GODOT_VERSION)"
 GODOT="$(cw_godot)"
 GOT="$("$GODOT" --headless --version 2>/dev/null | tail -n 1)"
@@ -97,8 +122,25 @@ if [ "$MODE" = full ]; then
   step "tests/net_real (wall clock, no --fixed-fps)"
   run_tests net_real 300 --headless --path game \
     res://tests/runner/test_runner.tscn -- --net-real --skip-load
-  # T-002 appends: ./gradlew -p android-plugin test assembleDebug assembleRelease, APK export,
-  # merged-manifest checks (ADR 0014).
+  step "Android toolchain (android-env.sh)"
+  ./scripts/android-env.sh
+  # shellcheck disable=SC1090
+  . "$CW_ANDROID_VARS"
+  step "Android version alignment (ADR 0014 item 2)"
+  check_android_versions
+  step "android-plugin: JUnit + debug/release AARs"
+  ( cd android-plugin && cw_timeout 1200 ./gradlew --no-daemon -q test assembleDebug assembleRelease ) \
+    || cw_die "android-plugin Gradle build failed"
+  mkdir -p game/addons/carwars_nearby/bin
+  cp android-plugin/build/outputs/aar/carwars-nearby-debug.aar \
+    android-plugin/build/outputs/aar/carwars-nearby-release.aar game/addons/carwars_nearby/bin/
+  echo "AARs copied to game/addons/carwars_nearby/bin/"
+  step "Debug APK export (Gradle build)"
+  rm -f build/car-wars-debug.apk
+  run_godot export_debug 1200 --headless --path game --export-debug "Android Debug" \
+    ../build/car-wars-debug.apk
+  [ -f build/car-wars-debug.apk ] || cw_die "no build/car-wars-debug.apk after export"
+  ./scripts/check-manifest.sh build/car-wars-debug.apk debug
 fi
 
 echo; echo "verify ($MODE): OK in $(( $(date +%s) - START )) s"

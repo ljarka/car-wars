@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Car Wars app icon (original, made for this project; CC0). -->
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171a24"/>
+  <path d="M40 160 L56 118 Q62 104 78 102 L106 98 L124 74 Q130 66 142 66 L178 66 Q190 66 196 76 L210 102 Q224 106 226 122 L228 160 Z" fill="#ffb833"/>
+  <path d="M132 80 L176 80 Q184 80 188 88 L196 102 L120 102 Z" fill="#2a3346"/>
+  <rect x="34" y="154" width="196" height="20" rx="8" fill="#e8962a"/>
+  <circle cx="84" cy="176" r="24" fill="#0e1016"/><circle cx="84" cy="176" r="10" fill="#9aa3b5"/>
+  <circle cx="186" cy="176" r="24" fill="#0e1016"/><circle cx="186" cy="176" r="10" fill="#9aa3b5"/>
+  <path d="M196 54 L214 34 M206 60 L232 50 M188 46 L192 22" stroke="#ff5a36" stroke-width="8" stroke-linecap="round"/>
+</svg>

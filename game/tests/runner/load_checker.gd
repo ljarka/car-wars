@@ -16,8 +16,8 @@ static var counter: ErrorCounter = null
 static func find_files(exts: PackedStringArray, dir: String = "res://") -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	var da: DirAccess = DirAccess.open(dir)
-	if da == null:
-		return out
+	if da == null or FileAccess.file_exists(dir.path_join(".gdignore")):
+		return out  # Godot's import also skips .gdignore folders (e.g. android/build template).
 	for sub: String in da.get_directories():
 		if sub.begins_with("."):
 			continue

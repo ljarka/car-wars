@@ -52,6 +52,7 @@ done
 
 for d in game/*/; do
   case "$d" in game/addons/) continue ;; esac
+  git check-ignore -q "$d" && continue  # generated (e.g. game/android/ build template)
   [ -f "${d}AGENTS.md" ] || fail "${d} has no AGENTS.md (ADR 0008 item 6)"
 done
 
@@ -102,6 +103,14 @@ done
 for d in game/arenas/*/; do
   [ -d "$d" ] || continue
   ls "$d"*.tscn >/dev/null 2>&1 && { [ -f "${d}layout.json" ] || fail "${d} has no layout.json"; }
+done
+
+# 10. Every asset directory is listed in LICENSE-ASSETS.md (ADR 0003).
+for d in game/assets/*/; do
+  [ -d "$d" ] || continue
+  name="$(basename "$d")"
+  grep -q "\`$name/\`" game/assets/LICENSE-ASSETS.md 2>/dev/null \
+    || fail "game/assets/$name/ is not listed in game/assets/LICENSE-ASSETS.md"
 done
 
 if [ "$FAILS" -gt 0 ]; then

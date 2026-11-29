@@ -20,7 +20,7 @@ else ZIP="Godot_v${CW_GODOT_VERSION}_linux.x86_64.zip"; fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-fetch() { curl -fL --retry 3 -o "$TMP/$1" "$BASE/$1"; }
+fetch() { curl -fsSL --retry 3 -o "$TMP/$1" "$BASE/$1"; }
 
 check_sha() {
   local name="$1" want got

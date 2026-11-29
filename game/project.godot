@@ -10,8 +10,11 @@ run/main_scene="res://ui/boot_placeholder.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/quit_on_go_back=false
 run/flush_stdout_on_print=true
+config/icon="res://assets/icon.svg"
 
 [autoload]
+
+AndroidBridge="*res://platform/android_bridge.gd"
 
 [debug]
 
@@ -31,6 +34,8 @@ window/stretch/aspect="expand"
 window/handheld/orientation=4
 
 [editor_plugins]
+
+enabled=PackedStringArray("res://addons/carwars_nearby/plugin.cfg")
 
 [input]
 
@@ -65,3 +70,4 @@ common/physics_interpolation=true
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true

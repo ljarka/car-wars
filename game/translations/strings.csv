@@ -1,3 +1,5 @@
 keys,en,pl
 BOOT_TITLE,Car Wars,Car Wars
 BOOT_SUBTITLE,Engine bootstrap OK,Silnik uruchomiony
+BOOT_ROTATION,Display rotation: %s,Obrót ekranu: %s
+BOOT_TAP_HINT,Tap to test vibration,"Dotknij, aby przetestować wibracje"

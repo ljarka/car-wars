@@ -6,7 +6,16 @@ Updated: 2026-11-29
 
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
-(2026-11-29); next is **T-002**.
+(2026-11-29); **T-002 done except owner steps** (2026-11-30); next is **T-003**.
+
+## T-002 Android toolchain (2026-11-30, waiting for owner: Kenney kits, phone model, APK install)
+
+- `scripts/android-env.sh`: templates, build template, JDK 17 (Temurin), exact SDK/NDK packages,
+  editor settings, stable debug keystore → `build/android-env.vars`.
+- Kotlin v2 plugin `CarWarsNearby` (haptics, files dir, multicast lock, display rotation, full
+  permission manifest, `play-services-nearby 19.3.0`), `AndroidBridge` autoload, two export presets.
+- Full `verify.sh` builds the AARs, exports `build/car-wars-debug.apk` and checks the merged manifest;
+  the APK was run on the API 37 emulator (rotation readout + vibration confirmed).
 
 ## T-001 Bootstrap (done 2026-11-29)
 
@@ -145,7 +154,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Waiting for Owner (when the task gets there)
 
-- T-002: test phone model(s) (performance target); possibly manual Kenney kit download.
+- T-002: test phone model(s) (performance target); **Kenney kit zips into `~/Downloads` (CLI download blocked, `403`)**.
 - T-003: 3 GitHub secrets (`CARWARS_KEYSTORE_BASE64`, `CARWARS_KEY_ALIAS`, `CARWARS_KEYSTORE_PASSWORD`).
 - T-002: install the debug APK once (rotation readout + vibration).
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
@@ -156,6 +165,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`ready`) — Kenney kits, Kotlin v2 plugin stub + `AndroidBridge`, Gradle env & APK export.
-2. **[T-003](tasks/T-003-github-actions-and-obtainium.md)** (`queued`) — GitHub Actions `ci.yml` + signed `release.yml` for Obtainium.
+1. **[T-003](tasks/T-003-github-actions-and-obtainium.md)** (`ready`) — GitHub Actions `ci.yml` + signed `release.yml` for Obtainium.
+2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — Kenney kits import once the zips are downloaded.
 3. **[T-004a](tasks/T-004a-tuning-config-clocks-and-throttle.md)** (`queued`) — `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`.

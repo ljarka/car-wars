@@ -1,0 +1,31 @@
+# android-plugin
+
+## Scope
+Kotlin Godot **v2** Android plugin `CarWarsNearby` (ADR 0014): haptics, external files dir,
+multicast lock, display rotation; Nearby Connections in T-009. Owns the **complete** permission
+manifest (specs/networking.md §6). Built into `carwars-nearby-{debug,release}.aar`, copied by
+`scripts/verify.sh` to `game/addons/carwars_nearby/bin/` (gitignored).
+
+## Files
+- `src/main/AndroidManifest.xml` — all Nearby/BT/Location/Wi-Fi permissions + v2 meta-data.
+- `src/main/java/io/carwars/nearby/CarWarsNearbyPlugin.kt` — the `GodotPlugin`.
+- `src/main/java/io/carwars/nearby/Waveform.kt` — pure waveform validation.
+- `src/test/.../WaveformTest.kt` — JUnit 5.
+- `build.gradle`, `settings.gradle`, `gradle.properties` (all versions), Gradle wrapper copied
+  from the build template.
+
+## Public API
+Godot singleton `CarWarsNearby` (use only via `AndroidBridge`): `getPluginVersion()`,
+`hasVibrator()`, `vibrateWaveform(int[] timingsMs, int[] amplitudes, int repeat)`,
+`cancelVibration()`, `getExternalFilesDir()`, `acquireMulticastLock()`, `releaseMulticastLock()`,
+`getDisplayRotation()`. Callbacks from Play Services threads: `runOnRenderThread { emitSignal() }`.
+
+## Versions (from the Godot 4.6.3 build template `config.gradle`; verify.sh fails on drift)
+- AGP `8.6.1`, Gradle `8.11.1`, Kotlin `2.1.21`, compileSdk/targetSdk `36`, buildTools `36.1.0`,
+  NDK `29.0.14206865`, JDK `17`; `org.godotengine:godot:4.6.3.stable` (`compileOnly`).
+- `play-services-nearby:19.3.0` — newest release whose Kotlin metadata Kotlin 2.1 can read
+  (19.4.0 needs 2.3, 19.5.x needs 2.4). Re-check on every engine upgrade.
+
+## Tests
+- `./gradlew -p android-plugin test assembleDebug assembleRelease` (part of full `verify.sh`).
+- `scripts/check-manifest.sh` on the exported APK (permissions, `appCategory`, orientation).

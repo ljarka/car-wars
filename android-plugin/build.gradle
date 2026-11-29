@@ -1,0 +1,37 @@
+// CarWarsNearby Godot v2 Android plugin (ADR 0014). Produces carwars-nearby-{debug,release}.aar,
+// copied by scripts/verify.sh into game/addons/carwars_nearby/bin/.
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def javaVer = JavaVersion.toVersion(project.property('carwars.javaVersion'))
+
+android {
+    namespace 'io.carwars.nearby'
+    compileSdk Integer.parseInt(project.property('carwars.compileSdk'))
+
+    defaultConfig {
+        minSdk 26
+    }
+    compileOptions {
+        sourceCompatibility javaVer
+        targetCompatibility javaVer
+    }
+    kotlinOptions {
+        jvmTarget = javaVer.toString()
+    }
+    testOptions {
+        unitTests.all { useJUnitPlatform() }
+    }
+    libraryVariants.all { variant ->
+        variant.outputs.all { outputFileName = "carwars-nearby-${variant.name}.aar" }
+    }
+}
+
+dependencies {
+    compileOnly "org.godotengine:godot:${project.property('carwars.godotVersion')}"
+    implementation "com.google.android.gms:play-services-nearby:${project.property('carwars.nearbyVersion')}"
+    testImplementation "org.junit.jupiter:junit-jupiter:${project.property('carwars.junitVersion')}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
