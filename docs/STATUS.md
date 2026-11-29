@@ -4,7 +4,7 @@ Updated: 2026-11-29
 
 ## Current Phase
 
-**Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 15 ADRs and **32 context-bounded task
+**Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete; start at **T-001**.
 
 ## Spec Review Merge (2026-11-29, pass 1)
@@ -111,6 +111,12 @@ compactor snap rule, `appCategory` in the plugin manifest).
   waypoint drivability tested in T-015, connection FSM in T-008a; T-006, T-007, T-008, T-017 split;
   nested `AGENTS.md`, task claim rule, owner-only tags ([ADR 0008](decisions/0008-context-hygiene-and-plugin-registries.md)).
 
+- **Visual identity ([ADR 0016](decisions/0016-visual-identity-and-look-dev-gate.md)):** shared
+  environment + palettes, `world_surface` shader, required juice budget, UI theme, more CC0
+  sources, and **T-007c look-dev slice with an owner-approved look target** before any arena,
+  roster car, VFX, HUD or menu task. Defaults pending owner decision: no scripted Blender, no paid
+  asset pack.
+
 **Not verified, to confirm in T-009 on real phones:** Nearby `BandwidthInfo` quality semantics,
 what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocation` discovery.
 
@@ -127,6 +133,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 - T-003: 3 GitHub secrets (`CARWARS_KEYSTORE_BASE64`, `CARWARS_KEY_ALIAS`, `CARWARS_KEYSTORE_PASSWORD`).
 - T-002: install the debug APK once (rotation readout + vibration).
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
+- T-007c: approve the look-target captures (2–3 feedback rounds expected; `v0.1.0`).
 - T-008c: 2P driving checklist over LAN (rams, `IMPULSE`, `SLOW-MO`).
 - T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).
 - T-013b: two-device combat slice checklist (go/no-go gate 2).

@@ -1,6 +1,6 @@
 # T-007b — Live **`TUNE` Panel** (`COPY DIFF JSON`, `PASTE JSON`, Sandbox Bar)
 
-- **Status:** queued (after T-007a) — **completes `v0.1.0` Obtainium Playtest Milestone!**
+- **Status:** queued (after T-007a)
 - **Read first (context budget):** [docs/tuning-panel.md](../tuning-panel.md), [ADR 0009](../decisions/0009-live-tuning-panel-and-json-patch.md), `game/config/AGENTS.md`, `game/ui/AGENTS.md`, `game/arenas/AGENTS.md` (sandbox API)
 - **Touch ONLY:** `game/ui/tuning_panel.gd`, `game/ui/tuning_panel.tscn`, `game/ui/tuning_row.tscn`, `game/ui/debug_overlay.gd` (wire the `TUNE` pill), `game/arenas/sandbox/sandbox.gd` (register sandbox actions), `game/tests/unit/test_tuning_panel.gd`, shared files
 
@@ -24,4 +24,4 @@ and hands the delta JSON to an agent.
 
 ## Done when
 - `./scripts/verify.sh` green; APK on the phone: drive, tune, copy diff, `COPY FOR AI`.
-  Report **ready to tag `v0.1.0`** (owner tags).
+  (`v0.1.0` is tagged after the look-dev slice, T-007c.)

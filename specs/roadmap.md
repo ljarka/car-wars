@@ -30,16 +30,17 @@ Estimates include agent sessions **and** owner playtesting/feedback loops (the r
 | Release Tag | Tasks | Est. effort | What you test on your phone |
 |---|---|---|---|
 | **`v0.1.0-alpha.1`** *(First drive)* | T-001 – T-007a | ~18–30 h | Obtainium pipeline, tilt + swipe driving in the sandbox with haptics and engine sound, `COPY FOR AI` |
-| **`v0.1.0`** *(Driving + Tuning Lab)* | T-007b | ~3–6 h | `TUNE` & `COPY DIFF JSON` |
+| **`v0.1.0`** *(Tuning Lab + Look Target)* | T-007b – T-007c | ~10–20 h | `TUNE` & `COPY DIFF JSON`; the approved look: lighting, surfaces, dust, boost flames, explosion, UI theme → **look gate** |
 | **`v0.1.1`** *(2P Driving Spike)* | T-008a – T-009 | ~14–26 h | Two cars driving on two phones (LAN + Nearby) incl. rams, a debug knockback and slow-mo, measured RTT/backpressure → **go/no-go gate 1** |
 | **`v0.2.0`** *(Weapons, Crusher & Slow-Mo)* | T-010 – T-013 | ~25–45 h | Standard weapons, Crusher Compactor, slow-mo, mini HUD (vs. the sandbox target car) |
 | **`v0.2.1`** *(2P Combat Slice)* | T-013b | ~6–12 h | Two players fighting in the sandbox: all weapons, Compactor both roles, slow-mo → **go/no-go gate 2** |
 | **`v0.3.0`** *(Full Solo Game)* | T-014 – T-021 | ~45–85 h | 4 cars, 3 arenas, Best-of-3, HUD, AI bot, menus, Garage, EN+PL, README screenshots |
 | **`v1.0.0`** *(2P Match + Audio MVP)* | T-022 – T-025 | ~25–50 h | Full 2P match over Nearby, lobby, audio mix, 2-phone sign-off |
-| **Total** | **T-001 – T-025** (32 briefs) | **~135–255 h** | ≈ 2–4 months part-time |
+| **Total** | **T-001 – T-025** (33 briefs) | **~140–270 h** | ≈ 2–4 months part-time |
 
 **Why this order minimizes risk:** each release answers one open question as early as it can be
-asked — *does the toolchain ship an APK?* (T-003) → *does driving feel good?* (alpha.1) → *does
+asked — *does the toolchain ship an APK?* (T-003) → *does driving feel good?* (alpha.1) → *does it
+look like a game?* (v0.1.0) → *does
 Guest driving survive latency, rams and knockbacks?* (v0.1.1) → *is combat fun?* (v0.2.0) → *does
 combat sync?* (v0.2.1). Only then is the remaining ~60% of the content built on top.
 
@@ -49,6 +50,10 @@ combat sync?* (v0.2.1). Only then is the remaining ~60% of the content built on 
   test runner) must match ADR 0002/0006; if not, update those ADRs before T-004.
 - **After T-007a (`v0.1.0-alpha.1`):** the owner sanity-checks tilt direction in both landscape
   orientations (`sensor_screen_aligned` itself was settled from the engine source in T-005).
+- **After T-007c (`v0.1.0`, look gate):** the owner approves the look-target captures (expect 2–3
+  rounds). Until `docs/screenshots/look-target/` exists, no arena, roster car, VFX, HUD or menu
+  task starts; netcode tasks continue meanwhile
+  ([ADR 0016](../docs/decisions/0016-visual-identity-and-look-dev-gate.md)).
 - **After T-008b:** if the loopback bounds for knockback / ram / slow-mo re-convergence cannot be
   met with authority-follow, write an ADR (short input replay for the own car, or a longer
   `external_impulse` window) before T-008c.
@@ -89,6 +94,7 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 - **T-006b** — `DBG` overlay & `COPY FOR AI` + `pull-bug-report.sh`.
 - **T-007a** — Prototype car, prefabs, sandbox arena (target car) as main scene, engine sound (`→ v0.1.0-alpha.1`).
 - **T-007b** — Schema-driven `TUNE` panel (`COPY DIFF JSON`, `PASTE JSON`, sandbox bar).
+- **T-007c** — Look-dev slice: shared environment + palette, `world_surface` shader, juice on the prototype car, UI theme, owner-approved **look target**.
 
 ### Phase 1b — 2P Driving Spike (`→ v0.1.1`)
 - **T-008a** — `MatchTransport` + `LoopbackMatchTransport`, connection FSM, pre-split codec, Host input queue (pure, unit-tested).

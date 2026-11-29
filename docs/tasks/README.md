@@ -26,9 +26,14 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
   one line first; never pick up a task another agent has claimed (ADR 0008 item 9).
 - **Look at what you build:** every task that creates or changes a 3D scene or UI captures it with
   `./scripts/capture-scene.sh` and inspects the PNG before marking done (ADR 0007).
+- **Match the look target:** from T-007c on, every visual task uses the shared environment,
+  surface shader and UI theme, compares its captures with `docs/screenshots/look-target/*.png` and
+  names the differences in its hand-off note. No arena, roster car, VFX, HUD or menu task starts
+  before the owner-approved look target exists
+  ([ADR 0016](../decisions/0016-visual-identity-and-look-dev-gate.md)).
 - **Tags:** agents never push tags; "ready to tag vX" is a report to the owner (ADR 0010).
 - **Numbering:** `T-006`, `T-007`, `T-008`, `T-017` were split into `a`/`b`(/`c`) parts and
-  `T-013b` was added; an older reference to the bare number means all of its parts.
+  `T-007c` and `T-013b` were added; an older reference to the bare number means all of its parts.
 - **Generated files:** commit the `.uid` / `.import` files Godot creates for new resources.
 - **Owner-dependent steps** (phone playtest, GitHub secrets, asset downloads): mark the step
   `waiting for owner: <what>` in the brief and in [STATUS.md](../STATUS.md), and continue with the
@@ -48,8 +53,9 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-006a `Authority`, sim events, replication hooks & `FlightRecorder`](T-006a-authority-sim-events-and-flight-recorder.md) | 1.3a | `game/sim/authority.gd`, `game/core/` | queued (after T-005) |
 | [T-006b `DBG` overlay, `COPY FOR AI` & `pull-bug-report.sh`](T-006b-debug-overlay-and-copy-for-ai.md) | 1.3b | `game/ui/`, `scripts/` | queued (after T-006a) |
 | [T-007a Prototype car, prefabs & drivable sandbox](T-007a-prototype-car-and-sandbox.md) | 1.4a (`→ v0.1.0-alpha.1`) | scene assembly (`vehicles/prototype`, `arenas/`) | queued (after T-006b) |
-| [T-007b Live `TUNE` panel](T-007b-live-tuning-panel-and-json-patch.md) | 1.4b (`→ v0.1.0`) | `game/ui/` | queued (after T-007a) |
-| [T-008a Transport interface, loopback, connection FSM, codec & Host input queue](T-008a-transport-codec-and-input-queue.md) | 1b.1 | `game/net/`, `game/core/` (pure) | queued (after T-007b) |
+| [T-007b Live `TUNE` panel](T-007b-live-tuning-panel-and-json-patch.md) | 1.4b | `game/ui/` | queued (after T-007a) |
+| [T-007c Look-dev slice: shared environment, surface shader, juice & look target (owner gate)](T-007c-look-dev-slice.md) | 1.4c (`→ v0.1.0`) | `game/assets/look/`, `game/sim/vfx/`, `game/ui/theme/` | queued (after T-007b) |
+| [T-008a Transport interface, loopback, connection FSM, codec & Host input queue](T-008a-transport-codec-and-input-queue.md) | 1b.1 | `game/net/`, `game/core/` (pure) | queued (after T-007c hand-over) |
 | [T-008b Sessions, Guest prediction, authority-follow & interpolation](T-008b-sessions-prediction-and-interpolation.md) | 1b.2 | `game/net/` | queued (after T-008a) |
 | [T-008c `LanMatchTransport` & 2P spike screen](T-008c-lan-transport-and-spike-screen.md) | 1b.3 | `game/net/`, `game/ui/` | queued (after T-008b) |
 | [T-009 Minimal Nearby path, permission gate & RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.4 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | queued (after T-008c) |

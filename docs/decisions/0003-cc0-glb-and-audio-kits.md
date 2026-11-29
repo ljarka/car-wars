@@ -1,6 +1,6 @@
 # 0003 — CC0 `.glb` 3D Kits & CC0 `.ogg` Audio (Kenney) + Visible Weapon Mounts
 
-- Status: Accepted
+- Status: Accepted (amended by 0016: shared look, more CC0 sources, look-target gate)
 - Date: 2026-11-29
 
 ## Context

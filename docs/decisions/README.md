@@ -22,6 +22,7 @@ the ADR's status line.)
 | [0013](0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md) | Pinned Godot version, Jolt physics, Android Gradle build & windowed screenshot capture | Accepted |
 | [0014](0014-godot-v2-android-plugin-and-gradle-build.md) | Godot v2 Android plugin packaging, version alignment & headless export prerequisites | Accepted |
 | [0015](0015-authority-and-sim-events-from-day-one.md) | Authority model & sim event bus from day one | Accepted |
+| [0016](0016-visual-identity-and-look-dev-gate.md) | Visual identity: shared look, juice budget, CC0 sources & owner-approved look target | Accepted |
 
 ## Template
 

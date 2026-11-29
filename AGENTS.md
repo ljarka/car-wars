@@ -29,8 +29,8 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **Live Game-Feel `TUNE` Panel & `COPY DIFF JSON`** | [docs/tuning-panel.md](docs/tuning-panel.md) |
 | **In-game AI Debug Overlay (`COPY FOR AI`) & canonical IDs** | [docs/debug-protocol.md](docs/debug-protocol.md) |
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
-| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-025`, 32 briefs incl. `a`/`b`/`c` parts) |
-| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0015`) |
+| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-025`, 33 briefs incl. `a`/`b`/`c` parts) |
+| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0016`) |
 | **Current status** | [docs/STATUS.md](docs/STATUS.md) |
 | **Subsystem scope, files & Public API (`< 60` lines each)** | `game/<dir>/AGENTS.md` (+ nested, e.g. `game/sim/chassis/AGENTS.md`), `android-plugin/AGENTS.md` |
 
@@ -47,7 +47,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | `game/net/` | `MatchTransport` (`Nearby`, `LAN`, `Loopback`), connection FSM, host/guest sessions, prediction + authority-follow, interpolation, lobby | planned (T-008a–T-009, T-013b, T-022–T-024) |
 | `game/ui/` | `DBG` overlay, **`TUNE` panel**, HUD (`ui/hud/`), Pause, menus, Garage, 2P Lobby | planned (T-006b–T-023) |
 | `game/platform/` | `AndroidBridge` autoload — the only code touching the `CarWarsNearby` singleton | planned (T-002) |
-| `game/assets/` | CC0 `.glb` (Kenney), CC0 `.ogg`, shaders, particle presets + `LICENSE-ASSETS.md` | planned (T-002) |
+| `game/assets/` | CC0 `.glb` kits, CC0 `.ogg`, `look/` (shared environment, palettes, `world_surface` shader), particle flipbooks + `LICENSE-ASSETS.md` | planned (T-002/T-007c) |
 | `game/tests/` | Scene runner (`tests/runner/`), `tests/unit/`, `tests/sim/`, `tests/net_real/` (real sockets), `tests/support/` (loopback harness), `.gd.txt` fixtures, scene capture | planned (T-001/T-021) |
 | `android-plugin/` | Kotlin v2 plugin `CarWarsNearby`: Nearby `P2P_POINT_TO_POINT` + backpressure, haptics, multicast lock, files dir, display rotation, permission manifest | planned (T-002/T-009/T-024) |
 
@@ -83,14 +83,17 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
    inspect your own scenes with `./scripts/capture-scene.sh` (windowed, Mac, from T-001) and
    refresh `docs/screenshots/*.png` via `./scripts/capture-screenshots.sh` (from T-021) when
    visuals change (ADR 0007).
-10. **Git & Obtainium Releases (ADR 0010).** Commit messages `feat: T-XXX ...` / `fix: T-XXX ...` /
+10. **One look (ADR 0016).** Every scene uses the shared environment + arena palette, the
+    `world_surface` shader and the UI theme; particles are textured; captures are compared with
+    `docs/screenshots/look-target/` (approved by the owner in T-007c).
+11. **Git & Obtainium Releases (ADR 0010).** Commit messages `feat: T-XXX ...` / `fix: T-XXX ...` /
     `docs: ...` (feed release notes). Push or tag only when the owner asks ("ready to tag" in a
     brief is a report, not an instruction).
 
 ## Definition of Done (every task)
 
 - [ ] Full `./scripts/verify.sh` green (version pin, boundaries, script + scene load, unit + sim + net tests, Kotlin plugin, APK, manifest).
-- [ ] Visual/UI changes captured with `capture-scene.sh` and inspected; `README.md` PNGs refreshed if affected (from T-021).
+- [ ] Visual/UI changes captured with `capture-scene.sh`, inspected and compared with the look target (ADR 0016); `README.md` PNGs refreshed if affected (from T-021).
 - [ ] Gameplay feature: Guest view (snapshot reader) + `test_loopback_<feature>.gd` included.
 - [ ] Subsystem `AGENTS.md` (`< 60` lines, incl. Public API) updated for every folder touched.
 - [ ] New `.uid` / `.import` files committed; new decision → ADR.
