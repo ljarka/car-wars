@@ -23,10 +23,12 @@ match` (synced in 2P) · **local** `controls camera haptics net audio bot`.
   `sandbox_actions() -> Dictionary`, signal `sandbox_actions_changed` (T-007b sandbox bar).
 
 ## Keys so far
-`driving.brake_to_reverse_speed_mps`, `driving.boost_*` (meter max/start/cost/recharge/drift
-recharge/pad/duration/speed mult), `vehicles.prototype.*` (max_speed, reverse_speed,
-engine_force, brake_force, turn_speed, max_hp, mass_kg), `controls.tilt_enabled`,
-`controls.debug_gestures`.
+`driving.brake_to_reverse_speed_mps`, `driving.boost_*`; chassis (T-004b): `driving.suspension_*`,
+`wheel_radius_m`, `lateral_grip`, `drift_*`, `turn_full_speed_mps`, `yaw_response`,
+`throttle_taper`, `air_drag`, `angular_drag`, `ram_*`, `auto_right_*`; `vehicles.prototype.*`
+(max_speed, reverse_speed, engine_force, brake_force, turn_speed, max_hp, mass_kg, half_length_m,
+half_width_m, body_height_m, com_offset_y_m); `camera.*` (distance, height, pitch, follow, FOV,
+boost FOV, shake, collision margin); `controls.tilt_enabled`, `controls.debug_gestures`.
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

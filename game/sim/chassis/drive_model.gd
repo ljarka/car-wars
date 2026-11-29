@@ -1,0 +1,56 @@
+## Arcade drive forces (ADR 0002 item 1, specs/game-design.md §2.2/§4.1): auto-throttle toward the
+## target speed, STOP brakes and holds, REVERSE capped at `reverse_speed`, lateral grip (lower
+## while drifting) and speed-scaled turning through yaw torque. Forces only (never per-tick
+## impulses); scaled by the grounded share of the four corners.
+## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult) -> void`,
+## `drifting`, `forward_speed`.
+class_name DriveModel
+extends RefCounted
+
+var drifting: bool = false
+var forward_speed: float = 0.0
+
+
+func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
+		cfg: TuningConfig, prefix: String, grounded_ratio: float, speed_mult: float) -> void:
+	var basis: Basis = state.transform.basis
+	var forward: Vector3 = -basis.z
+	var right: Vector3 = basis.x
+	var velocity: Vector3 = state.linear_velocity
+	forward_speed = velocity.dot(forward)
+	var lateral_speed: float = velocity.dot(right)
+	var steer: float = clampf(input.steer if input != null else 0.0, -1.0, 1.0)
+	var throttle: int = input.throttle_state if input != null else 0
+	drifting = grounded_ratio > 0.0 and absf(steer) >= cfg.get_float("driving.drift_steer_threshold") \
+			and absf(forward_speed) >= cfg.get_float("driving.drift_min_speed_mps") and throttle > 0
+	if grounded_ratio <= 0.0:
+		return
+	var mass: float = body.mass
+	# Longitudinal: taper toward the target speed so the car settles at it.
+	var force: float = 0.0
+	if throttle > 0:
+		var target: float = cfg.get_float(prefix + "max_speed") * speed_mult
+		force = cfg.get_float(prefix + "engine_force") * _taper(target - forward_speed, target, cfg)
+	elif throttle < 0:
+		var target_rev: float = cfg.get_float(prefix + "reverse_speed")
+		force = -cfg.get_float(prefix + "engine_force") * _taper(forward_speed + target_rev, target_rev, cfg)
+	else:
+		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
+	state.apply_central_force(forward * force * grounded_ratio)
+	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).
+	var grip: float = cfg.get_float("driving.drift_grip" if drifting else "driving.lateral_grip")
+	state.apply_central_force(-right * lateral_speed * grip * mass * grounded_ratio)
+	# Steering: yaw-rate target scaled by speed, reversed when rolling backwards.
+	var speed_factor: float = clampf(absf(forward_speed) / cfg.get_float("driving.turn_full_speed_mps"), 0.0, 1.0)
+	var direction: float = 1.0 if forward_speed >= 0.0 else -1.0
+	var target_yaw: float = -steer * deg_to_rad(cfg.get_float(prefix + "turn_speed")) * speed_factor * direction
+	var up: Vector3 = basis.y
+	var yaw_rate: float = state.angular_velocity.dot(up)
+	var yaw_accel: float = (target_yaw - yaw_rate) * cfg.get_float("driving.yaw_response")
+	state.apply_torque(state.inverse_inertia_tensor.inverse() * (up * yaw_accel * grounded_ratio))
+
+
+## -1..1 drive factor from the remaining speed error (band = taper * target).
+static func _taper(error: float, target: float, cfg: TuningConfig) -> float:
+	var band: float = maxf(0.01, target * cfg.get_float("driving.throttle_taper"))
+	return clampf(error / band, -1.0, 1.0)

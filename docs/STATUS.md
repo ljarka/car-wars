@@ -7,7 +7,15 @@ Updated: 2026-11-29
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
 (2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
-release waits for the keystore secrets), **T-004a done** (2026-11-30); next is **T-004b**.
+release waits for the keystore secrets), **T-004a**, **T-004b done** (2026-11-30); next is **T-005**.
+
+## T-004b Chassis & chase camera (done 2026-11-30)
+
+- Split raycast chassis (`Suspension`, `DriveModel`, `RamDetector`, `AutoRighting`) with control
+  modes, exact corrections (state replaces the tick's integration), one-shot impulses, PUPPET;
+  `ChaseCamera` with unscaled-delta follow/collision, boost FOV, trauma shake.
+- 13 sim tests; time-scale 1.0 vs 0.25 within 0.09 m (flat) / 1.8 % (ramp + landing).
+- Tests caught: rays starting below ground after hard landings (belly-stuck car), ramp fixture step.
 
 ## T-004a Tuning & clocks (done 2026-11-30)
 
@@ -179,6 +187,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-004b](tasks/T-004b-raycast-chassis-and-chase-cam.md)** (`ready`) — split raycast chassis (control modes) & slow-mo-safe chase cam.
+1. **[T-005](tasks/T-005-camera-gyro-and-gestures.md)** (`ready`) — tilt steering, touch zones, gestures, orientation lock & haptics.
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — Kenney kits import once the zips are downloaded.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

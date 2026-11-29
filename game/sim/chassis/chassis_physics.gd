@@ -1,0 +1,176 @@
+## Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt composed of Suspension, DriveModel,
+## RamDetector and AutoRighting. Every number comes from `Tuning` (`driving.*`,
+## `vehicles.<vehicle_id>.*`). External state writes happen only inside `_integrate_forces`.
+## Public: `ControlMode`, `control_mode`, `vehicle_id`, `set_input(PlayerInput)`,
+## `capture_state() -> CarState`, `queue_correction(CarState, blend)`,
+## `apply_external_impulse(impulse, torque_impulse)`, `set_puppet_state(CarState)`,
+## 2P flags `boosting`, `drive_scale`, `frozen_by_special` (+ read-only `drifting`),
+## `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`,
+## signal `ram_detected(other, closing_speed, dmg)` (damage applied via Authority, T-010).
+class_name ChassisPhysics
+extends RigidBody3D
+
+signal ram_detected(other: ChassisPhysics, closing_speed: float, dmg: float)
+
+## AUTHORITATIVE: Solo/Host (input -> forces). PREDICTED: Guest's own car (same forces +
+## corrections). PUPPET: frozen kinematic, transform set from outside (remote car / victim).
+enum ControlMode { AUTHORITATIVE, PREDICTED, PUPPET }
+
+const LAYER_VEHICLES: int = 2
+const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
+
+@export var vehicle_id: String = "prototype"
+
+var control_mode: ControlMode = ControlMode.AUTHORITATIVE: set = _set_control_mode
+## Flags that must be identical for prediction (ADR 0012): set by gameplay owners.
+var boosting: bool = false
+var drive_scale: float = 1.0
+var frozen_by_special: bool = false
+var drifting: bool = false
+var sim_clock: SimClock = SimClock.new()
+
+var _input: PlayerInput = PlayerInput.new()
+var _suspension: Suspension = Suspension.new()
+var _drive: DriveModel = DriveModel.new()
+var _ram: RamDetector = RamDetector.new()
+var _righting: AutoRighting = AutoRighting.new()
+var _pending_correction: CarState = null
+var _pending_blend: float = 0.0
+var _pending_impulse: Vector3 = Vector3.ZERO
+var _pending_torque_impulse: Vector3 = Vector3.ZERO
+var _has_pending_impulse: bool = false
+var _puppet_state: CarState = CarState.new()
+
+
+func _ready() -> void:
+	collision_layer = LAYER_VEHICLES
+	collision_mask = MASK_WORLD_VEHICLES_BARRIERS
+	contact_monitor = true
+	max_contacts_reported = 8
+	can_sleep = false
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	_ensure_collision_shape()
+	_apply_tuning()
+	Tuning.tuning_changed.connect(_on_tuning_changed)
+
+
+func set_input(input: PlayerInput) -> void:
+	_input = input.copy() if input != null else PlayerInput.new()
+
+
+func capture_state() -> CarState:
+	if control_mode == ControlMode.PUPPET:
+		return _puppet_state.copy()
+	return CarState.from_transform(global_transform, linear_velocity, angular_velocity)
+
+
+## Applied inside the next `_integrate_forces`: blend 1.0 adopts `target` exactly.
+func queue_correction(target: CarState, blend: float) -> void:
+	_pending_correction = target.copy()
+	_pending_blend = clampf(blend, 0.0, 1.0)
+
+
+## One-shot impulse (explosion, eject, debug), applied exactly once in the next tick.
+## Authority-only: callers check `Authority.is_authority` (T-006a).
+func apply_external_impulse(impulse: Vector3, torque_impulse: Vector3 = Vector3.ZERO) -> void:
+	_pending_impulse += impulse
+	_pending_torque_impulse += torque_impulse
+	_has_pending_impulse = true
+
+
+## PUPPET only: frozen kinematic body placed from outside (interpolated remote car, victim).
+func set_puppet_state(state: CarState) -> void:
+	_puppet_state = state.copy()
+	if control_mode == ControlMode.PUPPET:
+		global_transform = state.transform()
+
+
+func ram_pre_contact_velocity() -> Vector3:
+	return _ram.pre_contact_velocity
+
+
+func forward_speed() -> float:
+	return _drive.forward_speed
+
+
+func grounded_corners() -> int:
+	return _suspension.grounded
+
+
+func tilt_deg() -> float:
+	return _righting.tilt_deg
+
+
+func _physics_process(delta: float) -> void:
+	sim_clock.advance(delta)
+	_ram.cache_tick_start(linear_velocity)
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if control_mode == ControlMode.PUPPET:
+		return
+	if _pending_correction != null:
+		var current: CarState = CarState.from_transform(state.transform, state.linear_velocity,
+				state.angular_velocity)
+		var target: CarState = current.lerp_to(_pending_correction, _pending_blend)
+		state.transform = target.transform()
+		state.linear_velocity = target.linear_velocity
+		state.angular_velocity = target.angular_velocity
+		_pending_correction = null
+	if _has_pending_impulse:
+		state.apply_central_impulse(_pending_impulse)
+		state.apply_torque_impulse(_pending_torque_impulse)
+		_pending_impulse = Vector3.ZERO
+		_pending_torque_impulse = Vector3.ZERO
+		_has_pending_impulse = false
+	var cfg: TuningConfig = Tuning.config
+	var prefix: String = "vehicles.%s." % vehicle_id
+	var grounded: int = _suspension.update(state, self, cfg, prefix)
+	if frozen_by_special:
+		drifting = false
+	else:
+		var speed_mult: float = drive_scale * (cfg.get_float("driving.boost_speed_mult") if boosting else 1.0)
+		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult)
+		drifting = _drive.drifting
+	_righting.update(state, cfg, state.step)
+	for event: Dictionary in _ram.detect(state, self, cfg, sim_clock.now_s()):
+		ram_detected.emit(event["other"], event["closing_speed"], event["dmg"])
+
+
+func _set_control_mode(mode: ControlMode) -> void:
+	control_mode = mode
+	if mode == ControlMode.PUPPET:
+		_puppet_state = CarState.from_transform(global_transform, linear_velocity, angular_velocity)
+		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		freeze = true
+	else:
+		freeze = false
+
+
+func _apply_tuning() -> void:
+	var prefix: String = "vehicles.%s." % vehicle_id
+	mass = Tuning.get_float(prefix + "mass_kg")
+	center_of_mass = Vector3(0.0, Tuning.get_float(prefix + "com_offset_y_m"), 0.0)
+	linear_damp = Tuning.get_float("driving.air_drag")
+	angular_damp = Tuning.get_float("driving.angular_drag")
+
+
+func _on_tuning_changed(_key: String, _value: Variant) -> void:
+	_apply_tuning()
+
+
+## Prefabs may bring their own collider; otherwise a body box from `vehicles.<id>.*` dims.
+func _ensure_collision_shape() -> void:
+	for child: Node in get_children():
+		if child is CollisionShape3D:
+			return
+	var prefix: String = "vehicles.%s." % vehicle_id
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(2.0 * Tuning.get_float(prefix + "half_width_m"),
+			Tuning.get_float(prefix + "body_height_m"), 2.0 * Tuning.get_float(prefix + "half_length_m"))
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.name = "BodyShape"
+	shape.shape = box
+	add_child(shape)

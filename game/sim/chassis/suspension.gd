@@ -1,0 +1,55 @@
+## Four corner suspension rays (ADR 0002 items 1-2): queried only inside `_integrate_forces`
+## through `state.get_space_state()`, masking the `world` layer. Rays start at the body's centre
+## height (never below the ground after a hard landing) and reach the mount + rest + wheel radius.
+## Each grounded corner applies a spring + damper force at its mount (continuous, time-scale safe).
+## Public: `update(state, body, cfg, vehicle_prefix) -> int` (grounded corners), `grounded`,
+## `corner_compression` (PackedFloat32Array of the last tick, 0 = in the air).
+class_name Suspension
+extends RefCounted
+
+const WORLD_MASK: int = 1
+const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+
+var grounded: int = 0
+var corner_compression: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+## Average ground normal of the grounded corners (Vector3.UP when airborne).
+var ground_normal: Vector3 = Vector3.UP
+
+
+func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfig,
+		prefix: String) -> int:
+	var half_h: float = 0.5 * cfg.get_float(prefix + "body_height_m")
+	var reach: float = half_h + cfg.get_float("driving.suspension_rest_m") \
+			+ cfg.get_float("driving.wheel_radius_m")
+	var stiffness: float = cfg.get_float("driving.suspension_stiffness")
+	var damping: float = cfg.get_float("driving.suspension_damping")
+	var share: float = body.mass / float(CORNERS.size())
+	var half_w: float = cfg.get_float(prefix + "half_width_m")
+	var half_l: float = cfg.get_float(prefix + "half_length_m")
+	var xform: Transform3D = state.transform
+	var up: Vector3 = xform.basis.y
+	var space: PhysicsDirectSpaceState3D = state.get_space_state()
+	grounded = 0
+	var normal_sum: Vector3 = Vector3.ZERO
+	for i: int in CORNERS.size():
+		var local: Vector3 = Vector3(CORNERS[i].x * half_w, 0.0, CORNERS[i].y * half_l)
+		var from: Vector3 = xform * local
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+				from, from - up * reach, WORLD_MASK, [body.get_rid()])
+		var hit: Dictionary = space.intersect_ray(query)
+		corner_compression[i] = 0.0
+		if hit.is_empty():
+			continue
+		var compression: float = reach - from.distance_to(hit["position"])
+		if compression <= 0.0:
+			continue
+		grounded += 1
+		normal_sum += hit["normal"]
+		corner_compression[i] = compression
+		var offset: Vector3 = from - up * half_h - xform.origin
+		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(up)
+		var magnitude: float = (stiffness * compression - damping * point_velocity) * share
+		if magnitude > 0.0:
+			state.apply_force(up * magnitude, offset)
+	ground_normal = normal_sum.normalized() if grounded > 0 else Vector3.UP
+	return grounded

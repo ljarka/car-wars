@@ -154,5 +154,329 @@
     "unit": "",
     "label_en": "Show gesture debug",
     "label_pl": "Pokaż debug gestów"
+  },
+  "driving.suspension_rest_m": {
+    "type": "float",
+    "min": 0.1,
+    "max": 1.5,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Suspension rest length",
+    "label_pl": "Spoczynkowa długość zawieszenia"
+  },
+  "driving.wheel_radius_m": {
+    "type": "float",
+    "min": 0.1,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Wheel radius",
+    "label_pl": "Promień koła"
+  },
+  "driving.suspension_stiffness": {
+    "type": "float",
+    "min": 5.0,
+    "max": 200.0,
+    "step": 0.5,
+    "unit": "1/s²",
+    "label_en": "Suspension stiffness",
+    "label_pl": "Sztywność zawieszenia"
+  },
+  "driving.suspension_damping": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.1,
+    "unit": "1/s",
+    "label_en": "Suspension damping",
+    "label_pl": "Tłumienie zawieszenia"
+  },
+  "driving.lateral_grip": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.1,
+    "unit": "1/s",
+    "label_en": "Lateral grip",
+    "label_pl": "Przyczepność boczna"
+  },
+  "driving.drift_grip": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.1,
+    "unit": "1/s",
+    "label_en": "Grip while drifting",
+    "label_pl": "Przyczepność w poślizgu"
+  },
+  "driving.drift_steer_threshold": {
+    "type": "float",
+    "min": 0.1,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Steer needed to drift",
+    "label_pl": "Skręt wymagany do poślizgu"
+  },
+  "driving.drift_min_speed_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 60.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Min speed to drift",
+    "label_pl": "Min. prędkość poślizgu"
+  },
+  "driving.turn_full_speed_mps": {
+    "type": "float",
+    "min": 0.5,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Speed for full steering",
+    "label_pl": "Prędkość pełnego skrętu"
+  },
+  "driving.yaw_response": {
+    "type": "float",
+    "min": 0.5,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "1/s",
+    "label_en": "Steering response",
+    "label_pl": "Reakcja skrętu"
+  },
+  "driving.throttle_taper": {
+    "type": "float",
+    "min": 0.01,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Top-speed taper band",
+    "label_pl": "Pasmo dochodzenia do v-max"
+  },
+  "driving.air_drag": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "1/s",
+    "label_en": "Linear drag",
+    "label_pl": "Opór liniowy"
+  },
+  "driving.angular_drag": {
+    "type": "float",
+    "min": 0.0,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "1/s",
+    "label_en": "Angular drag",
+    "label_pl": "Opór obrotowy"
+  },
+  "driving.ram_min_closing_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Ram damage threshold",
+    "label_pl": "Próg obrażeń taranowania"
+  },
+  "driving.ram_damage_per_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "HP/(m/s)",
+    "label_en": "Ram damage per m/s",
+    "label_pl": "Obrażenia taranowania na m/s"
+  },
+  "driving.ram_damage_max": {
+    "type": "float",
+    "min": 0.0,
+    "max": 100.0,
+    "step": 1.0,
+    "unit": "HP",
+    "label_en": "Max ram damage",
+    "label_pl": "Maks. obrażenia taranowania"
+  },
+  "driving.ram_cooldown_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 5.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Ram cooldown per pair",
+    "label_pl": "Odstęp taranowania na parę"
+  },
+  "driving.auto_right_angle_deg": {
+    "type": "float",
+    "min": 30.0,
+    "max": 180.0,
+    "step": 1.0,
+    "unit": "°",
+    "label_en": "Auto-right tilt",
+    "label_pl": "Przechył do auto-podnoszenia"
+  },
+  "driving.auto_right_delay_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 5.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Auto-right delay",
+    "label_pl": "Opóźnienie auto-podnoszenia"
+  },
+  "driving.auto_right_done_deg": {
+    "type": "float",
+    "min": 1.0,
+    "max": 60.0,
+    "step": 1.0,
+    "unit": "°",
+    "label_en": "Auto-right finished below",
+    "label_pl": "Koniec auto-podnoszenia poniżej"
+  },
+  "driving.auto_right_torque": {
+    "type": "float",
+    "min": 1.0,
+    "max": 200.0,
+    "step": 0.5,
+    "unit": "1/s²",
+    "label_en": "Auto-right strength",
+    "label_pl": "Siła auto-podnoszenia"
+  },
+  "driving.auto_right_damping": {
+    "type": "float",
+    "min": 0.0,
+    "max": 50.0,
+    "step": 0.5,
+    "unit": "1/s",
+    "label_en": "Auto-right damping",
+    "label_pl": "Tłumienie auto-podnoszenia"
+  },
+  "vehicles.prototype.half_length_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 5.0,
+    "step": 0.05,
+    "unit": "m",
+    "label_en": "Prototype half length",
+    "label_pl": "Prototyp: pół długości"
+  },
+  "vehicles.prototype.half_width_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 3.0,
+    "step": 0.05,
+    "unit": "m",
+    "label_en": "Prototype half width",
+    "label_pl": "Prototyp: pół szerokości"
+  },
+  "vehicles.prototype.body_height_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 3.0,
+    "step": 0.05,
+    "unit": "m",
+    "label_en": "Prototype body height",
+    "label_pl": "Prototyp: wysokość nadwozia"
+  },
+  "vehicles.prototype.com_offset_y_m": {
+    "type": "float",
+    "min": -2.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "m",
+    "label_en": "Prototype center of mass height",
+    "label_pl": "Prototyp: wysokość środka masy"
+  },
+  "camera.distance_m": {
+    "type": "float",
+    "min": 2.0,
+    "max": 20.0,
+    "step": 0.1,
+    "unit": "m",
+    "label_en": "Camera distance",
+    "label_pl": "Odległość kamery"
+  },
+  "camera.height_m": {
+    "type": "float",
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "m",
+    "label_en": "Camera height",
+    "label_pl": "Wysokość kamery"
+  },
+  "camera.pitch_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 60.0,
+    "step": 0.5,
+    "unit": "°",
+    "label_en": "Camera pitch",
+    "label_pl": "Pochylenie kamery"
+  },
+  "camera.follow_lerp_speed": {
+    "type": "float",
+    "min": 0.5,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "1/s",
+    "label_en": "Camera follow speed",
+    "label_pl": "Szybkość podążania kamery"
+  },
+  "camera.base_fov_deg": {
+    "type": "float",
+    "min": 40.0,
+    "max": 110.0,
+    "step": 1.0,
+    "unit": "°",
+    "label_en": "Camera FOV",
+    "label_pl": "Pole widzenia kamery"
+  },
+  "camera.boost_fov_add_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "°",
+    "label_en": "Boost FOV kick",
+    "label_pl": "Poszerzenie FOV przy dopalaczu"
+  },
+  "camera.fov_lerp_speed": {
+    "type": "float",
+    "min": 0.5,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "1/s",
+    "label_en": "FOV change speed",
+    "label_pl": "Szybkość zmiany FOV"
+  },
+  "camera.shake_intensity": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.05,
+    "unit": "m",
+    "label_en": "Shake intensity",
+    "label_pl": "Siła wstrząsów"
+  },
+  "camera.trauma_decay_per_s": {
+    "type": "float",
+    "min": 0.1,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "1/s",
+    "label_en": "Shake decay",
+    "label_pl": "Zanikanie wstrząsów"
+  },
+  "camera.collision_margin_m": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.05,
+    "unit": "m",
+    "label_en": "Camera wall margin",
+    "label_pl": "Margines kamery od ścian"
   }
 }

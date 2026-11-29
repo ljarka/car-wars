@@ -13,6 +13,8 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
 - `unit/` pure fast tests · `sim/` physics/scene tests (`--fixed-fps 60`) · `net_real/` real
   sockets, wall clock, each test ≤ 10 s · `smoke/` windowed renderer checks.
 - `fixtures/*.gd.txt` / `*.tscn.txt` — deliberately broken inputs (invisible to import/export).
+- `support/chassis_fixture.gd` (`ChassisFixture`) — ground/ramp/prototype car builders for tests.
+- `capture/chassis_ramp_capture.tscn` — car on a ramp through the ChaseCamera (T-004b look).
 - `capture/capture_scene.tscn` + `.gd` — used by `scripts/capture-scene.sh`;
   `capture/smoke_lit_cube.tscn` — reference lit scene for the capture/windowed smoke.
 
@@ -37,4 +39,6 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
 - `unit/test_smoke.gd` — Jolt, 60 ticks, interpolation, layer names, strict typing, en/pl.
 - `sim/test_engine_time_scale.gd` — ADR 0002 spike: 60 ticks/60 frames, `step = 0.25/60`,
   equal fall in sim time (measured 0.62 % apart on 4.6.3, limit 1 %).
+- `unit/test_tuning_*.gd`, `unit/test_throttle.gd`, `unit/test_clocks.gd`, `unit/test_android_bridge.gd`.
+- `sim/test_chassis.gd`, `sim/test_chassis_modes.gd` — chassis (T-004b).
 - `smoke/test_windowed_renderer.gd` — `mobile` renderer, non-blank viewport (windowed only).

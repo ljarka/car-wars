@@ -1,6 +1,6 @@
 # T-005 — Tilt Steering, Touch Zones, Gestures, Tilt-Off Pads, Orientation Lock & Haptics
 
-- **Status:** queued (after T-004b)
+- **Status:** ready
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2), [ADR 0011](../decisions/0011-touch-zones-and-gravity-tilt.md), `game/core/AGENTS.md`, `game/sim/AGENTS.md`, `game/platform/AGENTS.md`
 - **Touch ONLY:** `game/core/gyro_processor.gd`, `game/core/gesture_recognizer.gd`, `game/core/touch_zones.gd`, `game/input/`, `game/sim/haptics_director.gd`, `game/tests/unit/test_input_controls.gd`, `game/tests/unit/test_haptics.gd`, shared files (`project.godot` input actions)
 

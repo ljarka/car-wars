@@ -1,0 +1,36 @@
+# game/sim/chassis
+
+## Scope
+Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, forces/torques only
+(no per-tick impulses), control modes for netcode (ADR 0012). Numbers: `driving.*` and
+`vehicles.<vehicle_id>.*` via `Tuning` (live).
+
+## Files
+- `chassis_physics.gd` (`ChassisPhysics`) — composes the parts below; the only public entry point.
+- `suspension.gd` (`Suspension`) — rays in `_integrate_forces`, mask `world`, from the body's
+  centre height (a bottomed-out car still lifts itself), spring + damper per corner.
+- `drive_model.gd` (`DriveModel`) — throttle taper to target speed, STOP brake/hold, reverse cap,
+  lateral grip / drift grip, speed-scaled yaw torque.
+- `ram_detector.gd` (`RamDetector`) — closing speed from start-of-previous-tick velocities.
+- `auto_righting.gd` (`AutoRighting`) — PD torque after `auto_right_angle_deg` for `delay_s`.
+
+## Public API
+- `ChassisPhysics` (`vehicle_id`, default `prototype`): layer `vehicles`, mask
+  `world|vehicles|barriers`; builds a `BodyShape` box from `vehicles.<id>.*` when the prefab has none.
+- `set_input(PlayerInput)` — throttle_state (-1/0/1) + steer (-1..1, +1 = right).
+- `control_mode` = `ControlMode.AUTHORITATIVE | PREDICTED | PUPPET` (PUPPET = frozen kinematic).
+- `capture_state() -> CarState`; `queue_correction(CarState, blend)` — applied in the next
+  `_integrate_forces`; the written state **replaces that tick's integration**, i.e. after that
+  tick the car *is* the (blended) target (extrapolate Host states by one tick if needed, T-008b).
+- `apply_external_impulse(impulse, torque_impulse)` — once, next tick (callers check Authority).
+- `set_puppet_state(CarState)` — PUPPET placement.
+- 2P flags: `boosting`, `drive_scale`, `frozen_by_special`; read-only `drifting`.
+- `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock` (`SimClock`).
+- signal `ram_detected(other, closing_speed, dmg)` — dmg to *this* car (mass-ratio scaled,
+  capped, per-pair cooldown); damage is applied via `Authority` (T-010).
+
+## Tests
+- `tests/sim/test_chassis.gd` (accel, brake/hold, reverse cap, boost, steering, ramp, auto-right,
+  ram), `tests/sim/test_chassis_modes.gd` (time-scale 1.0 vs 0.25 flat 0.09 m / ramp 1.8 %,
+  exact correction replay, PUPPET, one-shot impulse). Fixture: `tests/support/chassis_fixture.gd`.
+- Look: `./scripts/capture-scene.sh res://tests/capture/chassis_ramp_capture.tscn ramp.png --frames 150`.
