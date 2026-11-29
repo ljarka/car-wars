@@ -9,7 +9,7 @@ build/
 **/build/
 android-plugin/.gradle/
 android-plugin/local.properties
-game/android/build/
+game/android/
 game/addons/carwars_nearby/bin/*.aar
 *.apk
 *.aab

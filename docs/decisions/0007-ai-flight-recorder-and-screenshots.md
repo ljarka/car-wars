@@ -1,41 +1,46 @@
-# 0007 — In-Game AI Flight Recorder (`Copy for AI`) & Automated `README.md` Screenshots
+# 0007 — In-Game AI Flight Recorder (`COPY FOR AI`) & Automated `README.md` Screenshots
 
-- Status: Accepted (amended by 0013)
+- Status: Accepted (amended by 0013; revised 2026-11-29: report storage reachable on release builds)
 - Date: 2026-11-29
 
 ## Context
 
-Two practical workflows made *Picfort* and *compose-cast* especially productive with AI agents:
-1. **Debug reference IDs & diagnostic dumps:** When testing on a real phone, describing a 3D physics,
-   gyro, or multiplayer glitch in words is slow and imprecise. Giving the owner a 1-tap way to copy
-   exact coordinates, velocities, input state, canonical IDs (`veh:*`, `wpn:*`, `arena:*`), and the
-   last 20–150 events turns vague bug reports into deterministic fixes.
-2. **Code-generated `README.md` screenshots:** Keeping real screenshots of the app in `README.md`
-   (regenerated from code whenever visuals change and inspected by the agent) catches visual
-   regressions immediately and shows the project's live state on GitHub.
+Two workflows made *Picfort* and *compose-cast* productive with AI agents:
+1. **Debug reference IDs & diagnostic dumps:** describing a 3D physics, tilt, or multiplayer glitch in
+   words is slow. A 1-tap copy of coordinates, velocities, input state, canonical IDs, and recent
+   events turns vague reports into deterministic fixes.
+2. **Code-generated `README.md` screenshots** catch visual regressions and show the live state.
+
+Two platform facts constrain the design:
+- `user://` on Android is internal storage; `adb shell run-as` only works for *debuggable* builds, so
+  reports stored there cannot be pulled from the signed Obtainium build.
+- `--headless` uses a dummy renderer: viewport images are empty. Screenshots need a real GPU driver.
 
 ## Decision
 
-1. **Built-in `FlightRecorder` & `DBG` Overlay ([docs/debug-protocol.md](../debug-protocol.md)):**
-   - Maintain a lightweight 150-event circular buffer (`game/core/flight_recorder.gd`) recording
-     `[INP]`, `[PHY]`, `[WPN]`, `[VFX]`, `[NET]`, and `[ERR]` events alongside canonical IDs.
-   - Provide a toggleable `DBG` overlay (`F3` / 3-finger tap / Settings) and a **`COPY FOR AI`**
-     button (also on the Pause menu) that copies a structured Markdown diagnostic report to the
-     clipboard and writes `report_<ts>.md` + `report_<ts>.png` to `user://bug_reports/`.
-   - Provide `./scripts/pull-bug-report.sh` to pull the latest report + screenshot over `adb`.
-2. **Automated `README.md` Screenshots (`./scripts/capture-screenshots.sh`):**
-   - Maintain a deterministic Godot scene/script (`game/tests/capture_readme_screenshots.gd`) that
-     renders key screens & 3D action shots (Title/Lobby, Vehicle Garage with *Crusher*, *Desert Canyon*
-     Sky Mortar & Rocket Salvo, *Rooftop Helipad* Slow-Mo Garbage Truck Compactor & Explosion,
-     Battle HUD) to `docs/screenshots/*.png` embedded in `README.md`.
-   - Every visual task re-runs `./scripts/capture-screenshots.sh` and inspects the PNGs before committing.
+1. **`FlightRecorder` & `DBG` overlay ([docs/debug-protocol.md](../debug-protocol.md)):**
+   - 150-event pre-allocated ring buffer (`game/core/flight_recorder.gd`) fed by `Authority` sim
+     events (ADR 0015) plus input/net/error hooks, using canonical IDs (`veh:*`, `wpn:*`, `arena:*`…).
+   - `DBG` overlay (`F3` / 3-finger tap / Settings) with **`COPY FOR AI`** (also in Pause): Markdown to
+     clipboard + `report_<ts>.md` / `.png` written to the **bug-report directory**:
+     Android → app-specific external dir `AndroidBridge.get_external_files_dir() + "/bug_reports"`
+     (`/sdcard/Android/data/<package>/files/bug_reports/`, no permission needed, `adb pull`-able on
+     release builds); desktop → `user://bug_reports/`.
+   - `./scripts/pull-bug-report.sh [--package io.carwars.game|io.carwars.game.debug]` pulls the newest
+     pair into `.bug-reports/latest/`.
+2. **Automated screenshots (`./scripts/capture-screenshots.sh`):**
+   - Runs `game/tests/capture/capture_readme_screenshots.tscn` **with a real renderer** (windowed on
+     macOS, `--rendering-method mobile`), fixed seed, fixed camera poses, `--fixed-fps 60`, writing
+     `docs/screenshots/*.png` (`1280x720`).
+   - Not part of CI (no GPU). Optional Linux path: `xvfb-run` + Mesa lavapipe (documented, not required).
+   - Every visual task re-runs it on the Mac and the agent inspects the PNGs before committing.
 
 ## Consequences
 
-- Reporting any bug from a physical phone to Antigravity or Claude Code takes one tap + paste.
-- `README.md` always displays real, current screenshots of the 3D game just like *Picfort*.
+- Reporting a bug from a phone = one tap + paste, from any build type.
+- Screenshots are a local (Mac) step; CI never claims to verify visuals.
 
 ## How to verify it still holds
 
-- Headless test verifies `FlightRecorder` formats valid Markdown with canonical IDs and ring-buffer bounds.
-- `./scripts/capture-screenshots.sh` generates non-empty PNGs referenced in `README.md`.
+- `tests/unit/test_flight_recorder.gd` checks Markdown format, canonical IDs, and ring bounds.
+- `capture-screenshots.sh` fails if any PNG is missing, smaller than 20 KB, or single-colored.

@@ -65,7 +65,11 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
   if playtests show the gravity path is too noisy or laggy (decision recorded as a new ADR).
 - **Mapping:** Tilting phone left steers left (`steer in [-1.0, 0.0)`), tilting right steers right
   (`steer in (0.0, +1.0]`). Handles both landscape orientations (`SCREEN_LANDSCAPE` and
-  `SCREEN_REVERSE_LANDSCAPE`) by flipping the sign.
+  `SCREEN_REVERSE_LANDSCAPE`). Whether the engine already rotates the gravity vector into screen
+  space is a platform flag (`sensor_screen_aligned`, confirmed on a phone via the `DBG` raw-gravity
+  readout); `controls.tilt_invert` (local) is the escape hatch (ADR 0011).
+- **Orientation lock:** at countdown start the screen orientation is locked to the current
+  landscape side for the whole round; menus use `sensor_landscape` again.
 - **Calibration:** Neutral tilt is auto-captured at every `3-2-1` round countdown and can be
   re-centered anytime from the Pause overlay.
 - **Response curve:**
@@ -109,8 +113,12 @@ Each vehicle holds **two independent weapon slots**:
 
 ## 3. Clocks: Simulation Time vs. Real Time
 
-Slow-mo uses `Engine.time_scale`, which also slows physics, `Timer`s, and `_process` delta. To stay
-correct every timed rule declares its clock:
+Slow-mo uses `Engine.time_scale`, which also slows physics, `Timer`s, `Tween`s, `AnimationPlayer`s,
+and `_process` delta. Physics still ticks `60` times per **real** second with a scaled `delta`
+(asserted by a T-001 engine test, ADR 0002), so per-tick impulses are forbidden and simulation time
+is accumulated from scaled `delta`. Audio pitch is **not** scaled by the engine (the audio director
+pitch-shifts during slow-mo). `Engine.time_scale` is never set to `0`; freezing uses
+`get_tree().paused`. To stay correct every timed rule declares its clock:
 
 | Clock | Used for |
 |---|---|
@@ -118,6 +126,8 @@ correct every timed rule declares its clock:
 | **Real time** (`Time.get_ticks_msec()`, unscaled) | Gesture windows (`300/450 ms`), slow-mo durations and the slow-mo cooldown, network send rates, interpolation buffer, timeouts/heartbeats, countdown `3-2-1`, UI animations, haptics |
 
 All timer helpers live in `game/core/` (`SimClock` / `RealClock`) so the choice is explicit.
+Real-time UI animations use `Tween.set_ignore_time_scale(true)` and
+`get_tree().create_timer(t, true, false, true)` (ignore time scale).
 
 ## 4. Driving Physics & Destruction
 
@@ -127,6 +137,10 @@ All timer helpers live in `game/core/` (`SimClock` / `RealClock`) so the choice 
 - **Auto-righting:** tilted past `75°` for `> 0.8 s` → torque smoothly rights the car onto its wheels.
 - **Heavy ramming:** car-to-car hits deal `0–20 dmg`, scaled by closing speed above `8 m/s` and by
   mass ratio (the heavier car takes less). Each pair of cars has a `0.5 s` ram-damage cooldown.
+  Closing speed uses velocities cached at the start of the tick (before contact resolution).
+- **Engineering rules** (ADR 0002): suspension rays are queried in `_integrate_forces`, mask the
+  `world` layer only; collision layers `world / vehicles / props / pickups / projectiles / debris /
+  hazards`; physics interpolation on (teleports call `reset_physics_interpolation()`).
 
 ### 4.2 Explosions & Progressive Vehicle Damage
 - **Visual damage states:**
@@ -136,7 +150,10 @@ All timer helpers live in `game/core/` (`SimClock` / `RealClock`) so the choice 
     `GPUParticles3D` fireball + smoke column, **4 detached wheels + 3–5 generic scrap pieces**
     (primitive meshes tinted with the car's paint — the Kenney models have separate wheels but no
     separate hood/bumper) launched as temporary physics debris (despawn after `4 s`), and the
-    blackened chassis tumbling.
+    blackened chassis tumbling. Debris lives on the cosmetic `debris` layer (collides with `world`
+    only), is pooled, and is simulated locally on each phone.
+- **First-use hitch guard:** explosion, smoke, fire, and slow-mo materials/particles are pre-warmed
+  off-screen when an arena loads, so the first KO never stalls on shader compilation.
 - **Specials are tide-turners:** one fully landed Special = `35%–70%` of an enemy's max HP, with
   oversized VFX, shockwaves, and screen shake.
 
@@ -151,8 +168,13 @@ All timer helpers live in `game/core/` (`SimClock` / `RealClock`) so the choice 
   - the **Compactor crush** moment,
   - a **2+ barrel chain explosion** damaging a car.
 - Player input stays live during slow-mo (it simply acts in slowed physics).
-- **2P:** only the Host decides slow-mo and broadcasts `slow_mo_trigger`; Guest applies it locally
-  (specs/networking.md).
+- Numbers live under `slowmo.*` (scope `sim`, ADR 0009): `ko_scale`, `ko_ms`, `impact_scale`,
+  `impact_ms`, `cooldown_ms`, `min_damage`.
+- `SlowMoDirector` is an autoload and restores `time_scale = 1.0` on scene change, pause, round end,
+  disconnect, and `_exit_tree`.
+- **2P:** only the Host decides slow-mo. The snapshot field `time_scale_percent` is the single source
+  of truth on Guest; the `slow_mo_trigger` event only drives camera/VFX/SFX/haptics
+  (specs/networking.md §3.5).
 
 ## 5. Vehicle Roster (MVP: 4 Vehicles)
 
@@ -165,23 +187,31 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 |---|---|---|---|---|---|---|
 | **Crusher** (`veh:crusher`) | Armored garbage truck | `23 m/s` | `165` | 2/5 | 3/5 | **Hydraulic Compactor** (`spc:compactor`, 1 charge, `60 dmg`) — see 5.1 |
 | **Interceptor** (`veh:interceptor`) | Muscle coupe | `34 m/s` | `95` | 4/5 | 5/5 | **Twin Plasma Overdrive** (`spc:twin_plasma`, 2 charges, `32 dmg` each) — fast twin-beam volley (`±15°` aim-assist) detonating in a blue-white blast with strong backward knockback (`12 m/s` impulse) |
-| **Bruiser** (`veh:bruiser`) | Lifted off-road pickup | `28 m/s` | `135` | 3/5 | 3/5 | **Bass Quake** (`spc:bass_quake`, 2 charges, `30 dmg` each) — `14 m` radius ground shockwave (full damage within `6 m`, linear falloff to `50%` at edge) launching cars and barrels `8 m` up |
+| **Bruiser** (`veh:bruiser`) | Lifted off-road pickup | `28 m/s` | `135` | 3/5 | 3/5 | **Bass Quake** (`spc:bass_quake`, 2 charges, `30 dmg` each) — `14 m` radius ground shockwave (full damage within `6 m`, linear falloff to `50%` at edge) launching cars `8 m` up and **detonating** every barrel in the radius (barrels are static, §7.1) |
 | **Viper** (`veh:viper`) | Agile combat buggy | `32 m/s` | `90` | 5/5 | 4/5 | **Swarm Storm** (`spc:swarm_storm`, 1 salvo, `6 × 10 dmg`) — 6 micro-missiles launch vertically, then home onto the opponent from above (each with `±45°` lock; unlocked missiles scatter) |
 
 ### 5.1 Hydraulic Compactor (Crusher) — Exact Behavior
 1. **Capture check:** on activation, the opponent must be within a **front** cone of `9 m` / `±30°`
    with clear line-of-sight. If not, the scoop slams shut on air (charge spent, short `0.4 s` jaw
    animation) — committing is the risk.
-2. **Grab (`0.35 s` sim):** victim switched to kinematic (`freeze = true`) and tweened onto the
-   `CompactorBay` attach point above the truck. Victim inputs are ignored; Crusher keeps driving at
-   `50%` top speed.
+2. **Grab (`0.35 s` sim):** victim switched to kinematic (`freeze_mode = FREEZE_MODE_KINEMATIC`,
+   `freeze = true`), its chassis forces, auto-righting, and fall-off checks disabled, a collision
+   exception added between victim and Crusher (`add_collision_exception_with`, both ways), and moved
+   onto the `CompactorBay` marker by a tween running in the **physics** process. Victim inputs are
+   ignored; Crusher keeps driving at `weapons.compactor_drive_scale` (`50%`) top speed.
 3. **Crush (`1.3 s` sim):** jaws grind, sparks and scrap particles; `60 dmg` applied as 4 ticks of
    `15`. The first tick triggers Heavy Impact slow-mo. The victim is immune to other damage sources
    while grabbed.
-4. **Eject:** victim unfrozen and launched backward-up with `18 m` effective throw
-   (`weapons.compactor_eject_impulse`), `1.0 s` invulnerability.
+4. **Eject:** the eject position (behind-above the truck) is checked with a `ShapeCast3D` of the
+   victim's hull; if blocked, the nearest free of 4 fallback offsets is used (never unfreeze inside
+   geometry). Victim unfrozen, `reset_physics_interpolation()`, launched backward-up with `18 m`
+   effective throw (`weapons.compactor_eject_impulse`), `1.0 s` invulnerability; the collision
+   exception is removed after `0.5 s`.
 5. **Fail-safes:** grab is cancelled (victim ejected immediately) if Crusher is KO'd, flips past
-   `75°`, falls off the arena, or the round ends.
+   `75°`, falls off the arena, the round ends, or the whole sequence exceeds
+   `weapons.compactor_timeout_ms` (hard timeout). Every exit path re-enables the victim's chassis.
+6. **2P:** see specs/networking.md §3.5 (Guest victim follows Host data for the whole grab; Guest
+   Crusher renders the victim at its local `CompactorBay`).
 
 ## 6. Weapons & Arena Pickups
 
@@ -192,12 +222,17 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 | **Sky Mortar** | `wpn:sky_mortar` | 3 shells | `1.10 s` | Shell rises to a `28 m` apex with a whistle, then falls on the opponent's **predicted** position (lead from current velocity) plus uniform random scatter in a `0–3.5 m` disc. A pulsing ground ring appears `0.55 s` before impact so a Boost or hard turn can dodge. Design target: ~70% hit rate vs. a non-dodging target (verified by a headless statistical test, not a hard-coded probability) | `30` + upward blast |
 | **Homing Missile** | `wpn:homing_missile` | 3 missiles | `0.80 s` | Seeker locks in a `±45°` forward cone, turns at `homing_turn_rate_deg`, thick smoke trail, triggers `INCOMING!` on target. A Boost plus sharp turn can outrun it | `24` + knockback |
 | **Rocket Salvo** | `wpn:rocket_salvo` | 2 salvos × 3 rockets | `0.95 s` | Fast 3-rocket pack, slight spread, gentle micro-homing (`±18°`) | `12 × 3` (`36` max) |
-| **Auto-Cannon** | `wpn:autocannon` | 40 rounds | `0.12 s` | Twin gatling with tracers, `±15°` aim-assist, shreds barrels | `3` / hit |
+| **Auto-Cannon** | `wpn:autocannon` | 40 rounds | `0.12 s` | Twin gatling, **hitscan** (ray per shot, `±15°` aim-assist, `45 m` range) with cosmetic tracers, shreds barrels | `3` / hit |
 | **Proximity Mine** | `wpn:mine` | 3 mines | `0.60 s` | Drops behind the car; `0.6 s` arm delay, `3.8 m` trigger radius, `25 s` lifetime, max 3 active per player (oldest removed) | `30` + skyward launch |
 
 **Balance target:** a light car (`90 HP`) should survive one fully landed Standard Weapon pickup
 (max potential `≤ 120 dmg` incl. misses, realistic landed `40–90`). A typical round lasts
 `45–90 s`. A headless balance test asserts each pickup's max potential damage stays in range.
+
+**Implementation rules:** projectiles (mortar shells, missiles, rockets, plasma bolts, mines) are
+pooled swept queries (ray/shape cast from previous to current position each tick), never
+`RigidBody3D`s; each projectile type has a stable `u8` id assigned by `WeaponRegistry`
+(networking §4.2). All damage goes through `Authority` (ADR 0015).
 
 ### 6.2 Pickups & Contested Objectives
 
@@ -213,7 +248,8 @@ built from simple primitive meshes in the vehicle's `.tscn`.
   replaces the current one (old pod removed, new pod attached).
 - Golden Crate with charges left → refilled to max (never above).
 - Repair Kit at full HP is **not** consumed (stays on the pad).
-- Pickups are collected on overlap by the first car (Host decides ties in 2P).
+- Pickups are collected on overlap by the first car (Host decides ties in 2P). Pickup `Area3D`s
+  live on the `pickups` layer and only the authority resolves them (ADR 0015).
 
 ## 7. Interactive 3D Arenas (MVP: 3 Maps)
 
@@ -223,11 +259,15 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 - **≤ 48 interactive props** (barrels + breakable guardrail segments) — fits the `u64` props bitmask.
 - A **bot waypoint graph** (≥ 16 nodes, with jump/ramp links) in the arena's layout data.
 - Built from small reusable prefab `.tscn` files (`barrel.tscn`, `ramp.tscn`, `crate_pad.tscn`,
-  `pillar.tscn`) placed by a per-arena **layout file** (`game/arenas/<id>/layout.json` read by a
-  shared `arena_builder.gd`). Terrain features (mesas, pits, helipad) use primitive meshes with
-  materials — no Blender, no hand-edited vertex data.
+  `pillar.tscn` in `game/arenas/prefabs/`) placed by a per-arena **layout file**
+  (`game/arenas/<id>/layout.json` read by a shared `arena_builder.gd`); the arena's own `.tscn`
+  holds only environment, lighting, and terrain primitives. Terrain features (mesas, pits, helipad)
+  use primitive meshes + primitive collision shapes with materials — no Blender, no hand-edited
+  vertex data, no inline collision hulls.
 - Explosive barrels: `25 dmg` AoE within `6.5 m` (linear falloff), chain-detonate neighbours within
-  the radius after a `0.15 s` delay.
+  the radius after a `0.15 s` delay. Barrels and guardrails are **static bodies** (`props` layer)
+  until destroyed — they are never pushed or launched, so Host and Guest always agree on their
+  positions; destruction spawns cosmetic debris only. `prop_id`s are `0..47`, unique per arena.
 
 ### 7.2 The Three Arenas
 1. **Desert Canyon (`arena:desert_canyon`)** — red-rock mesas, two opposing jump ramps over a
@@ -246,8 +286,9 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 - **Timeout:** higher HP **percentage** wins. Exact tie → **Sudden Death**: `30 s`, all damage `×2`.
   Still tied → drawn round (no pip). A match is capped at 5 rounds; if still undecided, total damage
   dealt across the match decides.
-- **Pause:** Solo pauses the simulation. In 2P the Pause menu is an overlay only (simulation keeps
-  running); backgrounding the app is handled as a disconnect (specs/networking.md §6).
+- **Pause:** Solo pauses the simulation (`get_tree().paused`, slow-mo reset to `1.0`). In 2P the
+  Pause menu is an overlay only (simulation keeps running; `TUNE` shows `sim` categories read-only);
+  backgrounding the app is handled as a disconnect (specs/networking.md §6).
 
 ## 9. Solo AI Bot
 
@@ -268,13 +309,16 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
 - **Situational Awareness (No Minimap):** off-screen enemy edge arrow (with distance) + flashing
   `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
 - **HUD Layout:** top HP bars + round pips + timer + Pause; bottom-left `R / STOP / DRIVE / BOOST`
-  pill + Boost meter; bottom-right Standard Weapon card + **Golden Special Button**.
+  pill + Boost meter; bottom-right Standard Weapon card + **Golden Special Button**. Laid out inside
+  `DisplayServer.get_display_safe_area()` and composed of sub-scenes (each `.tscn` ≤ 250 lines).
 - **Haptics (`HapticsDirector`, `game/sim/haptics_director.gd`):** layered Android `VibrationEffect`
   waveforms via the plugin's `vibrateWaveform` (fallback `Input.vibrate_handheld`): swipe gear-tick,
   2-stage Boost kick, staccato gunfire recoil, hard landing / ram thud, `INCOMING!` heartbeat,
   4-wave Compactor crunch, decaying slow-mo explosion rumble. Priority-guarded (a stronger effect
   interrupts a weaker one), scaled by `haptics.*` in `TuningConfig`, master toggle in Settings.
-- **Platform behavior:** screen kept awake during matches; quality
+- **Platform behavior:** screen kept awake during matches; `android:appCategory="game"` in the
+  merged manifest (Android 16 large-screen orientation exemption); physics interpolation on for
+  90/120 Hz screens; quality
   preset `High` / `Low` with automatic downgrade to `Low` when FPS `< 50` for `5 s`
   (halves particle counts, disables shadows).
 - **Debug Overlay & `COPY FOR AI` (`FlightRecorder`):** toggle in Settings, `F3`, or 3-finger tap

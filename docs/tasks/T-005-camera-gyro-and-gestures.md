@@ -1,28 +1,34 @@
-# T-005 — Tilt Steering, Touch Zones, Gestures, Tilt-Off Pads & Haptics
+# T-005 — Tilt Steering, Touch Zones, Gestures, Tilt-Off Pads, Orientation Lock & Haptics
 
 - **Status:** queued (after T-004)
-- **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2), [ADR 0011](../decisions/0011-touch-zones-and-gravity-tilt.md), `game/core/tuning_config.gd`, `game/sim/chassis_physics.gd`
-- **Touch ONLY:** `game/core/gyro_processor.gd`, `game/core/gesture_recognizer.gd`, `game/core/touch_zones.gd`, `game/input/`, `game/sim/haptics_director.gd`, `game/tests/test_input_controls.gd`
+- **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2), [ADR 0011](../decisions/0011-touch-zones-and-gravity-tilt.md), `game/core/AGENTS.md`, `game/sim/AGENTS.md`, `game/platform/AGENTS.md`
+- **Touch ONLY:** `game/core/gyro_processor.gd`, `game/core/gesture_recognizer.gd`, `game/core/touch_zones.gd`, `game/core/player_input.gd`, `game/input/`, `game/sim/haptics_director.gd`, `game/tests/unit/test_input_controls.gd`, `game/tests/unit/test_haptics.gd`, shared files (`project.godot` input actions)
 
 ## Goal
 `TuningConfig`-driven tilt steering from `Input.get_gravity()`, multi-touch zone ownership,
-swipe/double-swipe/fire recognition, tilt-off steer pads, desktop fallbacks, and `HapticsDirector`
-tactile waveforms (swipe gear-tick, boost kick, hard landing/ram thud).
+swipe/double-swipe/fire recognition, tilt-off steer pads, desktop fallbacks, per-round orientation
+lock, and `HapticsDirector` waveforms (swipe gear-tick, boost kick, hard landing/ram thud).
 
 ## Requirements
-1. `GyroProcessor` (`RefCounted`): gravity → landscape roll angle, low-pass smoothing, neutral
-   calibration, deadzone / max-tilt / curve exponent, landscape vs. reverse-landscape sign.
+1. `GyroProcessor` (`RefCounted`): gravity → landscape roll angle, low-pass (`gyro_smoothing_hz`),
+   optional gyro blend, neutral calibration, deadzone / max-tilt / curve, orientation +
+   `sensor_screen_aligned` flag + `tilt_invert` (ADR 0011). Exposes raw values for the `DBG` overlay.
 2. `TouchZones` (`RefCounted`): per-touch-index zone ownership (top strip / left / right / Special
-   rect) per game-design §2.0; split from `controls.touch_split_x`.
+   rect) per game-design §2.0, inside a given safe-area rect; split from `controls.touch_split_x`.
 3. `GestureRecognizer` (`RefCounted`): DPI-scaled Swipe Up, Double Swipe Up, Swipe Down (left zone
-   only) and right-zone tap/hold, using **real-time** windows.
-4. `PlayerInputController` (`game/input/`): produces the `PlayerInput` struct (steer, throttle
-   state, fire held, boost/special counters) from tilt or tilt-off pads, touch, and `WASD / Shift /
-   Space / E`; the same struct is later used by the bot and the network.
-5. `HapticsDirector`: priority-guarded waveform player calling `CarWarsNearby.vibrateWaveform(...)`
-   on Android (fallback `Input.vibrate_handheld(ms, amplitude)`), scaled by `haptics.*`.
-6. Headless `test_input_controls.gd`: gesture thresholds, zone ownership with two simultaneous
-   touches, gyro curve & orientation sign, haptics priority/scaling.
+   only) and right-zone tap/hold, **real-time** windows.
+4. `PlayerInput` (`RefCounted` struct: steer, throttle state, fire held, boost/special counters) +
+   `PlayerInputController` (`game/input/`) producing it from tilt or pads, touch, and keyboard
+   (`A/D`, `W/S`, `Shift`, `Space`, `E`, `F3`, `F4` input actions); the same struct is used by the
+   bot and the network.
+5. `OrientationLock` helper (`game/input/`): `lock_current_landscape()` / `unlock()` via
+   `DisplayServer.screen_set_orientation`; called by the countdown (T-017) and the sandbox (T-007).
+6. `HapticsDirector`: priority-guarded waveform player via `AndroidBridge.vibrate_waveform(...)`
+   (fallback `Input.vibrate_handheld`), scaled by `haptics.*`, real-time scheduling; reacts to
+   `PlayerInput` gestures now and to `Authority.sim_event` from T-006 on.
+7. Tests: gesture thresholds, zone ownership with two simultaneous touches, safe-area offset, gyro
+   curve × both orientations × both alignment flags × invert, haptics priority/scaling.
 
 ## Done when
-- `./scripts/verify.sh --quick` green; live changes to `controls.*` immediately affect driving.
+- `./scripts/verify.sh --quick` green; live changes to `controls.*` immediately affect steering in a
+  sim test.

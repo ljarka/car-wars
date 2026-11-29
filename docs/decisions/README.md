@@ -1,23 +1,26 @@
 # Architecture Decision Records
 
 One decision per file: why the project is built the way it is. Read the ADRs touching an area
-**before** changing it. Never silently contradict an accepted ADR — write a new ADR that supersedes it.
+**before** changing it. Never silently contradict an accepted ADR — write a new ADR that supersedes
+it. (Pre-implementation corrections from the 2026-11-29 reviews are marked "revised" in the ADR.)
 
 | ADR | Title | Status |
 |---|---|---|
-| [0001](0001-godot4-text-first-engine.md) | Godot 4 (statically typed GDScript + plain-text `.tscn`/`.tres`) + Kotlin Android plugin | Accepted (amended by 0013) |
-| [0002](0002-arcade-raycast-rigidbody-physics.md) | Arcade `RigidBody3D` + 4-raycast suspension physics & headless simulation tests | Accepted |
+| [0001](0001-godot4-text-first-engine.md) | Godot 4 (exact pin), typed GDScript, plain-text scenes, committed `.uid`/`.import` | Accepted (amended by 0013, 0014) |
+| [0002](0002-arcade-raycast-rigidbody-physics.md) | Arcade `RigidBody3D` + 4-ray suspension; time-scale, raycast, collision-layer & ram rules | Accepted (revised) |
 | [0003](0003-cc0-glb-and-audio-kits.md) | CC0 `.glb` 3D kits & CC0 `.ogg` audio (Kenney) + visible weapon mounts | Accepted |
-| [0004](0004-dual-transport-nearby-and-enet.md) | Dual-transport wireless 2P (`NearbyMatchTransport` + `LanMatchTransport`) & host-authoritative sync | Accepted (amended by 0012) |
-| [0005](0005-gyro-gestures-and-dual-weapon-slots.md) | Landscape gyro steering (`TYPE_GAME_ROTATION_VECTOR`), swipe state machine & dual weapon slots | Accepted (amended by 0011) |
-| [0006](0006-headless-verify-and-subsystem-boundaries.md) | Strict GDScript typing, subsystem boundaries, and headless `./scripts/verify.sh` | Accepted (amended by 0013) |
-| [0007](0007-ai-flight-recorder-and-screenshots.md) | In-game AI Flight Recorder (`Copy for AI`) & automated `README.md` screenshots | Accepted (amended by 0013) |
-| [0008](0008-context-hygiene-and-plugin-registries.md) | AI context hygiene, hard file-size limits (`.gd` ≤ 300, `.tscn` ≤ 250) & plug-in registries | Accepted |
-| [0009](0009-live-tuning-panel-and-json-patch.md) | Data-driven `TuningConfig` & in-game Live Tuning Panel (`COPY DIFF JSON`) | Accepted |
-| [0010](0010-github-actions-releases-and-obtainium.md) | GitHub Actions signed releases & Obtainium distribution (like *Picfort*) | Accepted |
-| [0011](0011-touch-zones-and-gravity-tilt.md) | Touch zones (left = throttle gestures, right = fire) & gravity-first tilt steering | Accepted |
-| [0012](0012-netcode-prediction-clocks-and-early-spike.md) | Guest prediction, counter-based input packets, explicit sim/real clocks & early 2P spike | Accepted |
+| [0004](0004-dual-transport-nearby-and-enet.md) | Dual-transport wireless 2P (`Nearby` + `LAN`) & host-authoritative sync | Accepted (amended by 0012, 0015) |
+| [0005](0005-gyro-gestures-and-dual-weapon-slots.md) | Tilt steering, swipe state machine & dual weapon slots | Accepted (amended by 0011) |
+| [0006](0006-headless-verify-and-subsystem-boundaries.md) | Strict typing, boundaries, reliable headless `verify.sh` (scene runner, `--fixed-fps`, tiers) | Accepted (amended by 0013) |
+| [0007](0007-ai-flight-recorder-and-screenshots.md) | Flight Recorder (`COPY FOR AI`), pullable report storage & automated screenshots | Accepted (amended by 0013) |
+| [0008](0008-context-hygiene-and-plugin-registries.md) | Context hygiene, size caps, blob rule, shared files, Public API sections, registries | Accepted (revised) |
+| [0009](0009-live-tuning-panel-and-json-patch.md) | `TuningConfig` with `sim`/`local` scopes, JSON schema, defaults hash & `TUNE` panel | Accepted (revised) |
+| [0010](0010-github-actions-releases-and-obtainium.md) | GitHub Actions signed releases, semver version codes, debug package & Obtainium | Accepted (revised) |
+| [0011](0011-touch-zones-and-gravity-tilt.md) | Touch zones (left = throttle, right = fire) & gravity-first tilt steering | Accepted |
+| [0012](0012-netcode-prediction-clocks-and-early-spike.md) | Guest prediction, per-tick input batches, explicit sim/real clocks & early 2P spike | Accepted |
 | [0013](0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md) | Pinned Godot version, Jolt physics, Android Gradle build & windowed screenshot capture | Accepted |
+| [0014](0014-godot-v2-android-plugin-and-gradle-build.md) | Godot v2 Android plugin packaging, version alignment & headless export prerequisites | Accepted |
+| [0015](0015-authority-and-sim-events-from-day-one.md) | Authority model & sim event bus from day one | Accepted |
 
 ## Template
 

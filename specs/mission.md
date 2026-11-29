@@ -32,7 +32,8 @@ internet required.
 
 - **True room-scale wireless 2P:** Google Nearby Connections (`P2P_POINT_TO_POINT`) connects two
   Android phones directly over BLE + Wi-Fi Direct without needing a Wi-Fi router or mobile hotspot
-  — plus ENet/UDP LAN mode so desktop & emulator builds pair effortlessly.
+  — plus ENet/UDP LAN mode for desktop instances, desktop ↔ emulator (join by IP), and phones on a
+  shared Wi-Fi.
 - **Clutter-free tactile controls:** Landscape gyro steering + swipe up/down throttle & brake +
   double swipe up boost + right-side tap for Standard Weapon + golden button for Vehicle **Special**.
 - **All-in arcade roster from the start:** All 4 Vigilante-style armed vehicles and all 3
@@ -52,10 +53,11 @@ internet required.
    tests on every change (ADR 0002, ADR 0006).
 4. **Offline-first, dual-transport multiplayer.** Game code talks only to `MatchTransport`: Nearby
    Connections on Android hardware, ENet/UDP on LAN/Mac/emulators, and deterministic loopback in
-   unit tests (ADR 0004).
+   unit tests (ADR 0004). Every gameplay mutation goes through one `Authority` model from the first
+   gameplay task, so Solo is simply "Host without a Guest" (ADR 0015).
 5. **Tactile hardware controls + desktop/emulator parity.** Gyro + gestures feel natural on phones,
    while keyboard/virtual controls let agents and developers play and test on Mac & Android emulators
-   (ADR 0005).
+   (ADR 0005, ADR 0011).
 6. **De-risk the riskiest thing first.** Two-phone driving sync over Nearby is proven in a spike
    (`v0.1.1`) before combat content is built; scope is cut by the roadmap's cut-line, never by
    dropping 2P (ADR 0012).

@@ -1,6 +1,6 @@
-# 0012 — Guest Prediction, Robust Input Packets, Explicit Clocks & Early 2P Spike
+# 0012 — Guest Prediction, Per-Tick Input Batches, Explicit Clocks & Early 2P Spike
 
-- Status: Accepted (amends 0004)
+- Status: Accepted (amends 0004; revised 2026-11-29: per-tick batched inputs, Host input queue, input ownership)
 - Date: 2026-11-29
 
 ## Context
@@ -9,23 +9,39 @@ ADR 0004 specified host-authoritative sync with 30 Hz inputs and a 40 ms interpo
 estimated Guest latency at 15–20 ms. Realistically the Guest's own car would react
 `~100–200 ms` late (send interval + one-way latency + snapshot interval + buffer), Nearby links that
 stay on Bluetooth reach `40–120 ms` RTT with spikes, and Nearby `BYTES` payloads are always reliable
-and ordered. One-shot actions encoded as bits in unreliable input packets can be lost. Slow-mo via
-`Engine.time_scale` also scales timers, which would distort network timeouts and gesture windows.
-Finally, the roadmap put 2P — the mission's primary value — at the very end.
+and ordered. One-shot actions encoded as bits in unreliable input packets can be lost. Sending one
+input per packet at 30 Hz while simulating 60 ticks/s would silently drop every second input.
+Slow-mo via `Engine.time_scale` also scales timers, which would distort network timeouts and gesture
+windows. Finally, the roadmap put 2P — the mission's primary value — at the very end.
 
 ## Decision
 
-1. **Guest predicts its own car** with the same `chassis_physics.gd`, keeps an input-seq history,
-   and softly corrects against Host state using `last_input_seq` from each snapshot (no rollback);
-   hard snap above `4 m` error or on respawn/compactor/round start. Opponent is interpolated with a
-   `100 ms` playout buffer (extrapolate ≤ `150 ms`).
-2. **Input packets** (12 B) carry one-shot actions as wrapping **counters** (`boost_counter`,
-   `special_counter`) instead of bits; input rate `60 Hz` default (tunable, min `30`).
-3. **Explicit clocks:** gameplay rules run on scaled `SimClock`; gesture windows, slow-mo
-   durations/cooldown, network rates, buffers, and timeouts run on unscaled `RealClock`.
-4. **Early spike:** T-008 (LAN driving sync with prediction) and T-009 (minimal Nearby + RTT probe)
+1. **Guest predicts its own car** with the same `chassis_physics.gd` and the same session tuning
+   (ADR 0009), one input per physics tick, keeping a history ring buffer `seq → state`
+   (`net.prediction_history`). Each snapshot carries `last_input_seq`; Guest compares Host's state of
+   its car with its own history entry for that seq and blends the error into the current state
+   (`net.prediction_blend`, no rollback). **Hard snap** (+ `reset_physics_interpolation()`) above
+   `net.prediction_snap_m` (`4 m`) or on respawn, round start, and for the **whole** Compactor grab
+   in which the Guest car is the victim (local chassis disabled, car follows Host data). Opponent is
+   interpolated with a `100 ms` playout buffer keyed by snapshot `tick` (extrapolate ≤ `150 ms`).
+2. **Input packets carry per-tick inputs in batches:** every packet contains the newest
+   `1–4` per-tick inputs (newest seq + count), so any send rate (`net.input_send_hz`, default `60`
+   on LAN, `30` on Nearby) delivers every tick, and one lost unreliable packet loses nothing. One-shot
+   actions are wrapping **counters** (`boost_counter`, `special_counter`). Max `24 B`.
+3. **Host input queue:** Host consumes exactly one Guest input per physics tick from a small jitter
+   queue (target depth `net.host_input_queue_target`, default `2`); empty → repeat last input; depth
+   `> 4` → drop oldest to catch up. Duplicate seqs (from batching) are ignored.
+4. **Input ownership:** Guest owns its **throttle state** (the Swipe Down rule needs the predicted
+   speed it has) and sends it as input. Host owns the **Boost meter** and Special charges; requests
+   that fail send `boost_denied` / `special_denied` events. Guest predicts a Boost only when the
+   newest snapshot shows meter `≥ cost`.
+5. **Explicit clocks:** gameplay rules run on scaled `SimClock`; gesture windows, slow-mo
+   durations/cooldown, network rates, buffers, and timeouts run on unscaled `RealClock`. Physics ticks
+   per real second stay `60` during slow-mo (ADR 0002), so tick-based seqs remain valid.
+6. **Early spike:** T-008 (LAN driving sync with prediction) and T-009 (minimal Nearby + RTT probe)
    come right after `v0.1.0`, ending in a go/no-go ADR before combat is built.
-5. Snapshot fields sized for real content: `u64` props bitmask (≤ 48 props), `u16` pickups bitmask.
+7. Snapshot fields sized for real content: `u64` props bitmask (≤ 48 props), `u16` pickups bitmask,
+   `u8 round_index`.
 
 ## Consequences
 
@@ -35,5 +51,7 @@ Finally, the roadmap put 2P — the mission's primary value — at the very end.
 
 ## How to verify it still holds
 
-- `test_net_loopback.gd`: at `80 ms` RTT / `20 ms` jitter / `5%` drop the predicted Guest car stays
-  within `1.5 m` of Host state on average and no boost/special counter increment is lost.
+- `tests/sim/test_net_loopback.gd`: at `80 ms` RTT / `20 ms` jitter / `5%` fast-path drop and at both
+  `60` and `30 Hz` send rates, the predicted Guest car stays within `1.5 m` of Host state on average,
+  Host applies an input for every Guest tick (no gaps after warm-up), and no boost/special counter
+  increment is lost or applied twice.

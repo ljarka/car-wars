@@ -5,28 +5,33 @@
 
 ## Context
 
-Godot 4 imports `.glb` (glTF 2.0) models and `.ogg` audio natively from CLI (`godot --headless --import`).
-Using public-domain CC0 low-poly kits (such as Kenney Car Kit, Kenney City/Industrial Kits, and
-Kenney Audio packs) gives immediate, cohesive 3D visuals and sound effects without needing Blender
-or proprietary asset licenses.
+Godot 4 imports `.glb` (glTF 2.0) models and `.ogg` audio natively from the CLI
+(`godot --headless --import`). Public-domain CC0 low-poly kits (Kenney Car Kit, Kenney City /
+Industrial kits, Kenney audio packs) give immediate, cohesive visuals and sound without Blender or
+proprietary licenses.
 
 ## Decision
 
-1. Use **CC0 `.glb` models** (Kenney Car Kit & modular arena kits) committed under `game/assets/`
-   with a `LICENSE-ASSETS.md` attribution note.
-2. Customize vehicles in Godot `.tscn` scenes using team/player shader/material overrides (so P1 and
-   P2 have distinct colors even when picking the same car) and `Marker3D` attachment points
-   (`HoodMount`, `RoofMount`) that display visible 3D weapon pods when a Standard or Special weapon
-   is carried.
-3. Use **CC0 `.ogg` SFX and music** paired with Godot `AudioStreamPlayer3D` engine RPM pitch
-   modulation and `GPUParticles3D` effects.
+1. Use **CC0 `.glb` models** committed under `game/assets/` with `game/assets/LICENSE-ASSETS.md`
+   listing every pack, its source URL, version/date, and license. Their `.import` files are committed
+   too (ADR 0001).
+2. Customize vehicles in `.tscn` scenes with P1/P2 material overrides (distinct colors in mirror
+   matches) and `Marker3D` attachment points (`HoodMount`, `RoofMount`, `CompactorBay`) that show
+   visible weapon pods.
+3. Collision for terrain/props comes from primitive shapes (`BoxShape3D`, `CylinderShape3D`,
+   `CapsuleShape3D`) or from `.glb` import settings — never from inline `ConcavePolygonShape3D` /
+   `ConvexPolygonShape3D` data in `.tscn` (ADR 0008 blob rule).
+4. Use **CC0 `.ogg` SFX and music** with `AudioStreamPlayer3D` (engine RPM pitch modulation) and
+   `GPUParticles3D` effects.
 
 ## Consequences
 
-- High visual appeal right from Phase 1 with zero Blender work required from AI agents.
-- Small APK footprint and 60 FPS performance on mid-range Android devices.
+- High visual appeal from Phase 1 with zero Blender work.
+- Small APK footprint; 60 FPS on mid-range Android devices.
+- Exact Kenney file names are verified when the packs are imported (T-002) and recorded in
+  `game/assets/AGENTS.md`; specs refer to logical vehicle IDs, not file names.
 
 ## How to verify it still holds
 
-- Every asset directory under `game/assets/` is covered by CC0 license documentation in
-  `game/assets/LICENSE-ASSETS.md`, and `godot --headless --path game --import` succeeds cleanly.
+- Every directory under `game/assets/` is listed in `LICENSE-ASSETS.md`; `check-boundaries.sh`
+  fails on an unlisted asset directory; `godot --headless --path game --import` succeeds cleanly.

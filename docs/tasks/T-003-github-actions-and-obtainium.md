@@ -1,18 +1,30 @@
 # T-003 — GitHub Actions `ci.yml` + Signed `release.yml` for **Obtainium**
 
 - **Status:** queued (after T-002)
-- **Read first (context budget):** [docs/release-and-obtainium.md](../release-and-obtainium.md), [ADR 0010](../decisions/0010-github-actions-releases-and-obtainium.md), `scripts/verify.sh`, `game/export_presets.cfg`
-- **Touch ONLY:** `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/release-upgrade-guide.md`, `scripts/export-release-apk.sh`
+- **Read first (context budget):** [docs/release-and-obtainium.md](../release-and-obtainium.md), [ADR 0010](../decisions/0010-github-actions-releases-and-obtainium.md), `scripts/verify.sh`, `scripts/android-env.sh`, `game/export_presets.cfg`
+- **Touch ONLY:** `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/release-upgrade-guide.md`, `scripts/export-release-apk.sh`, `scripts/release-version.sh`, `scripts/verify.sh` (call release-version self-test)
 
 ## Goal
-Set up the *Picfort*-style GitHub Actions CI + signed GitHub Releases workflow right in Phase 0 so
-every `v*` milestone tag builds a signed `car-wars-vX.Y.Z.apk` installable and upgradable in 1 tap
-via **Obtainium** on the owner's phones.
+*Picfort*-style CI + signed GitHub Releases from Phase 0, so every `v*` tag produces a signed
+`car-wars-vX.Y.Z.apk` that Obtainium installs and upgrades in place.
 
 ## Requirements
-1. `.github/workflows/ci.yml`: caches Godot 4 + export templates + Gradle on `ubuntu-latest`, runs `./scripts/verify.sh`, and uploads `car-wars-debug.apk` run artifact.
-2. `scripts/export-release-apk.sh`: injects `version/name` (`$GITHUB_REF_NAME`) and monotonic `version/code` (`${GITHUB_RUN_NUMBER}0`), builds `android-plugin` release `.aar`, and runs `godot --headless --path game --export-release "Android" "car-wars-${VERSION}.apk"` using `GODOT_ANDROID_KEYSTORE_RELEASE_*` env vars.
-3. `.github/workflows/release.yml`: triggers on `tags: ["v*"]`, decodes `CARWARS_KEYSTORE_BASE64` to `$RUNNER_TEMP/release.jks`, builds signed APK, generates `## ✨ New` / `## 🐛 Fixed` release notes + `.github/release-upgrade-guide.md`, and publishes via `gh release create`.
+1. `ci.yml` (`ubuntu-latest`): JDK 21, Android SDK cmdline tools, pinned Godot + templates (cache
+   keyed by `.godot-version`), Gradle cache, `scripts/android-env.sh`, **full** `./scripts/verify.sh`,
+   upload `build/car-wars-debug.apk` artifact.
+2. `scripts/release-version.sh <tag>` → prints `name` and `code` per ADR 0010; rejects malformed
+   tags; `--self-test` covers `v0.1.0-alpha.1 → 10001`, `v0.1.0 → 10099`, `v1.2.3 → 1020399`,
+   prerelease < final, invalid tags. `verify.sh --quick` runs the self-test.
+3. `scripts/export-release-apk.sh`: computes name/code, refuses a code `≤` the newest published
+   release's code (`gh release list`), sets them for the export only (no committed change to
+   `export_presets.cfg`), builds the release AAR, exports with `GODOT_ANDROID_KEYSTORE_RELEASE_*`,
+   verifies with `apksigner verify --print-certs`.
+4. `release.yml` (`tags: ["v*"]`): same setup + full `verify.sh`, decode `CARWARS_KEYSTORE_BASE64` to
+   `$RUNNER_TEMP/release.jks`, build, release notes (`feat:` / `fix:` since previous tag +
+   upgrade guide), `gh release create` with `--prerelease` for tags containing `-`.
+5. Validate both workflows with `actionlint`.
 
 ## Done when
-- `./scripts/verify.sh` passes locally and workflow YAML syntax is validated (`actionlint` / dry-run check). *(If `CARWARS_KEYSTORE_*` secrets are not yet set on GitHub, mark only the live tag check `waiting for owner: keystore secrets` and continue to T-004).*
+- `./scripts/verify.sh` passes locally, `actionlint` is clean, and `ci.yml` is green on GitHub.
+  *(If the 3 `CARWARS_*` secrets are not set yet: mark only the live tag check
+  `waiting for owner: keystore secrets` and continue to T-004.)*

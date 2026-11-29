@@ -1,36 +1,47 @@
-# 0009 — Data-Driven `TuningConfig` & In-Game Live Tuning Panel (`COPY DIFF JSON`)
+# 0009 — Data-Driven `TuningConfig`, `sim`/`local` Scopes & In-Game Live Tuning Panel
 
-- Status: Accepted
+- Status: Accepted (revised 2026-11-29 after pre-T-001 audit: scopes, JSON schema, defaults hash, 2P lock)
 - Date: 2026-11-29
 
 ## Context
 
-In a 3D arcade vehicular combat game, unit tests verify correctness, but human playtesting on a
-physical phone determines the "last 20%" of **game feel** (gyro curve, suspension bounce, drift
-grip, *Burnout* slow-mo duration, Sky Mortar scatter, Garbage Truck ejection impulse). Recompiling
-an APK for every single number tweak would make iteration painfully slow.
+Unit tests verify correctness, but phone playtesting decides the "last 20%" of **game feel** (tilt
+curve, suspension bounce, drift grip, slow-mo timing, Sky Mortar scatter, Compactor eject). Rebuilding
+an APK per tweak is too slow. In 2P, both phones must simulate with identical gameplay numbers, while
+personal preferences (tilt sensitivity, camera distance, haptics strength) must stay personal.
 
 ## Decision
 
-1. Centralize all tunable gameplay, physics, control, camera, slow-mo, vehicle, and weapon numbers
-   in `game/config/default_tuning.json`, accessed through `TuningConfig` (`game/core/tuning_config.gd`)
-   with local tester overrides stored in `user://tuning_overrides.json`.
-2. Generate an in-game **`TUNE` Drawer (`ui:tuning_panel`)** automatically from `tuning_schema.gd`
-   sliders that update the running game live via `Tuning.tuning_changed` + Solo sandbox helpers
-   (`Refill Special & Boost`, `Cycle Weapon`, `Toggle Bot AI`).
-3. Provide **`COPY DIFF JSON`** (copies a minimal `car_wars_tuning_patch` JSON of modified keys to
-   the clipboard for pasting to AI agents) and **`PASTE JSON`** (imports a patch from clipboard).
-4. In 2P Wireless, transmit Host's active `tuning_diff` in `match_start` so Host and Guest always
-   share identical parameters without clobbering Guest's local overrides ([docs/tuning-panel.md](../tuning-panel.md)).
+1. All tunable numbers live in `game/config/default_tuning.json` (values) and
+   `game/config/tuning_schema.json` (per key: `type` `float|int|bool`, `min`, `max`, `step`, `unit`,
+   `label_en`, `label_pl`). Both are data, not code, so they are not limited by the 300-line `.gd` cap.
+   `TuningConfig` (`game/core/tuning_config.gd`, `RefCounted`) loads, validates, coerces types (JSON
+   numbers are always floats → `int` keys are converted), and merges overrides; the `Tuning` autoload
+   (`game/config/tuning.gd`) wraps it and emits `tuning_changed(key, value)`.
+2. **Every category has a fixed scope:**
+   - **`sim`** (affects outcomes, synced in 2P): `driving`, `vehicles`, `weapons`, `slowmo`, `match`.
+   - **`local`** (per-device preference or Solo-only, never synced): `controls`, `camera`, `haptics`,
+     `net`, `audio`, `bot`.
+3. Device overrides: `user://tuning_overrides.json` (only changed keys).
+4. Schema-generated **`TUNE` drawer (`ui:tuning_panel`)** with **`COPY DIFF JSON`**, **`PASTE JSON`**,
+   `RESET TAB`, `RESET ALL`, and a Solo sandbox bar whose buttons appear as their features land.
+5. **2P rules:**
+   - `hello` carries `sim_defaults_hash` (SHA-256 of the canonical, key-sorted `sim`-scope defaults).
+     Mismatch → `reject` (`incompatible_tuning_defaults`, "Update the app on both phones").
+   - `match_start.tuning_diff` = Host's `sim`-scope overrides only. Guest builds its session config as
+     **defaults + Host diff** (ignoring its own `sim` overrides) in memory; Guest's `local` overrides
+     keep applying; nothing is written to Guest's `user://tuning_overrides.json`.
+   - During a 2P session, `sim` categories in `TUNE` are read-only on both phones; `local` stays
+     editable. Sandbox bar hidden.
 
 ## Consequences
 
-- The owner tunes game feel live on the phone and sends a 10-line JSON patch to Antigravity or
-  Claude Code, which merges it cleanly into `default_tuning.json`.
-- Gameplay scripts stay clean and free of scattered magic numbers.
+- The owner tunes on the phone and sends a short JSON patch; agents merge it into `default_tuning.json`.
+- Two phones on different app builds with different defaults cannot silently play with different physics.
+- Adding a tunable key = one JSON value + one schema entry; the panel renders it automatically.
 
 ## How to verify it still holds
 
-- Headless tests verify `default_tuning.json` matches `tuning_schema.gd` bounds, `COPY DIFF JSON`
-  emits only changed keys, `PASTE JSON` rejects out-of-range/unknown keys safely, and `RESET ALL`
-  restores exact defaults.
+- Unit tests: defaults match schema (types, ranges, every key has a schema entry and vice versa),
+  diff contains only changed keys, paste rejects unknown/out-of-range/wrong-type keys, reset restores
+  exact defaults, `sim_defaults_hash` is stable across key order, session config = defaults + diff.

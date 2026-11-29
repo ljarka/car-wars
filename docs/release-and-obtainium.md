@@ -1,73 +1,93 @@
 # GitHub Actions CI/CD, Signed Releases & Obtainium Distribution
 
-**Car Wars** uses the exact same release and phone-update workflow proven in
+**Car Wars** uses the same release and phone-update workflow proven in
 [Picfort](https://github.com/ljarka/Picfort): pushing a `v*` git tag builds a signed Android APK in
 GitHub Actions, publishes a GitHub Release with generated release notes, and lets **Obtainium** on
 every test/player phone install and update the game in 1 tap without losing local settings, stats,
-or `user://tuning_overrides.json`.
+or `user://tuning_overrides.json` (ADR 0010).
 
-## 1. GitHub Actions Workflows (`.github/workflows/`)
+## 1. Shared Android Build Environment (`scripts/android-env.sh`)
 
-### 1.1 Continuous Integration (`ci.yml` — every push & pull request)
+Used by `verify.sh` locally and by both workflows (ADR 0014). Idempotent:
+1. Checks `godot --version` against `.godot-version`; ensures the matching **export templates** are
+   installed (CI downloads the `.tpz` for that exact version and caches it).
+2. Runs `godot --headless --path game --install-android-build-template` if `game/android/build/`
+   is missing (it is gitignored).
+3. Writes Godot's editor settings file with `export/android/android_sdk_path` and
+   `export/android/java_sdk_path` (from `ANDROID_HOME` / `JAVA_HOME`) — never relies on auto-detection.
+4. Creates a debug keystore if missing (`keytool`, alias `androiddebugkey`, password `android`) and
+   exports `GODOT_ANDROID_KEYSTORE_DEBUG_PATH/USER/PASSWORD`.
+
+## 2. GitHub Actions Workflows (`.github/workflows/`)
+
+### 2.1 Continuous Integration (`ci.yml` — every push & pull request)
 Runs on `ubuntu-latest`:
-1. Installs JDK 21 (Temurin), Android SDK command-line tools, and Godot 4 CLI + export templates (cached via `actions/cache`).
-2. Runs `./scripts/verify.sh`:
-   - `scripts/check-boundaries.sh` (file-size caps, zero `.tscn` blobs, strict subsystem boundaries, EN/PL CSV keys).
-   - `godot --headless` static type check & `run_tests.gd` unit/physics/combat/multiplayer suite.
-   - `./gradlew -p android-plugin test assembleDebug`.
-   - Headless debug APK export check (`build/car-wars-debug.apk`), uploaded as a CI run artifact.
+1. Installs JDK 21 (Temurin), Android SDK command-line tools, and the pinned Godot CLI + export
+   templates (cached via `actions/cache` keyed by `.godot-version`), then `scripts/android-env.sh`.
+2. Runs the **full** `./scripts/verify.sh`:
+   - `scripts/check-boundaries.sh` (file-size caps, blob rule, subsystem boundaries, EN/PL CSV keys).
+   - `godot --headless` import, all-scripts load check, `tests/unit` + `tests/sim` (scene runner, `--fixed-fps 60`).
+   - `./gradlew -p android-plugin test assembleDebug assembleRelease`.
+   - Headless debug APK export (`Android Debug` preset → `build/car-wars-debug.apk`) + merged-manifest checks.
+3. Uploads `car-wars-debug.apk` as a run artifact (package `io.carwars.game.debug`, "Car Wars DEV" —
+   installs **next to** the Obtainium release instead of colliding with it).
 
-### 1.2 Signed Release for Obtainium (`release.yml` — triggered on `tags: ["v*"]`)
-Modeled directly on `Picfort/.github/workflows/release.yml`:
-
-1. **Trigger:** Pushing any tag matching `v*` (e.g. `v0.1.0` for early driving/tuning milestones, `v1.0.0` for MVP).
-2. **Signing Keystore from GitHub Secrets:**
-   Decodes `CARWARS_KEYSTORE_BASE64` into `$RUNNER_TEMP/release.jks` and passes Godot 4's official
-   CLI release signing environment variables (never written to git):
+### 2.2 Signed Release for Obtainium (`release.yml` — `tags: ["v*"]`)
+1. **Trigger:** pushing a tag `vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-PRE.N` (e.g. `v0.1.0`,
+   `v0.2.0-beta.1`). Any other tag format fails the workflow.
+2. **Same environment + full `./scripts/verify.sh`** (a release can never skip sim tests).
+3. **Signing keystore from GitHub Secrets:** decodes `CARWARS_KEYSTORE_BASE64` into
+   `$RUNNER_TEMP/release.jks` and exports Godot's CLI signing variables (never written to git):
    - `GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/release.jks"`
    - `GODOT_ANDROID_KEYSTORE_RELEASE_USER="${{ secrets.CARWARS_KEY_ALIAS }}"`
    - `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${{ secrets.CARWARS_KEYSTORE_PASSWORD }}"`
-3. **Monotonic Version Code & Tag Name (Obtainium Compatibility):**
-   - `version/name = "${GITHUB_REF_NAME}"` (e.g. `v0.1.0`)
-   - `version/code = "${GITHUB_RUN_NUMBER}0"` (always strictly increasing across builds, guaranteeing
-     Android & Obtainium allow in-place upgrades without uninstalling!).
-4. **Build & Export:**
-   - Runs `./scripts/verify.sh --quick` + `./gradlew -p android-plugin test assembleRelease`.
-   - Runs `godot --headless --path game --export-release "Android" "car-wars-${GITHUB_REF_NAME}.apk"`.
-   - Produces **one single signed APK asset** named `car-wars-vX.Y.Z.apk` (`arm64-v8a` + `x86_64`)
-     so Obtainium picks it up unambiguously with zero custom regex needed.
-5. **Automated Release Notes & Publish:**
-   - Collects commits since the previous `v*` tag (`feat:` → `## ✨ New`, `fix:` → `## 🐛 Fixed`),
-     appends the Obtainium update note, and runs `gh release create "$GITHUB_REF_NAME" "car-wars-${GITHUB_REF_NAME}.apk"`.
+4. **Version from the tag (`scripts/release-version.sh`, unit-tested by `verify.sh`):**
+   - `version/name = MAJOR.MINOR.PATCH[-PRE.N]` (no leading `v`; Obtainium strips the `v` of the tag).
+   - `version/code = MAJOR*1000000 + MINOR*10000 + PATCH*100 + (N for prereleases, 99 for finals)`,
+     `N ∈ 1..98` — e.g. `v0.1.0-alpha.1` → `10001`, `v0.1.0` → `10099`, `v0.2.0` → `20099`.
+   - Fails if the code is not greater than the code of the newest published release
+     (`gh release list` + same formula), so Android and Obtainium always accept the upgrade.
+   - Deterministic and reproducible locally; independent of workflow run numbers.
+5. **Build & export (`scripts/export-release-apk.sh`):** writes name/code into a temporary copy of
+   `export_presets.cfg` values, builds the plugin release `.aar`, runs
+   `godot --headless --path game --export-release "Android" "build/car-wars-${GITHUB_REF_NAME}.apk"`
+   and verifies the signature with `apksigner verify`.
+   Produces **one single signed APK asset** `car-wars-vX.Y.Z.apk` (`arm64-v8a` + `x86_64`).
+6. **Release notes & publish:** commits since the previous `v*` tag (`feat:` → `## ✨ New`,
+   `fix:` → `## 🐛 Fixed`), plus `.github/release-upgrade-guide.md`;
+   `gh release create "$GITHUB_REF_NAME" build/car-wars-${GITHUB_REF_NAME}.apk` with
+   `--prerelease` when the tag contains `-`.
 
-## 2. One-Time Signing Secrets Setup (Owner, ~60 seconds)
+## 3. One-Time Signing Secrets Setup (Owner, ~60 seconds)
 
-Generate a dedicated release keystore locally (keep a backup in your password manager, **never** in git)
-and upload the 4 repository secrets to `ljarka/car-wars`:
+Generate a dedicated release keystore locally (keep a backup in your password manager, **never** in
+git — losing it means every phone must uninstall and lose its data) and upload the **3** secrets:
 
 ```bash
-keytool -genkeypair -v -keystore carwars-release.jks -keyalg RSA -keysize 2048 -validity 10000 \
-  -alias carwars -dname "CN=Car Wars, O=ljarka"
+keytool -genkeypair -v -keystore carwars-release.jks -storetype PKCS12 -keyalg RSA -keysize 2048 \
+  -validity 10000 -alias carwars -dname "CN=Car Wars"
 
 base64 -i carwars-release.jks | tr -d '\n' | gh secret set CARWARS_KEYSTORE_BASE64 -R ljarka/car-wars
 gh secret set CARWARS_KEY_ALIAS -b "carwars" -R ljarka/car-wars
 gh secret set CARWARS_KEYSTORE_PASSWORD -R ljarka/car-wars
-gh secret set CARWARS_KEY_PASSWORD -R ljarka/car-wars
 ```
 
-*(Note: Godot's `apksigner` uses the keystore password; keep `CARWARS_KEYSTORE_PASSWORD` and
-`CARWARS_KEY_PASSWORD` identical when generating `carwars-release.jks` so Godot signs cleanly in one step.)*
+*(PKCS12 keystores use the same password for the store and the key, which is what Godot's single
+`GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` expects.)*
 
-## 3. Installing & Updating via Obtainium on Phones
+## 4. Installing & Updating via Obtainium on Phones
 
 1. Open **Obtainium** on each Android phone → **Add App**.
 2. Paste the repository URL:
    ```text
    https://github.com/ljarka/car-wars
    ```
-3. *(Optional during pre-MVP playtesting)* Enable **Include prereleases** if tagging `v0.1.0-alpha.1`.
+3. *(Pre-MVP playtesting)* Enable **Include prereleases** if testing `-alpha.N` / `-beta.N` tags.
 4. Tap **Add** → **Install**.
 
-Whenever a new `v*` tag is pushed (e.g. after merging your `COPY DIFF JSON` tuning tweaks or adding
-a new arena), Obtainium notifies your phone and upgrades **in-place** in one tap — preserving your
-nickname, match stats, and any active `TUNE` overrides!
+Whenever a new `v*` tag is pushed, Obtainium notifies the phone and upgrades **in place** in one tap —
+preserving nickname, match stats, and active `TUNE` overrides.
+
+**Never** install a CI/local debug APK expecting it to replace the release: it is a separate app
+(`io.carwars.game.debug`) with separate data. A build signed with a different key cannot upgrade the
+release; Android would require an uninstall (data loss).

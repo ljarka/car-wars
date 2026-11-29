@@ -1,6 +1,6 @@
 # 0001 — Godot 4 (Statically Typed GDScript + Plain-Text Scenes) + Kotlin Android Plugin
 
-- Status: Accepted (amended by 0013)
+- Status: Accepted (amended by 0013, 0014; revised 2026-11-29: exact version pin, `.uid`/`.import` files)
 - Date: 2026-11-29
 
 ## Context
@@ -18,23 +18,31 @@ Alternatives evaluated with the owner:
 4. **Godot 4.x + small Kotlin Android plugin:** Complete 3D engine (`RigidBody3D`, `SpringArm3D`,
    `GPUParticles3D`, native `.glb` import, 3D audio, UI, CSV i18n) where **every scene (`.tscn`),
    resource (`.tres`), and script (`.gd`) is clean human-readable text**, paired with first-class
-   `godot --headless` CLI execution and a ~200-line Kotlin Godot v2 Android plugin (`android-plugin/`)
-   for Google Nearby Connections.
+   `godot --headless` CLI execution and a small Kotlin Godot v2 Android plugin (`android-plugin/`).
 
 ## Decision
 
-Build Car Wars in **Godot 4.3+ / 4.4** (`game/`) using **strictly typed GDScript 2.0** and plain-text
-`.tscn`/`.tres` files, accompanied by a lightweight **Kotlin + Gradle Godot v2 Android plugin**
-(`android-plugin/`) for Android-specific Nearby Connections and `TYPE_GAME_ROTATION_VECTOR` sensors.
+1. Build Car Wars in **Godot 4** (`game/`) using **strictly typed GDScript 2.0** and plain-text
+   `.tscn`/`.tres` files, plus a lightweight **Kotlin + Gradle Godot v2 Android plugin**
+   (`android-plugin/`, packaging rules in ADR 0014).
+2. **Exact engine pin.** Minimum is Godot **4.5** (ADR 0013; built-in Jolt Physics, 3D physics interpolation,
+   `.uid` files, `--install-android-build-template`). T-001 picks the **newest stable 4.x** available
+   on that day and writes it to **`.godot-version`** at the repo root (e.g. `4.6.1-stable`). Local
+   installs, CI, export templates, and the `org.godotengine:godot` Maven artifact used by
+   `android-plugin/` must all match that file exactly; `verify.sh` fails on mismatch. Upgrading the
+   engine is its own task + ADR.
+3. **Generated sidecar files are source.** `*.uid` (Godot ≥ 4.4) and `*.import` files are committed.
+   `game/.godot/` stays ignored.
 
 ## Consequences
 
-- AI agents can create and edit scripts, 3D scenes, vehicles, arenas, UI, and tests directly as text
-  files without ever needing manual clicks in the Godot GUI.
-- `godot --headless` compiles/type-checks all GDScript and runs automated tests in seconds.
-- Requires Godot 4 + Android export templates alongside JDK 21 + Android SDK.
+- AI agents create and edit scripts, scenes, vehicles, arenas, UI, and tests as text without the
+  Godot GUI. If the editor is ever opened and re-saves a file, the diff is reviewed like code.
+- An agent that creates a new `.gd`/`.tscn` must run `verify.sh --quick` (which imports the project)
+  and commit the generated `.uid`/`.import` files in the same commit.
+- Requires Godot (exact version) + matching Android export templates, JDK 21, Android SDK.
 
 ## How to verify it still holds
 
-- `./scripts/verify.sh` runs `godot --headless` import/type-check/tests, builds `android-plugin/`,
-  and exports the debug Android APK without GUI interaction.
+- `./scripts/verify.sh` compares `godot --version` with `.godot-version`, imports headlessly, and fails
+  if the import leaves untracked `*.uid` / `*.import` files.

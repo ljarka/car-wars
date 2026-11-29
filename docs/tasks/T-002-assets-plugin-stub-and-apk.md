@@ -1,30 +1,37 @@
-# T-002 — CC0 Kenney Kits, Kotlin Plugin Stub, Gradle Build & Headless APK Export
+# T-002 — CC0 Kenney Kits, Kotlin v2 Plugin Stub, Gradle Build Environment & APK Export
 
 - **Status:** queued (after T-001)
-- **Read first (context budget):** [specs/tech-stack.md](../../specs/tech-stack.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md), `scripts/verify.sh`
-- **Touch ONLY:** `game/assets/`, `game/addons/carwars_nearby/`, `game/android/` (build template), `game/export_presets.cfg`, `android-plugin/`, `scripts/verify.sh`, `specs/tech-stack.md` (target device line)
+- **Read first (context budget):** [specs/tech-stack.md](../../specs/tech-stack.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md), [ADR 0014](../decisions/0014-godot-v2-android-plugin-and-gradle-build.md), [docs/release-and-obtainium.md](../release-and-obtainium.md) §1, `scripts/verify.sh`
+- **Touch ONLY:** `game/assets/`, `game/addons/carwars_nearby/`, `game/platform/`, `game/export_presets.cfg`, `android-plugin/`, `scripts/verify.sh`, `scripts/android-env.sh`, `scripts/check-manifest.sh`, `specs/tech-stack.md` (SDK + target device lines), shared files (ADR 0008)
 
 ## Goal
-Import CC0 Kenney `.glb` and `.ogg` kits, scaffold the `android-plugin/` Gradle module
-(`CarWarsNearby` stub + haptics), install the Android Gradle build template, and wire headless
-debug APK export into `./scripts/verify.sh`.
+Assets in, Android toolchain reproducible from a clean checkout: v2 plugin stub, `AndroidBridge`,
+Gradle build template, two export presets, and a debug APK export checked by `verify.sh`.
 
 ## Requirements
-1. Download CC0 Kenney **Car Kit** (vehicles incl. `garbage-truck.glb`, wheels as separate nodes),
-   a props kit (barrels, cones, crates), and an SFX pack into `game/assets/` + `LICENSE-ASSETS.md`.
-   Record actual file names used for the 4 cars. If downloads are blocked from the CLI:
-   `waiting for owner: download <kit> zip to ~/Downloads` and continue with the plugin part.
-2. Android export templates for the pinned version + `godot --headless --install-android-build-template`
-   (v2 Android plugins require the Gradle build). Use the SDK levels the template supports
-   (`minSdk 26`; `targetSdk`/`compileSdk` = template default, recorded in tech-stack).
-3. `android-plugin/` (Gradle, AGP, Kotlin 2.x, JDK 21) building `CarWarsNearby` (`GodotPlugin` v2
-   stub + working `vibrateWaveform(timingsMs, amplitudes)` via `VibrationEffect` + `VIBRATE`
-   permission) + JUnit smoke test + `android-plugin/AGENTS.md`; copies `.aar` & plugin config to
-   `game/addons/carwars_nearby/`.
-4. `game/export_presets.cfg` (`io.carwars.game`, `arm64-v8a` + `x86_64`, Gradle build on) and full
-   `./scripts/verify.sh` builds the plugin and exports `build/car-wars-debug.apk`.
-5. Ask the owner for the model(s) of their test phone(s); record as the performance target in
-   tech-stack (`waiting for owner` allowed).
+1. CC0 Kenney **Car Kit** (incl. garbage truck, wheels as separate nodes), a props kit (barrels,
+   cones, crates), and an SFX pack into `game/assets/` + `LICENSE-ASSETS.md` (source URL, version,
+   license); commit `.import` files. Record the 4 car file names in `game/assets/AGENTS.md`. If CLI
+   downloads are blocked: `waiting for owner: download <kit> zip to ~/Downloads`, continue with the rest.
+2. `scripts/android-env.sh` (ADR 0014 item 4): export templates for `.godot-version`, build template
+   install, generated editor settings (SDK/JDK paths), debug keystore + env vars.
+3. `android-plugin/`: AGP/Gradle/Kotlin versions **taken from the installed build template** and
+   recorded in `android-plugin/AGENTS.md`; `compileOnly org.godotengine:godot:<.godot-version>`;
+   `CarWarsNearby` `GodotPlugin` with working `vibrateWaveform`, `getExternalFilesDir`,
+   `acquireMulticastLock` / `releaseMulticastLock`; JUnit smoke test; debug + release AARs.
+4. `game/addons/carwars_nearby/plugin.cfg` + `carwars_nearby_export_plugin.gd` (`EditorExportPlugin`:
+   AAR by debug flag, Maven deps; **no `.gdap`**), enabled in `project.godot` `[editor_plugins]`.
+5. `game/platform/android_bridge.gd` (autoload `AndroidBridge`): typed wrappers that no-op on
+   desktop/headless; signals connected `CONNECT_DEFERRED`; unit test of the no-op path.
+6. `game/export_presets.cfg`: `Android` (release, `io.carwars.game`, "Car Wars") and `Android Debug`
+   (`io.carwars.game.debug`, "Car Wars DEV"); Gradle build on, `arm64-v8a` + `x86_64`, `minSdk 26`,
+   `targetSdk 36` if supported, `sensor_landscape`; normal permissions `INTERNET`,
+   `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, `VIBRATE`.
+7. Full `verify.sh`: builds AARs, copies them to `addons/carwars_nearby/bin/`, exports
+   `build/car-wars-debug.apk`, runs `scripts/check-manifest.sh` (`appCategory="game"`,
+   `sensorLandscape`, expected permission set, package name).
+8. Ask the owner for test phone model(s) → tech-stack (`waiting for owner` allowed).
 
 ## Done when
-- `./scripts/verify.sh` exits `0` and produces an installable `build/car-wars-debug.apk`.
+- From a clean clone: `./scripts/android-env.sh && ./scripts/verify.sh` exits `0` and produces an
+  installable `build/car-wars-debug.apk` that runs the placeholder scene and vibrates on a test call.

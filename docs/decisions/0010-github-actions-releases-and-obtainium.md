@@ -1,37 +1,43 @@
 # 0010 — GitHub Actions Signed Releases & Obtainium Distribution (Like Picfort)
 
-- Status: Accepted
+- Status: Accepted (revised 2026-11-29 after pre-T-001 audit: semver version code, debug package, full verify)
 - Date: 2026-11-29
 
 ## Context
 
-The owner distributes and updates personal Android apps (including *Picfort*) via **GitHub Actions
-signed GitHub Releases + Obtainium** on Android phones. Because the owner will actively playtest and
-tune **Car Wars** on physical phones throughout development (using the in-game `TUNE` panel and
-`COPY FOR AI`), this release pipeline must be set up right at the start of the project (Phase 0),
-not postponed to the end.
+The owner distributes personal Android apps (including *Picfort*) via **GitHub Actions signed GitHub
+Releases + Obtainium**. Because the owner playtests and tunes on phones throughout development, the
+pipeline must exist from Phase 0. Upgrades must never require uninstalling (that would wipe
+`user://profile.json` and `user://tuning_overrides.json`).
 
 ## Decision
 
-1. Mirror *Picfort*'s `.github/workflows/ci.yml` and `.github/workflows/release.yml` from Phase 0 (`T-003`):
-   - Every push/PR runs `./scripts/verify.sh` in `ci.yml`.
-   - Every `v*` tag triggers `release.yml`, decoding `CARWARS_KEYSTORE_BASE64` + credentials from
-     GitHub Secrets into `$RUNNER_TEMP/release.jks`, injecting `version/name = ${GITHUB_REF_NAME}`
-     and monotonically increasing `version/code = ${GITHUB_RUN_NUMBER}0`, building the release
-     Kotlin Nearby plugin `.aar`, and exporting a single signed `car-wars-${GITHUB_REF_NAME}.apk`
-     to GitHub Releases with auto-generated `✨ New` / `🐛 Fixed` notes ([docs/release-and-obtainium.md](../release-and-obtainium.md)).
-2. Use Conventional Commit prefixes (`feat: T-XXX ...`, `fix: T-XXX ...`, `docs: ...`) so release
-   notes stay clean and automatic.
-3. Ship early tagged builds (`v0.1.0`, `v0.2.0`, …) after playable phases so the owner installs via
-   **Obtainium** once (`https://github.com/ljarka/car-wars`) and updates in 1 tap for every playtest.
+1. `.github/workflows/ci.yml` runs the **full** `./scripts/verify.sh` on every push/PR.
+2. `.github/workflows/release.yml` on tags `v*`:
+   - runs the full `./scripts/verify.sh` (a release can never skip sim tests);
+   - decodes `CARWARS_KEYSTORE_BASE64` into `$RUNNER_TEMP/release.jks` and exports via
+     `GODOT_ANDROID_KEYSTORE_RELEASE_PATH/USER/PASSWORD` (3 secrets total; PKCS12 keystores use one
+     password for store and key);
+   - **version from the tag** (`vMAJOR.MINOR.PATCH[-PRE.N]`, anything else fails):
+     `version/name = MAJOR.MINOR.PATCH[-PRE.N]` (no `v`),
+     `version/code = MAJOR*1000000 + MINOR*10000 + PATCH*100 + (N for prereleases, 99 for finals)`,
+     `N ∈ 1..98`. The script also fails if the code is not greater than the newest published release's
+     code. Deterministic, reproducible locally, independent of workflow run numbers;
+   - publishes exactly one asset `car-wars-<tag>.apk` with `gh release create`, adding `--prerelease`
+     for tags containing `-`.
+3. **Two export presets:** `Android` (release, package `io.carwars.game`, name "Car Wars") and
+   `Android Debug` (package `io.carwars.game.debug`, name "Car Wars DEV"). Debug APKs (CI artifacts,
+   local) install **side by side** with the Obtainium release instead of colliding on signature.
+4. Conventional Commit prefixes (`feat: T-XXX …`, `fix: T-XXX …`, `docs: …`) feed release notes.
+5. Tagged playtest builds after each phase (`v0.1.0`, `v0.2.0`, …).
 
 ## Consequences
 
-- Zero manual USB sideloading needed for phone playtesting once Obtainium is pointed at the repo.
-- Consistent release signing key across all tags preserves `user://profile.json` and
-  `user://tuning_overrides.json` across upgrades.
+- Zero USB sideloading once Obtainium points at the repo; upgrades in place, data preserved.
+- A lost keystore = users must reinstall; the owner keeps a backup in a password manager.
 
 ## How to verify it still holds
 
-- `ci.yml` passes on `main`; pushing `v0.1.0` produces a signed `car-wars-v0.1.0.apk` asset on
-  GitHub Releases installable and upgradable via Obtainium.
+- `scripts/release-version.sh` has unit cases (run by `verify.sh`) for tag → name/code, including
+  prerelease < final ordering and rejection of malformed tags.
+- Pushing `v0.1.0` produces a signed `car-wars-v0.1.0.apk` that Obtainium installs and later upgrades.

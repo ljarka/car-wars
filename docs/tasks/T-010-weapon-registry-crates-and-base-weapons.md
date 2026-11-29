@@ -1,19 +1,28 @@
-# T-010 — Dual Weapon Slots, `WeaponRegistry`, `?` Crates, Auto-Cannon & Mine
+# T-010 — Dual Weapon Slots, `WeaponRegistry`, `?` Crates, Hitscan Auto-Cannon & Mine
 
 - **Status:** queued (after T-009)
-- **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (Sections 2.3 & 6), [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), `game/core/tuning_config.gd`
-- **Touch ONLY:** `game/core/aim_assist.gd`, `game/sim/weapon_loadout.gd`, `game/sim/weapons/weapon_registry.gd`, `game/sim/weapons/autocannon.gd`, `game/sim/weapons/proximity_mine.gd`, `game/sim/pickups/`, `game/tests/test_base_weapons.gd`
+- **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§1.1, §2.3, §6), [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/core/AGENTS.md`, `game/sim/AGENTS.md`, `game/net/AGENTS.md`
+- **Touch ONLY:** `game/core/aim_assist.gd`, `game/sim/weapon_loadout.gd`, `game/sim/weapons/` (`weapon_registry.gd`, `weapon_base.gd`, `autocannon.gd`, `proximity_mine.gd`, `projectile_pool.gd`), `game/sim/pickups/`, `game/arenas/sandbox/` (pads only), `game/tests/unit/test_aim_assist.gd`, `game/tests/sim/test_base_weapons.gd`, `game/tests/sim/test_net_loopback.gd` (append), shared files (incl. `sim_event_schema.gd`, `net_codec.gd`)
 
 ## Goal
-Build the modular dual-slot `WeaponLoadout` + `WeaponRegistry` plug-in system, visible roof/hood
-3D mounts, arena `?` Crates / Repair Kits / Boost Pads, and the first 2 Standard Weapons.
+The modular dual-slot `WeaponLoadout` + `WeaponRegistry` plug-in system, visible roof/hood mounts,
+`?` Crates / Repair Kits / Boost Pads, and the first 2 Standard Weapons — authority-aware from the start.
 
 ## Requirements
-1. `AimAssist` (`RefCounted`): `TuningConfig`-driven ballistic (`±15°`) & homing (`±45°`) cones.
-2. `WeaponLoadout`: independent **Slot 1** (Standard, right-tap) & **Slot 2** (Special, Golden HUD button), attaching active 3D weapon pod mesh to `HoodMount` / `RoofMount`.
-3. `WeaponRegistry` + `wpn:autocannon` (`40` rds, tracers) & `wpn:mine` (`3` mines, `0.6 s` arm, launch).
-4. Spinning `?` Crate (`8 s` respawn, Host-seeded random), Repair Kit (`+40 HP`, `14 s`, not consumed at full HP), and Boost Pad (`+50` boost, `3 s` per-car cooldown) following the **pickup rules** in game-design §6.2 (same weapon → ammo refill, different → replace). Cars start each round with no Standard Weapon (§1.1).
-5. Headless `test_base_weapons.gd` verifying crate pickup, mount attachment, aim-assist, Auto-Cannon hits, and Mine detonation (incl. max 3 active mines per player).
+1. `AimAssist` (`RefCounted`): ballistic (`±15°`, `45 m`, LOS) & homing (`±45°`) cones from `TuningConfig`.
+2. `WeaponLoadout`: independent **Slot 1** (Standard) & **Slot 2** (Special), weapon pod mesh on
+   `HoodMount` / `RoofMount`; cars start each round with no Standard Weapon (§1.1).
+3. `WeaponRegistry`: stable `u8` weapon ids and projectile type ids (networking §4.2), never reused.
+4. `wpn:autocannon` — **hitscan** (one ray per shot, cosmetic tracers); `wpn:mine` — pooled swept
+   query, `0.6 s` arm (`SimClock`), `3.8 m` trigger, `25 s` lifetime, max 3 active per player.
+5. Pickups on the `pickups` layer, resolved only by the authority: `?` Crate (`8 s`, match-RNG
+   weapon), Repair Kit (`+40 HP`, `14 s`, not consumed at full HP), Boost Pad (`+50`, `3 s` per-car
+   cooldown); pickup rules §6.2. Pads added to the sandbox.
+6. **Authority (ADR 0015):** all mutations guarded; emits `weapon_fired`, `hit_confirmed`
+   (Auto-Cannon aggregated per `100 ms`), `pickup_collected`, `boost_denied`; sandbox `CYCLE WEAPON`
+   button enabled. Codec: mines in `ProjectileSnapshot`, pickups bitmask, weapon id/ammo fields.
+7. Tests: crate pickup & rules, mount attachment, aim-assist edges, Auto-Cannon hits, Mine detonation
+   + 3-mine cap; loopback test asserts the Guest receives `pickup_collected` and sees the mine.
 
 ## Done when
-- `./scripts/verify.sh --quick` green; all weapon damage/cooldown numbers read from `TuningConfig`.
+- `./scripts/verify.sh` green; all weapon numbers read from `TuningConfig`; guard rule passes.
