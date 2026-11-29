@@ -5,7 +5,20 @@ Updated: 2026-11-29
 ## Current Phase
 
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
-briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete; start at **T-001**.
+briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
+(2026-11-29); next is **T-002**.
+
+## T-001 Bootstrap (done 2026-11-29)
+
+- Engine pinned to **Godot `4.6.3-stable`** (`.godot-version`, `./scripts/install-godot.sh`,
+  SHA-512 checked, no Homebrew); `game/project.godot` with Jolt, 60 ticks, physics interpolation,
+  `mobile` renderer, the 8 ADR 0002 layers, sensors, strict typing, `sensor_landscape`.
+- Test runner scene (load-all scripts/scenes, `unit`/`sim`/`net_real`/`smoke` tiers, tick budgets,
+  in-process error counting, `TestLog` markers); self-check proves broken scripts/scenes fail.
+- **ADR 0002 engine spike passed** on 4.6.3 + Jolt (`60` ticks/`60` frames at `0.25x`,
+  `state.step = 0.25/60`, fall distance within `0.62 %` in sim time).
+- `verify.sh` (`--quick` ≈ 3 s, full, `--windowed-smoke`), `check-boundaries.sh`,
+  `capture-scene.sh` (rejects missing, `< 20 KB` and single-color captures).
 
 ## Spec Review Merge (2026-11-29, pass 1)
 
@@ -143,6 +156,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-001](tasks/T-001-godot-project-and-boundaries.md)** (`ready`) — pinned Godot CLI, Jolt, strict typing, scene test runner, engine spike, `capture-scene.sh` & `check-boundaries.sh`.
-2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`queued`) — Kenney kits, Kotlin v2 plugin stub + `AndroidBridge`, Gradle env & APK export.
-3. **[T-003](tasks/T-003-github-actions-and-obtainium.md)** (`queued`) — GitHub Actions `ci.yml` + signed `release.yml` for Obtainium.
+1. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`ready`) — Kenney kits, Kotlin v2 plugin stub + `AndroidBridge`, Gradle env & APK export.
+2. **[T-003](tasks/T-003-github-actions-and-obtainium.md)** (`queued`) — GitHub Actions `ci.yml` + signed `release.yml` for Obtainium.
+3. **[T-004a](tasks/T-004a-tuning-config-clocks-and-throttle.md)** (`queued`) — `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`.

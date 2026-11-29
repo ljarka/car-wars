@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Executable boundary & hygiene checks (ADR 0006 item 5, ADR 0008). Prints every violation, exits 1
+# if any. macOS bash 3.2 compatible. Run from anywhere: ./scripts/check-boundaries.sh
+set -uo pipefail
+. "$(dirname "$0")/lib/common.sh"
+cd "$CW_ROOT" || exit 1
+
+# Root composition scenes allowed up to 400 lines (ADR 0008 item 1). Space-separated repo paths.
+SCENE_ALLOWLIST=""
+FAILS=0
+fail() { printf 'BOUNDARY: %s\n' "$*"; FAILS=$((FAILS + 1)); }
+
+# Our files: skip engine caches, build outputs and third-party addons (own addon is checked).
+our_files() { # <name-glob>...
+  local args="" g
+  for g in "$@"; do args="$args -o -name $g"; done
+  # shellcheck disable=SC2086
+  find game android-plugin tools \( -path '*/.godot' -o -path '*/build' -o -path '*/.gradle' \
+    -o \( -path 'game/addons/*' -prune -a ! -path 'game/addons/carwars_nearby*' \) \) -prune \
+    -o -type f \( -false $args \) -print 2>/dev/null | sort
+}
+lines() { wc -l < "$1" | tr -d ' '; }
+
+# 1. File-size caps.
+for f in $(our_files '*.gd' '*.kt'); do
+  n="$(lines "$f")"; [ "$n" -le 300 ] || fail "$f has $n lines (> 300)"
+done
+for f in $(our_files '*.tscn' '*.tres'); do
+  n="$(lines "$f")"; cap=250
+  case " $SCENE_ALLOWLIST " in *" $f "*) cap=400 ;; esac
+  [ "$n" -le "$cap" ] || fail "$f has $n lines (> $cap)"
+done
+
+# 2. Blob rule.
+SCENES="$(our_files '*.tscn' '*.tres')"
+if [ -n "$SCENES" ]; then
+  # shellcheck disable=SC2086
+  awk -f scripts/lib/blob_rule.awk $SCENES | while IFS= read -r v; do echo "BOUNDARY: blob: $v"; done
+  # shellcheck disable=SC2086
+  BLOBS="$(awk -f scripts/lib/blob_rule.awk $SCENES | wc -l | tr -d ' ')"
+  FAILS=$((FAILS + BLOBS))
+fi
+
+# 3. AGENTS.md caps and headings (root < 140; every nested one < 60 with the 4 headings).
+n="$(lines AGENTS.md)"; [ "$n" -lt 140 ] || fail "AGENTS.md has $n lines (>= 140)"
+for f in $(find game android-plugin -name AGENTS.md -not -path '*/.godot/*' 2>/dev/null | sort); do
+  n="$(lines "$f")"; [ "$n" -lt 60 ] || fail "$f has $n lines (>= 60)"
+  for h in Scope Files 'Public API' Tests; do
+    grep -q "^## $h\$" "$f" || fail "$f is missing heading '## $h'"
+  done
+done
+
+for d in game/*/; do
+  case "$d" in game/addons/) continue ;; esac
+  [ -f "${d}AGENTS.md" ] || fail "${d} has no AGENTS.md (ADR 0008 item 6)"
+done
+
+# 4. Every .gd starts with a '##' doc comment (ADR 0008 item 6).
+for f in $(our_files '*.gd'); do
+  head -n 1 "$f" | grep -q '^##' || fail "$f must start with a '##' doc comment"
+done
+
+# 5. game/core purity.
+if [ -d game/core ]; then
+  grep -rnE '\b(Node|Node2D|Node3D|Control)\b|Engine\.get_singleton|get_tree\(' game/core \
+    --include='*.gd' | while IFS= read -r v; do echo "BOUNDARY: core purity: $v"; done
+  n="$(grep -rnE '\b(Node|Node2D|Node3D|Control)\b|Engine\.get_singleton|get_tree\(' game/core \
+    --include='*.gd' | wc -l | tr -d ' ')"
+  FAILS=$((FAILS + n))
+fi
+
+# 6. Single CarWarsNearby access point.
+for f in $(grep -rlE '(get|has)_singleton\([[:space:]]*"CarWarsNearby"' game --include='*.gd' \
+    2>/dev/null); do
+  [ "$f" = game/platform/android_bridge.gd ] || fail "$f accesses CarWarsNearby (use AndroidBridge)"
+done
+
+# 7. Translations: CSV well-formed; every tr("KEY") in game/ui and UPPER_SNAKE text in ui scenes exists.
+CSV=game/translations/strings.csv
+if [ -f "$CSV" ]; then
+  KEYS="$(awk -f scripts/lib/csv_check.awk "$CSV")"
+  echo "$KEYS" | grep '^ERR' | while IFS="$(printf '\t')" read -r _ msg; do
+    echo "BOUNDARY: $CSV: $msg"; done
+  FAILS=$((FAILS + $(echo "$KEYS" | grep -c '^ERR')))
+  USED="$( (grep -rhoE 'tr\("[A-Za-z0-9_]+"' game/ui --include='*.gd' 2>/dev/null \
+      | sed -E 's/^tr\("//; s/"$//'
+    grep -rhoE '^text = "[A-Z][A-Z0-9_]+"$' game/ui --include='*.tscn' 2>/dev/null \
+      | sed -E 's/^text = "//; s/"$//') | sort -u)"
+  for k in $USED; do
+    echo "$KEYS" | grep -qx "KEY	$k" || fail "translation key '$k' used in game/ui is missing in $CSV"
+  done
+else
+  fail "$CSV missing"
+fi
+
+# 8. No untracked generated sidecars (ADR 0001): .uid/.import must be committed (or staged).
+for f in $(git ls-files --others --exclude-standard -- game | grep -E '\.(uid|import)$'); do
+  fail "untracked generated file $f (git add it)"
+done
+
+# 9. Arenas are data (ADR 0008 item 2): an arena folder with a scene needs layout.json.
+for d in game/arenas/*/; do
+  [ -d "$d" ] || continue
+  ls "$d"*.tscn >/dev/null 2>&1 && { [ -f "${d}layout.json" ] || fail "${d} has no layout.json"; }
+done
+
+if [ "$FAILS" -gt 0 ]; then
+  echo "check-boundaries: $FAILS violation(s)"
+  exit 1
+fi
+echo "check-boundaries: OK"

@@ -1,6 +1,6 @@
 # T-002 — CC0 Kenney Kits, Kotlin v2 Plugin Stub, Gradle Build Environment & APK Export
 
-- **Status:** queued (after T-001)
+- **Status:** ready
 - **Read first (context budget):** [specs/tech-stack.md](../../specs/tech-stack.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md), [ADR 0014](../decisions/0014-godot-v2-android-plugin-and-gradle-build.md), [docs/release-and-obtainium.md](../release-and-obtainium.md) §1, `scripts/verify.sh`
 - **Touch ONLY:** `game/assets/`, `game/addons/carwars_nearby/`, `game/platform/`, `game/export_presets.cfg`, `android-plugin/`, `scripts/verify.sh`, `scripts/android-env.sh`, `scripts/check-manifest.sh`, `specs/tech-stack.md` (SDK + target device lines), shared files (ADR 0008)
 
@@ -13,7 +13,8 @@ Gradle build template, two export presets, and a debug APK export checked by `ve
    cones, crates), and an SFX pack into `game/assets/` + `LICENSE-ASSETS.md` (source URL, version,
    license); commit `.import` files. Record the 4 car file names in `game/assets/AGENTS.md`. If CLI
    downloads are blocked: `waiting for owner: download <kit> zip to ~/Downloads`, continue with the rest.
-2. `scripts/android-env.sh` (ADR 0014 item 4): export templates for `.godot-version`, build template
+2. `scripts/android-env.sh` (ADR 0014 item 4): export templates for `.godot-version` (reuse
+   `./scripts/install-godot.sh --templates`, already SHA-512 checked, from T-001), build template
    install, `sdkmanager` install of the exact platform / build-tools / NDK named in the template's
    `config.gradle`, JDK major-version check against the template's `javaVersion`, generated editor
    settings (SDK/JDK paths), debug keystore + env vars.

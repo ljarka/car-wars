@@ -1,0 +1,7 @@
+# Deliberately broken: untyped declaration (error by project setting) + syntax error.
+extends Node
+
+var untyped = 3
+
+func broken( -> void:
+	pass

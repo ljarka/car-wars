@@ -1,0 +1,6 @@
+# Known engine output that matches the verify.sh error scan but is not a project problem.
+# One extended regex per line; every entry MUST have a comment line above it with the reason.
+# Keep this list empty unless a line is proven to be engine noise (link the Godot issue).
+
+# Placeholder that can never match real output (keeps grep -f happy with an empty list).
+^@@CARWARS_NO_NOISE_PLACEHOLDER@@$

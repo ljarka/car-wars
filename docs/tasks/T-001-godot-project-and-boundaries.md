@@ -1,6 +1,6 @@
 # T-001 — Pinned Godot 4 CLI, Jolt, Strict Typing, Scene Test Runner & `check-boundaries.sh`
 
-- **Status:** ready
+- **Status:** done (Claude Code, 2026-11-29)
 - **Read first (context budget):** [specs/tech-stack.md](../../specs/tech-stack.md), [ADR 0001](../decisions/0001-godot4-text-first-engine.md), [ADR 0002](../decisions/0002-arcade-raycast-rigidbody-physics.md) (items 3, 4, 7), [ADR 0006](../decisions/0006-headless-verify-and-subsystem-boundaries.md), [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md)
 - **Touch ONLY:** `.godot-version`, `specs/tech-stack.md` (version line), `game/project.godot`, `game/*/AGENTS.md`, `game/translations/strings.csv`, `game/ui/boot_placeholder.tscn`, `game/tests/`, `scripts/install-godot.sh`, `scripts/check-boundaries.sh`, `scripts/verify.sh`, `scripts/capture-scene.sh`, `scripts/lib/`, `scripts/known-engine-noise.txt`
 
@@ -61,3 +61,13 @@ fixed collision layers, and build a test/verify pipeline that **cannot be silent
 - `./scripts/verify.sh --windowed-smoke` passes locally on macOS; `capture-scene.sh` produces a
   PNG the agent has opened and looked at.
 - All generated `.uid`/`.import` files committed; `T-001` marked `done`, `T-002` `ready`.
+
+## Hand-off notes (2026-11-29)
+- Pinned **`4.6.3-stable`**. ADR 0002 spike holds on 4.6.3 + Jolt: `60` ticks per `60` frames at
+  `0.25x`, `state.step = 0.25/60`; fall distance over `2 s` sim differs by `0.62 %` (semi-implicit
+  Euler, `dt/2T`), velocity is exact — use ≥ `2 s` windows for trajectory tolerances.
+- A broken `parent=` path in a `.tscn` only produces an engine **WARNING**; `LoadChecker` therefore
+  fails scenes on warnings too. The runner counts errors in-process through an engine `Logger`.
+- Immersive mode is an Android export-preset option in 4.6 (`screen/immersive_mode`, T-002);
+  `project.godot` sets `display/window/size/mode.android=3` (fullscreen).
+- `RealClock` virtual mode in the runner is deferred to T-004a (the clock does not exist yet).

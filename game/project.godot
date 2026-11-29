@@ -1,0 +1,67 @@
+; Engine configuration file.
+; Hand-maintained (ADR 0001). Shared file: sections are append-only (ADR 0008 item 5).
+
+config_version=5
+
+[application]
+
+config/name="Car Wars"
+run/main_scene="res://ui/boot_placeholder.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+config/quit_on_go_back=false
+run/flush_stdout_on_print=true
+
+[autoload]
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/inferred_declaration=0
+gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/unsafe_method_access=1
+gdscript/warnings/unsafe_call_argument=1
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode.android=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[editor_plugins]
+
+[input]
+
+[input_devices]
+
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
+sensors/enable_gyroscope=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.pl.translation")
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="vehicles"
+3d_physics/layer_3="props"
+3d_physics/layer_4="pickups"
+3d_physics/layer_5="projectiles"
+3d_physics/layer_6="debris"
+3d_physics/layer_7="hazards"
+3d_physics/layer_8="barriers"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
