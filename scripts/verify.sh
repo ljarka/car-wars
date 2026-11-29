@@ -112,6 +112,9 @@ run_godot import 300 --headless --path game --import
 step "Boundaries"
 ./scripts/check-boundaries.sh
 
+step "Release version self-test (ADR 0010)"
+./scripts/release-version.sh --self-test
+
 step "Load all + tests/unit"
 run_tests unit 120 --headless --path game --fixed-fps 60 res://tests/runner/test_runner.tscn -- --unit
 
