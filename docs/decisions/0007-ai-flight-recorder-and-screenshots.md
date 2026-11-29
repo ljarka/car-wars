@@ -1,6 +1,6 @@
 # 0007 — In-Game AI Flight Recorder (`Copy for AI`) & Automated `README.md` Screenshots
 
-- Status: Accepted
+- Status: Accepted (amended by 0013)
 - Date: 2026-11-29
 
 ## Context

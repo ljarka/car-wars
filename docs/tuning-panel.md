@@ -81,12 +81,14 @@ proposed AI tuning preset in 5 seconds without waiting for a new APK build.
 
 | Category | Key Examples | Purpose |
 |---|---|---|
-| `controls` | `gyro_deadzone_deg`, `gyro_max_tilt_deg`, `gyro_curve_exp`, `gyro_smoothing_hz`, `swipe_min_dp`, `double_swipe_ms` | Tilt steering feel & gesture responsiveness |
+| `controls` | `gyro_deadzone_deg`, `gyro_max_tilt_deg`, `gyro_curve_exp`, `gyro_smoothing_hz`, `touch_split_x`, `swipe_min_dp`, `double_swipe_ms` | Tilt steering feel & gesture responsiveness |
 | `driving` | `gravity`, `suspension_rest_m`, `suspension_stiffness`, `suspension_damping`, `body_roll_scale`, `lateral_grip`, `drift_grip`, `boost_speed_mult`, `boost_duration_s`, `boost_recharge_per_s`, `ram_damage_scale`, `auto_right_torque` | *Vigilante 8* chassis bounce, cornering slide, boost kick & ramming weight |
 | `camera` | `distance_m`, `height_m`, `pitch_deg`, `follow_lerp_speed`, `boost_fov_add_deg`, `shake_intensity`, `slowmo_impact_scale`, `slowmo_impact_ms`, `slowmo_ko_scale`, `slowmo_ko_ms`, `slowmo_min_damage` | Chase cam framing, explosion shake & *Burnout* slow-mo drama |
 | `vehicles.<id>` | `max_speed`, `reverse_speed`, `engine_force`, `brake_force`, `turn_speed`, `max_hp`, `mass_kg` | Per-car balance for `crusher`, `interceptor`, `bruiser`, `viper` |
 | `weapons` | `aim_assist_ballistic_deg`, `aim_assist_homing_deg`, `sky_mortar_apex_m`, `sky_mortar_scatter_m`, `sky_mortar_warning_s`, `sky_mortar_damage`, `homing_missile_speed`, `homing_turn_rate_deg`, `homing_damage`, `rocket_salvo_damage`, `autocannon_damage`, `mine_damage`, `compactor_range_m`, `compactor_crush_ms`, `compactor_damage`, `compactor_eject_impulse`, `bass_quake_radius_m`, `bass_quake_damage`, `bass_quake_up_impulse`, `swarm_missile_damage`, `barrel_damage`, `rooftop_fall_damage` | Weapon accuracy, Special devastation & arena hazard lethality |
 | `haptics` | `master_strength`, `gesture_tick_strength`, `boost_kick_strength`, `weapon_recoil_strength`, `impact_and_explosion_strength` | Live tuning of tactile vibration punch for swipes, boost, gunfire, Compactor crunches & Slow-Mo blasts |
+| `net` *(debug builds only, hidden in `TUNE` during a 2P match)* | `input_send_hz`, `interp_buffer_ms`, `prediction_blend`, `prediction_snap_m` | Guest prediction & interpolation feel (ADR 0012) |
+| `bot.<difficulty>` | `reaction_s`, `aim_noise_deg`, `speed_scale`, `dodge_chance` | Solo bot difficulty (game-design §9) |
 
 ## 5. Multiplayer Consistency Rule
 

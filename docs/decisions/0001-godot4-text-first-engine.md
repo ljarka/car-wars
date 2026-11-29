@@ -1,6 +1,6 @@
 # 0001 — Godot 4 (Statically Typed GDScript + Plain-Text Scenes) + Kotlin Android Plugin
 
-- Status: Accepted
+- Status: Accepted (amended by 0013)
 - Date: 2026-11-29
 
 ## Context

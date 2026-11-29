@@ -1,6 +1,6 @@
 # 0005 — Landscape Gyro Steering, Swipe State Machine & Dual Weapon Slots
 
-- Status: Accepted
+- Status: Accepted (amended by 0011)
 - Date: 2026-11-29
 
 ## Context

@@ -56,7 +56,10 @@ internet required.
 5. **Tactile hardware controls + desktop/emulator parity.** Gyro + gestures feel natural on phones,
    while keyboard/virtual controls let agents and developers play and test on Mac & Android emulators
    (ADR 0005).
-6. **Zero asset bottlenecks.** Use cohesive CC0 `.glb` 3D kits and CC0 `.ogg` audio (Kenney) paired
+6. **De-risk the riskiest thing first.** Two-phone driving sync over Nearby is proven in a spike
+   (`v0.1.1`) before combat content is built; scope is cut by the roadmap's cut-line, never by
+   dropping 2P (ADR 0012).
+7. **Zero asset bottlenecks.** Use cohesive CC0 `.glb` 3D kits and CC0 `.ogg` audio (Kenney) paired
    with Godot `GPUParticles3D` and shaders — zero Blender dependency required for MVP (ADR 0003).
 
 ## Non-goals (for MVP)
@@ -73,9 +76,9 @@ internet required.
 
 1. **Two phones, one room, < 15 seconds to battle:** Two Android phones connect in 1 tap (no PIN,
    no Wi-Fi router), pick vehicles & arena in the shared Lobby, and play a smooth 60 FPS Best-of-3
-   duel.
+   duel in which the Guest's own steering feels as immediate as the Host's.
 2. **Complete Vigilante-style combat loop:** 4 armed vehicles with visible roof/hood weapon mounts
-   and unique **Specials**, 4 standard weapons from `?` crates + contested Golden Special Crates,
+   and unique **Specials**, 5 standard weapons from `?` crates + contested Golden Special Crates,
    and 3 interactive 3D arenas with explosive barrels, ramps, and breakable rooftop guardrails.
 3. **Full Solo & Bilingual Polish:** Solo vs. AI Bot (`Easy / Normal / Hard`), EN + PL UI, dynamic
    engine audio + SFX + haptics, edge enemy indicator + incoming missile alarm.

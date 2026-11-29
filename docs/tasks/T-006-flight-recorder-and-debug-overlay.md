@@ -5,7 +5,7 @@
 - **Touch ONLY:** `game/core/flight_recorder.gd`, `game/ui/debug_overlay.gd`, `game/ui/debug_overlay.tscn`, `scripts/pull-bug-report.sh`, `game/tests/test_flight_recorder.gd`
 
 ## Goal
-Add the 150-event `FlightRecorder` ring buffer, toggleable `DBG` overlay (`F3` / 3-finger tap), and
+Add the 150-event `FlightRecorder` ring buffer, toggleable `DBG` overlay (`F3` / 3-finger tap when "Debug gestures" is enabled), and
 1-tap `COPY FOR AI` diagnostic Markdown + PNG exporter.
 
 ## Requirements

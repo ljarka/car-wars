@@ -19,7 +19,7 @@ Estimates include agent sessions **and** owner playtesting/feedback loops (the r
 
 | Release Tag | Tasks | Est. effort | What you test on your phone |
 |---|---|---|---|
-| **`v0.1.0`** *(Driving + Tuning Lab)* | T-001 – T-007 | ~15–30 h | Obtainium pipeline, gyro + swipe driving, `TUNE` & `COPY DIFF JSON`, `COPY FOR AI` |
+| **`v0.1.0`** *(Driving + Tuning Lab)* | T-001 – T-007 | ~15–30 h | Obtainium pipeline, tilt + swipe driving with haptics, `TUNE` & `COPY DIFF JSON`, `COPY FOR AI` |
 | **`v0.1.1`** *(2P Driving Spike)* | T-008 – T-009 | ~10–20 h | Two cars driving on two phones (LAN + Nearby), measured RTT, Guest prediction feel → **go/no-go gate** |
 | **`v0.2.0`** *(Weapons, Crusher & Slow-Mo)* | T-010 – T-013 | ~25–45 h | Standard weapons, Crusher Compactor, slow-mo (vs. a dummy/target car) |
 | **`v0.3.0`** *(Full Solo Game)* | T-014 – T-020 | ~40–80 h | 4 cars, 3 arenas, AI bot, menus, Garage, EN+PL, README screenshots |
@@ -52,10 +52,10 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 - **T-003** — GitHub Actions `ci.yml` + signed `release.yml` for **Obtainium** ([docs/release-and-obtainium.md](../docs/release-and-obtainium.md)).
 
 ### Phase 1 — Driving, Controls, `COPY FOR AI` & `TUNE` Lab (`→ v0.1.0`)
-- **T-004** — `TuningConfig` (`default_tuning.json`), `SimClock`/`RealClock`, raycast `chassis_physics.gd` & `ThrottleStateMachine`.
-- **T-005** — `SpringArm3D` chase cam, gravity-based tilt steering, touch zones & swipe/tap controls, tilt-off pads.
+- **T-004** — `TuningConfig` (`default_tuning.json`), `SimClock`/`RealClock`, raycast `chassis_physics.gd`, `ThrottleStateMachine` & `SpringArm3D` chase cam.
+- **T-005** — Gravity-based tilt steering, touch zones & swipe/tap controls, tilt-off pads & `HapticsDirector` waveforms.
 - **T-006** — `FlightRecorder` ring buffer, `DBG` overlay & `COPY FOR AI` + `pull-bug-report.sh`.
-- **T-007** — Schema-driven `TUNE` panel (`COPY DIFF JSON`, `PASTE JSON`, sandbox bar) + simple test arena.
+- **T-007** — Schema-driven `TUNE` panel (`COPY DIFF JSON`, `PASTE JSON`, sandbox bar) + sandbox arena.
 
 ### Phase 1b — 2P Driving Spike (`→ v0.1.1`)
 - **T-008** — `MatchTransport` + `LoopbackMatchTransport` + minimal `LanMatchTransport`, Input/Car snapshot codec, Guest prediction & interpolation (two cars driving over LAN).

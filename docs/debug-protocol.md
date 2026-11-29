@@ -7,7 +7,8 @@ physical phones, **Car Wars** includes a built-in **Flight Recorder & Debug Over
 ## 1. Activating Debug Mode
 
 - **In Settings:** Toggle `AI Debug Overlay (DBG)` on/off (persisted in `user://profile.json`).
-- **Quick Gesture in any screen/battle:** **3-finger tap** on Android screen (or **`F3`** on desktop Mac).
+- **Quick Gesture in any screen/battle:** **3-finger tap** on Android screen while "Debug gestures" is enabled in
+  Settings (default on for builds `< v1.0.0`), or **`F3`** on desktop Mac.
 - When active, a compact semi-transparent `DBG` pill appears in the top-left/top-center margin;
   tapping `DBG` expands/collapses the live telemetry panel and exposes the **`COPY FOR AI`** button
   (also accessible anytime from the **Pause** menu during a match).
@@ -34,7 +35,8 @@ directly in its `.tscn`/`.gd` script so an AI agent can jump straight to the exa
   - `[PHY]` — car-to-car ram (`rel_speed`, `dmg`), ramp launch, upside-down auto-righting, rooftop fall-off (`-35 HP`), anomaly warning (e.g. `speed > 60 m/s` or `NaN` guard).
   - `[WPN]` — weapon/special fired (`id`, `aim_assist_deg`, `lock_target`, `scatter_m`), hit confirmed, crate collected, compactor grab/crush/release.
   - `[VFX]` — slow-mo triggered/ended (`time_scale`, `reason`), barrel/guardrail destroyed (`prop_id`).
-  - `[NET]` — transport state change (`Nearby` / `LAN`), RTT sample, packet gap `> 150 ms`, snapshot out-of-order.
+  - `[NET]` — transport state change (`Nearby` / `LAN`), Nearby bandwidth quality change, RTT sample, packet gap `> 150 ms`,
+    snapshot out-of-order, Guest prediction correction `> 1 m` / hard snap.
   - `[ERR]` — any script warning, missing resource, or permission denial.
 
 ## 4. One-Tap `"COPY FOR AI"` Diagnostic Bundle
@@ -59,7 +61,8 @@ Tapping **`COPY FOR AI`** opens quick optional category chips (`Physics/Controls
   - `[00:41.110] [INP] SwipeUp -> throttle=DRIVE`
   - `[00:41.840] [INP] SpecialTap -> spc:compactor`
   - `[00:41.845] [WPN] spc:compactor captured target=P2 dist=6.4m`
-  - `[00:41.846] [VFX] slow_mo_trigger scale=0.35 dur=1300ms reason=compactor`
+  - `[00:41.846] [WPN] spc:compactor grab -> crush (1300ms sim)`
+  - `[00:42.196] [VFX] slow_mo_trigger scale=0.35 dur=600ms reason=compactor`
 ```
 
 ## 5. Pulling Device Reports via ADB (`./scripts/pull-bug-report.sh`)

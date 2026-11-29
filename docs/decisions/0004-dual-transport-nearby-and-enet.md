@@ -1,6 +1,6 @@
 # 0004 — Dual-Transport Wireless 2P (`NearbyMatchTransport` + `LanMatchTransport`) & Host-Authoritative Sync
 
-- Status: Accepted
+- Status: Accepted (amended by 0012)
 - Date: 2026-11-29
 
 ## Context

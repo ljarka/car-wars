@@ -145,7 +145,7 @@ Godot **Gradle build** export, ADR 0013).
 - **`@UsedByGodot` methods:** `hasWirelessPermissions(): Boolean`, `requestWirelessPermissions()`,
   `startAdvertising(playerName: String)`, `stopAdvertising()`, `startDiscovery()`, `stopDiscovery()`,
   `connectToHost(endpointId: String, playerName: String)`, `sendPacket(bytes: ByteArray)`,
-  `disconnect()`.
+  `disconnect()`, `vibrateWaveform(timingsMs: LongArray, amplitudes: IntArray)` (haptics, game-design §10).
 - **Signals:** `permissions_result(granted: bool)`, `host_found(endpoint_id, host_name)`,
   `host_lost(endpoint_id)`, `peer_connected(endpoint_id, peer_name)`, `peer_disconnected(endpoint_id)`,
   `packet_received(bytes: PackedByteArray)`, `bandwidth_changed(quality: int)` (Nearby

@@ -26,8 +26,8 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **Live Game-Feel `TUNE` Panel & `COPY DIFF JSON`** | [docs/tuning-panel.md](docs/tuning-panel.md) |
 | **In-game AI Debug Overlay (`COPY FOR AI`) & canonical IDs** | [docs/debug-protocol.md](docs/debug-protocol.md) |
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
-| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-022`) |
-| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0010`) |
+| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-024`) |
+| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0013`) |
 | **Current status** | [docs/STATUS.md](docs/STATUS.md) |
 | **Subsystem scope & file list (`< 60` lines each)** | `game/<dir>/AGENTS.md`, `android-plugin/AGENTS.md` |
 
@@ -36,16 +36,16 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | Path | Scope | Status |
 |---|---|---|
 | `game/config/` | `default_tuning.json` + `tuning_schema.gd` (single source of truth for all game-feel numbers) | planned (T-004/T-007) |
-| `game/core/` | Pure `RefCounted` models, `TuningConfig`, gesture/gyro/aim math, `FlightRecorder`, packet codecs, profile | planned (T-004–T-019) |
-| `game/sim/` | `RigidBody3D` + 4-raycast `chassis_physics.gd`, `WeaponRegistry`, Specials, *Burnout* `SlowMoDirector`, props, AI bot | planned (T-004–T-015) |
-| `game/vehicles/` | `VehicleRegistry` + 4 isolated cars (**Crusher** Garbage Truck, **Interceptor**, **Bruiser**, **Viper**) | planned (T-011–T-012) |
-| `game/arenas/` | `ArenaRegistry` + 3 isolated 3D arenas (*Desert Canyon*, *Scrapyard Ring*, *Rooftop Helipad*) | planned (T-013–T-014) |
-| `game/input/` | Landscape gyro (`TYPE_GAME_ROTATION_VECTOR` + fallback), swipe/double-swipe/right-tap, keyboard/emulator fallback | planned (T-005) |
-| `game/net/` | `MatchTransport` (`NearbyMatchTransport`, `LanMatchTransport` ENet/UDP, `LoopbackMatchTransport`) + Host-Auth sync | planned (T-019–T-021) |
-| `game/ui/` | Menus, 3D Garage, 2P Lobby, Battle HUD, **`TUNE` Panel**, **`DBG` Overlay**, EN+PL CSV | planned (T-006–T-020) |
-| `game/assets/` | CC0 `.glb` models (Kenney Car/Arena kits), CC0 `.ogg` SFX & music, shaders, `GPUParticles3D` presets | planned (T-002/T-010/T-022) |
-| `game/tests/` | Headless CLI test runner (`run_tests.gd`) + `capture_readme_screenshots.gd` | planned (T-001/T-018) |
-| `android-plugin/` | Kotlin + Gradle Godot v2 Android plugin (`CarWarsNearby`: Nearby Connections `P2P_POINT_TO_POINT` + rotation vector) | planned (T-002/T-021) |
+| `game/core/` | Pure `RefCounted` models, `TuningConfig`, gesture/gyro/aim math, `FlightRecorder`, clocks, net codec, profile | planned (T-004–T-021) |
+| `game/sim/` | `RigidBody3D` + 4-raycast `chassis_physics.gd`, `WeaponRegistry`, Specials, *Burnout* `SlowMoDirector`, props, AI bot, `HapticsDirector` | planned (T-004–T-017) |
+| `game/vehicles/` | `VehicleRegistry` + 4 isolated cars (**Crusher** Garbage Truck, **Interceptor**, **Bruiser**, **Viper**) | planned (T-013–T-014) |
+| `game/arenas/` | `arena_builder.gd` + `layout.json`, `ArenaRegistry`, sandbox + 3 arenas (*Desert Canyon*, *Scrapyard Ring*, *Rooftop Helipad*) | planned (T-007, T-015–T-016) |
+| `game/input/` | Gravity-based landscape tilt, touch zones (left swipes / right fire), tilt-off pads, keyboard fallback | planned (T-005) |
+| `game/net/` | `MatchTransport` (`NearbyMatchTransport`, `LanMatchTransport` ENet/UDP, `LoopbackMatchTransport`) + Host-Auth sync with Guest prediction | planned (T-008–T-009, T-021–T-023) |
+| `game/ui/` | Menus, 3D Garage, 2P Lobby, Battle HUD, **`TUNE` Panel**, **`DBG` Overlay**, EN+PL CSV | planned (T-006–T-022) |
+| `game/assets/` | CC0 `.glb` models (Kenney Car/Arena kits), CC0 `.ogg` SFX & music, shaders, `GPUParticles3D` presets | planned (T-002/T-010/T-024) |
+| `game/tests/` | Headless CLI test runner (`run_tests.gd`) + `capture_readme_screenshots.gd` | planned (T-001/T-020) |
+| `android-plugin/` | Kotlin + Gradle Godot v2 Android plugin (`CarWarsNearby`: Nearby Connections `P2P_POINT_TO_POINT` + haptic waveforms) | planned (T-002/T-009/T-023) |
 
 ## Architecture & Context-Hygiene Rules
 
@@ -54,7 +54,8 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
    - Root `AGENTS.md` `< 140` lines; subsystem `AGENTS.md` `< 60` lines.
 2. **Zero magic gameplay numbers (ADR 0009).** Physics, gyro, camera, slow-mo, vehicle, and weapon
    constants live in `game/config/default_tuning.json` (`TuningConfig`) so the owner can tune them
-   live on the phone (`TUNE` → `COPY DIFF JSON`).
+   live on the phone (`TUNE` → `COPY DIFF JSON`). Specs give initial values; the JSON wins.
+   Every timer declares its clock: `SimClock` (scaled by slow-mo) or `RealClock` (ADR 0012).
 3. **Plug-in registries (`VehicleRegistry`, `WeaponRegistry`, `ArenaRegistry`).** Adding/editing one
    car, weapon, Special, or arena never touches the others (ADR 0008).
 4. **100% text-driven & strictly typed.** `untyped_declaration = error` in `project.godot` (ADR 0001, ADR 0006).
@@ -74,5 +75,5 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 
 ## Environment & Key Commands
 
-- **Godot 4.3+ / 4.4** CLI (`godot --headless`) + Android export templates; **JDK 21** + **Android SDK** (`minSdk 26`, `targetSdk 36`, `compileSdk 37`).
+- **Godot 4, exact version pinned in `.godot-version`** (Jolt physics, Android Gradle build template; ADR 0013) + **JDK 21** + **Android SDK** (`minSdk 26`; target/compile SDK = template default).
 - `./scripts/verify.sh` · `./scripts/verify.sh --quick` · `./scripts/capture-screenshots.sh` · `./scripts/pull-bug-report.sh`.

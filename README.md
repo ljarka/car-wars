@@ -16,16 +16,16 @@ no router required.
 ## Screenshots
 
 *(Generated automatically from the game's 3D scenes & UI code via `./scripts/capture-screenshots.sh`
-starting in [T-018](docs/tasks/T-018-automated-readme-screenshots.md), so `README.md` always matches
+starting in [T-020](docs/tasks/T-020-automated-readme-screenshots.md), so `README.md` always matches
 the current build — just like in [Picfort](https://github.com/ljarka/Picfort).)*
 
 | Title & Modes | 3D Garage (*Crusher* Garbage Truck) | *Desert Canyon* — Sky Mortar & Rockets |
 |---|---|---|
-| `docs/screenshots/01-title-menu.png` *(T-018)* | `docs/screenshots/02-garage-crusher.png` *(T-018)* | `docs/screenshots/03-desert-sky-mortar.png` *(T-018)* |
+| `docs/screenshots/01-title-menu.png` *(T-020)* | `docs/screenshots/02-garage-crusher.png` *(T-020)* | `docs/screenshots/03-desert-sky-mortar.png` *(T-020)* |
 
 | *Rooftop Helipad* — Compactor Slow-Mo | *Scrapyard Ring* — Bass Quake | Live `TUNE` & AI Debug (`COPY FOR AI`) |
 |---|---|---|
-| `docs/screenshots/04-rooftop-compactor-slowmo.png` *(T-018)* | `docs/screenshots/05-scrapyard-bass-quake.png` *(T-018)* | `docs/screenshots/06-tuning-and-debug.png` *(T-018)* |
+| `docs/screenshots/04-rooftop-compactor-slowmo.png` *(T-020)* | `docs/screenshots/05-scrapyard-bass-quake.png` *(T-020)* | `docs/screenshots/06-tuning-and-debug.png` *(T-020)* |
 
 ## Install & Update (Obtainium)
 
@@ -41,7 +41,7 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 ## Highlights
 
 - **1-Tap Local Wireless 2P Duels:** Two Android phones in the same room pair over Google Nearby
-  Connections (`P2P_POINT_TO_POINT` via BLE + Wi-Fi Direct) with zero router/hotspot, plus LAN/UDP
+  Connections (`P2P_POINT_TO_POINT` via Bluetooth/BLE with Wi-Fi Direct upgrade) with zero router/hotspot, plus LAN/UDP
   mode for desktop & emulators and **Solo vs. AI Bot** (`Easy / Normal / Hard`).
 - **Spectacular Destruction & *Burnout* Slow-Mo:** Multi-stage fireball explosions, flying wheels &
   hood debris, progressive smoke/fire damage, and synchronized **`0.22x`–`0.35x` slow-motion impact
@@ -53,13 +53,13 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
   - **Bruiser (Monster Pickup):** *Bass Quake* — seismic shockwave launching cars & barrels skyward.
   - **Viper (Combat Buggy):** *Swarm Storm* — 6 vertical-launch homing micro-missiles raining from above.
 - **Guided Artillery & Rocket Arsenal (`?` Crates):** **Sky Mortar** (shoots straight up into the sky
-  and drops onto the opponent with ~72% tracking accuracy), **Homing Missiles**, **3x Rocket Salvo**,
+  and drops onto the opponent's predicted position — dodge it when the ground ring appears!), **Homing Missiles**, **3x Rocket Salvo**,
   **Auto-Cannon**, and **Proximity Mines**.
 - **Tactile Landscape Controls & Dual Weapon Slots:**
-  - **Tilt left / right** (gyroscope) — steer
-  - **Swipe up / down** — `REVERSE ↔ STOP ↔ DRIVE`
+  - **Tilt left / right** — steer (or on-screen steer pads with tilt off)
+  - **Swipe up / down on the left half** — `REVERSE ↔ STOP ↔ DRIVE` (auto-throttle in `DRIVE`)
   - **Double swipe up** — Boost / Turbo
-  - **Tap right side** — fire Standard Weapon (Slot 1, with gyro-friendly aim-assist)
+  - **Tap / hold the right half** — fire Standard Weapon (Slot 1, with gyro-friendly aim-assist)
   - **Golden Special button** — fire Vehicle Special (Slot 2)
 - **Multi-Layered Android HD Haptics (`VibrationEffect` Waveforms):** Crisp swipe gear-clicks,
   2-stage Boost turbine kick, staccato gunfire recoil, `"INCOMING!"` radar heartbeat, **4-wave
@@ -78,6 +78,6 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 - **Live Game-Feel Tuning Panel:** [docs/tuning-panel.md](docs/tuning-panel.md)
 - **AI Debug & Bug-Report Protocol:** [docs/debug-protocol.md](docs/debug-protocol.md)
 - **Releases & Obtainium:** [docs/release-and-obtainium.md](docs/release-and-obtainium.md)
-- **Architecture Decisions (ADRs):** [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0010`)
-- **MVP Task Queue & Status:** [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-022`) · [docs/STATUS.md](docs/STATUS.md)
+- **Architecture Decisions (ADRs):** [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0013`)
+- **MVP Task Queue & Status:** [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-024`) · [docs/STATUS.md](docs/STATUS.md)
 - **AI Agent Guide:** [AGENTS.md](AGENTS.md)

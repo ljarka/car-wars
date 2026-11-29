@@ -1,6 +1,6 @@
 # 0006 — Strict GDScript Typing, Subsystem Boundaries, and Headless `./scripts/verify.sh`
 
-- Status: Accepted
+- Status: Accepted (amended by 0013)
 - Date: 2026-11-29
 
 ## Context
@@ -19,7 +19,7 @@ trigger a rare code path at runtime. For Antigravity and Claude Code to iterate 
    - `game/core/` must never reference `Node3D`, `Control`, or `Engine.get_singleton("CarWarsNearby")`.
    - Only `game/net/nearby_match_transport.gd`, `game/input/gyro_input.gd`, and
      `game/sim/haptics_director.gd` may touch the `CarWarsNearby` Android singleton directly.
-   - Every `AGENTS.md` stays under its line limit (root `< 150`, subsystem `< 80`).
+   - Every `AGENTS.md` stays under its line limit (root `< 140`, subsystem `< 60`, per ADR 0008).
    - All `tr("...")` keys used in `game/ui/` exist in `game/translations/strings.csv` (`en` and `pl`).
 3. **Single verification script (`scripts/verify.sh`):**
    - `./scripts/verify.sh --quick`: `check-boundaries.sh` + `godot --headless` import/parse check +

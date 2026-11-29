@@ -12,8 +12,8 @@ Build the modular dual-slot `WeaponLoadout` + `WeaponRegistry` plug-in system, v
 1. `AimAssist` (`RefCounted`): `TuningConfig`-driven ballistic (`±15°`) & homing (`±45°`) cones.
 2. `WeaponLoadout`: independent **Slot 1** (Standard, right-tap) & **Slot 2** (Special, Golden HUD button), attaching active 3D weapon pod mesh to `HoodMount` / `RoofMount`.
 3. `WeaponRegistry` + `wpn:autocannon` (`40` rds, tracers) & `wpn:mine` (`3` mines, `0.6 s` arm, launch).
-4. Spinning `?` Crate (`8 s` respawn), Repair Kit (`+40 HP`, `14 s`), and Boost Pad (`+50` boost).
-5. Headless `test_base_weapons.gd` verifying crate pickup, mount attachment, aim-assist, Auto-Cannon hits, and Mine detonation.
+4. Spinning `?` Crate (`8 s` respawn, Host-seeded random), Repair Kit (`+40 HP`, `14 s`, not consumed at full HP), and Boost Pad (`+50` boost, `3 s` per-car cooldown) following the **pickup rules** in game-design §6.2 (same weapon → ammo refill, different → replace). Cars start each round with no Standard Weapon (§1.1).
+5. Headless `test_base_weapons.gd` verifying crate pickup, mount attachment, aim-assist, Auto-Cannon hits, and Mine detonation (incl. max 3 active mines per player).
 
 ## Done when
 - `./scripts/verify.sh --quick` green; all weapon damage/cooldown numbers read from `TuningConfig`.

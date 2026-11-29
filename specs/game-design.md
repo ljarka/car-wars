@@ -269,7 +269,12 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
   `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
 - **HUD Layout:** top HP bars + round pips + timer + Pause; bottom-left `R / STOP / DRIVE / BOOST`
   pill + Boost meter; bottom-right Standard Weapon card + **Golden Special Button**.
-- **Platform behavior:** screen kept awake during matches; haptics toggle in Settings; quality
+- **Haptics (`HapticsDirector`, `game/sim/haptics_director.gd`):** layered Android `VibrationEffect`
+  waveforms via the plugin's `vibrateWaveform` (fallback `Input.vibrate_handheld`): swipe gear-tick,
+  2-stage Boost kick, staccato gunfire recoil, hard landing / ram thud, `INCOMING!` heartbeat,
+  4-wave Compactor crunch, decaying slow-mo explosion rumble. Priority-guarded (a stronger effect
+  interrupts a weaker one), scaled by `haptics.*` in `TuningConfig`, master toggle in Settings.
+- **Platform behavior:** screen kept awake during matches; quality
   preset `High` / `Low` with automatic downgrade to `Low` when FPS `< 50` for `5 s`
   (halves particle counts, disables shadows).
 - **Debug Overlay & `COPY FOR AI` (`FlightRecorder`):** toggle in Settings, `F3`, or 3-finger tap
