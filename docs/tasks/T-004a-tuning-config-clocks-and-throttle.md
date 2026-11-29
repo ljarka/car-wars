@@ -1,6 +1,6 @@
 # T-004a — `TuningConfig`, Clocks (`SimClock`/`RealClock`), `ThrottleStateMachine` & `BoostMeter`
 
-- **Status:** ready
+- **Status:** in progress (Claude Code, 2026-11-30)
 - **Read first (context budget):** [docs/tuning-panel.md](../tuning-panel.md) §1 & §4, [ADR 0006](../decisions/0006-headless-verify-and-subsystem-boundaries.md), [ADR 0009](../decisions/0009-live-tuning-panel-and-json-patch.md), [specs/game-design.md](../../specs/game-design.md) (§2.2, §3), `game/core/AGENTS.md`
 - **Touch ONLY:** `game/config/` (`default_tuning.json`, `tuning_schema.json`, `tuning.gd`), `game/core/tuning_config.gd`, `game/core/clocks.gd`, `game/core/throttle_state_machine.gd`, `game/core/boost_meter.gd`, `game/core/player_input.gd`, `game/core/car_state.gd`, `game/tests/runner/test_runner.gd` (virtual `RealClock` hook), `game/tests/unit/test_tuning_config.gd`, `game/tests/unit/test_throttle.gd`, shared files
 
