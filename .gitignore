@@ -1,0 +1,41 @@
+# Android Studio / IntelliJ
+*.iml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/misc.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/shelf/
+.idea/vcs.xml
+
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Local configuration
+local.properties
+
+# Android build artifacts
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+captures/
+.navigation/
+.externalNativeBuild/
+.cxx/
+
+# Generated directories
+bin/
+gen/
+out/
+
+# Logs / OS artifacts
+*.log
+.DS_Store
