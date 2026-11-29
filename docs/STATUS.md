@@ -6,7 +6,14 @@ Updated: 2026-11-29
 
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
-(2026-11-29); **T-002 done except owner steps** (2026-11-30); next is **T-003**.
+(2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
+release waits for the keystore secrets) (2026-11-30); next is **T-004a**.
+
+## T-003 CI & releases (done 2026-11-30)
+
+- `ci.yml` (full verify on ubuntu, debug APK artifact, actionlint) is green; `release.yml` signs
+  `car-wars-vX.Y.Z.apk` from `v*` tags (`release-version.sh` codes, highest-published guard, notes).
+- Release APK 52 MB (compressed native libs); dry-run release verified on the emulator.
 
 ## T-002 Android toolchain (2026-11-30, waiting for owner: Kenney kits, phone model, APK install)
 
@@ -165,6 +172,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-003](tasks/T-003-github-actions-and-obtainium.md)** (`ready`) — GitHub Actions `ci.yml` + signed `release.yml` for Obtainium.
+1. **[T-004a](tasks/T-004a-tuning-config-clocks-and-throttle.md)** (`ready`) — `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`.
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — Kenney kits import once the zips are downloaded.
-3. **[T-004a](tasks/T-004a-tuning-config-clocks-and-throttle.md)** (`queued`) — `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`.
+3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

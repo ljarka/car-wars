@@ -1,6 +1,6 @@
 # T-003 — GitHub Actions `ci.yml` + Signed `release.yml` for **Obtainium**
 
-- **Status:** in progress (Claude Code, 2026-11-30)
+- **Status:** done (2026-11-30) — live tag check `waiting for owner: keystore secrets`
 - **Read first (context budget):** [docs/release-and-obtainium.md](../release-and-obtainium.md), [ADR 0010](../decisions/0010-github-actions-releases-and-obtainium.md), `scripts/verify.sh`, `scripts/android-env.sh`, `game/export_presets.cfg`
 - **Touch ONLY:** `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/release-upgrade-guide.md`, `scripts/export-release-apk.sh`, `scripts/release-version.sh`, `scripts/verify.sh` (call release-version self-test), `game/export_presets.cfg` (release preset: `compress_native_libraries`)
 
@@ -44,5 +44,8 @@
   are ~70 MB each uncompressed). The debug preset stays uncompressed (faster local installs).
 - `actionlint` runs as a CI job (`docker://rhysd/actionlint`); a downloaded local binary was not
   allowed in the agent sandbox (`brew install actionlint` for local runs).
+- `ci.yml` green on GitHub (run `46323835597`, verify 3 min 20 s; spike numbers identical to
+  macOS arm64). The first CI run caught a clean-clone bug: `*.translation` were gitignored but
+  loaded by `project.godot` before the first import → now committed (`check-boundaries.sh`).
 - **Waiting for owner:** the 3 release secrets (docs/release-and-obtainium.md §3), optional
   `CARWARS_DEBUG_KEYSTORE_BASE64`, then the first tag (`v0.1.0-alpha.1` after T-007a).
