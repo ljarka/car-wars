@@ -2,6 +2,8 @@
 ##   godot --headless --path game --fixed-fps 60 res://tests/runner/test_runner.tscn -- --unit
 ## Args: `--unit` `--sim` `--net-real` `--smoke` (tiers; default `--unit`), `--skip-load` (skip
 ## the load-all check), `--filter=<substr>` (test file path filter).
+## In every tier but `--net-real` (all run with `--fixed-fps`) RealClock runs virtually (+1000/60 ms per frame) so real-time timers advance
+## deterministically (specs/game-design.md §3); the `--net-real` tier keeps the wall clock.
 ## Prints `[PASS]`/`[FAIL]` lines and a final `CARWARS_RUNNER_DONE failures=N` line (verify.sh
 ## requires it) and exits with `get_tree().quit(1 if failures else 0)`.
 extends Node
@@ -37,6 +39,8 @@ func _ready() -> void:
 			_report_fail("runner", "unknown argument %s" % arg)
 	if tiers.is_empty():
 		tiers.append("--unit")
+	# verify.sh runs every tier with --fixed-fps except --net-real (wall clock, real sockets).
+	RealClock.set_virtual(not tiers.has("--net-real"))
 	await get_tree().process_frame
 	if not args.has("--skip-load"):
 		for problem: String in LoadChecker.run_all():
@@ -50,6 +54,10 @@ func _ready() -> void:
 	print("CARWARS_RUNNER_DONE failures=%d" % _failures)
 	OS.remove_logger(_counter)
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _process(_delta: float) -> void:
+	RealClock.step_virtual_frame()
 
 
 func _run_file(path: String) -> void:

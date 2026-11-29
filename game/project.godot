@@ -15,6 +15,7 @@ config/icon="res://assets/icon.svg"
 [autoload]
 
 AndroidBridge="*res://platform/android_bridge.gd"
+Tuning="*res://config/tuning.gd"
 
 [debug]
 

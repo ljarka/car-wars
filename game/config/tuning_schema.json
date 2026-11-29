@@ -1,0 +1,158 @@
+{
+  "driving.brake_to_reverse_speed_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "m/s",
+    "label_en": "Swipe-down brake vs reverse speed",
+    "label_pl": "Prędkość: hamowanie czy wsteczny"
+  },
+  "driving.boost_meter_max": {
+    "type": "float",
+    "min": 10.0,
+    "max": 200.0,
+    "step": 1.0,
+    "unit": "pts",
+    "label_en": "Boost meter capacity",
+    "label_pl": "Pojemność paska dopalacza"
+  },
+  "driving.boost_meter_start": {
+    "type": "float",
+    "min": 0.0,
+    "max": 200.0,
+    "step": 1.0,
+    "unit": "pts",
+    "label_en": "Boost meter at round start",
+    "label_pl": "Dopalacz na start rundy"
+  },
+  "driving.boost_cost": {
+    "type": "float",
+    "min": 1.0,
+    "max": 200.0,
+    "step": 1.0,
+    "unit": "pts",
+    "label_en": "Boost cost",
+    "label_pl": "Koszt dopalacza"
+  },
+  "driving.boost_recharge_per_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 100.0,
+    "step": 0.5,
+    "unit": "pts/s",
+    "label_en": "Boost recharge",
+    "label_pl": "Ładowanie dopalacza"
+  },
+  "driving.boost_drift_recharge_per_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 100.0,
+    "step": 0.5,
+    "unit": "pts/s",
+    "label_en": "Extra recharge while drifting",
+    "label_pl": "Dodatkowe ładowanie w poślizgu"
+  },
+  "driving.boost_pad_amount": {
+    "type": "float",
+    "min": 0.0,
+    "max": 200.0,
+    "step": 1.0,
+    "unit": "pts",
+    "label_en": "Boost pad refill",
+    "label_pl": "Doładowanie z pola dopalacza"
+  },
+  "driving.boost_duration_s": {
+    "type": "float",
+    "min": 0.1,
+    "max": 5.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Boost duration",
+    "label_pl": "Czas dopalacza"
+  },
+  "driving.boost_speed_mult": {
+    "type": "float",
+    "min": 1.0,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "x",
+    "label_en": "Boost top-speed multiplier",
+    "label_pl": "Mnożnik prędkości dopalacza"
+  },
+  "vehicles.prototype.max_speed": {
+    "type": "float",
+    "min": 5.0,
+    "max": 80.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Prototype top speed",
+    "label_pl": "Prototyp: prędkość maks."
+  },
+  "vehicles.prototype.reverse_speed": {
+    "type": "float",
+    "min": 1.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Prototype reverse speed",
+    "label_pl": "Prototyp: prędkość wsteczna"
+  },
+  "vehicles.prototype.engine_force": {
+    "type": "float",
+    "min": 500.0,
+    "max": 40000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Prototype engine force",
+    "label_pl": "Prototyp: siła silnika"
+  },
+  "vehicles.prototype.brake_force": {
+    "type": "float",
+    "min": 500.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Prototype brake force",
+    "label_pl": "Prototyp: siła hamowania"
+  },
+  "vehicles.prototype.turn_speed": {
+    "type": "float",
+    "min": 10.0,
+    "max": 360.0,
+    "step": 1.0,
+    "unit": "deg/s",
+    "label_en": "Prototype turn speed",
+    "label_pl": "Prototyp: szybkość skrętu"
+  },
+  "vehicles.prototype.max_hp": {
+    "type": "int",
+    "min": 10,
+    "max": 1000,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Prototype max HP",
+    "label_pl": "Prototyp: maks. HP"
+  },
+  "vehicles.prototype.mass_kg": {
+    "type": "float",
+    "min": 200.0,
+    "max": 6000.0,
+    "step": 10.0,
+    "unit": "kg",
+    "label_en": "Prototype mass",
+    "label_pl": "Prototyp: masa"
+  },
+  "controls.tilt_enabled": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Tilt steering",
+    "label_pl": "Sterowanie przechyłem"
+  },
+  "controls.debug_gestures": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Show gesture debug",
+    "label_pl": "Pokaż debug gestów"
+  }
+}

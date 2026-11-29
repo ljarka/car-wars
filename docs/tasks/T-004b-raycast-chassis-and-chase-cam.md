@@ -1,6 +1,6 @@
 # T-004b — Split Raycast Chassis Physics & Slow-Mo-Safe Chase Camera
 
-- **Status:** queued (after T-004a)
+- **Status:** ready
 - **Read first (context budget):** [ADR 0002](../decisions/0002-arcade-raycast-rigidbody-physics.md), [specs/game-design.md](../../specs/game-design.md) (§4.1, §10), `game/config/AGENTS.md`, `game/core/AGENTS.md`, `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/chassis/` (`chassis_physics.gd`, `suspension.gd`, `drive_model.gd`, `ram_detector.gd`, `auto_righting.gd`, `AGENTS.md`), `game/sim/chase_camera.gd`, `game/tests/sim/test_chassis.gd`, shared files
 
