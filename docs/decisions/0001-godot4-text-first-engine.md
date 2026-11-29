@@ -40,7 +40,11 @@ Alternatives evaluated with the owner:
   Godot GUI. If the editor is ever opened and re-saves a file, the diff is reviewed like code.
 - An agent that creates a new `.gd`/`.tscn` must run `verify.sh --quick` (which imports the project)
   and commit the generated `.uid`/`.import` files in the same commit.
-- Requires Godot (exact version) + matching Android export templates, JDK 21, Android SDK.
+- Requires Godot (exact version) + matching Android export templates, the JDK version the pinned
+  Android build template declares (`javaVersion` in `config.gradle`; 17 for Godot 4.5), Android SDK.
+- The pinned editor binary is installed by `scripts/install-godot.sh` (official release zip for
+  `.godot-version` into `~/.local/share/carwars-godot/<version>/`, same script in CI). Homebrew's
+  `godot` cask always tracks the latest release and cannot hold a pin.
 
 ## How to verify it still holds
 

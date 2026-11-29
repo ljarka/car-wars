@@ -65,11 +65,16 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
   if playtests show the gravity path is too noisy or laggy (decision recorded as a new ADR).
 - **Mapping:** Tilting phone left steers left (`steer in [-1.0, 0.0)`), tilting right steers right
   (`steer in (0.0, +1.0]`). Handles both landscape orientations (`SCREEN_LANDSCAPE` and
-  `SCREEN_REVERSE_LANDSCAPE`). Whether the engine already rotates the gravity vector into screen
-  space is a platform flag (`sensor_screen_aligned`, confirmed on a phone via the `DBG` raw-gravity
-  readout); `controls.tilt_invert` (local) is the escape hatch (ADR 0011).
+  `SCREEN_REVERSE_LANDSCAPE`). The Android engine code already rotates sensor vectors into screen
+  space (`sensor_screen_aligned = true`, verified against the pinned engine source in T-005; the
+  `DBG` raw-gravity readout is the owner's sanity check); `controls.tilt_invert` (local) is the
+  escape hatch (ADR 0011).
 - **Orientation lock:** at countdown start the screen orientation is locked to the current
-  landscape side for the whole round; menus use `sensor_landscape` again.
+  landscape side for the whole round; menus use `sensor_landscape` again. The *current* side comes
+  from `AndroidBridge.get_display_rotation()` (Godot's `screen_get_orientation()` only returns the
+  requested `sensor_landscape`, ADR 0011).
+- **Before Settings exists (T-019):** tilt on/off and debug gestures are the local tuning keys
+  `controls.tilt_enabled` / `controls.debug_gestures`, editable in `TUNE`.
 - **Calibration:** Neutral tilt is auto-captured at every `3-2-1` round countdown and can be
   re-centered anytime from the Pause overlay.
 - **Response curve:**
@@ -113,12 +118,11 @@ Each vehicle holds **two independent weapon slots**:
 
 ## 3. Clocks: Simulation Time vs. Real Time
 
-Slow-mo uses `Engine.time_scale`, which scales the frame delta before the fixed physics accumulator
-and slows `Timer`s, `Tween`s, `AnimationPlayer`s, and `_process` delta. In Godot 4, each physics
-tick's `delta` / `state.step` stays **`1.0 / 60.0`**, while the number of physics ticks per **real**
-second drops to `60 * time_scale` (e.g. `~13.2 Hz` at `0.22x`; asserted by a T-001 engine test,
-ADR 0002). Per-tick impulses are still forbidden (continuous forces/torques only) and simulation time
-is accumulated from `_physics_process(delta)`. Audio pitch is **not** scaled by the engine (the
+Slow-mo uses `Engine.time_scale`, which slows `Timer`s, `Tween`s, `AnimationPlayer`s, and `_process`
+delta. In Godot 4 the engine keeps running **`60` physics ticks per real second** and each tick's
+`delta` / `state.step` becomes **`time_scale / 60`** (verified in the engine source and asserted by
+a T-001 engine test, ADR 0002). Per-tick impulses are therefore forbidden (continuous forces/torques
+only) and simulation time is accumulated from `_physics_process(delta)`. Audio pitch is **not** scaled by the engine (the
 audio director pitch-shifts during slow-mo). `Engine.time_scale` is never set to `0`; freezing uses
 `get_tree().paused`. To stay correct every timed rule declares its clock:
 
@@ -136,7 +140,7 @@ scale).
 
 ## 4. Driving Physics & Destruction
 
-### 4.1 Arcade Raycast Vehicle Physics (`RigidBody3D` + 4 `RayCast3D`, Jolt)
+### 4.1 Arcade Raycast Vehicle Physics (`RigidBody3D` + 4 suspension ray queries, Jolt)
 - Bouncy chassis pitch/roll on acceleration, braking, and cornering, paired with responsive,
   high-grip arcade steering.
 - **Auto-righting:** tilted past `75°` for `> 0.8 s` → torque smoothly rights the car onto its wheels.
@@ -145,7 +149,9 @@ scale).
   Closing speed uses velocities cached at the start of the tick (before contact resolution).
 - **Engineering rules** (ADR 0002): suspension rays are queried in `_integrate_forces`, mask the
   `world` layer only; collision layers `world / vehicles / props / pickups / projectiles / debris /
-  hazards`; physics interpolation on (teleports call `reset_physics_interpolation()`).
+  hazards / barriers`; physics interpolation on (teleports call `reset_physics_interpolation()`);
+  chassis control modes `AUTHORITATIVE / PREDICTED / PUPPET` with all external state writes applied
+  in `_integrate_forces` (ADR 0002 item 9).
 
 ### 4.2 Explosions & Progressive Vehicle Damage
 - **Visual damage states:**
@@ -168,15 +174,18 @@ scale).
   overrides any active Heavy Impact slow-mo.
 - **Heavy Impact:** `time_scale = 0.35` for `0.6 s` real time. Triggers (subject to an `8 s` real-time
   cooldown):
-  - a single hit or burst dealing `≥ 40 dmg`,
+  - a single hit or burst dealing `≥ 40 dmg` (burst = damage to one car summed over
+    `slowmo.burst_window_ms`, default `300 ms` sim),
   - any **Special** connecting with the opponent (once per Special activation),
   - the **Compactor crush** moment,
   - a **2+ barrel chain explosion** damaging a car.
 - Player input stays live during slow-mo (it simply acts in slowed physics).
 - Numbers live under `slowmo.*` (scope `sim`, ADR 0009): `ko_scale`, `ko_ms`, `impact_scale`,
   `impact_ms`, `cooldown_ms`, `min_damage`.
-- `SlowMoDirector` is an autoload and restores `time_scale = 1.0` on scene change, pause, round end,
-  disconnect, and `_exit_tree`.
+- `SlowMoDirector` is an autoload (`PROCESS_MODE_ALWAYS`) and restores `time_scale = 1.0` on scene
+  change, pause, round **reset**, disconnect, and `_exit_tree`. A KO ends the round *logically* at
+  once, but `round_over` presentation and the round reset wait until the KO Takedown has finished
+  (the Takedown is never cut short by its own round end).
 - **2P:** only the Host decides slow-mo. The snapshot field `time_scale_percent` is the single source
   of truth on Guest; the `slow_mo_trigger` event only drives camera/VFX/SFX/haptics
   (specs/networking.md §3.5).
@@ -218,10 +227,16 @@ built from simple primitive meshes in the vehicle's `.tscn`.
    (`weapons.compactor_eject_impulse`), `1.0 s` invulnerability; the collision exception is removed
    after `0.5 s`.
 5. **Fail-safes:** grab is cancelled (victim ejected immediately) if Crusher is KO'd, flips past
-   `75°`, falls off the arena, the round ends, or the whole sequence exceeds
-   `weapons.compactor_timeout_ms` (hard timeout). Every exit path re-enables the victim's chassis.
-6. **2P:** see specs/networking.md §3.5 (Guest victim follows Host data for the whole grab; Guest
-   Crusher renders the victim at its local `CompactorBay`).
+   `75°`, the round ends, or the whole sequence exceeds `weapons.compactor_timeout_ms` (hard
+   timeout). Every exit path re-enables the victim's chassis. Two special exits:
+   - **Victim reaches `0 HP` during the crush** (possible at `≤ 60 HP`, or in Sudden Death): the
+     victim is released at the `CompactorBay` position first (unfrozen, exception removed), then the
+     normal Total Wreck KO plays from there — a wreck is never left frozen inside the truck.
+   - **Crusher falls off the arena while holding a victim:** the victim is released and respawned at
+     the nearest spawn with `1.0 s` invulnerability and **no** fall damage; the Crusher takes the
+     normal fall-off penalty.
+6. **2P:** see specs/networking.md §3.5 (on the Guest the victim is always rendered attached to the
+   locally shown Crusher's `CompactorBay`, whichever car the Guest drives).
 
 ## 6. Weapons & Arena Pickups
 
@@ -275,9 +290,13 @@ pooled swept queries (ray/shape cast from previous to current position each tick
   use primitive meshes + primitive collision shapes with materials — no Blender, no hand-edited
   vertex data, no inline collision hulls.
 - Explosive barrels: `25 dmg` AoE within `6.5 m` (linear falloff), chain-detonate neighbours within
-  the radius after a `0.15 s` delay. Barrels and guardrails are **static bodies** (`props` layer)
-  until destroyed — they are never pushed or launched, so Host and Guest always agree on their
-  positions; destruction spawns cosmetic debris only. `prop_id`s are `0..47`, unique per arena.
+  the radius after a `0.15 s` delay. Barrels and guardrails are **static** (`props` layer hit
+  volumes) until destroyed — they are never pushed or launched, so Host and Guest always agree on
+  their positions; destruction spawns cosmetic debris only. `prop_id`s are `0..47`, unique per arena.
+  **A barrel detonates the moment any car touches it** (authority-side `Area3D`; cars do not
+  physically collide with barrels, so driving into one never feels like hitting a wall).
+  Guardrails are solid below `weapons.guardrail_break_speed_mps` and break just before contact
+  above it (ADR 0002 item 4).
 
 ### 7.2 The Three Arenas
 1. **Desert Canyon (`arena:desert_canyon`)** — red-rock mesas, two opposing jump ramps over a
@@ -317,8 +336,8 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
 - **Camera (`SpringArm3D` / custom raycast rig):** `~18°` downward pitch, Boost FOV pullback,
   trauma-based shake, slow-mo framing on big impacts & KOs. Camera rig disables physics
   interpolation (`PHYSICS_INTERPOLATION_MODE_OFF`) and updates its follow/collision raycast in
-  `_process` using unscaled delta so KO slow-mo framing stays smooth at 60/120 Hz even when physics
-  ticks slow to `~13 Hz`.
+  `_process` using unscaled delta so KO slow-mo framing and camera moves keep real-time speed at
+  60/120 Hz while the simulation itself is slowed.
 - **Situational Awareness (No Minimap):** off-screen enemy edge arrow (with distance) + flashing
   `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
 - **HUD Layout:** top HP bars + round pips + timer + Pause; bottom-left `R / STOP / DRIVE / BOOST`
@@ -330,9 +349,11 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
   2-stage Boost kick, staccato gunfire recoil, hard landing / ram thud, `INCOMING!` heartbeat,
   4-wave Compactor crunch, decaying slow-mo explosion rumble. Priority-guarded (a stronger effect
   interrupts a weaker one), scaled by `haptics.*` in `TuningConfig`, master toggle in Settings.
-- **Platform behavior:** screen kept awake during matches; `android:appCategory="game"` in the
-  merged manifest (Android 16 large-screen orientation exemption); physics interpolation on for
-  90/120 Hz screens; quality
+- **Platform behavior:** screen kept awake during matches; immersive mode on;
+  `application/config/quit_on_go_back = false` — the Android back gesture opens Pause in a
+  match/sandbox and goes one screen back in menus (it never kills a match); `appCategory = game`
+  via the export preset (Android 16 large-screen orientation exemption); physics interpolation on
+  for 90/120 Hz screens; quality
   preset `High` / `Low` with automatic downgrade to `Low` when FPS `< 50` for `5 s`
   (halves particle counts, disables shadows).
 - **Debug Overlay & `COPY FOR AI` (`FlightRecorder`):** toggle in Settings, `F3`, or 3-finger tap

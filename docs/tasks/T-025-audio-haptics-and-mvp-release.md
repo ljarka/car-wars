@@ -9,10 +9,12 @@ Dynamic engine audio, weapon/Compactor/slow-mo SFX, audio & haptics on Guest fro
 refreshed screenshots, and the 2-phone `v1.0.0` sign-off.
 
 ## Requirements
-1. `audio_director.gd` (reacts to `sim_event` + car state): speed-modulated engine RPM loop + Boost
-   layer; SFX for all weapons, Sky Mortar whistle, Compactor crunch, Bass Quake, explosions, crates,
-   `INCOMING!` beep; music bus; **pitch scaled manually by `Engine.time_scale` during slow-mo**
-   (the engine does not scale audio); volumes from `audio.*` + profile toggles.
+1. Complete `audio_director.gd` (engine loop since T-007a, impact/explosion SFX since T-012; split
+   into `game/sim/audio/` if it nears 300 lines; reacts to `sim_event` + car state): Boost layer;
+   SFX for all weapons, Sky Mortar whistle, Compactor crunch, Bass Quake, crates, `INCOMING!` beep;
+   music bus with ducking on slow-mo; **slow-mo pitch via `AudioServer.playback_speed_scale`
+   following `Engine.time_scale`** (the engine does not scale audio by itself); volumes from
+   `audio.*` + profile toggles; final mix pass on the phone speaker.
 2. Guest plays full haptics & 3D SFX from received `combat_event`s (crushed in Compactor, hits,
    `INCOMING!` heartbeat, KO rumble) — no Guest-only code path.
 3. On-device performance check: quality auto-downgrade (game-design §10) works on the owner's phones;
@@ -22,4 +24,4 @@ refreshed screenshots, and the 2-phone `v1.0.0` sign-off.
 
 ## Done when
 - `./scripts/verify.sh` exits `0`; all MVP success criteria in [specs/mission.md](../../specs/mission.md)
-  verified on two phones (owner step); tag **`v1.0.0`**.
+  verified on two phones (owner step); report **ready to tag `v1.0.0`** (owner tags).

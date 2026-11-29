@@ -2,7 +2,8 @@
 
 One decision per file: why the project is built the way it is. Read the ADRs touching an area
 **before** changing it. Never silently contradict an accepted ADR — write a new ADR that supersedes
-it. (Pre-implementation corrections from the 2026-11-29 reviews are marked "revised" in the ADR.)
+it. (Pre-implementation corrections from the 2026-11-29 reviews are marked "revised" / "pass 4" in
+the ADR's status line.)
 
 | ADR | Title | Status |
 |---|---|---|

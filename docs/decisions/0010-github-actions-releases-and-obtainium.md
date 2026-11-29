@@ -31,7 +31,15 @@ pipeline must exist from Phase 0. Upgrades must never require uninstalling (that
    `Android Debug` (package `io.carwars.game.debug`, name "Car Wars DEV"). Debug APKs (CI artifacts,
    local) install **side by side** with the Obtainium release instead of colliding on signature.
 4. Conventional Commit prefixes (`feat: T-XXX …`, `fix: T-XXX …`, `docs: …`) feed release notes.
-5. Tagged playtest builds after each phase (`v0.1.0`, `v0.2.0`, …).
+5. Tagged playtest builds after each phase (`v0.1.0`, `v0.2.0`, …). **Only the owner pushes tags**
+   (or asks an agent to); a brief saying "tag vX" means "report: ready to tag vX".
+6. **Workflow plumbing:** `release.yml` declares `permissions: contents: write` and passes
+   `GH_TOKEN: ${{ github.token }}` to every `gh` call; both workflows check out with
+   `fetch-depth: 0` (release notes and the version-code check need tags and history). The
+   "newest published release" check compares against the **maximum** existing version code.
+7. **Stable debug signature:** CI restores one debug keystore from the secret
+   `CARWARS_DEBUG_KEYSTORE_BASE64` when present (else generates a throw-away one), so successive
+   CI debug APKs can update each other on the phone.
 
 ## Consequences
 

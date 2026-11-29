@@ -9,24 +9,33 @@ or `user://tuning_overrides.json` (ADR 0010).
 ## 1. Shared Android Build Environment (`scripts/android-env.sh`)
 
 Used by `verify.sh` locally and by both workflows (ADR 0014). Idempotent:
-1. Checks `godot --version` against `.godot-version`; ensures the matching **export templates** are
-   installed (CI downloads the `.tpz` for that exact version and caches it).
+1. Installs the pinned editor with `scripts/install-godot.sh` if missing (official release zip for
+   `.godot-version`; Homebrew cannot hold a pin), checks `godot --version` against
+   `.godot-version`, and ensures the matching **export templates** are installed (CI downloads the
+   `.tpz` for that exact version and caches it).
 2. Runs `godot --headless --path game --install-android-build-template` if `game/android/build/`
-   is missing (it is gitignored).
+   is missing (it is gitignored), then installs with `sdkmanager` exactly the
+   `platforms;android-<compileSdk>`, `build-tools;<buildTools>` and `ndk;<ndkVersion>` named in the
+   template's `config.gradle`, and checks that `JAVA_HOME` is the JDK major version the template
+   declares (`javaVersion`; 17 for Godot 4.5).
 3. Writes Godot's editor settings file with `export/android/android_sdk_path` and
    `export/android/java_sdk_path` (from `ANDROID_HOME` / `JAVA_HOME`) — never relies on auto-detection.
 4. Creates a debug keystore if missing (`keytool`, alias `androiddebugkey`, password `android`) and
-   exports `GODOT_ANDROID_KEYSTORE_DEBUG_PATH/USER/PASSWORD`.
+   exports `GODOT_ANDROID_KEYSTORE_DEBUG_PATH/USER/PASSWORD`. In CI the keystore is restored from
+   the optional secret `CARWARS_DEBUG_KEYSTORE_BASE64`, so CI debug APKs keep one signature and can
+   update each other on the phone.
 
 ## 2. GitHub Actions Workflows (`.github/workflows/`)
 
 ### 2.1 Continuous Integration (`ci.yml` — every push & pull request)
 Runs on `ubuntu-latest`:
-1. Installs JDK 21 (Temurin), Android SDK command-line tools, and the pinned Godot CLI + export
-   templates (cached via `actions/cache` keyed by `.godot-version`), then `scripts/android-env.sh`.
+1. Checks out with `fetch-depth: 0`, installs the template's JDK (Temurin; 17 for Godot 4.5),
+   Android SDK command-line tools, and the pinned Godot CLI + export templates (cached via
+   `actions/cache` keyed by `.godot-version`), then `scripts/android-env.sh`.
 2. Runs the **full** `./scripts/verify.sh`:
    - `scripts/check-boundaries.sh` (file-size caps, blob rule, subsystem boundaries, EN/PL CSV keys).
-   - `godot --headless` import, all-scripts load check, `tests/unit` + `tests/sim` (scene runner, `--fixed-fps 60`).
+   - `godot --headless` import, all-scripts + all-scenes load check, `tests/unit` + `tests/sim`
+     (scene runner, `--fixed-fps 60`) + `tests/net_real` (wall clock, real sockets).
    - `./gradlew -p android-plugin test assembleDebug assembleRelease`.
    - Headless debug APK export (`Android Debug` preset → `build/car-wars-debug.apk`) + merged-manifest checks.
 3. Uploads `car-wars-debug.apk` as a run artifact (package `io.carwars.game.debug`, "Car Wars DEV" —
@@ -35,7 +44,10 @@ Runs on `ubuntu-latest`:
 ### 2.2 Signed Release for Obtainium (`release.yml` — `tags: ["v*"]`)
 1. **Trigger:** pushing a tag `vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-PRE.N` (e.g. `v0.1.0`,
    `v0.2.0-beta.1`). Any other tag format fails the workflow.
-2. **Same environment + full `./scripts/verify.sh`** (a release can never skip sim tests).
+2. **Same environment + full `./scripts/verify.sh`** (a release can never skip sim tests). The
+   workflow declares `permissions: contents: write`, checks out with `fetch-depth: 0` (tags and
+   history for the notes and the version-code check) and passes `GH_TOKEN: ${{ github.token }}` to
+   every `gh` call. Tags are pushed by the owner only.
 3. **Signing keystore from GitHub Secrets:** decodes `CARWARS_KEYSTORE_BASE64` into
    `$RUNNER_TEMP/release.jks` and exports Godot's CLI signing variables (never written to git):
    - `GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/release.jks"`
@@ -47,7 +59,7 @@ Runs on `ubuntu-latest`:
      is `N` for `alpha`, `30 + N` for `beta`, `60 + N` for `rc` (`N ∈ 1..29`), and `99` for finals
      — e.g. `v0.1.0-alpha.1` → `10001`, `v0.1.0-beta.1` → `10031`, `v0.1.0-rc.1` → `10061`,
      `v0.1.0` → `10099`, `v0.2.0` → `20099`.
-   - Fails if the code is not greater than the code of the newest published release
+   - Fails if the code is not greater than the **highest** code among published releases
      (`gh release list` + same formula; handles `0` prior releases cleanly), so Android and
      Obtainium always accept the upgrade.
    - Deterministic and reproducible locally; independent of workflow run numbers.

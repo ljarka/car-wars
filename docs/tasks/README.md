@@ -13,13 +13,22 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
   and fix the brief first if it drifted. New tasks use the template below (≤ 40 lines).
 - **Subsystem count:** `game/config/` (data), `game/tests/`, `scripts/`, and the **shared files**
   of ADR 0008 (`project.godot` sections, `strings.csv`, tuning JSONs, `sim_event_schema.gd`,
-  `net_codec.gd`, touched `AGENTS.md`, this README, `STATUS.md`) do not count toward the 1–2 code
+  `snapshot_state.gd`, `net_codec*.gd`, touched `AGENTS.md`, this README, `STATUS.md`) do not count toward the 1–2 code
   subsystem limit; shared files are append-only.
 - **Numbers:** gameplay numbers go into `game/config/default_tuning.json` + `tuning_schema.json`,
   never hard-coded (from T-004 on).
-- **Authority:** from T-006 on, every gameplay mutation is guarded by `Authority.is_authority` and
-  announced as a sim event; feature tasks extend `tests/sim/test_net_loopback.gd`
+- **Authority & Guest view:** from T-006a on, every gameplay mutation is guarded by
+  `Authority.is_authority` and announced as a sim event; a feature with persistent state registers
+  its snapshot **writer and reader** (the reader is its Guest-side view) and adds its own
+  `tests/sim/test_loopback_<feature>.gd` asserting the Guest's **scene nodes**
   ([ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md)).
+- **Claim before you start:** set the task to `in progress (<agent>, <date>)` here and commit that
+  one line first; never pick up a task another agent has claimed (ADR 0008 item 9).
+- **Look at what you build:** every task that creates or changes a 3D scene or UI captures it with
+  `./scripts/capture-scene.sh` and inspects the PNG before marking done (ADR 0007).
+- **Tags:** agents never push tags; "ready to tag vX" is a report to the owner (ADR 0010).
+- **Numbering:** `T-006`, `T-007`, `T-008`, `T-017` were split into `a`/`b`(/`c`) parts and
+  `T-013b` was added; an older reference to the bare number means all of its parts.
 - **Generated files:** commit the `.uid` / `.import` files Godot creates for new resources.
 - **Owner-dependent steps** (phone playtest, GitHub secrets, asset downloads): mark the step
   `waiting for owner: <what>` in the brief and in [STATUS.md](../STATUS.md), and continue with the
@@ -30,31 +39,37 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 
 | Task | Phase / Release | Touches (code subsystems) | Status |
 |---|---|---|---|
-| [T-001 Pinned Godot, Jolt, strict typing, scene test runner & `check-boundaries.sh`](T-001-godot-project-and-boundaries.md) | 0.1 | `game/` skeleton, `scripts/` | **ready** |
-| [T-002 Kenney kits, Kotlin v2 plugin stub, Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | queued (after T-001) |
+| [T-001 Pinned Godot, Jolt, strict typing, scene test runner, `capture-scene.sh` & `check-boundaries.sh`](T-001-godot-project-and-boundaries.md) | 0.1 | `game/` skeleton, `scripts/` | **ready** |
+| [T-002 Kenney kits, Kotlin v2 plugin stub (full manifest), Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | queued (after T-001) |
 | [T-003 GitHub Actions `ci.yml` + signed `release.yml` for Obtainium](T-003-github-actions-and-obtainium.md) | 0.3 | `.github/workflows/`, `scripts/` | queued (after T-002) |
-| [T-004a `TuningConfig`, clocks (`SimClock`/`RealClock`), throttle & boost meter](T-004a-tuning-config-clocks-and-throttle.md) | 1.1a | `game/config/`, `game/core/` | queued (after T-003) |
-| [T-004b Split raycast chassis & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/` | queued (after T-004a) |
+| [T-004a `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`](T-004a-tuning-config-clocks-and-throttle.md) | 1.1a | `game/config/`, `game/core/` | queued (after T-003) |
+| [T-004b Split raycast chassis (control modes) & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/chassis/` | queued (after T-004a) |
 | [T-005 Tilt steering, touch zones, gestures, orientation lock & haptics](T-005-camera-gyro-and-gestures.md) | 1.2 | `game/core/`, `game/input/` (+ `game/sim/haptics_director.gd`) | queued (after T-004b) |
-| [T-006 `Authority` + sim events, `FlightRecorder`, `DBG` overlay & `COPY FOR AI`](T-006-flight-recorder-and-debug-overlay.md) | 1.3 | `game/core/`, `game/ui/` (+ `game/sim/authority.gd`) | queued (after T-005) |
-| [T-007 Prototype car, sandbox arena & live `TUNE` panel](T-007-live-tuning-panel-and-json-patch.md) | 1.4 (`→ v0.1.0`) | scene assembly (`vehicles/prototype`, `arenas/`), `game/ui/` | queued (after T-006) |
-| [T-008 2P driving spike: transports, codec, input queue & Guest prediction](T-008-2p-driving-spike-lan.md) | 1b.1 | `game/net/`, `game/core/` | queued (after T-007) |
-| [T-009 Minimal Nearby path + critical hardening + RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.2 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | queued (after T-008) |
-| [T-010 Dual weapon slots, `WeaponRegistry`, crates, Auto-Cannon & Mine](T-010-weapon-registry-crates-and-base-weapons.md) | 2.1 | `game/sim/`, `game/core/aim_assist.gd` | queued (after T-009 implementation) |
+| [T-006a `Authority`, sim events, replication hooks & `FlightRecorder`](T-006a-authority-sim-events-and-flight-recorder.md) | 1.3a | `game/sim/authority.gd`, `game/core/` | queued (after T-005) |
+| [T-006b `DBG` overlay, `COPY FOR AI` & `pull-bug-report.sh`](T-006b-debug-overlay-and-copy-for-ai.md) | 1.3b | `game/ui/`, `scripts/` | queued (after T-006a) |
+| [T-007a Prototype car, prefabs & drivable sandbox](T-007a-prototype-car-and-sandbox.md) | 1.4a (`→ v0.1.0-alpha.1`) | scene assembly (`vehicles/prototype`, `arenas/`) | queued (after T-006b) |
+| [T-007b Live `TUNE` panel](T-007b-live-tuning-panel-and-json-patch.md) | 1.4b (`→ v0.1.0`) | `game/ui/` | queued (after T-007a) |
+| [T-008a Transport interface, loopback, connection FSM, codec & Host input queue](T-008a-transport-codec-and-input-queue.md) | 1b.1 | `game/net/`, `game/core/` (pure) | queued (after T-007b) |
+| [T-008b Sessions, Guest prediction, authority-follow & interpolation](T-008b-sessions-prediction-and-interpolation.md) | 1b.2 | `game/net/` | queued (after T-008a) |
+| [T-008c `LanMatchTransport` & 2P spike screen](T-008c-lan-transport-and-spike-screen.md) | 1b.3 | `game/net/`, `game/ui/` | queued (after T-008b) |
+| [T-009 Minimal Nearby path, permission gate & RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.4 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | queued (after T-008c) |
+| [T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD](T-010-weapon-registry-crates-and-base-weapons.md) | 2.1 | `game/sim/`, `game/ui/hud/` | queued (after T-009 implementation) |
 | [T-011 Sky Mortar, Homing Missile & Rocket Salvo](T-011-sky-mortar-and-guided-rockets.md) | 2.2 | `game/sim/weapons/` | queued (after T-010) |
-| [T-012 Debris explosions, hull damage & `SlowMoDirector`](T-012-debris-explosions-and-burnout-slowmo.md) | 2.3 | `game/sim/` | queued (after T-011) |
+| [T-012 Debris explosions, damage VFX & `SlowMoDirector`](T-012-debris-explosions-and-burnout-slowmo.md) | 2.3 | `game/sim/` | queued (after T-011) |
 | [T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor](T-013-vehicle-registry-and-crusher-garbage-truck.md) | 2.4 (`→ v0.2.0`) | `game/vehicles/`, `game/sim/specials/` | queued (after T-012) |
-| [T-014 Interceptor, Bruiser, Viper & Specials](T-014-interceptor-bruiser-and-viper.md) | 3.1 | `game/vehicles/`, `game/sim/specials/` | queued (after T-013) |
-| [T-015 Arena builder, static props, `ArenaRegistry` & Desert Canyon](T-015-arena-builder-props-and-desert-canyon.md) | 3.2 | `game/sim/props/`, `game/arenas/` | queued (after T-014) |
+| [T-013b 2P combat vertical slice (second 2P gate)](T-013b-2p-combat-slice.md) | 2.5 (`→ v0.2.1`) | `game/net/`, `game/ui/` | queued (after T-013) |
+| [T-014 Interceptor, Bruiser, Viper & Specials](T-014-interceptor-bruiser-and-viper.md) | 3.1 | `game/vehicles/`, `game/sim/specials/` | queued (after T-013b) |
+| [T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon](T-015-arena-builder-props-and-desert-canyon.md) | 3.2 | `game/sim/props/`, `game/arenas/` | queued (after T-014) |
 | [T-016 Scrapyard Ring & Rooftop Helipad](T-016-scrapyard-and-rooftop-arenas.md) | 3.3 | `game/arenas/` | queued (after T-015) |
-| [T-017 Best-of-3 `MatchController`, Pause & Battle HUD](T-017-match-controller-pause-and-battle-hud.md) | 3.4 | `game/sim/`, `game/ui/` | queued (after T-016) |
-| [T-018 Waypoint AI bot (Easy / Normal / Hard)](T-018-ai-bot.md) | 3.5 | `game/sim/bot/` | queued (after T-017) |
+| [T-017a Best-of-3 `MatchController`, round rules & battle scene](T-017a-match-controller-and-battle-scene.md) | 3.4a | `game/sim/match/` | queued (after T-016) |
+| [T-017b Battle HUD & Pause menu](T-017b-battle-hud-and-pause.md) | 3.4b | `game/ui/` | queued (after T-017a) |
+| [T-018 Waypoint AI bot (Easy / Normal / Hard)](T-018-ai-bot.md) | 3.5 | `game/sim/bot/` | queued (after T-017b) |
 | [T-019 `ProfileStore`, EN+PL, Title, Settings & Results](T-019-profile-i18n-and-core-menus.md) | 4.1 | `game/core/`, `game/ui/` | queued (after T-018) |
 | [T-020 3D Garage, Arena Select & scene router](T-020-3d-garage-and-arena-select.md) | 4.2 | `game/ui/` | queued (after T-019) |
 | [T-021 Automated README screenshots](T-021-automated-readme-screenshots.md) | 4.3 (`→ v0.3.0`) | `game/tests/`, `scripts/` | queued (after T-020) |
-| [T-022 Full 2P combat integration](T-022-full-2p-combat-sync.md) | 5.1 | `game/net/`, `game/core/net_codec.gd` | queued (after T-021) |
+| [T-022 Full 2P match integration (handshake, session tuning, full match)](T-022-full-2p-combat-sync.md) | 5.1 | `game/net/`, `game/core/net_codec_reliable.gd` | queued (after T-021) |
 | [T-023 LAN discovery + 2P Lobby UI](T-023-lan-discovery-and-2p-lobby.md) | 5.2 | `game/net/`, `game/ui/` | queued (after T-022) |
-| [T-024 Nearby production polish](T-024-nearby-production-hardening.md) | 5.3 | `android-plugin/`, `game/net/` | queued (after T-023) |
+| [T-024 Nearby production polish + adaptive degradation](T-024-nearby-production-hardening.md) | 5.3 | `android-plugin/`, `game/net/` | queued (after T-023) |
 | [T-025 Audio, haptics & `v1.0.0` release](T-025-audio-haptics-and-mvp-release.md) | 6.1 (`→ v1.0.0`) | `game/sim/` | queued (after T-024) |
 
 Statuses: `ready` (start now; at most one) · `queued (after T-xxx)` · `in progress` ·

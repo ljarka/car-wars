@@ -30,13 +30,18 @@ into the current screen orientation (flipping the sign again would invert steeri
    based on phone playtests, shows the gravity path is insufficient.
    - T-001 enables the Android sensors explicitly in `project.godot` if the pinned Godot version
      exposes `input_devices/sensors/enable_*` settings.
-   - Screen alignment is **not assumed**: `GyroProcessor` takes the screen orientation and a
-     `sensor_screen_aligned: bool` platform flag (both cases unit-tested). The `DBG` overlay shows raw
-     gravity + orientation so the owner confirms the right value on a phone in the v0.1.0 playtest;
-     `controls.tilt_invert` (local) is the escape hatch.
+   - Screen alignment: Godot's Android input code rotates sensor vectors by the display rotation
+     (`GodotInputHandler.onSensorChanged`, checked in 4.5), so `sensor_screen_aligned = true`.
+     T-005 re-checks this in the **pinned** engine source and commits the value; `GyroProcessor`
+     still takes the flag (both cases unit-tested). The `DBG` overlay shows raw gravity + rotation
+     as the owner's sanity check (not a gate); `controls.tilt_invert` (local) is the escape hatch.
 3. **Orientation lock during rounds:** at countdown start the game locks the screen to the current
    landscape orientation (`DisplayServer.screen_set_orientation`) and restores `sensor_landscape`
    in menus, so neutral calibration cannot be invalidated by a mid-round flip.
+   `DisplayServer.screen_get_orientation()` returns only the *requested* orientation
+   (`sensor_landscape`), and screen-aligned gravity cannot reveal the physical side either, so the
+   current side comes from the plugin: `AndroidBridge.get_display_rotation()`
+   (`Display.getRotation()`, in the T-002 stub; desktop returns `0`).
 4. **Tilt OFF mode** on every platform: two on-screen steer pads in the left zone (accessibility,
    emulator, players who dislike tilt).
 5. `DRIVE` is automatic full throttle; the player only changes state.
@@ -44,7 +49,8 @@ into the current screen orientation (flipping the sign again would invert steeri
 ## Consequences
 
 - No gesture ambiguity; two thumbs can act simultaneously.
-- T-005 has no dependency on Android plugin code for steering; one steering path for all platforms.
+- Steering itself needs no plugin code (one steering path for all platforms); only the orientation
+  lock uses the one-line `getDisplayRotation()` from the T-002 stub.
 - Gesture timing windows use real time (ADR 0012) so slow-mo never changes their feel.
 
 ## How to verify it still holds

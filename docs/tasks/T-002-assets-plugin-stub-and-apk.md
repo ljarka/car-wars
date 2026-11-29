@@ -14,29 +14,35 @@ Gradle build template, two export presets, and a debug APK export checked by `ve
    license); commit `.import` files. Record the 4 car file names in `game/assets/AGENTS.md`. If CLI
    downloads are blocked: `waiting for owner: download <kit> zip to ~/Downloads`, continue with the rest.
 2. `scripts/android-env.sh` (ADR 0014 item 4): export templates for `.godot-version`, build template
-   install, generated editor settings (SDK/JDK paths), debug keystore + env vars.
-3. `android-plugin/`: AGP/Gradle/Kotlin versions **taken from the installed build template** and
-   recorded in `android-plugin/AGENTS.md`; `compileOnly org.godotengine:godot:<.godot-version>`;
+   install, `sdkmanager` install of the exact platform / build-tools / NDK named in the template's
+   `config.gradle`, JDK major-version check against the template's `javaVersion`, generated editor
+   settings (SDK/JDK paths), debug keystore + env vars.
+3. `android-plugin/`: AGP/Gradle/Kotlin/JDK versions **taken from the installed build template** and
+   recorded in `android-plugin/AGENTS.md`; `compileOnly org.godotengine:godot:<mapped version>`;
    `CarWarsNearby` `GodotPlugin` with working `vibrateWaveform`, `getExternalFilesDir`,
-   `acquireMulticastLock` / `releaseMulticastLock`; `android-plugin/src/main/AndroidManifest.xml`
-   declares `<application android:appCategory="game" tools:replace="android:appCategory"/>` and
-   normal permissions (`INTERNET`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`,
-   `CHANGE_WIFI_MULTICAST_STATE`, `VIBRATE`) — never in gitignored `game/android/build/`; JUnit
-   smoke test; debug + release AARs.
+   `acquireMulticastLock` / `releaseMulticastLock`, `getDisplayRotation` (orientation lock,
+   ADR 0011); `android-plugin/src/main/AndroidManifest.xml` declares the **complete permission
+   set** of specs/networking.md §6 (normal + Bluetooth/Location/Nearby with `maxSdkVersion` /
+   `neverForLocation`) — never in gitignored `game/android/build/`, and **no `appCategory`** here
+   (export preset, item 6); the `play-services-nearby` dependency is already declared by the
+   export plugin so the manifest merge is proven now; JUnit smoke test; debug + release AARs.
 4. `game/addons/carwars_nearby/plugin.cfg` + `carwars_nearby_export_plugin.gd` (`EditorExportPlugin`:
    AAR by debug flag, Maven deps; **no `.gdap`**), enabled in `project.godot` `[editor_plugins]`.
 5. `game/platform/android_bridge.gd` (autoload `AndroidBridge`): typed wrappers that no-op on
    desktop/headless; signals connected `CONNECT_DEFERRED`; unit test of the no-op path.
 6. `game/export_presets.cfg`: `Android` (release, `io.carwars.game`, "Car Wars") and `Android Debug`
    (`io.carwars.game.debug`, "Car Wars DEV"); Gradle build on, `arm64-v8a` + `x86_64`, `minSdk 26`,
-   `targetSdk 36` if supported, `sensor_landscape`; release keystore fields left empty so
+   `targetSdk 36` if supported (else template default), `sensor_landscape`,
+   `package/app_category = Game`, immersive mode, `exclude_filter="tests/*"`; release keystore fields left empty so
    `GODOT_ANDROID_KEYSTORE_RELEASE_*` env vars apply; Nearby/BT/Location permissions are **never**
    added here (owned exclusively by `android-plugin/src/main/AndroidManifest.xml`, ADR 0014).
 7. Full `verify.sh`: builds AARs, copies them to `addons/carwars_nearby/bin/`, exports
    `build/car-wars-debug.apk`, runs `scripts/check-manifest.sh` (`appCategory="game"`,
-   `sensorLandscape`, expected permission set, package name).
+   `sensorLandscape`, expected permission set **per preset** — Godot adds `INTERNET` to debug
+   exports itself — package name, zero merger conflicts, no `tests/` files in the APK).
 8. Ask the owner for test phone model(s) → tech-stack (`waiting for owner` allowed).
 
 ## Done when
 - From a clean clone: `./scripts/android-env.sh && ./scripts/verify.sh` exits `0` and produces an
-  installable `build/car-wars-debug.apk` that runs the placeholder scene and vibrates on a test call.
+  installable `build/car-wars-debug.apk`. **Owner step** (`waiting for owner` allowed): install it;
+  the placeholder scene shows the display rotation and vibrates on tap.

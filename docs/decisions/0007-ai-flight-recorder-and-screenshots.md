@@ -28,7 +28,12 @@ Two platform facts constrain the design:
      release builds); desktop → `user://bug_reports/`.
    - `./scripts/pull-bug-report.sh [--package io.carwars.game|io.carwars.game.debug]` pulls the newest
      pair into `.bug-reports/latest/`.
-2. **Automated screenshots (`./scripts/capture-screenshots.sh`):**
+2. **Agent eyes from day one (`./scripts/capture-scene.sh <scene> <out.png>`, T-001):** a generic
+   windowed single-scene capture (macOS, `--rendering-method mobile`, `--fixed-fps 60`, N warm-up
+   frames) writing to the gitignored `.captures/`. Every task that creates or changes a 3D scene
+   or UI captures it and the agent inspects the PNG before marking done — agents never author
+   visuals blind.
+3. **Automated README screenshots (`./scripts/capture-screenshots.sh`, T-021, built on the same capture scene):**
    - Runs `game/tests/capture/capture_readme_screenshots.tscn` **with a real renderer** (windowed on
      macOS, `--rendering-method mobile`), fixed seed, fixed camera poses, `--fixed-fps 60`, writing
      `docs/screenshots/*.png` (`1280x720`).

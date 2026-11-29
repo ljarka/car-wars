@@ -6,10 +6,12 @@ ADR 0015; plugin packaging in ADR 0014.
 
 > Numbers here are initial defaults; tunable ones live under `net.*` (scope `local`) in
 > `default_tuning.json`. All network timers use **real time** (`RealClock`), never
-> `Engine.time_scale`-scaled time (game-design §3). During slow-mo, Godot's physics tick rate drops
-> to `60 * time_scale` while `state.step` stays `1/60 s` (ADR 0002), so snapshots carry a monotonic
-> `u32 snapshot_seq` alongside `sim_tick` and Host suppresses duplicate-tick fast snapshots (or
-> interpolator keys by `snapshot_seq` / `sim_tick` without dividing by zero).
+> `Engine.time_scale`-scaled time (game-design §3). During slow-mo Godot still runs `60` physics
+> ticks per real second on both phones and only the per-tick step shrinks to `time_scale / 60`
+> (ADR 0002), so input and tick counts never skew between Host and Guest. Snapshots carry a
+> monotonic `u32 snapshot_seq` (ordering / stale-drop) alongside `sim_tick`.
+> All net, session, transport-polling and clock nodes run with `PROCESS_MODE_ALWAYS`, so they keep
+> working while the tree is paused (§6).
 > Every 2P match has a unique `match_id`; all fast/reliable gameplay packets are scoped to it and
 > stale packets are dropped (see §4).
 
@@ -28,6 +30,10 @@ All lobby and battle networking in `game/net/` talks exclusively to an abstract 
 **Discovery on Android:** the Host advertises on Nearby **and** LAN at the same time; the Guest's
 "Join" list shows both kinds of hosts in one list with a small `Nearby` / `Wi-Fi` badge, plus a
 "Join by IP" field. Desktop and emulator builds only use LAN.
+Both beacons carry the same random `host_instance_id` (`u32`, new per hosting session; Nearby:
+inside the endpoint name `"<Nickname>|<id hex>"`, LAN: in the beacon JSON): the Join list shows one
+row per `host_instance_id` (both badges) and prefers LAN when both are available. On the first
+`peer_connected` the Host stops advertising on **both** transports and rejects later connections.
 
 **LAN platform rules:**
 - Android drops incoming broadcast/multicast packets unless the app holds a
@@ -51,13 +57,18 @@ Requires Google Play Services (no Huawei/AOSP-without-GMS support; those use LAN
 
 ### 1.2 Connection State Machine (Nearby + LAN)
 
-`LobbySession` and transports share one explicit FSM:
+One explicit, transport-agnostic FSM (`game/net/connection_fsm.gd`, pure, built in T-008a and used
+by LAN, Nearby and later `LobbySession`):
 
-`IDLE → PERMISSION_GATE → SCANNING|ADVERTISING → CONNECTING → CONNECTED → STALLED → RECONNECTING → CONNECTED|ENDED`.
+`IDLE → PERMISSION_GATE → SCANNING|ADVERTISING → CONNECTING → CONNECTED → STALLED → CONNECTED|ENDED`.
 
-- `PERMISSION_GATE`: runtime permissions + location checks (API ≤ 32) complete before scan/host.
-- `STALLED`: no packets for `3.0 s`; gameplay pauses, both sides reset `Engine.time_scale = 1.0`.
-- `RECONNECTING`: active retry window until `8.0 s` total stall; success returns to `CONNECTED`.
+- `PERMISSION_GATE` (Nearby only; LAN passes through): runtime permissions, location ON
+  (API ≤ 32), **Bluetooth ON and Wi-Fi ON** (`isBluetoothEnabled` / `isWifiEnabled`; a "Turn on
+  Bluetooth" button fires the system enable dialog) complete before scan/host.
+- `STALLED`: no packets for `3.0 s` on a still-open link; gameplay pauses, both sides reset
+  `Engine.time_scale = 1.0`. Packets resuming within `8.0 s` total → `CONNECTED`; otherwise `ENDED`.
+- **A transport-level disconnect (`peer_disconnected`) goes straight to `ENDED`** — a dropped
+  Nearby/ENet link cannot be re-established inside the stall window, so MVP has no reconnect.
 - `ENDED`: terminal cleanup (no leaked endpoints, advertising/discovery stopped, multicast lock released).
 
 Transitions are one-way unless listed above; invalid transitions are logged as `[NET] fsm_invalid_transition`.
@@ -82,10 +93,15 @@ Tap "2P Wireless" → "Host"                   Tap "2P Wireless" → "Join"
 ```
 
 - Both sides auto-accept the Nearby connection programmatically (no authentication-token dialog).
-- **Bandwidth gate (Nearby only):** after both READY, Host sends `match_start` as soon as
-  `bandwidth_changed` reports `MEDIUM`/`HIGH`, or after `net.nearby_upgrade_wait_s` (default `10 s`,
-  real time) — whichever comes first. Lobby shows "Optimizing connection…" meanwhile. This keeps the
-  `2–10 s` Wi-Fi Direct upgrade out of the first round.
+- **Bandwidth gate (Nearby only):** a Nearby link normally starts on Bluetooth Classic, which
+  already reports `MEDIUM`, so the gate waits for **`HIGH`** (Wi-Fi). The upgrade timer
+  `net.nearby_upgrade_wait_s` (default `10 s`, real time) starts at **`peer_connected`** and runs
+  while the players pick cars, so it usually has expired or succeeded before both tap READY. After
+  both READY, Host sends `match_start` as soon as `HIGH` was reported or the timer has expired —
+  whichever comes first; only the remaining time shows "Optimizing connection…". A match that
+  starts below `HIGH` is flagged `[NET] started_without_wifi_upgrade` (a mid-round upgrade hiccup
+  is then covered by `STALLED`, §1.2). T-009 verifies the `BandwidthInfo` quality semantics on the
+  owner's phones and corrects this rule if they differ.
 
 ## 3. Host-Authoritative Sync Model
 
@@ -96,9 +112,8 @@ Tap "2P Wireless" → "Host"                   Tap "2P Wireless" → "Join"
   Nearby) and receives `StateSnapshotPacket` at `30 Hz` (real time).
 
 ### 3.1 Remote Car (the opponent on Guest's screen)
-Interpolated between buffered snapshots keyed by `sim_tick` (with monotonic `snapshot_seq` for
-ordering and deduplication when slow-mo lowers physics tick rate below 30 Hz — equal `sim_tick`
-snapshots update flags/time_scale without causing a `dt == 0` division), with a **`100 ms`**
+The remote car is a chassis in `PUPPET` mode (ADR 0002 item 9), interpolated between buffered
+snapshots keyed by `sim_tick` (monotonic `snapshot_seq` for ordering and stale-drop), with a **`100 ms`**
 (`net.interp_buffer_ms`) playout delay (~3 snapshots, survives one lost/late snapshot). If the buffer
 runs dry, extrapolate from the last velocity for at most `150 ms`, then hold.
 
@@ -108,28 +123,51 @@ runs dry, extrapolate from the last velocity for at most `150 ms`, then hold.
    `(input_seq → predicted transform/velocity)` (`net.prediction_history`, default `120` ticks).
 2. Each snapshot carries `last_input_seq`. Guest compares the Host's state of its car with its **own
    history entry for that seq**, and blends the error into the current state
-   (`net.prediction_blend`, default `0.15` per snapshot). No replay / rollback.
-3. **Hard snap** (+ `reset_physics_interpolation()`) instead of blend when error
-   `> net.prediction_snap_m` (`4 m`), on respawn/fall-off, round start, and **for the whole duration
-   of a Compactor grab where the Guest car is the victim** — driven strictly by snapshot
-   `status_flags` bit 5 (`grabbed_in_compactor`) as the single source of truth (never by the
-   `compactor_grab` reliable event, avoiding ENet channel race conditions).
-4. The opponent is a kinematic body on Guest; Guest-side collisions are visual only — damage and
-   ram impulses always come from the Host (a ram shows up as a correction within ~1 snapshot).
-5. **Input ownership:** Guest owns its throttle state (`REVERSE/STOP/DRIVE`, computed with its
+   (`net.prediction_blend`, default `0.15` per snapshot) through
+   `chassis.queue_correction(...)` (applied in `_integrate_forces`). No replay / rollback.
+3. **Authority-follow (Host-applied impulses).** Knockbacks, launches, ejects, rams, barrel blasts
+   and Boost Pad kicks are applied by the Host and do not exist in the Guest's prediction; a slow
+   blend cannot absorb a velocity jump. When the snapshot shows `status_flags` bit 9
+   (`external_impulse`, set by the Host for `net.impulse_flag_ticks`, default `12`, after any such
+   impulse on that car) **or** the velocity error for `last_input_seq` exceeds
+   `net.prediction_vel_snap_mps` (default `4`), the Guest replaces its car state with the Host
+   state **extrapolated forward** by `(newest_local_seq − last_input_seq)` ticks (ballistic:
+   position += velocity · dt, gravity applied when airborne), rewrites its history from that
+   point, and keeps predicting with live input. Target: visually converged within `300 ms`
+   (loopback-tested from T-008b with a debug impulse, long before weapons exist).
+4. **Slow-mo transitions.** Guest receives `time_scale` one latency later than the Host applied
+   it, so for the same `input_seq` the two sides integrate a different step. While the newest
+   snapshot's `time_scale_percent != 100`, and for `net.slowmo_resync_ms` (default `250`, real)
+   after it returns to `100`, the blend factor is raised to `net.prediction_blend_slowmo`
+   (default `0.5`) — at `0.35x` the added latency is not perceptible.
+5. **Hard snap** (+ `reset_physics_interpolation()`) instead of blend when position error
+   `> net.prediction_snap_m` (`4 m`), on respawn/fall-off and round start. During a Compactor grab
+   where the Guest car is the victim, the car is in `PUPPET` mode attached to the locally shown
+   Crusher (§3.5) — driven strictly by snapshot `status_flags` bit 5 (`grabbed_in_compactor`) as
+   the single source of truth (never by the `compactor_grab` reliable event, avoiding ENet channel
+   race conditions).
+6. The opponent is a `PUPPET` (kinematic) body shown `~100 ms + latency` in the past; the Guest's
+   predicted car still collides with it locally, so rams are the worst case for prediction: the
+   Host's ram sets `external_impulse` on the Guest car and item 3 resolves it. Damage and ram
+   impulses always come from the Host. The T-008b loopback test and the T-008c owner checklist
+   include a head-on and a side ram.
+7. **Input ownership:** Guest owns its throttle state (`REVERSE/STOP/DRIVE`, computed with its
    predicted speed) and sends it. Host owns the Boost meter and Special charges; a denied request is
    answered with `boost_denied` / `special_denied`. Guest predicts a Boost only when the newest
    snapshot shows meter `≥ cost`.
-6. Weapons are **not** predicted (MVP): Guest shows its own muzzle flash/SFX immediately, but the
+8. Weapons are **not** predicted (MVP): Guest shows its own muzzle flash/SFX immediately, but the
    projectile appears from Host data.
+9. **Rule for every sim state that changes chassis forces** (boosting, drifting, compactor drive
+   scale, frozen in countdown, …): it must be visible to the Guest in `status_flags`, so the
+   prediction applies the same forces as the Host.
 
 ### 3.3 Host Input Queue
 Host keeps a jitter queue of Guest inputs (target depth `net.host_input_queue_target`, default `2`)
 and consumes **exactly one input per physics tick**. Empty queue → repeat the last input
 (logged `[NET] input_starved`); after `net.input_starved_neutral_ticks` consecutive starved ticks
 (default `12`), Host forces a neutral input (`steer = 0`, `throttle = STOP`, `fire = false`) and
-logs `[NET] input_starved_neutral`. Depth `> 4` (widened to `> 8` for `0.25 s` real time after any
-`time_scale` transition to absorb brief Host/Guest tick-rate skew) → drop the oldest to catch up.
+logs `[NET] input_starved_neutral`. Depth `> 4` → drop the oldest to catch up (slow-mo needs no
+special case: both sides keep ticking at `60 Hz`, ADR 0002).
 Inputs with `seq <= last_applied_seq` (duplicates from batching) are ignored. One-shot counters are
 compared with the last applied value, so each increment triggers exactly once.
 
@@ -142,23 +180,35 @@ compared with the last applied value, so each increment triggers exactly once.
 - **Slow-mo source of truth = snapshot `time_scale_percent`.** Guest sets `Engine.time_scale` from
   the newest snapshot only. The reliable `slow_mo_trigger` event drives camera framing, vignette, SFX
   and haptics only — it never changes `time_scale` on Guest. On disconnect/stall Guest resets to `1.0`.
-  When slow-mo drops physics below `30 Hz`, Host still sends `StateSnapshotPacket` on `time_scale` or
-  `status_flags` changes, using monotonic `snapshot_seq` so Guest never drops them as stale.
-- **Compactor:**
-  - **Guest as victim:** local chassis freeze/unfreeze follows snapshot `status_flags` bit 5
-    (`grabbed_in_compactor`) only (§3.2 item 3); `compactor_grab` events drive VFX/SFX/haptics only.
+  Own-car prediction during the transition follows §3.2 item 4.
+- **Presentation time of events.** Every `combat_event` carries the Host `sim_tick` (§4.1). Events
+  about the world or the opponent (explosions, hits on the Host car, prop destruction, pickups) are
+  presented when the Guest's interpolation playhead reaches that tick, so an explosion never appears
+  before the delayed missile reaches its target. Events about the Guest's **own** car (hits taken,
+  denied requests, own pickups) and `slow_mo_trigger` are presented immediately.
+- **Compactor (symmetric rule):** while snapshot bit 5 (`grabbed_in_compactor`) is set on a car,
+  the Guest puts that car in `PUPPET` mode and attaches it to the `CompactorBay` of the **locally
+  shown** Crusher — the interpolated remote Crusher when the Guest is the victim, its own predicted
+  Crusher when the Guest drives the truck. The victim therefore moves as smoothly as the truck it
+  sits in (no per-snapshot snapping). `compactor_grab` events drive VFX/SFX/haptics only.
+  - **Guest as victim:** when bit 5 clears, the car returns to `PREDICTED`; the eject launch is a
+    Host impulse, handled by authority-follow (§3.2 item 3, `external_impulse`).
   - **Guest as Crusher:** Host applies a small lag-compensated capture tolerance (checking against
-    the target's position up to `RTT/2 + interp_buffer`, capped at `200 ms`), and `whiff` triggers a
-    short cooldown without consuming the Special charge (game-design §5.1). Between `grab` and
-    `eject`, Guest renders the victim (Host car) attached to its local `CompactorBay`; on `eject`,
-    Guest smoothly blends from `CompactorBay` into the interpolated Host trajectory over `150 ms`
-    (instead of snapping backward into the `100 ms`-old buffer).
+    the target's position up to `RTT/2 + interp_buffer`, capped at `200 ms`, via
+    `Authority.rewound_position(slot, ms)`), and `whiff` triggers a short cooldown without
+    consuming the Special charge (game-design §5.1). The Crusher's `status_flags` bit 8
+    (`compactor_active`) makes the Guest's prediction apply `weapons.compactor_drive_scale`. On
+    `eject`, Guest smoothly blends the victim from `CompactorBay` into the interpolated Host
+    trajectory over `150 ms` (instead of snapping backward into the `100 ms`-old buffer).
 - **Props:** reliable `prop_destroyed` is authoritative and immediate, **provided
   `event.round_index == current_round_index`** (stale events from a previous round are ignored). The
   snapshot bitmask may only *clear* bits within a round (late snapshots can never resurrect a prop);
   if the bitmask clears a prop before `prop_destroyed` arrives, Guest hides it immediately and still
   plays the explosion VFX exactly once when `prop_destroyed` arrives. A new `round_index` resets all
   props to intact. Barrels are static until destroyed (game-design §7.1), so no transforms are synced.
+  Cars never collide with barrels (ADR 0002 item 4), so a Guest drives through a barrel and sees it
+  explode about one RTT later; an intact guardrail the Host already broke may stop the Guest's
+  predicted car for a moment, which resolves as a normal correction.
 - **Projectiles:** at most `16` per snapshot. If more exist, priority = mines → homing/Swarm →
   Sky Mortar shells → rockets → plasma, then nearest to the Guest car. A projectile missing from a
   snapshot is extrapolated `≤ 150 ms`, then hidden. Auto-Cannon is hitscan: never a projectile.
@@ -174,12 +224,19 @@ Sent over Nearby `Payload.fromBytes` / ENet channel 0. **Max frame size `30 000 
   `sim_defaults_hash` mismatch → `reject` (`reason: "incompatible_tuning_defaults"`). All three
   show "Update the app on both phones".
 - `lobby_state`: `{ "host_car": "interceptor", "guest_car": "bruiser", "arena": "rooftop_helipad", "host_ready": true, "guest_ready": false }`
-- `match_start`: `{ "match_id": "8f9c2a1e", "arena": "rooftop_helipad", "host_car": "interceptor", "guest_car": "bruiser", "seed": 918273, "tuning_diff": { ... } }`
+- `match_start`: `{ "match_id": "8f9c2a1e", "arena": "rooftop_helipad", "host_car": "interceptor", "guest_car": "bruiser", "seed": 918273, "tuning_diff": { ... }, "sim_config_hash": "<sha256 hex>" }`
   — `match_id` is a Host-generated random non-zero `u32` hex string (new value on every rematch);
-  `tuning_diff` contains **only `sim`-scope keys** (ADR 0009, §4.3).
+  `tuning_diff` contains **only `sim`-scope keys** (ADR 0009, §4.3); `sim_config_hash` is the hash
+  of the Host's **effective** `sim` config — the Guest recomputes it after applying the diff and
+  answers `reject` (`reason: "incompatible_session_tuning"`) on mismatch.
 - `combat_event` (one-shot gameplay events, defined in `game/core/sim_event_schema.gd`, ADR 0015):
-  envelope fields always present: `match_id`, `event_seq` (`u32`, monotonic per match), `kind`,
-  `data`. `kind` payloads:
+  envelope fields always present: `match_id`, `event_seq` (`u32`, monotonic per match), `sim_tick`
+  (Host tick of the event, for presentation timing §3.5), `kind`, `data`.
+  **Type normalization:** JSON turns every number into a float and has no vectors. The schema
+  declares each field's type (`int`, `float`, `bool`, `string`, `vec3` as `[x, y, z]`) and
+  `SimEventSchema.normalize(kind, data)` coerces to exactly those types on **both** paths (local
+  `Authority.emit` and network receive), so Solo/Host/Guest listeners always get identical types
+  (unit test: emit → encode → decode → deep-equal including types). `kind` payloads:
   - `weapon_fired` (`shooter`, `slot`: `"standard"|"special"`, `weapon_id`, `pos`, `dir`, `target_pos`, `proj_id`)
   - `hit_confirmed` (`target`, `dmg`, `hp_after`, `pos`, `source`: `weapon_id|"ram"|"barrel"|"fall"`)
     — Auto-Cannon hits are aggregated per `100 ms` per target (summed `dmg`) to bound JSON volume.
@@ -200,7 +257,7 @@ Prefix byte = `packet_type`. ENet channel 1 (unreliable ordered); on Nearby, sam
 `Payload.fromBytes` (subject to backpressure, §5.1). Receivers drop snapshots with mismatched
 `match_id_hash` or `snapshot_seq <= newest_snapshot_seq`.
 
-1. **`InputPacket` (Guest → Host, `12 + 4·n` bytes, `n = 1..4`, max `28 B`):**
+1. **`InputPacket` (Guest → Host, `12 + 4·n` bytes, `n = 1..12`, max `60 B`):**
    - `u8 packet_type` (`0x01`)
    - `u32 match_id_hash` (low 32 bits of `match_id`)
    - `u32 newest_seq` (Guest physics tick of the newest entry)
@@ -210,27 +267,44 @@ Prefix byte = `packet_type`. ENet channel 1 (unreliable ordered); on Nearby, sam
    - `u8 boost_counter` — wrapping counter, `+1` per Boost request
    - `u8 special_counter` — wrapping counter, `+1` per Special tap
 
-   Every packet repeats the newest `n` ticks (`n = 4` by default), so any send rate covers every tick
-   and a lost packet loses nothing. One-shot actions are **counters, not bits**.
+   Every packet repeats the newest `n` ticks with **`n = clamp(2 · ceil(60 / send_hz), 4, 12)`**
+   (`4` at `60`/`30 Hz`, `6` at `20 Hz`, `8` at `15 Hz`), so every send rate — including the
+   degraded Nearby rates of §5.1 — still survives one lost or backpressure-dropped packet. One-shot
+   actions are **counters, not bits**. The Guest records the send time of each `newest_seq`; the
+   time until a snapshot acknowledges it in `last_input_seq` is the **RTT sample** (≈ 30 samples/s;
+   `ping`/`pong` is liveness only).
 
-2. **`StateSnapshotPacket` (Host → Guest at 30 Hz, `101 B + 19 B` per projectile, max 16 → ≤ `405 B`):**
+2. **`StateSnapshotPacket` (Host → Guest at 30 Hz, `115 B + 19 B` per projectile, max 16 → ≤ `419 B`):**
    - `u8 packet_type` (`0x02`), `u32 match_id_hash`, `u32 snapshot_seq` (monotonic per match),
      `u32 sim_tick`, `u32 last_input_seq`
    - `u16 round_time_ms_div10`, `u8 match_phase`, `u8 round_index`, `u8 time_scale_percent`
      (`100` normal; slow-mo values from `slowmo.*`, e.g. `35` / `22`)
    - `u64 intact_props_bitmask` (≤ 48 props per arena, game-design §7.1)
    - `u16 active_pickups_bitmask` (≤ 16 pickup pads)
-   - **2 × `CarSnapshot` (34 B each):**
-     - `f32 x, y, z` (12 B) · `i16 qx, qy, qz, qw` (quaternion × 32767, 8 B) · `i16 vx, vy, vz` (cm/s, 6 B)
+   - **2 × `CarSnapshot` (41 B each):**
+     - `f32 x, y, z` (12 B) · `i16 qx, qy, qz, qw` (quaternion × 32767, 8 B) · `i16 vx, vy, vz`
+       (cm/s, 6 B) · `i16 wx, wy, wz` (angular velocity, mrad/s, 6 B — needed for tumbling cars)
      - `i16 hp` (2 B) · `u8 boost_meter`, `u8 standard_weapon_id`, `u8 standard_ammo`,
-       `u8 special_ammo`, `u8 status_flags` (bit 0 boosting, 1 drifting, 2 burning,
+       `u8 special_ammo` (4 B) · `u16 status_flags` (2 B: bit 0 boosting, 1 drifting, 2 burning,
        3 missile_locked_warning, 4 invulnerable, 5 grabbed_in_compactor, 6 firing_standard,
-       7 braking) (5 B) · `i8 steer_visual` (1 B)
+       7 braking, 8 compactor_active, 9 external_impulse, 10 frozen (countdown/respawn),
+       11–15 reserved = 0) · `i8 steer_visual` (1 B)
    - `u8 projectile_count` + `ProjectileSnapshot` × N (`u16 id`, `u8 type`, `f32 x, y, z`, `i16 yaw`,
      `i16 pitch` = 19 B; mines included; priority rules §3.5).
 
 Codec round-trip tests (encode → decode → equal, sizes asserted) live in `game/tests/unit/`.
 Projectile `type` ids and `standard_weapon_id`s are assigned by `WeaponRegistry` (never reused).
+The codec is split from the start (300-line cap, ADR 0008): `game/core/net_codec.gd` (packet types,
+framing constants), `net_codec_input.gd`, `net_codec_snapshot.gd`, `net_codec_reliable.gd`.
+
+**Snapshot replication hooks (ADR 0015).** The decoded snapshot is a `SnapshotState` object
+(`game/core/snapshot_state.gd`). `game/net/` never knows individual features: on the Host,
+`host_session` calls `Authority.collect_snapshot(state)`, which runs every writer registered with
+`Authority.register_snapshot_writer(callable)`; on the Guest, `guest_session` calls
+`Authority.apply_snapshot(playout, newest)` (interpolated playout state + newest raw state), which
+runs every reader registered with `Authority.register_snapshot_reader(callable)`. Each feature task
+registers its own writer **and** reader (its Guest-side view), so features sync without editing
+`game/net/`.
 
 ### 4.3 Session Tuning (ADR 0009)
 - `sim_schema_hash` = SHA-256 of the canonical key-sorted representation of all `sim`-scope schema
@@ -238,6 +312,11 @@ Projectile `type` ids and `standard_weapon_id`s are assigned by `WeaponRegistry`
   are identical across macOS/Android/x86_64). Computed at startup on both phones.
 - `sim_defaults_hash` = SHA-256 of the canonical key-sorted representation of all `sim`-scope
   defaults (same explicit float formatting). Computed at startup on both phones.
+- **Exact values on both phones:** `TuningConfig` quantizes every numeric value to its schema
+  `step` whenever it is set, imported or loaded, and all tuning JSON (overrides file, `tuning_diff`,
+  `COPY DIFF JSON`) is written with `JSON.stringify(..., full_precision = true)` (Godot's default
+  keeps only 14 significant digits). `match_start.sim_config_hash` (same canonical formatting as
+  the hashes above, over the Host's effective `sim` config) is verified by the Guest (§4.1).
 - Guest session config = **defaults + Host `tuning_diff`**, in memory only; Guest's own `sim`
   overrides are ignored for the session and its `user://tuning_overrides.json` is never written.
   Guest's `local` overrides (controls, camera, haptics, net, audio) keep applying.
@@ -253,7 +332,10 @@ only through `game/platform/android_bridge.gd` (autoload `AndroidBridge`).
 
 - **Singleton name:** `CarWarsNearby`
 - **`@UsedByGodot` methods:** `hasWirelessPermissions(): Boolean`, `requestWirelessPermissions()`,
-  `isLocationEnabled(): Boolean`, `startAdvertising(playerName: String)`, `stopAdvertising()`,
+  `isLocationEnabled(): Boolean`, `isBluetoothEnabled(): Boolean`, `isWifiEnabled(): Boolean`,
+  `requestEnableBluetooth()` (system dialog), `getDisplayRotation(): Int` (`0..3` =
+  `Surface.ROTATION_*`, used by the orientation lock from T-005; shipped in the T-002 stub),
+  `startAdvertising(playerName: String)`, `stopAdvertising()`,
   `startDiscovery()`, `stopDiscovery()`, `connectToHost(endpointId: String, playerName: String)`,
   `sendPacket(bytes: ByteArray, reliableOnly: Boolean): Boolean` (returns `false` when dropped by
   backpressure), `getInFlightPayloads(): Int`, `disconnect()`,
@@ -277,7 +359,14 @@ on `peer_connected` / `peer_disconnected` so a link upgrade or disconnect can ne
   (default `3`) — safe because snapshots supersede each other and inputs are batched (§4.2).
 - `send_reliable` (JSON control/events) is always queued.
 - Drops are counted and logged as `[NET] backpressure_drop`; the T-009 probe reports them.
-- **Adaptive Nearby degradation handling:** when sustained pressure is detected
+- **The in-flight counter is only a coarse guard:** `SUCCESS` means "handed to the transport", not
+  "delivered", so latency can grow inside the Bluetooth stack while the counter stays low. The
+  primary pressure signal is the **input-echo RTT** (§4.2, ~30 samples/s).
+- **T-009 scope:** in-flight drop + measurement only. The probe also A/B-tests the fast path over
+  one long-lived `Payload.fromStream` per direction against `BYTES` payloads and the result is
+  recorded in the go/no-go ADR. The degradation ladder below is implemented in **T-024**, with
+  thresholds set from the T-009 probe data (not guessed up front).
+- **Adaptive Nearby degradation handling (T-024):** when sustained pressure is detected
   (`drop_pct > net.nearby_degrade_drop_pct` or RTT p95 `> net.nearby_degrade_rtt_ms` for
   `net.nearby_degrade_hold_s`), the session steps down in order:
   1. `input_send_hz` / snapshot send rate `30 → 20`,
@@ -298,9 +387,10 @@ on `peer_connected` / `peer_disconnected` so a link upgrade or disconnect can ne
   | 31–32 | `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `ACCESS_FINE_LOCATION` | Location services must be ON |
   | 33+ | `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `NEARBY_WIFI_DEVICES` | — |
 
-  Manifest (declared **exclusively** in `android-plugin/src/main/AndroidManifest.xml`, never in
-  `game/export_presets.cfg`, which cannot express `maxSdkVersion` or `usesPermissionFlags`; merged
-  output checked by `verify.sh`, ADR 0014):
+  Manifest (permissions declared **exclusively** in `android-plugin/src/main/AndroidManifest.xml`,
+  never in `game/export_presets.cfg`, which cannot express `maxSdkVersion` or `usesPermissionFlags`;
+  the full set is added already in **T-002** together with the `play-services-nearby` dependency so
+  manifest-merge conflicts surface in Phase 0; merged output checked by `verify.sh`, ADR 0014):
   - `BLUETOOTH`, `BLUETOOTH_ADMIN` with `android:maxSdkVersion="30"`,
   - `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` with `android:maxSdkVersion="32"`,
   - `BLUETOOTH_SCAN` with `android:usesPermissionFlags="neverForLocation"`, `BLUETOOTH_ADVERTISE`,
@@ -317,10 +407,16 @@ on `peer_connected` / `peer_disconnected` so a link upgrade or disconnect can ne
   for `net.host_list_empty_after_s` (default `6 s`), the lobby shows explicit guidance:
   "No Nearby hosts found yet" + actions `Retry`, `Join by IP (LAN)`, `Help`. This is not shown as a
   permission error.
-- **Disconnect recovery (real time):** no packets for `3.0 s` → Host pauses the simulation
+- **Stall recovery (real time):** no packets for `3.0 s` → Host pauses the simulation
   (`get_tree().paused`, never `time_scale = 0`), both reset `Engine.time_scale` to `1.0` and show
-  `"Waiting for opponent..."`; packets resume → `3-2-1` resume. After `8.0 s` → session ends
-  cleanly; the remaining player returns to the Lobby screen (match not counted in stats).
-- **Backgrounding:** the app going to background stops sending → handled by the rule above.
-- **Verification matrix:** T-009/T-024 run and record a real-device permission/lifecycle matrix for
-  API 30, 31/32, and 33+ (including deny-then-grant and background/resume).
+  `"Waiting for opponent..."`; packets resume → `3-2-1` resume. After `8.0 s`, or immediately on a
+  transport-level disconnect → session ends cleanly; the remaining player returns to the Lobby
+  screen (match not counted in stats). Transport polling, sessions, `RealClock` and
+  `SlowMoDirector` are `PROCESS_MODE_ALWAYS` — otherwise the paused tree could never see packets
+  resume.
+- **Backgrounding:** the app going to background stops sending → handled by the rule above. On
+  resume the first frame's real-time delta is clamped (`≤ 100 ms`) so timers do not jump.
+- **Verification matrix:** the permission decision is a pure function
+  `requiredPermissions(sdkInt)` covered by JUnit for API 26–36. Real-device permission/lifecycle
+  runs (deny-then-grant, background/resume) are recorded in T-009/T-024 **for the owner's actual
+  phones only**; other API levels are covered by the unit tests, not claimed as device-tested.

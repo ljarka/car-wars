@@ -10,7 +10,8 @@ Rendering needs a real GPU context: the script runs Godot **windowed** (not `--h
 dummy renderer) on macOS; CI capture is optional (cut-line item #2).
 
 ## Requirements
-1. `capture_readme_screenshots.tscn` + `.gd` + `scripts/capture-screenshots.sh` (`--rendering-method
+1. Built on the T-001 capture scene (`scripts/capture-scene.sh` stays the per-task tool):
+   `capture_readme_screenshots.tscn` + `.gd` + `scripts/capture-screenshots.sh` (`--rendering-method
    mobile`, `--fixed-fps 60`, fixed seed, fixed camera poses, waits N frames after VFX pre-warm)
    rendering: `01-title-menu.png`, `02-garage-crusher.png`, `03-desert-sky-mortar.png`,
    `04-rooftop-compactor-slowmo.png`, `05-scrapyard-bass-quake.png`, `06-tuning-and-debug.png`.
@@ -19,4 +20,4 @@ dummy renderer) on macOS; CI capture is optional (cut-line item #2).
 4. Visually inspect every PNG before marking done.
 
 ## Done when
-- The script generates all 6 valid PNGs; tag **`v0.3.0`**.
+- The script generates all 6 valid PNGs; report **ready to tag `v0.3.0`** (owner tags).

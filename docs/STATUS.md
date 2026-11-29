@@ -4,8 +4,8 @@ Updated: 2026-11-29
 
 ## Current Phase
 
-**Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 15 ADRs and **25 context-bounded task
-briefs (`T-001`–`T-025`)** are complete; start at **T-001**.
+**Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 15 ADRs and **32 context-bounded task
+briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete; start at **T-001**.
 
 ## Spec Review Merge (2026-11-29, pass 1)
 
@@ -71,6 +71,49 @@ Consistency & feasibility pass over all specs (owner-approved defaults; change v
   runtime `assert(Authority.is_authority)` + UI/input grep; sandbox actions use
   `Tuning.register_sandbox_action(...)`; `test_engine_time_scale_resume` moved to T-012.
 
+## Pre-T-001 Technical Audit (2026-11-29, pass 4 — verified against Godot 4.5 source)
+
+Supersedes the conflicting pass-3 notes above (time-scale model, `405 B` / `28 B` packet sizes,
+compactor snap rule, `appCategory` in the plugin manifest).
+
+- **`Engine.time_scale` corrected:** the engine keeps `60` physics ticks per real second and scales
+  the step (`delta = time_scale / 60`; `main.cpp` `physics_process(physics_step * time_scale)`).
+  Removed the input-queue widening and `sim_tick` dedup built on the opposite assumption; Guest
+  prediction uses a raised blend around slow-mo ([ADR 0002](decisions/0002-arcade-raycast-rigidbody-physics.md), [ADR 0012](decisions/0012-netcode-prediction-clocks-and-early-spike.md)).
+- **Knockback-proof prediction:** authority-follow for Host-applied impulses (`external_impulse`
+  flag / velocity error → extrapolated Host state), chassis control modes
+  `AUTHORITATIVE / PREDICTED / PUPPET` with state writes only in `_integrate_forces`; tested in
+  T-008b with a debug impulse and rams, before any weapon exists.
+- **Wire format:** `u16 status_flags` (+ `compactor_active`, `external_impulse`, `frozen`), angular
+  velocity (snapshot `115 B`, max `419 B`), input batch `n = clamp(2·ceil(60/hz), 4, 12)` (max
+  `60 B`), `sim_tick` in the event envelope (presentation timing), JSON type normalization, RTT from
+  the input echo, `match_start.sim_config_hash`, pre-split codec files.
+- **Replication without a late rewrite:** `Authority` snapshot writer/reader hooks; every feature
+  ships its Guest view + `test_loopback_<feature>.gd`; **T-013b 2P combat slice** right after
+  `v0.2.0` ([ADR 0015](decisions/0015-authority-and-sim-events-from-day-one.md)).
+- **Physics/design:** barrels are vehicle triggers (never obstacles), guardrails break before
+  contact (`barriers` layer 8), Compactor victim attached to the locally shown Crusher, fail-safes
+  for victim KO mid-crush and Crusher falling with a victim, KO Takedown never cut by round end.
+- **Android/Nearby:** orientation lock via plugin `getDisplayRotation()` (Godot only returns the
+  requested orientation), `sensor_screen_aligned = true` from engine source, `appCategory` via the
+  export preset, full permission manifest + `play-services-nearby` already in T-002, bandwidth gate
+  waits for `HIGH` from `peer_connected`, Bluetooth/Wi-Fi-on checks, host dedupe by
+  `host_instance_id`, disconnect = `ENDED`, net nodes `PROCESS_MODE_ALWAYS`, adaptive degradation
+  moved to T-024 (after probe data), `two-phone-probe.sh`, `quit_on_go_back = false`.
+- **Tooling:** `install-godot.sh` (no Homebrew), template-derived JDK/SDK, exact `sdkmanager`
+  components, runner loads every scene/resource, `.gd.txt` fixtures, expected-error markers,
+  real-socket test tier, **`capture-scene.sh` from T-001** (agents inspect every scene they write),
+  CI `contents: write` / `fetch-depth: 0` / stable debug keystore ([ADR 0006](decisions/0006-headless-verify-and-subsystem-boundaries.md), [ADR 0010](decisions/0010-github-actions-releases-and-obtainium.md), [ADR 0014](decisions/0014-godot-v2-android-plugin-and-gradle-build.md)).
+- **Tuning:** step quantization + full-precision JSON, override sanitizing on load,
+  `controls.tilt_enabled` / `controls.debug_gestures`, `vehicles.prototype.*`
+  ([ADR 0009](decisions/0009-live-tuning-panel-and-json-patch.md)).
+- **Task DAG:** HP core moved to T-010, `PlayerInput`/`CarState` to T-004a, mini HUD in T-010,
+  waypoint drivability tested in T-015, connection FSM in T-008a; T-006, T-007, T-008, T-017 split;
+  nested `AGENTS.md`, task claim rule, owner-only tags ([ADR 0008](decisions/0008-context-hygiene-and-plugin-registries.md)).
+
+**Not verified, to confirm in T-009 on real phones:** Nearby `BandwidthInfo` quality semantics,
+what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocation` discovery.
+
 ## Key Workflows Locked In
 
 - **GitHub Actions + Obtainium** (T-003, [ADR 0010](decisions/0010-github-actions-releases-and-obtainium.md)).
@@ -82,11 +125,14 @@ Consistency & feasibility pass over all specs (owner-approved defaults; change v
 
 - T-002: test phone model(s) (performance target); possibly manual Kenney kit download.
 - T-003: 3 GitHub secrets (`CARWARS_KEYSTORE_BASE64`, `CARWARS_KEY_ALIAS`, `CARWARS_KEYSTORE_PASSWORD`).
-- T-007: confirm tilt direction in both landscape orientations (`DBG` raw-gravity readout).
-- T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate).
+- T-002: install the debug APK once (rotation readout + vibration).
+- T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
+- T-008c: 2P driving checklist over LAN (rams, `IMPULSE`, `SLOW-MO`).
+- T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).
+- T-013b: two-device combat slice checklist (go/no-go gate 2).
 
 ## Next Up
 
-1. **[T-001](tasks/T-001-godot-project-and-boundaries.md)** (`ready`) — pinned Godot CLI, Jolt, strict typing, scene test runner, engine spike & `check-boundaries.sh`.
+1. **[T-001](tasks/T-001-godot-project-and-boundaries.md)** (`ready`) — pinned Godot CLI, Jolt, strict typing, scene test runner, engine spike, `capture-scene.sh` & `check-boundaries.sh`.
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`queued`) — Kenney kits, Kotlin v2 plugin stub + `AndroidBridge`, Gradle env & APK export.
 3. **[T-003](tasks/T-003-github-actions-and-obtainium.md)** (`queued`) — GitHub Actions `ci.yml` + signed `release.yml` for Obtainium.

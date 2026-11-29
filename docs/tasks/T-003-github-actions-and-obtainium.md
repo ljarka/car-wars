@@ -9,20 +9,24 @@
 `car-wars-vX.Y.Z.apk` that Obtainium installs and upgrades in place.
 
 ## Requirements
-1. `ci.yml` (`ubuntu-latest`): JDK 21, Android SDK cmdline tools, pinned Godot + templates (cache
-   keyed by `.godot-version`), Gradle cache, `scripts/android-env.sh`, **full** `./scripts/verify.sh`,
-   upload `build/car-wars-debug.apk` artifact.
+1. `ci.yml` (`ubuntu-latest`): checkout with `fetch-depth: 0`, the template's JDK (recorded in
+   `android-plugin/AGENTS.md`), Android SDK cmdline tools, pinned Godot via
+   `scripts/install-godot.sh` + templates (cache keyed by `.godot-version`), Gradle cache,
+   `scripts/android-env.sh`, **full** `./scripts/verify.sh`, upload `build/car-wars-debug.apk`
+   artifact. Debug keystore restored from the optional secret `CARWARS_DEBUG_KEYSTORE_BASE64`
+   (ADR 0010 item 7).
 2. `scripts/release-version.sh <tag>` → prints `name` and `code` per ADR 0010 (`alpha` = `N`,
    `beta` = `30+N`, `rc` = `60+N`, final = `99`, `N ∈ 1..29`); rejects malformed tags; `--self-test`
    covers `v0.1.0-alpha.1 → 10001`, `v0.1.0-beta.1 → 10031`, `v0.1.0-rc.1 → 10061`, `v0.1.0 → 10099`,
    `v1.2.3 → 1020399`, strict `alpha < beta < rc < final` ordering, and invalid tags.
    `verify.sh --quick` runs the self-test.
-3. `scripts/export-release-apk.sh`: computes name/code, refuses a code `≤` the newest published
-   release's code (`gh release list`, cleanly handling `0` prior releases), sets them in
+3. `scripts/export-release-apk.sh`: computes name/code, refuses a code `≤` the **highest** code
+   among published releases (`gh release list`, cleanly handling `0` prior releases), sets them in
    `export_presets.cfg` for the export and restores via `trap` (no committed diff), builds the
    release AAR, exports with `GODOT_ANDROID_KEYSTORE_RELEASE_*`, verifies with
    `apksigner verify --print-certs`.
-4. `release.yml` (`tags: ["v*"]`): same setup + full `verify.sh`, decode `CARWARS_KEYSTORE_BASE64` to
+4. `release.yml` (`tags: ["v*"]`, `permissions: contents: write`, `fetch-depth: 0`,
+   `GH_TOKEN: ${{ github.token }}` for `gh`): same setup + full `verify.sh`, decode `CARWARS_KEYSTORE_BASE64` to
    `$RUNNER_TEMP/release.jks`, build, release notes (`feat:` / `fix:` since previous tag +
    upgrade guide), `gh release create` with `--prerelease` for tags containing `-`.
 5. Validate both workflows with `actionlint`.

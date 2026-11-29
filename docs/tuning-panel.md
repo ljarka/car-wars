@@ -20,7 +20,10 @@ tune parameters directly on the phone and hand the exact delta JSON to an AI age
    - JSON numbers are always parsed as floats: `TuningConfig` coerces `int` keys and rejects
      non-integral values for them; `bool` keys accept only `true`/`false`.
 3. **Device overrides:** `user://tuning_overrides.json` stores *only* keys modified on the device;
-   survives app restarts and Obtainium upgrades (same signing key, ADR 0010).
+   survives app restarts and Obtainium upgrades (same signing key, ADR 0010). On load they are
+   sanitized against the current schema (unknown keys / wrong types dropped, values clamped,
+   entries equal to the default removed). Every numeric value is quantized to its schema `step` and
+   JSON is written with full float precision, so values survive any round trip exactly (ADR 0009).
 4. **Scopes (fixed per category):**
 
    | Scope | Categories | Meaning |
@@ -34,8 +37,8 @@ tune parameters directly on the phone and hand the exact delta JSON to an AI age
 
 ## 2. Opening & Using the `TUNE` Drawer (`ui:tuning_panel`)
 
-- **Entry points** (added as the screens exist): `DBG` overlay → **`TUNE`** pill / `F4` (T-007),
-  sandbox Pause button (T-007), battle Pause menu → **`TUNE GAME FEEL`** (T-017), Title / Garage
+- **Entry points** (added as the screens exist): `DBG` overlay → **`TUNE`** pill / `F4` (T-007b),
+  sandbox Pause button (T-007b), battle Pause menu → **`TUNE GAME FEEL`** (T-017b), Title / Garage
   **`TUNE`** icon (T-019/T-020).
 - **UI controls per parameter:**
   - Category tabs generated from the schema categories (`Controls`, `Driving`, `Vehicles`,
@@ -45,9 +48,9 @@ tune parameters directly on the phone and hand the exact delta JSON to an AI age
 - **Solo Sandbox quick-test bar** (hidden in 2P). Features register their own action callbacks via
   `Tuning.register_sandbox_action(id, callable)` so later tasks enable buttons without editing
   `tuning_panel.gd`; unregistered buttons appear disabled until their feature exists:
-  - **`REFILL BOOST`** (T-007), **`CYCLE WEAPON`** through Sky Mortar / Homing Missile / Rocket Salvo /
+  - **`REFILL BOOST`** (T-007b), **`CYCLE WEAPON`** through Sky Mortar / Homing Missile / Rocket Salvo /
     Auto-Cannon / Mine (T-010/T-011), **`REFILL SPECIAL`** (T-013),
-    **`DUMMY: IDLE / CIRCLE`** for the sandbox target car (T-007),
+    **`DUMMY: IDLE / CIRCLE`** for the sandbox target car (T-007b),
     **`TOGGLE BOT AI (IDLE / ACTIVE)`** (T-018).
 
 ## 3. Sharing Changes with AI Agents (`COPY DIFF JSON` / `PASTE JSON`)
@@ -94,15 +97,15 @@ list of offending keys. Lets the owner test a proposed preset in 5 seconds witho
 
 | Category (scope) | Key examples | Purpose |
 |---|---|---|
-| `controls` (local) | `gyro_deadzone_deg`, `gyro_max_tilt_deg`, `gyro_curve_exp`, `gyro_smoothing_hz`, `gyro_blend`, `tilt_invert`, `touch_split_x`, `swipe_min_dp`, `swipe_max_ms`, `double_swipe_ms` | Tilt steering feel & gesture responsiveness |
+| `controls` (local) | `tilt_enabled`, `debug_gestures`, `gyro_deadzone_deg`, `gyro_max_tilt_deg`, `gyro_curve_exp`, `gyro_smoothing_hz`, `gyro_blend`, `tilt_invert`, `touch_split_x`, `swipe_min_dp`, `swipe_max_ms`, `double_swipe_ms` | Tilt steering feel & gesture responsiveness (`tilt_enabled` / `debug_gestures` are the pre-Settings toggles; T-019's Settings screen edits the same keys) |
 | `driving` (sim) | `gravity`, `suspension_rest_m`, `suspension_stiffness`, `suspension_damping`, `body_roll_scale`, `lateral_grip`, `drift_grip`, `boost_speed_mult`, `boost_duration_s`, `boost_cost`, `boost_recharge_per_s`, `ram_damage_scale`, `ram_cooldown_s`, `auto_right_torque` | Chassis bounce, cornering slide, boost kick & ramming weight |
-| `vehicles.<id>` (sim) | `max_speed`, `reverse_speed`, `engine_force`, `brake_force`, `turn_speed`, `max_hp`, `mass_kg` | Per-car balance for `crusher`, `interceptor`, `bruiser`, `viper` |
-| `weapons` (sim) | `aim_assist_ballistic_deg`, `aim_assist_homing_deg`, `sky_mortar_apex_m`, `sky_mortar_scatter_m`, `sky_mortar_warning_s`, `sky_mortar_damage`, `homing_missile_speed`, `homing_turn_rate_deg`, `homing_damage`, `rocket_salvo_damage`, `autocannon_damage`, `mine_damage`, `compactor_range_m`, `compactor_crush_ms`, `compactor_damage`, `compactor_drive_scale`, `compactor_eject_impulse`, `compactor_timeout_ms`, `bass_quake_radius_m`, `bass_quake_damage`, `bass_quake_up_impulse`, `swarm_missile_damage`, `barrel_damage`, `rooftop_fall_damage` | Weapon accuracy, Special devastation & hazard lethality |
-| `slowmo` (sim) | `ko_scale`, `ko_ms`, `impact_scale`, `impact_ms`, `cooldown_ms`, `min_damage` | *Burnout* slow-mo drama (host-decided in 2P) |
+| `vehicles.<id>` (sim) | `max_speed`, `reverse_speed`, `engine_force`, `brake_force`, `turn_speed`, `max_hp`, `mass_kg` | Per-car balance for `prototype` (T-004b/T-007a, until the roster exists), `crusher`, `interceptor`, `bruiser`, `viper` |
+| `weapons` (sim) | `aim_assist_ballistic_deg`, `aim_assist_homing_deg`, `sky_mortar_apex_m`, `sky_mortar_scatter_m`, `sky_mortar_warning_s`, `sky_mortar_damage`, `homing_missile_speed`, `homing_turn_rate_deg`, `homing_damage`, `rocket_salvo_damage`, `autocannon_damage`, `mine_damage`, `compactor_range_m`, `compactor_crush_ms`, `compactor_damage`, `compactor_drive_scale`, `compactor_eject_impulse`, `compactor_timeout_ms`, `bass_quake_radius_m`, `bass_quake_damage`, `bass_quake_up_impulse`, `swarm_missile_damage`, `barrel_damage`, `guardrail_break_speed_mps`, `rooftop_fall_damage` | Weapon accuracy, Special devastation & hazard lethality |
+| `slowmo` (sim) | `ko_scale`, `ko_ms`, `impact_scale`, `impact_ms`, `cooldown_ms`, `min_damage`, `burst_window_ms` | *Burnout* slow-mo drama (host-decided in 2P) |
 | `match` (sim) | `round_s`, `sudden_death_s`, `sudden_death_dmg_mult`, `crate_respawn_s`, `golden_first_s`, `golden_respawn_s`, `repair_hp`, `repair_respawn_s` | Round flow & pickup economy |
 | `camera` (local) | `distance_m`, `height_m`, `pitch_deg`, `follow_lerp_speed`, `boost_fov_add_deg`, `shake_intensity` | Chase cam framing & shake |
 | `haptics` (local) | `master_strength`, `gesture_tick_strength`, `boost_kick_strength`, `weapon_recoil_strength`, `impact_and_explosion_strength` | Tactile punch |
-| `net` (local, debug builds only) | `input_send_hz`, `interp_buffer_ms`, `prediction_blend`, `prediction_snap_m`, `prediction_history`, `host_input_queue_target`, `input_starved_neutral_ticks`, `nearby_max_in_flight`, `nearby_upgrade_wait_s`, `host_list_empty_after_s`, `nearby_degrade_drop_pct`, `nearby_degrade_rtt_ms`, `nearby_degrade_hold_s`, `nearby_recover_hold_s` | Guest prediction & link behavior (ADR 0012) |
+| `net` (local, debug builds only) | `input_send_hz`, `interp_buffer_ms`, `prediction_blend`, `prediction_blend_slowmo`, `slowmo_resync_ms`, `prediction_snap_m`, `prediction_vel_snap_mps`, `impulse_flag_ticks`, `prediction_history`, `host_input_queue_target`, `input_starved_neutral_ticks`, `nearby_max_in_flight`, `nearby_upgrade_wait_s`, `host_list_empty_after_s`, `nearby_degrade_drop_pct`, `nearby_degrade_rtt_ms`, `nearby_degrade_hold_s`, `nearby_recover_hold_s` | Guest prediction & link behavior (ADR 0012) |
 | `audio` (local) | `master_db`, `music_db`, `sfx_db`, `engine_pitch_range` | Mix |
 | `bot.<difficulty>` (local, Solo only) | `reaction_s`, `aim_noise_deg`, `speed_scale`, `dodge_chance` | Solo bot difficulty (game-design §9) |
 
@@ -116,5 +119,7 @@ In **2P Wireless** matches:
   session config as **defaults + Host diff** in memory (its own `sim` overrides are ignored for the
   session, never overwritten in `user://tuning_overrides.json`), so both phones simulate identical
   physics and weapon numbers while each player keeps their own controls, camera, and haptics.
+  `match_start.sim_config_hash` (Host's effective `sim` config) is verified by the Guest after
+  applying the diff; a mismatch is a `reject` (`incompatible_session_tuning`).
 - On 2P session teardown (`ENDED`, `leave_lobby`, disconnect), Guest restores its own local `sim`
   overrides in memory so subsequent Solo play uses the player's saved overrides again.

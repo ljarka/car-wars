@@ -17,5 +17,7 @@ the complete Solo navigation loop. (Cut-line item #1: a static car list is accep
 4. Test: scripted Solo flow from Title to Rematch;
    `Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)` is unchanged after a full loop.
 
+5. Capture Garage (each car) and Arena Select with `capture-scene.sh`; inspect.
+
 ## Done when
 - `./scripts/verify.sh` green; Solo flow works end-to-end from Title to Rematch on the phone.

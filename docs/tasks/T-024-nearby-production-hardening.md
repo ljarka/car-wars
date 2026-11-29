@@ -14,8 +14,11 @@ Polish and soak-test the already hardened Nearby path from T-009 on real devices
    Play Services update required, and host-list-empty edge cases after previous failures.
 3. Diagnostics tightening: structured counters for degraded-link stages, reconnect attempts, stale
    packet drops, and FSM transition failures; expose in `COPY FOR AI`.
-4. Optional (only if decided by ADR after playtests): `TYPE_GAME_ROTATION_VECTOR` tilt source.
-5. Keep T-009 behavior contracts unchanged unless a new ADR explicitly revises them.
+4. **Adaptive degradation ladder** (networking §5.1): implemented here with thresholds taken from
+   the T-009 probe data and the go/no-go ADR (input-echo RTT as the primary signal), incl. the
+   `"Connection degraded"` UI and a loopback test stepping down and recovering.
+5. Optional (only if decided by ADR after playtests): `TYPE_GAME_ROTATION_VECTOR` tilt source.
+6. Keep T-009 behavior contracts unchanged unless a new ADR explicitly revises them.
 
 ## Done when
 - `./scripts/verify.sh` green. **Owner step:** 10 consecutive connect → match → rematch cycles on

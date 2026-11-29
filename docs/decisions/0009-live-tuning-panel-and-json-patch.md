@@ -22,7 +22,12 @@ personal preferences (tilt sensitivity, camera distance, haptics strength) must 
    - **`sim`** (affects outcomes, synced in 2P): `driving`, `vehicles`, `weapons`, `slowmo`, `match`.
    - **`local`** (per-device preference or Solo-only, never synced): `controls`, `camera`, `haptics`,
      `net`, `audio`, `bot`.
-3. Device overrides: `user://tuning_overrides.json` (only changed keys).
+3. Device overrides: `user://tuning_overrides.json` (only changed keys). Overrides outlive app
+   upgrades, so on load `TuningConfig` **sanitizes** them: unknown keys dropped, wrong types
+   dropped, values clamped to `min..max`, entries equal to the default removed (each logged `[ERR]`
+   once). Every numeric value is **quantized to the schema `step`** when set, imported or loaded,
+   and tuning JSON is written with `full_precision = true`, so a value is bit-identical after any
+   JSON round trip.
 4. Schema-generated **`TUNE` drawer (`ui:tuning_panel`)** with **`COPY DIFF JSON`**, **`PASTE JSON`**,
    `RESET TAB`, `RESET ALL`, and a Solo sandbox bar whose buttons appear as their features land.
 5. **2P rules:**
@@ -33,6 +38,9 @@ personal preferences (tilt sensitivity, camera distance, haptics strength) must 
    - `match_start.tuning_diff` = Host's `sim`-scope overrides only. Guest builds its session config as
      **defaults + Host diff** (ignoring its own `sim` overrides) in memory; Guest's `local` overrides
      keep applying; nothing is written to Guest's `user://tuning_overrides.json`.
+   - `match_start.sim_config_hash` = hash of the Host's effective `sim` config; the Guest verifies
+     it after applying the diff (`reject`: `incompatible_session_tuning`) — the two phones can
+     never silently simulate different numbers.
    - During a 2P session, `sim` categories in `TUNE` are read-only on both phones; `local` stays
      editable. Sandbox bar hidden.
 

@@ -1,8 +1,8 @@
 # T-014 — Remaining 3 Vehicles & Specials (*Interceptor*, *Bruiser*, *Viper*)
 
-- **Status:** queued (after T-013)
+- **Status:** queued (after T-013b)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§5), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/vehicles/AGENTS.md`, `game/sim/AGENTS.md` (specials Public API), `game/vehicles/crusher/crusher.tscn` (as a template)
-- **Touch ONLY:** `game/vehicles/interceptor/`, `game/vehicles/bruiser/`, `game/vehicles/viper/`, `game/sim/specials/` (new files only), `game/vehicles/vehicle_registry.gd`, `game/tests/sim/test_roster_specials.gd`, `game/tests/sim/test_net_loopback.gd` (append), shared files
+- **Touch ONLY:** `game/vehicles/interceptor/`, `game/vehicles/bruiser/`, `game/vehicles/viper/`, `game/sim/specials/` (new files only), `game/vehicles/vehicle_registry.gd`, `game/tests/sim/test_roster_specials.gd`, `game/tests/sim/test_loopback_specials.gd`, shared files
 
 ## Goal
 Add the remaining 3 vehicles and their Specials as isolated plug-ins in `VehicleRegistry`.
@@ -18,10 +18,16 @@ Add the remaining 3 vehicles and their Specials as isolated plug-ins in `Vehicle
    tolerate zero members so it is valid before T-015 props land.
 3. **`veh:viper` + `spc:swarm_storm`:** 1 salvo of 6 vertical-launch micro-missiles that home from
    above (`±45°` lock each; unlocked ones scatter); each counts toward the snapshot projectile cap.
-4. Each Special requests Heavy Impact slow-mo once per activation on hit; all via `Authority`.
+4. Each Special requests Heavy Impact slow-mo once per activation on hit; all via `Authority`;
+   knockbacks/launches via `chassis.apply_external_impulse`; new projectile types go through the
+   snapshot writer + `projectile_view` reader (Guest view). Each car/Special gets a
+   `capture-scene.sh` PNG (model on wheels, P1/P2 trims distinct, Special VFX mid-effect) that is
+   inspected before done.
 5. Tests: all 4 vehicles spawn with P1/P2 trims; each Special's max damage stays within `35–70%` of
    the lightest car's HP (balance guard); Bass Quake triggers a fake `explosive_props` fixture via
-   the contract; loopback — Guest receives each Special's events.
+   the contract; `test_loopback_specials.gd` — on the Guest each Special's projectile/VFX nodes
+   appear, HP matches the Host, and a Bass Quake launch / Plasma knockback on the Guest car
+   re-converges within `300 ms`.
 
 ## Done when
 - `./scripts/verify.sh` green; every `.gd` ≤ 300 lines and `.tscn` ≤ 250 lines.

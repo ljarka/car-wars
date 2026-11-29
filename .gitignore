@@ -57,3 +57,6 @@ bin/
 gen/
 out/
 *.log
+
+# Local scene captures (scripts/capture-scene.sh)
+.captures/

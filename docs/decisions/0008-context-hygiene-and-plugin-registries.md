@@ -1,6 +1,7 @@
 # 0008 — AI Context Hygiene, File-Size Limits, Shared Files & Plug-in Registries
 
-- Status: Accepted (revised 2026-11-29 after pre-T-001 audit: blob rule by length, shared files, Public API)
+- Status: Accepted (revised 2026-11-29 after pre-T-001 audit: blob rule by length, shared files, Public
+  API; pass 4: nested `AGENTS.md`, pre-split codec, per-feature loopback tests, task claim rule)
 - Date: 2026-11-29
 
 ## Context
@@ -40,15 +41,36 @@
    - `game/project.godot` — `[autoload]`, `[input]` actions, `[editor_plugins]`, layer names.
    - `game/translations/strings.csv` — new keys with both `en` and `pl`.
    - `game/config/default_tuning.json` + `game/config/tuning_schema.json` — the task's own new keys.
-   - `game/core/sim_event_schema.gd` and `game/core/net_codec.gd` — the task's own event kinds,
-     snapshot fields, and projectile types (ADR 0015).
+   - `game/core/sim_event_schema.gd`, `game/core/snapshot_state.gd` and `game/core/net_codec*.gd`
+     (pre-split: `net_codec.gd`, `net_codec_input.gd`, `net_codec_snapshot.gd`,
+     `net_codec_reliable.gd`) — the task's own event kinds, snapshot fields, and projectile types
+     (ADR 0015). Append-only never overrides the 300-line cap: a shared file that reaches it is
+     split by the task that hits the cap.
+   - Tests are **never** appended to another task's test file: each feature adds its own
+     `tests/sim/test_loopback_<feature>.gd` on top of `tests/support/loopback_harness.gd`.
    - `game/<dir>/AGENTS.md` of every folder the task touches; `docs/tasks/README.md`, `docs/STATUS.md`.
 6. **Public API sections:** every `<dir>/AGENTS.md` has `Scope`, `Files`, **`Public API`** (classes,
    signals, methods, autoload names other subsystems may use), and `Tests`. Task briefs list the
    AGENTS.md files of the subsystems they depend on in `Read first` instead of source files; reading
    a dependency's source is allowed only when its Public API is insufficient (then fix the AGENTS.md).
+   - **Nested `AGENTS.md`:** a 60-line file cannot describe a subsystem with 15 modules. Every
+     sub-folder with its own responsibility has its own `AGENTS.md` (`< 60` lines, same four
+     headings): `game/sim/{chassis,weapons,specials,pickups,props,vfx,match,bot}/`,
+     `game/ui/hud/`, `game/vehicles/<id>/` and `game/arenas/<id>/` when they need notes. The parent
+     `AGENTS.md` then lists only its own top-level files plus a one-line index of the sub-folders.
+     Briefs name the exact nested file(s) to read.
+   - Every public `.gd` starts with a `##` doc comment (purpose + public methods/signals, ≤ 15
+     lines); reading that header of a dependency is always allowed.
 7. **Explicit context budget per task:** every task touches 1–2 subsystems (+ shared files), ~3–10
-   files, and starts with a `Read first (context budget)` list.
+   files, and starts with a `Read first (context budget)` list. A brief that needs more is split
+   (`a`/`b`/`c` suffix) before it is started.
+8. **Hand-written scenes:** agents omit `uid="uid://…"` in `.tscn`/`.tres` they write by hand and
+   reference `ext_resource`s by `path` only (an invented UID is worse than none); the runner's
+   scene-load check (ADR 0006) is the safety net, and `capture-scene.sh` is how the agent sees the
+   result.
+9. **One agent per task:** before starting, an agent sets the task to
+   `in progress (<agent>, <date>)` in `docs/tasks/README.md` and commits that single line; a task
+   already `in progress` is never picked up by another agent without the owner's word.
 
 ## Consequences
 
