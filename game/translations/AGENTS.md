@@ -2,8 +2,8 @@
 
 ## Scope
 Godot CSV translations, `en` + `pl`. Shared file: append-only, every new key with
-non-empty `en` **and** `pl` (ADR 0008 item 5). Generated `*.translation` files are gitignored
-(rebuilt by import); `strings.csv.import` is committed.
+non-empty `en` **and** `pl` (ADR 0008 item 5). Generated `strings.*.translation` and
+`strings.csv.import` are **committed** (a fresh clone loads them before its first import; CI caught it).
 
 ## Files
 - `strings.csv` — header `keys,en,pl`; keys `UPPER_SNAKE`.

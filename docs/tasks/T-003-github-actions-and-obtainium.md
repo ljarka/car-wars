@@ -2,7 +2,7 @@
 
 - **Status:** in progress (Claude Code, 2026-11-30)
 - **Read first (context budget):** [docs/release-and-obtainium.md](../release-and-obtainium.md), [ADR 0010](../decisions/0010-github-actions-releases-and-obtainium.md), `scripts/verify.sh`, `scripts/android-env.sh`, `game/export_presets.cfg`
-- **Touch ONLY:** `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/release-upgrade-guide.md`, `scripts/export-release-apk.sh`, `scripts/release-version.sh`, `scripts/verify.sh` (call release-version self-test)
+- **Touch ONLY:** `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/release-upgrade-guide.md`, `scripts/export-release-apk.sh`, `scripts/release-version.sh`, `scripts/verify.sh` (call release-version self-test), `game/export_presets.cfg` (release preset: `compress_native_libraries`)
 
 ## Goal
 *Picfort*-style CI + signed GitHub Releases from Phase 0, so every `v*` tag produces a signed
@@ -35,3 +35,14 @@
 - `./scripts/verify.sh` passes locally, `actionlint` is clean, and `ci.yml` is green on GitHub.
   *(If the 3 `CARWARS_*` secrets are not set yet: mark only the live tag check
   `waiting for owner: keystore secrets` and continue to T-004.)*
+
+## Hand-off notes (2026-11-30)
+- Local dry run with a throw-away PKCS12 key: `export-release-apk.sh v0.1.0-alpha.1 --no-remote-check`
+  → signed APK, `versionCode 10001`, `versionName 0.1.0-alpha.1`, manifest OK, launched on the
+  API 37 emulator. `export_presets.cfg` is restored afterwards (no diff).
+- Release preset compresses native libraries: APK `149 MB → 52 MB` (the two `libgodot_android.so`
+  are ~70 MB each uncompressed). The debug preset stays uncompressed (faster local installs).
+- `actionlint` runs as a CI job (`docker://rhysd/actionlint`); a downloaded local binary was not
+  allowed in the agent sandbox (`brew install actionlint` for local runs).
+- **Waiting for owner:** the 3 release secrets (docs/release-and-obtainium.md §3), optional
+  `CARWARS_DEBUG_KEYSTORE_BASE64`, then the first tag (`v0.1.0-alpha.1` after T-007a).

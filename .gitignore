@@ -1,7 +1,6 @@
 # Godot 4
 .godot/
 game/.godot/
-*.translation
 export_credentials.cfg
 
 # Build outputs & Android / Gradle

@@ -94,8 +94,10 @@ else
   fail "$CSV missing"
 fi
 
-# 8. No untracked generated sidecars (ADR 0001): .uid/.import must be committed (or staged).
-for f in $(git ls-files --others --exclude-standard -- game | grep -E '\.(uid|import)$'); do
+# 8. No untracked generated sidecars (ADR 0001): .uid/.import/.translation must be committed
+# (or staged). .translation files are committed because project.godot loads them before a fresh
+# clone's first import could create them.
+for f in $(git ls-files --others --exclude-standard -- game | grep -E '\.(uid|import|translation)$'); do
   fail "untracked generated file $f (git add it)"
 done
 
