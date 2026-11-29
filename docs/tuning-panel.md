@@ -57,6 +57,7 @@ Tap **`COPY DIFF JSON`**. It copies **only the changed keys** (both scopes) to t
 {
   "car_wars_tuning_patch": 1,
   "app_version": "0.2.0",
+  "sim_schema_hash": "9b7a…",
   "sim_defaults_hash": "3f1c…",
   "changes": {
     "controls.gyro_deadzone_deg": 5.0,
@@ -99,7 +100,7 @@ list of offending keys. Lets the owner test a proposed preset in 5 seconds witho
 | `match` (sim) | `round_s`, `sudden_death_s`, `sudden_death_dmg_mult`, `crate_respawn_s`, `golden_first_s`, `golden_respawn_s`, `repair_hp`, `repair_respawn_s` | Round flow & pickup economy |
 | `camera` (local) | `distance_m`, `height_m`, `pitch_deg`, `follow_lerp_speed`, `boost_fov_add_deg`, `shake_intensity` | Chase cam framing & shake |
 | `haptics` (local) | `master_strength`, `gesture_tick_strength`, `boost_kick_strength`, `weapon_recoil_strength`, `impact_and_explosion_strength` | Tactile punch |
-| `net` (local, debug builds only) | `input_send_hz`, `interp_buffer_ms`, `prediction_blend`, `prediction_snap_m`, `prediction_history`, `host_input_queue_target`, `nearby_max_in_flight`, `nearby_upgrade_wait_s` | Guest prediction & link behavior (ADR 0012) |
+| `net` (local, debug builds only) | `input_send_hz`, `interp_buffer_ms`, `prediction_blend`, `prediction_snap_m`, `prediction_history`, `host_input_queue_target`, `input_starved_neutral_ticks`, `nearby_max_in_flight`, `nearby_upgrade_wait_s`, `host_list_empty_after_s`, `nearby_degrade_drop_pct`, `nearby_degrade_rtt_ms`, `nearby_degrade_hold_s`, `nearby_recover_hold_s` | Guest prediction & link behavior (ADR 0012) |
 | `audio` (local) | `master_db`, `music_db`, `sfx_db`, `engine_pitch_range` | Mix |
 | `bot.<difficulty>` (local, Solo only) | `reaction_s`, `aim_noise_deg`, `speed_scale`, `dodge_chance` | Solo bot difficulty (game-design §9) |
 
@@ -107,7 +108,8 @@ list of offending keys. Lets the owner test a proposed preset in 5 seconds witho
 
 In **2P Wireless** matches:
 - Sandbox bar hidden; `sim` categories read-only on both phones; `local` stays editable.
-- `hello` carries `sim_defaults_hash`; mismatch → `reject` ("Update the app on both phones").
+- `hello` carries `protocol_version` + `sim_schema_hash` + `sim_defaults_hash`; any mismatch →
+  `reject` ("Update the app on both phones").
 - **Host's `sim`-scope overrides are sent as `tuning_diff` inside `match_start`.** Guest builds its
   session config as **defaults + Host diff** in memory (its own `sim` overrides are ignored for the
   session, never overwritten in `user://tuning_overrides.json`), so both phones simulate identical

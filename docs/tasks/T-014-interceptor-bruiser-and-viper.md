@@ -13,13 +13,15 @@ Add the remaining 3 vehicles and their Specials as isolated plug-ins in `Vehicle
    projectiles) with `±15°` aim-assist, blue-white blast + strong backward knockback.
 2. **`veh:bruiser` + `spc:bass_quake`:** 2 charges, `bass_quake_radius_m` ring, full damage inside
    `6 m` and linear falloff to `50%`; launches cars `bass_quake_up_impulse`; calls `detonate()` on
-   every node in group `explosive_props` within the radius (the group contract is documented in
-   `game/sim/AGENTS.md` now; barrels join it in T-015, which also tests it).
+   every node in group `explosive_props` within the radius. Define the `explosive_props` contract in
+   `game/sim/AGENTS.md` in this task (`detonate(source_slot, match_tick)`), and make Bass Quake
+   tolerate zero members so it is valid before T-015 props land.
 3. **`veh:viper` + `spc:swarm_storm`:** 1 salvo of 6 vertical-launch micro-missiles that home from
    above (`±45°` lock each; unlocked ones scatter); each counts toward the snapshot projectile cap.
 4. Each Special requests Heavy Impact slow-mo once per activation on hit; all via `Authority`.
 5. Tests: all 4 vehicles spawn with P1/P2 trims; each Special's max damage stays within `35–70%` of
-   the lightest car's HP (balance guard); loopback — Guest receives each Special's events.
+   the lightest car's HP (balance guard); Bass Quake triggers a fake `explosive_props` fixture via
+   the contract; loopback — Guest receives each Special's events.
 
 ## Done when
 - `./scripts/verify.sh` green; every `.gd` ≤ 300 lines and `.tscn` ≤ 250 lines.

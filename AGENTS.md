@@ -52,7 +52,8 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 ## Architecture & Context-Hygiene Rules
 
 1. **Hard file-size caps (`scripts/check-boundaries.sh`, ADR 0008):**
-   - `.gd` / `.kt` ≤ **300 lines**; `.tscn` / `.tres` ≤ **250 lines**; no inline array literal
+   - `.gd` / `.kt` ≤ **300 lines**; `.tscn` / `.tres` default ≤ **250 lines** (ADR 0008 allowlist:
+     root composition scenes may be ≤ **400** with blob rules still enforced); no inline array literal
      `> 64` elements, no inline meshes/hulls/textures.
    - Root `AGENTS.md` `< 140` lines; subsystem `AGENTS.md` `< 60` lines with `Scope`, `Files`,
      `Public API`, `Tests`.

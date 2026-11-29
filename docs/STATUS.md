@@ -30,15 +30,18 @@ Consistency & feasibility pass over all specs (owner-approved defaults; change v
   unit/sim tiers, bash 3.2 portability ([ADR 0006](decisions/0006-headless-verify-and-subsystem-boundaries.md)).
 - **Context hygiene:** blob rule by array length, append-only shared files, `Public API` sections in
   subsystem `AGENTS.md`, arenas as `layout.json` ([ADR 0008](decisions/0008-context-hygiene-and-plugin-registries.md)).
-- **Tuning:** JSON schema (not `.gd`), `sim`/`local` scopes, `sim_defaults_hash`, Guest session =
-  defaults + Host diff, `sim` read-only in 2P ([ADR 0009](decisions/0009-live-tuning-panel-and-json-patch.md)).
+- **Tuning:** JSON schema (not `.gd`), `sim`/`local` scopes, `sim_schema_hash` +
+  `sim_defaults_hash`, Guest session = defaults + Host diff, `sim` read-only in 2P
+  ([ADR 0009](decisions/0009-live-tuning-panel-and-json-patch.md)).
 - **Android:** v2 plugin via `plugin.cfg` + `EditorExportPlugin` (no `.gdap`), versions aligned with
   the Gradle template, `android-env.sh`, `AndroidBridge`, manifest checks incl.
   `appCategory="game"`, corrected Nearby permission table, multicast lock, emulator NAT note
   ([ADR 0014](decisions/0014-godot-v2-android-plugin-and-gradle-build.md)).
-- **Netcode:** per-tick batched inputs (≤ 24 B), Host input queue, input ownership (Guest throttle,
-  Host boost meter), Nearby backpressure + bandwidth gate, `32 KB` payload limit, slow-mo from the
-  snapshot only, Compactor/prop/projectile rules on Guest ([ADR 0012](decisions/0012-netcode-prediction-clocks-and-early-spike.md)).
+- **Netcode:** per-tick batched inputs (≤ 28 B with `match_id_hash`), Host input queue +
+  starvation-neutral fallback, input ownership (Guest throttle, Host boost meter), Nearby
+  backpressure + adaptive degradation + bandwidth gate, `32 KB` payload limit, protocol/schema/default
+  handshake hashes, stale packet/event rejection, slow-mo from the snapshot only, Compactor/prop/projectile
+  rules on Guest ([ADR 0012](decisions/0012-netcode-prediction-clocks-and-early-spike.md)).
 - **Authority from day one:** `Authority` + sim event schema in T-006; every feature task emits its
   events and extends the loopback test ([ADR 0015](decisions/0015-authority-and-sim-events-from-day-one.md)).
 - **Releases:** semver-derived version codes, `versionName` without `v`, `--prerelease`, 3 secrets,

@@ -63,7 +63,7 @@ Tapping **`COPY FOR AI`** opens quick optional category chips (`Physics/Controls
 - **Version:** 0.1.0 (`a1b2c3d`, package `io.carwars.game`) | **Device:** Pixel 8 (Android 16) | **FPS:** 59.7 (`16.7 ms`)
 - **Screen / Arena:** `ui:battle` / `arena:rooftop_helipad` | **Round:** 2/3 (`01:18` left) | **TimeScale:** `0.35` (`compactor`)
 - **Mode:** `2P_NEARBY (HOST)` | **RTT:** `19 ms` | **Bandwidth:** `HIGH` | **Category:** `Weapon/Special`
-- **Session tuning:** `sim_defaults_hash=3f1c…` `tuning_diff_keys=2`
+- **Session tuning:** `sim_schema_hash=9b7a…` `sim_defaults_hash=3f1c…` `tuning_diff_keys=2`
 - **Input:** `gravity_raw=(0.12, 9.71, 0.84)` `orientation=LANDSCAPE` `screen_aligned=true` `tilt=+14.2°` `zero=+2.1°` `steer=+0.38` `throttle=DRIVE` `boost=64`
 - **P1 (`veh:crusher`):** `pos=(8.2, 0.5, -4.1)` `vel=(5.1, 0.0, -1.2)` `rot=(-2°, 44°, 1°)` `hp=128/165` `std=wpn:sky_mortar(2)` `spc=spc:compactor(0)`
 - **P2 (`veh:viper`):** `pos=(6.9, 0.8, -3.4)` `vel=(0.0, 0.0, 0.0)` `hp=35/90` `flags=[grabbed_in_compactor]`

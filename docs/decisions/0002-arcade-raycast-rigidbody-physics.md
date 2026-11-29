@@ -16,9 +16,9 @@ physics in non-obvious ways.
 1. Vehicles in `game/sim/` are `RigidBody3D` (Jolt, `60` physics ticks/s) with **4 corner suspension
    rays** + arcade lateral grip, forward/reverse thrust, boost, and **auto-righting** (tilt `> 75°`
    for `> 0.8 s`). Low custom center of mass (`center_of_mass_mode = CUSTOM`) to resist flips.
-2. **Suspension rays are queried inside `_integrate_forces(state)`** via
-   `state.get_space_state().intersect_ray(...)` (or `RayCast3D.force_raycast_update()` right before
-   use). Never use `RayCast3D` results cached from the previous step (causes spring jitter).
+2. **Suspension rays are queried inside `_integrate_forces(state)` only** via
+   `state.get_space_state().intersect_ray(...)`. `RayCast3D` nodes may exist only for
+   editor/debug visualization and are never the gameplay data source (avoids one-step cache jitter).
 3. **Time-scale rules (`Engine.time_scale`, slow-mo):**
    - Expected engine behavior (asserted by a T-001 spike test, update this ADR if it fails): the
      number of physics ticks per *real* second stays `60`; each tick's `delta` / `state.step` is
@@ -65,3 +65,5 @@ physics in non-obvious ways.
   auto-righting, and **identical trajectories (within tolerance) at `time_scale` 1.0 vs 0.25 when
   compared in simulation time**.
 - `game/tests/unit/test_engine_time_scale.gd` (T-001) asserts the tick/delta behavior above.
+- `game/tests/sim/test_engine_time_scale_resume.gd` (T-001) asserts pause/resume and
+  disconnect/reconnect slow-mo restore paths always return to `Engine.time_scale = 1.0`.

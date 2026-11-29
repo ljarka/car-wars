@@ -27,10 +27,13 @@ windows. Finally, the roadmap put 2P — the mission's primary value — at the 
 2. **Input packets carry per-tick inputs in batches:** every packet contains the newest
    `1–4` per-tick inputs (newest seq + count), so any send rate (`net.input_send_hz`, default `60`
    on LAN, `30` on Nearby) delivers every tick, and one lost unreliable packet loses nothing. One-shot
-   actions are wrapping **counters** (`boost_counter`, `special_counter`). Max `24 B`.
+   actions are wrapping **counters** (`boost_counter`, `special_counter`). Max `28 B` (includes
+   `match_id_hash`).
 3. **Host input queue:** Host consumes exactly one Guest input per physics tick from a small jitter
-   queue (target depth `net.host_input_queue_target`, default `2`); empty → repeat last input; depth
-   `> 4` → drop oldest to catch up. Duplicate seqs (from batching) are ignored.
+   queue (target depth `net.host_input_queue_target`, default `2`); empty → repeat last input;
+   after `net.input_starved_neutral_ticks` consecutive starved ticks, Host forces neutral input
+   (steer `0`, throttle `STOP`, fire off) and logs `[NET] input_starved_neutral`; depth `> 4` →
+   drop oldest to catch up. Duplicate seqs (from batching) are ignored.
 4. **Input ownership:** Guest owns its **throttle state** (the Swipe Down rule needs the predicted
    speed it has) and sends it as input. Host owns the **Boost meter** and Special charges; requests
    that fail send `boost_denied` / `special_denied` events. Guest predicts a Boost only when the
@@ -42,6 +45,13 @@ windows. Finally, the roadmap put 2P — the mission's primary value — at the 
    come right after `v0.1.0`, ending in a go/no-go ADR before combat is built.
 7. Snapshot fields sized for real content: `u64` props bitmask (≤ 48 props), `u16` pickups bitmask,
    `u8 round_index`.
+8. **Handshake hardening:** `hello` carries `protocol_version`, `sim_schema_hash`, and
+   `sim_defaults_hash`; any mismatch is a hard reject with explicit reason.
+9. **Stale-packet hardening:** every match has `match_id`; fast packets carry `match_id_hash`, and
+   reliable events carry monotonic `event_seq` per `match_id`. Receivers drop mismatched/stale data.
+10. **Nearby adaptive degradation:** sustained backpressure/RTT spikes reduce send rates and
+    projectile payload budget in bounded steps, expose `"Connection degraded"` UI, and recover only
+    after a stable window.
 
 ## Consequences
 
@@ -55,3 +65,5 @@ windows. Finally, the roadmap put 2P — the mission's primary value — at the 
   `60` and `30 Hz` send rates, the predicted Guest car stays within `1.5 m` of Host state on average,
   Host applies an input for every Guest tick (no gaps after warm-up), and no boost/special counter
   increment is lost or applied twice.
+- `tests/sim/test_net_protocol_guards.gd`: rejects protocol/schema/default mismatch, drops stale
+  `event_seq`, and ignores snapshots with wrong `match_id_hash`.

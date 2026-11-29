@@ -26,8 +26,10 @@ personal preferences (tilt sensitivity, camera distance, haptics strength) must 
 4. Schema-generated **`TUNE` drawer (`ui:tuning_panel`)** with **`COPY DIFF JSON`**, **`PASTE JSON`**,
    `RESET TAB`, `RESET ALL`, and a Solo sandbox bar whose buttons appear as their features land.
 5. **2P rules:**
-   - `hello` carries `sim_defaults_hash` (SHA-256 of the canonical, key-sorted `sim`-scope defaults).
-     Mismatch → `reject` (`incompatible_tuning_defaults`, "Update the app on both phones").
+   - `hello` carries `protocol_version`, `sim_schema_hash` (canonical `sim`-scope schema) and
+     `sim_defaults_hash` (canonical `sim`-scope defaults). Any mismatch →
+     `reject` (`incompatible_protocol` / `incompatible_tuning_schema` /
+     `incompatible_tuning_defaults`, "Update the app on both phones").
    - `match_start.tuning_diff` = Host's `sim`-scope overrides only. Guest builds its session config as
      **defaults + Host diff** (ignoring its own `sim` overrides) in memory; Guest's `local` overrides
      keep applying; nothing is written to Guest's `user://tuning_overrides.json`.
@@ -44,4 +46,5 @@ personal preferences (tilt sensitivity, camera distance, haptics strength) must 
 
 - Unit tests: defaults match schema (types, ranges, every key has a schema entry and vice versa),
   diff contains only changed keys, paste rejects unknown/out-of-range/wrong-type keys, reset restores
-  exact defaults, `sim_defaults_hash` is stable across key order, session config = defaults + diff.
+  exact defaults, `sim_schema_hash` and `sim_defaults_hash` are stable across key order, session
+  config = defaults + diff.

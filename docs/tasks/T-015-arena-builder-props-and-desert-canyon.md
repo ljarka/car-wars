@@ -15,8 +15,8 @@ props that never diverge between phones, `ArenaRegistry`, and the first full are
 2. `ExplosiveBarrel`: **static body** on the `props` layer until destroyed; detonates on hit/ram
    (`weapons.barrel_damage` AoE, falloff), chain-detonates neighbours after `0.15 s` (`SimClock`),
    emits `prop_destroyed` with `round_index`; chains of 2+ hitting a car request slow-mo; joins group
-   `explosive_props` (`detonate()`, used by Bass Quake); destruction spawns cosmetic debris only;
-   resets per round.
+   `explosive_props` using the T-014 contract (`detonate(source_slot, match_tick)`, used by Bass Quake);
+   destruction spawns cosmetic debris only; resets per round.
 3. `BreakableGuardrail` (static until broken) & `FallOffZone` (`hazards` layer,
    `weapons.rooftop_fall_damage`, respawn + `1.0 s` invulnerability, `fall_off_respawn` event).
 4. **`arena:desert_canyon`** per §7.2 within the §7.1 contract; `.tscn` holds only environment,

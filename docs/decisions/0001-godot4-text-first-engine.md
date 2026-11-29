@@ -26,11 +26,11 @@ Alternatives evaluated with the owner:
    `.tscn`/`.tres` files, plus a lightweight **Kotlin + Gradle Godot v2 Android plugin**
    (`android-plugin/`, packaging rules in ADR 0014).
 2. **Exact engine pin.** Minimum is Godot **4.5** (ADR 0013; built-in Jolt Physics, 3D physics interpolation,
-   `.uid` files, `--install-android-build-template`). T-001 picks the **newest stable 4.x** available
-   on that day and writes it to **`.godot-version`** at the repo root (e.g. `4.6.1-stable`). Local
-   installs, CI, export templates, and the `org.godotengine:godot` Maven artifact used by
-   `android-plugin/` must all match that file exactly; `verify.sh` fails on mismatch. Upgrading the
-   engine is its own task + ADR.
+   `.uid` files, `--install-android-build-template`). T-001 sets one **explicit patch-level** version
+   in **`.godot-version`** at the repo root (for example `4.6.1-stable`) and the project does not
+   auto-follow newer patches. Local installs, CI, export templates, and the
+   `org.godotengine:godot` Maven artifact used by `android-plugin/` must all match that file exactly;
+   `verify.sh` fails on mismatch. Any upgrade is a dedicated task + ADR.
 3. **Generated sidecar files are source.** `*.uid` (Godot ≥ 4.4) and `*.import` files are committed.
    `game/.godot/` stays ignored.
 

@@ -42,11 +42,14 @@ deterministic CLI failures. Two engine facts make a naive setup silently green:
    - All `tr("...")` keys used in `game/ui/` exist in `game/translations/strings.csv` with non-empty
      `en` and `pl` columns.
    - No untracked `*.uid` / `*.import` after import (ADR 0001); `godot --version` matches `.godot-version`.
-6. **Two tiers:**
+6. **Three tiers:**
    - `./scripts/verify.sh --quick` (target `< 30 s`): boundaries + import + script load + `tests/unit`.
    - `./scripts/verify.sh` (full): `--quick` + `tests/sim` + `./gradlew -p android-plugin test assembleDebug
      assembleRelease` + headless debug APK export + merged-manifest checks (ADR 0014).
-   - CI and `release.yml` always run the full tier.
+   - `./scripts/verify.sh --windowed-smoke` (local): short windowed renderer smoke checks for
+     UI/lifecycle/time-scale/disconnect behavior that headless mode cannot validate.
+   - CI and `release.yml` always run the full tier; windowed smoke is required before marking done
+     for tasks touching UI, physics presentation, time-scale transitions, or app lifecycle.
 
 ## Consequences
 

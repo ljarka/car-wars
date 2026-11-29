@@ -9,8 +9,9 @@ Pin the engine, create the `game/` skeleton with strict typing, Jolt, physics in
 fixed collision layers, and build a test/verify pipeline that **cannot be silently green**.
 
 ## Requirements
-1. Install the newest **stable** Godot 4.x (≥ 4.5) via Homebrew if absent; write the exact version to
-   `.godot-version` and `specs/tech-stack.md`. `verify.sh` fails if `godot --version` differs.
+1. Install one explicit **stable patch-level** Godot 4.x (≥ 4.5) via Homebrew if absent; write it to
+   `.godot-version` and `specs/tech-stack.md` (no "latest" auto-updates). `verify.sh` fails if
+   `godot --version` differs.
 2. `game/project.godot`: `mobile` renderer, Jolt (`physics/3d/physics_engine`), `60` physics ticks,
    `physics/common/physics_interpolation = true`, `1920x1080` `sensor_landscape`, all ADR 0006
    warnings, the 7 named 3D physics layers of ADR 0002, Android sensors enabled if the version has
@@ -27,14 +28,19 @@ fixed collision layers, and build a test/verify pipeline that **cannot be silent
 6. **Engine spike test** `tests/sim/test_engine_time_scale.gd` (`--fixed-fps 60`): with
    `Engine.time_scale = 0.25` assert one physics tick per frame and `delta == 0.25 / 60`; a falling
    `RigidBody3D` covers the same distance in *simulation* time at `1.0` and `0.25`. If any assertion
-   fails, stop and update ADR 0002 before T-004.
+   fails, stop and update ADR 0002 before T-004. Add `tests/sim/test_engine_time_scale_resume.gd`
+   to assert pause/resume + disconnect/reconnect paths always restore `Engine.time_scale = 1.0`.
 7. `scripts/check-boundaries.sh` + `scripts/verify.sh` (macOS bash 3.2 compatible, portable timeout
    in `scripts/lib/`): caps & blob rule, AGENTS headings/limits, `game/core/` purity, single
    `CarWarsNearby` access point, `tr()` keys, untracked `.uid`/`.import` check, stderr scan against
    `known-engine-noise.txt`. `--quick` = version + boundaries + import + load + `tests/unit`;
-   full = `--quick` + `tests/sim` (Gradle/APK steps added in T-002).
+   full = `--quick` + `tests/sim` (Gradle/APK steps added in T-002). Keep ADR 0008's `.tscn/.tres`
+   allowlist exception enforced from `check-boundaries.sh`.
+8. Add `./scripts/verify.sh --windowed-smoke` (local, non-CI): short windowed checks for
+   renderer-dependent UI/lifecycle/time-scale behavior that `--headless` cannot validate.
 
 ## Done when
 - `./scripts/verify.sh --quick` exits `0` in `< 30 s`; deliberately adding a parse error or a
   `push_error` in a test makes it exit non-zero (checked manually, then reverted).
+- `./scripts/verify.sh --windowed-smoke` passes locally on macOS.
 - All generated `.uid`/`.import` files committed; `T-001` marked `done`, `T-002` `ready`.

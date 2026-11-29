@@ -13,7 +13,8 @@ processes/devices.
 ## Requirements
 1. `MatchTransport` interface + `LoopbackMatchTransport` (latency/jitter/drop knobs, deterministic
    seed) + minimal `LanMatchTransport` (join by IP; discovery comes in T-023).
-2. `net_codec.gd`: batched `InputPacket` (`8 + 4·n` B) and `StateSnapshotPacket` with header + cars
+2. `net_codec.gd`: batched `InputPacket` (`12 + 4·n` B with `match_id_hash`) and
+   `StateSnapshotPacket` (includes `match_id_hash`) with header + cars
    (props/pickups/projectiles encoded empty); round-trip + exact size tests; reliable JSON framing
    (`0x10`, `≤ 30 000 B` assert) with `ping`/`pong`.
 3. `host_session.gd`: sets `Authority.is_authority = true`, runs the second car from

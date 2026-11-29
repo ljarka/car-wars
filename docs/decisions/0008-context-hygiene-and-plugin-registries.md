@@ -16,7 +16,10 @@
 ## Decision
 
 1. **Hard file-size limits (`scripts/check-boundaries.sh`):**
-   - `.gd` / `.kt`: max **300 lines**. `.tscn` / `.tres`: max **250 lines**.
+   - `.gd` / `.kt`: max **300 lines**.
+   - `.tscn` / `.tres`: default max **250 lines**. Allowlisted **root composition scenes** may be up
+     to **400 lines** when they contain no inline blobs and only compose sub-scenes (allowlist owned
+     by `check-boundaries.sh`).
    - **Blob rule (by size, not type):** in `.tscn`/`.tres`, any `Packed*Array(...)` or `Array(...)`
      literal with **more than 64 elements**, any `ArrayMesh` with inline `_surfaces`, any inline
      `Image`/texture data, and any `ConcavePolygonShape3D`/`ConvexPolygonShape3D` with inline points
@@ -28,7 +31,7 @@
    + a small `<id>.tscn` (environment, lighting, terrain primitives), assembled by the shared
    `game/arenas/arena_builder.gd`. `.json` files are not line-capped but are schema-validated.
 3. **HUD and menus are composed of sub-scenes** (`hud_hp_bar.tscn`, `hud_weapon_card.tscn`, …), each
-   `≤ 250` lines.
+   `≤ 250` lines; root composition scenes can use the allowlisted 400-line exception above.
 4. **Plug-in registries:** every vehicle (`game/vehicles/<id>/`), standard weapon
    (`game/sim/weapons/<id>.gd`), Special (`game/sim/specials/<id>.gd`), and arena (`game/arenas/<id>/`)
    is self-contained and registered in a tiny manifest (`VehicleRegistry`, `WeaponRegistry`,

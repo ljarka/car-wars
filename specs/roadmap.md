@@ -3,7 +3,8 @@
 > Part of the project constitution: [mission](mission.md) (why) · [tech stack](tech-stack.md) (how) ·
 > **roadmap** (what and when). Every step maps 1:1 to a small, context-bounded task in
 > [docs/tasks/README.md](../docs/tasks/README.md) ([ADR 0008](../docs/decisions/0008-context-hygiene-and-plugin-registries.md):
-> 1 task = 1–2 code subsystems + shared files, `.gd` ≤ 300 lines, `.tscn` ≤ 250 lines).
+> 1 task = 1–2 code subsystems + shared files, `.gd` ≤ 300 lines, `.tscn` default ≤ 250 lines
+> (allowlisted composition-scene exception in ADR 0008)).
 
 Goal: **MVP** — distributed via **GitHub Actions + Obtainium** ([ADR 0010](../docs/decisions/0010-github-actions-releases-and-obtainium.md))
 from Phase 0, tuned live on the owner's phone via the **`TUNE` panel** ([ADR 0009](../docs/decisions/0009-live-tuning-panel-and-json-patch.md)),
@@ -25,7 +26,7 @@ Estimates include agent sessions **and** owner playtesting/feedback loops (the r
 | Release Tag | Tasks | Est. effort | What you test on your phone |
 |---|---|---|---|
 | **`v0.1.0`** *(Driving + Tuning Lab)* | T-001 – T-007 | ~20–35 h | Obtainium pipeline, tilt + swipe driving in the sandbox with haptics, `TUNE` & `COPY DIFF JSON`, `COPY FOR AI` (incl. tilt sensor alignment check) |
-| **`v0.1.1`** *(2P Driving Spike)* | T-008 – T-009 | ~10–20 h | Two cars driving on two phones (LAN + Nearby), measured RTT/backpressure, Guest prediction feel → **go/no-go gate** |
+| **`v0.1.1`** *(2P Driving Spike + Critical Nearby Hardening)* | T-008 – T-009 | ~12–24 h | Two cars driving on two phones (LAN + Nearby), measured RTT/backpressure, lifecycle/permission resilience, Guest prediction feel → **go/no-go gate** |
 | **`v0.2.0`** *(Weapons, Crusher & Slow-Mo)* | T-010 – T-013 | ~25–45 h | Standard weapons, Crusher Compactor, slow-mo (vs. the sandbox target car) |
 | **`v0.3.0`** *(Full Solo Game)* | T-014 – T-021 | ~45–85 h | 4 cars, 3 arenas, AI bot, menus, Garage, EN+PL, README screenshots |
 | **`v1.0.0`** *(2P Combat + Audio MVP)* | T-022 – T-025 | ~30–60 h | Full 2P combat over Nearby, lobby, audio, haptics, 2-phone sign-off |
@@ -41,6 +42,8 @@ Estimates include agent sessions **and** owner playtesting/feedback loops (the r
   RTT p95 `> 150 ms`, or sustained backpressure drops `> 5%` on the owner's phones), write an ADR
   choosing a fallback before Phase 2 (e.g. LAN-over-hotspot as primary, lower snapshot rate, deeper
   prediction).
+- **If T-009 is `waiting for owner` (probe not run yet):** continue implementation on a **LAN-first**
+  track (T-010+), but do not mark Nearby as accepted and do not tag a release that claims Nearby sign-off.
 - **After T-013 (v0.2.0):** if the full Compactor is unstable, ship its simplified variant (instant
   kinematic attach, no Crusher driving during the crush) and move on.
 
@@ -69,7 +72,7 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 
 ### Phase 1b — 2P Driving Spike (`→ v0.1.1`)
 - **T-008** — `MatchTransport` + `LoopbackMatchTransport` + minimal `LanMatchTransport`, input/car snapshot codec, Host input queue, Guest prediction & interpolation (two cars driving over LAN).
-- **T-009** — Minimal `CarWarsNearby` Nearby path (advertise/discover/connect/send + backpressure) + `NearbyMatchTransport` + RTT/throughput probe → go/no-go gate.
+- **T-009** — Minimal `CarWarsNearby` Nearby path + **critical hardening** (permissions matrix, connection FSM, lifecycle/disconnect handling, host-list-empty fallback, adaptive backpressure handling) + RTT/throughput probe → go/no-go gate.
 
 ### Phase 2 — Weapons, Slow-Mo & Crusher (`→ v0.2.0`)
 - **T-010** — Dual weapon slots, `WeaponRegistry`, aim-assist, `?` Crates, Repair/Boost pads, hitscan Auto-Cannon & Mine.
@@ -92,7 +95,7 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 ### Phase 5 — Full 2P Combat
 - **T-022** — Full 2P combat integration: Guest presentation of all events, slow-mo/compactor/prop/projectile rules, session tuning handshake & a full match over loopback + LAN.
 - **T-023** — LAN discovery (multicast lock, join by IP) + 1-tap shared 2P Lobby UI (Nearby + LAN in one list), version/defaults handshake, Nearby bandwidth gate.
-- **T-024** — Nearby production hardening: permissions UX, location check, lifecycle, disconnect/background handling.
+- **T-024** — Nearby production polish: long-haul soak, OEM edge-case UX, diagnostics tightening, optional sensor-source upgrade if ADR-approved.
 
 ### Phase 6 — Audio, Haptics & MVP Release (`→ v1.0.0`)
 - **T-025** — Audio director (SFX, RPM engine pitch, slow-mo pitch shift, music), haptics, quality auto-downgrade check, refreshed screenshots & 2-phone sign-off.

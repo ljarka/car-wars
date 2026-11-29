@@ -1,6 +1,6 @@
 # T-010 — Dual Weapon Slots, `WeaponRegistry`, `?` Crates, Hitscan Auto-Cannon & Mine
 
-- **Status:** queued (after T-009)
+- **Status:** queued (after T-009 implementation)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§1.1, §2.3, §6), [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/core/AGENTS.md`, `game/sim/AGENTS.md`, `game/net/AGENTS.md`
 - **Touch ONLY:** `game/core/aim_assist.gd`, `game/sim/weapon_loadout.gd`, `game/sim/weapons/` (`weapon_registry.gd`, `weapon_base.gd`, `autocannon.gd`, `proximity_mine.gd`, `projectile_pool.gd`), `game/sim/pickups/`, `game/arenas/sandbox/` (pads only), `game/tests/unit/test_aim_assist.gd`, `game/tests/sim/test_base_weapons.gd`, `game/tests/sim/test_net_loopback.gd` (append), shared files (incl. `sim_event_schema.gd`, `net_codec.gd`)
 

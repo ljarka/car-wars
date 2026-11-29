@@ -13,7 +13,8 @@ debug spike screen for players.
 1. `lan_discovery.gd`: beacon/scanner on `47777` (`set_broadcast_enabled(true)`), live add/remove
    with timeout; on Android holds the multicast lock via `AndroidBridge` while scanning; unicast
    `127.0.0.1` mode for tests. "Join by IP" field (hint `10.0.2.2` on the emulator).
-2. `lobby_session.gd` (pure-ish state machine): `hello` → `proto` + `sim_defaults_hash` checks →
+2. `lobby_session.gd` (pure-ish state machine): `hello` → `protocol_version` +
+   `sim_schema_hash` + `sim_defaults_hash` checks →
    `lobby_state` → READY → **Nearby bandwidth gate** (§2: `MEDIUM`/`HIGH` or
    `net.nearby_upgrade_wait_s`) → `match_start`; `rematch_vote`, `leave_lobby`, localized `reject`.
 3. `wireless_lobby.tscn` + `.gd`: Host / Join 1-tap list (no PIN) → both pick any car (P1/P2 paint

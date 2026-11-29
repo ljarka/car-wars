@@ -8,6 +8,8 @@ ADR 0015; plugin packaging in ADR 0014.
 > `default_tuning.json`. All network timers use **real time**, never `Engine.time_scale`-scaled
 > time (game-design §3). Physics ticks stay `60` per real second during slow-mo (ADR 0002), so
 > tick-based sequence numbers stay valid.
+> Every 2P match has a unique `match_id`; all fast/reliable gameplay packets are scoped to it and
+> stale packets are dropped (see §4).
 
 ## 1. Dual-Transport Architecture (`MatchTransport`)
 
@@ -45,6 +47,19 @@ All lobby and battle networking in `game/net/` talks exclusively to an abstract 
 
 Requires Google Play Services (no Huawei/AOSP-without-GMS support; those use LAN).
 
+### 1.2 Connection State Machine (Nearby + LAN)
+
+`LobbySession` and transports share one explicit FSM:
+
+`IDLE → PERMISSION_GATE → SCANNING|ADVERTISING → CONNECTING → CONNECTED → STALLED → RECONNECTING → CONNECTED|ENDED`.
+
+- `PERMISSION_GATE`: runtime permissions + location checks (API ≤ 32) complete before scan/host.
+- `STALLED`: no packets for `3.0 s`; gameplay pauses, both sides reset `Engine.time_scale = 1.0`.
+- `RECONNECTING`: active retry window until `8.0 s` total stall; success returns to `CONNECTED`.
+- `ENDED`: terminal cleanup (no leaked endpoints, advertising/discovery stopped, multicast lock released).
+
+Transitions are one-way unless listed above; invalid transitions are logged as `[NET] fsm_invalid_transition`.
+
 ## 2. 1-Tap Pairing & Shared Lobby Flow
 
 ```
@@ -57,7 +72,7 @@ Tap "2P Wireless" → "Host"                   Tap "2P Wireless" → "Join"
   │◄─────────── 1-Tap Connect ─────────────────┤  Guest taps "<Nickname>" (no PIN)
   ├─ Auto-accepts connection                   ├─ Connected (target < 3 s)
   │  (stops advertising)                       │  (stops scanning)
-  │◄══════════ hello / version check ═════════►│  mismatch → localized "Update the app" message
+  │◄══════ hello / protocol+schema+defaults ═══►│  mismatch → localized "Update the app" message
   │◄══════════ Shared Lobby (Reliable JSON) ══►│
   │  • Host & Guest pick ANY vehicle independently (mirror matches allowed: P1 vs P2 trim)
   │  • Host selects the Arena
@@ -106,7 +121,9 @@ runs dry, extrapolate from the last velocity for at most `150 ms`, then hold.
 ### 3.3 Host Input Queue
 Host keeps a jitter queue of Guest inputs (target depth `net.host_input_queue_target`, default `2`)
 and consumes **exactly one input per physics tick**. Empty queue → repeat the last input
-(logged `[NET] input_starved`); depth `> 4` → drop the oldest to catch up. Inputs with
+(logged `[NET] input_starved`); after `net.input_starved_neutral_ticks` consecutive starved ticks
+(default `12`), Host forces a neutral input (`steer = 0`, `throttle = STOP`, `fire = false`) and
+logs `[NET] input_starved_neutral`. Depth `> 4` → drop the oldest to catch up. Inputs with
 `seq <= last_applied_seq` (duplicates from batching) are ignored. One-shot counters are compared
 with the last applied value, so each increment triggers exactly once.
 
@@ -134,13 +151,18 @@ with the last applied value, so each increment triggers exactly once.
 ### 4.1 Reliable Control & Combat Events (UTF-8 JSON, frame prefix `0x10`)
 Sent over Nearby `Payload.fromBytes` / ENet channel 0. **Max frame size `30 000 B`** (Nearby's
 `BYTES` limit is `32 768 B`); the codec asserts it.
-- `hello`: `{ "proto": 1, "app": "0.3.0", "name": "Player", "sim_defaults_hash": "<sha256 hex>" }`
-  — `proto` mismatch → `reject` (`reason: "incompatible_version"`); hash mismatch → `reject`
-  (`reason: "incompatible_tuning_defaults"`). Both show "Update the app on both phones".
+- `hello`: `{ "protocol_version": 1, "app": "0.3.0", "name": "Player", "sim_schema_hash": "<sha256 hex>", "sim_defaults_hash": "<sha256 hex>" }`
+  `protocol_version` mismatch → `reject` (`reason: "incompatible_protocol"`),
+  `sim_schema_hash` mismatch → `reject` (`reason: "incompatible_tuning_schema"`),
+  `sim_defaults_hash` mismatch → `reject` (`reason: "incompatible_tuning_defaults"`). All three
+  show "Update the app on both phones".
 - `lobby_state`: `{ "host_car": "interceptor", "guest_car": "bruiser", "arena": "rooftop_helipad", "host_ready": true, "guest_ready": false }`
-- `match_start`: `{ "arena": "rooftop_helipad", "host_car": "interceptor", "guest_car": "bruiser", "seed": 918273, "tuning_diff": { ... } }`
-  — `tuning_diff` contains **only `sim`-scope keys** (ADR 0009, §4.3).
+- `match_start`: `{ "match_id": "8f9c2a1e", "arena": "rooftop_helipad", "host_car": "interceptor", "guest_car": "bruiser", "seed": 918273, "tuning_diff": { ... } }`
+  — `match_id` is a Host-generated random non-zero `u32` hex string (new value on every rematch);
+  `tuning_diff` contains **only `sim`-scope keys** (ADR 0009, §4.3).
 - `combat_event` (one-shot gameplay events, defined in `game/core/sim_event_schema.gd`, ADR 0015):
+  envelope fields always present: `match_id`, `event_seq` (`u32`, monotonic per match), `kind`,
+  `data`. `kind` payloads:
   - `weapon_fired` (`shooter`, `slot`: `"standard"|"special"`, `weapon_id`, `pos`, `dir`, `target_pos`, `proj_id`)
   - `hit_confirmed` (`target`, `dmg`, `hp_after`, `pos`, `source`: `weapon_id|"ram"|"barrel"|"fall"`)
     — Auto-Cannon hits are aggregated per `100 ms` per target (summed `dmg`) to bound JSON volume.
@@ -151,15 +173,19 @@ Sent over Nearby `Payload.fromBytes` / ENet channel 0. **Max frame size `30 000 
   - `fall_off_respawn` (`player_slot`, `hp_after`, `respawn_pos`)
   - `pickup_collected` (`player_slot`, `pad_id`, `kind`, `weapon_id`)
   - `round_start` (`round_index`, `spawn_slots`) / `round_over` (`winner_slot` or `-1` draw, `host_wins`, `guest_wins`, `match_over`)
+  Receivers keep `last_event_seq` per `match_id`; mismatched `match_id` or `event_seq <= last_event_seq`
+  is dropped as stale (`[NET] stale_event_drop`).
 - `rematch_vote` / `leave_lobby` / `reject`
 - `ping` / `pong` (`1 Hz` RTT & liveness)
 
 ### 4.2 Fast Gameplay Path (`StreamPeerBuffer`, little-endian)
 Prefix byte = `packet_type`. ENet channel 1 (unreliable ordered); on Nearby, same bytes via
-`Payload.fromBytes` (subject to backpressure, §5.1). Receivers drop snapshots older than the newest seen.
+`Payload.fromBytes` (subject to backpressure, §5.1). Receivers drop snapshots with mismatched
+`match_id_hash` or snapshots older than the newest seen tick.
 
-1. **`InputPacket` (Guest → Host, `8 + 4·n` bytes, `n = 1..4`, max `24 B`):**
+1. **`InputPacket` (Guest → Host, `12 + 4·n` bytes, `n = 1..4`, max `28 B`):**
    - `u8 packet_type` (`0x01`)
+   - `u32 match_id_hash` (low 32 bits of `match_id`)
    - `u32 newest_seq` (Guest physics tick of the newest entry)
    - `u8 count` (`n`) — entries cover seqs `newest_seq - n + 1 .. newest_seq`
    - `n ×` per-tick input: `i16 steer_permille` (`-1000..+1000`), `i8 throttle_state`
@@ -170,8 +196,8 @@ Prefix byte = `packet_type`. ENet channel 1 (unreliable ordered); on Nearby, sam
    Every packet repeats the newest `n` ticks (`n = 4` by default), so any send rate covers every tick
    and a lost packet loses nothing. One-shot actions are **counters, not bits**.
 
-2. **`StateSnapshotPacket` (Host → Guest at 30 Hz, `93 B + 17 B` per projectile, max 16 → ≤ `365 B`):**
-   - `u8 packet_type` (`0x02`), `u32 tick`, `u32 last_input_seq`
+2. **`StateSnapshotPacket` (Host → Guest at 30 Hz, `97 B + 17 B` per projectile, max 16 → ≤ `369 B`):**
+   - `u8 packet_type` (`0x02`), `u32 match_id_hash`, `u32 tick`, `u32 last_input_seq`
    - `u16 round_time_ms_div10`, `u8 match_phase`, `u8 round_index`, `u8 time_scale_percent`
      (`100` normal; slow-mo values from `slowmo.*`, e.g. `35` / `22`)
    - `u64 intact_props_bitmask` (≤ 48 props per arena, game-design §7.1)
@@ -189,6 +215,8 @@ Codec round-trip tests (encode → decode → equal, sizes asserted) live in `ga
 Projectile `type` ids and `standard_weapon_id`s are assigned by `WeaponRegistry` (never reused).
 
 ### 4.3 Session Tuning (ADR 0009)
+- `sim_schema_hash` = SHA-256 of the canonical (key-sorted, compact) JSON of all `sim`-scope
+  schema entries (`type/min/max/step` + enum-like constraints). Computed at startup on both phones.
 - `sim_defaults_hash` = SHA-256 of the canonical (key-sorted, compact) JSON of all `sim`-scope
   defaults. Computed at startup on both phones.
 - Guest session config = **defaults + Host `tuning_diff`**, in memory only; Guest's own `sim`
@@ -227,6 +255,14 @@ an unbounded queue turns into seconds of latency. The plugin counts payloads in 
   (default `3`) — safe because snapshots supersede each other and inputs are batched (§4.2).
 - `send_reliable` (JSON control/events) is always queued.
 - Drops are counted and logged as `[NET] backpressure_drop`; the T-009 probe reports them.
+- **Adaptive Nearby degradation handling:** when sustained pressure is detected
+  (`drop_pct > net.nearby_degrade_drop_pct` or RTT p95 `> net.nearby_degrade_rtt_ms` for
+  `net.nearby_degrade_hold_s`), the session steps down in order:
+  1. `input_send_hz` / snapshot send rate `30 → 20`,
+  2. projectile cap in snapshots `16 → 8`,
+  3. `input_send_hz` / snapshot send rate `20 → 15` + projectile cap `8 → 4`.
+  Recovery requires a stable window (`net.nearby_recover_hold_s`) before climbing back one step.
+  Lobby/battle UI shows `"Connection degraded"` while any degraded step is active.
 
 ## 6. Permissions, Resilience & Disconnect Handling
 
@@ -247,8 +283,14 @@ an unbounded queue turns into seconds of latency. The plugin counts payloads in 
   unless verified on a device with Nearby.
 - Denied → friendly screen with "Open Settings" and "Use Wi-Fi (LAN) instead"; location off →
   "Turn on Location" button (API ≤ 32).
+- **Host-list empty fallback:** when permissions/location checks pass but scanning returns no hosts
+  for `net.host_list_empty_after_s` (default `6 s`), the lobby shows explicit guidance:
+  "No Nearby hosts found yet" + actions `Retry`, `Join by IP (LAN)`, `Help`. This is not shown as a
+  permission error.
 - **Disconnect recovery (real time):** no packets for `3.0 s` → Host pauses the simulation
   (`get_tree().paused`, never `time_scale = 0`), both reset `Engine.time_scale` to `1.0` and show
   `"Waiting for opponent..."`; packets resume → `3-2-1` resume. After `8.0 s` → session ends
   cleanly; the remaining player returns to the Lobby screen (match not counted in stats).
 - **Backgrounding:** the app going to background stops sending → handled by the rule above.
+- **Verification matrix:** T-009/T-024 run and record a real-device permission/lifecycle matrix for
+  API 30, 31/32, and 33+ (including deny-then-grant and background/resume).
