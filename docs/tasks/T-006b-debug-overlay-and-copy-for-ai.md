@@ -1,6 +1,6 @@
 # T-006b — `DBG` Overlay, 1-Tap `COPY FOR AI` & `pull-bug-report.sh`
 
-- **Status:** ready
+- **Status:** in progress (Claude Code, 2026-11-30)
 - **Read first (context budget):** [docs/debug-protocol.md](../debug-protocol.md), [ADR 0007](../decisions/0007-ai-flight-recorder-and-screenshots.md), `game/core/AGENTS.md` (`FlightRecorder`), `game/platform/AGENTS.md`, `game/ui/AGENTS.md`
 - **Touch ONLY:** `game/ui/debug_overlay.gd`, `game/ui/debug_overlay.tscn`, `scripts/pull-bug-report.sh`, `game/tests/unit/test_debug_overlay.gd`, shared files
 
