@@ -4,32 +4,36 @@
 [ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="th_carwars"]
 
 [sub_resource type="StyleBoxFlat" id="p2_fill"]
-bg_color = Color(0.3, 0.62, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.1, 0.62, 0.78, 1)
+skew = Vector2(0.28, 0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="special_style"]
-bg_color = Color(1, 0.76, 0.2, 1)
-border_width_left = 6
-border_width_top = 6
-border_width_right = 6
-border_width_bottom = 6
-border_color = Color(0.55, 0.36, 0.05, 1)
+bg_color = Color(1, 0.55, 0.12, 1)
+border_width_left = 7
+border_width_top = 7
+border_width_right = 7
+border_width_bottom = 7
+border_color = Color(0.99, 0.86, 0.45, 1)
+shadow_color = Color(0.25, 0.08, 0.02, 0.6)
+shadow_size = 6
 corner_radius_top_left = 90
 corner_radius_top_right = 90
 corner_radius_bottom_right = 90
 corner_radius_bottom_left = 90
 
 [sub_resource type="StyleBoxFlat" id="card_style"]
-bg_color = Color(0.08, 0.09, 0.13, 0.82)
-border_width_bottom = 4
-border_color = Color(1, 0.62, 0.12, 0.8)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+bg_color = Color(0.13, 0.08, 0.05, 0.88)
+skew = Vector2(0.28, 0)
+border_width_bottom = 6
+border_color = Color(0.95, 0.45, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 content_margin_left = 20.0
 content_margin_top = 12.0
 content_margin_right = 20.0

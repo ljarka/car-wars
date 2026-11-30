@@ -162,3 +162,47 @@ def pole_line(rnd, mats, count=5, spacing=28.0, height=9.0):
             for p0, p1 in zip(pts, pts[1:]):
                 parts.append(mk.tube("wire", p0, p1, 0.015, mats, "trim_black", 4))
     return parts
+
+
+def weapon_crate(rnd, mats, w=1.0, d=0.7, h=0.62):
+    """Military-surplus weapons crate: timber slats, steel corners and straps, amber stencil band,
+    rope handles. Origin at the bottom centre."""
+    parts = [mk.box("crate", (0, 0, h / 2), (w, d, h), mats, "wood", 0.02)]
+    for k in range(4):                                  # slat grooves on the long faces
+        z = 0.1 + k * (h - 0.16) / 3
+        for sy in (1.0, -1.0):
+            parts.append(mk.box("groove", (0, sy * (d / 2 + 0.002), z), (w - 0.1, 0.006, 0.012),
+                                mats, "trim_black"))
+    parts.append(mk.box("lid", (0, 0, h + 0.025), (w + 0.04, d + 0.04, 0.05), mats, "wood_grey",
+                        0.012))
+    for sx in (1.0, -1.0):
+        for sy in (1.0, -1.0):
+            parts.append(mk.box("corner", (sx * (w / 2 - 0.02), sy * (d / 2 - 0.02), h / 2 + 0.02),
+                                (0.07, 0.07, h + 0.08), mats, "steel", 0.008))
+        parts.append(mk.box("strap", (sx * w * 0.28, 0, h / 2 + 0.02), (0.06, d + 0.02, h + 0.08),
+                            mats, "steel", 0.005))
+        parts.append(mk.tube("handle", (sx * (w / 2 + 0.03), -0.12, h * 0.62),
+                             (sx * (w / 2 + 0.03), 0.12, h * 0.62), 0.02, mats, "rope", 6))
+    for sy in (1.0, -1.0):
+        parts.append(mk.box("stencil", (0, sy * (d / 2 + 0.006), h * 0.55), (w * 0.34, 0.006, 0.14),
+                            mats, "amber"))
+    return parts
+
+
+def crate_pad(rnd, mats, radius=1.55):
+    """Concrete drop pad with a yellow/black hazard ring and four amber marker lamps."""
+    parts = [mk.cylinder("pad", (0, 0, 0.04), radius, 0.08, mats, "concrete", "Z", 32, 0.02)]
+    segs = 16
+    import math as _m
+    for i in range(segs):
+        a = 2 * _m.pi * (i + 0.5) / segs
+        r = radius - 0.18
+        seg = mk.box("hazard", (r * _m.cos(a), r * _m.sin(a), 0.085),
+                     (0.18, 2 * _m.pi * r / segs * 0.98, 0.01), mats,
+                     "paint_yellow" if i % 2 == 0 else "trim_black", rot=(0.0, 0.0, a))
+        parts.append(seg)
+    for i in range(4):
+        a = _m.pi / 4 + i * _m.pi / 2
+        parts.append(mk.cylinder("lamp", ((radius - 0.05) * _m.cos(a), (radius - 0.05) * _m.sin(a),
+                                          0.11), 0.06, 0.06, mats, "amber", "Z", 10))
+    return parts

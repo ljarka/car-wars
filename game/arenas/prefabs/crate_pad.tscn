@@ -1,25 +1,14 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Material" path="res://assets/look/surface_accent.tres" id="1_accent"]
-[ext_resource type="PackedScene" path="res://assets/kenney_factory-kit/box-small.glb" id="2_crate"]
-
-[sub_resource type="CylinderMesh" id="pad_mesh"]
-material = ExtResource("1_accent")
-top_radius = 1.5
-bottom_radius = 1.6
-height = 0.08
-radial_segments = 16
-rings = 1
-
+[ext_resource type="PackedScene" path="res://assets/generated/arena_kit/crate_pad.glb" id="1_pad"]
+[ext_resource type="PackedScene" path="res://assets/generated/arena_kit/weapon_crate.glb" id="2_crate"]
 
 [node name="CratePad" type="Node3D"]
 
-[node name="Pad" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.04, 0)
-mesh = SubResource("pad_mesh")
+[node name="Pad" parent="." instance=ExtResource("1_pad")]
 
 [node name="CrateSpawn" type="Marker3D" parent="."]
-position = Vector3(0, 0.15, 0)
+position = Vector3(0, 0.1, 0)
 
 [node name="Crate" parent="CrateSpawn" instance=ExtResource("2_crate")]
-transform = Transform3D(1.4, 0, 0.8, 0, 1.6, 0, -0.8, 0, 1.4, 0, 0, 0)
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 0, 0, 0)

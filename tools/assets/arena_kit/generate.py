@@ -1,8 +1,8 @@
 """Desert arena kit, modern-remake look (ADR 0016 item 6, look round 2). One GLB per piece in
 `game/assets/generated/arena_kit/`: rock formations (`mesa_wide`, `mesa_tall`, `butte`, `spire`,
 `ridge`; material `rock` -> strata shader), gameplay dressing matching prefab footprints
-(`fence`, `tank`, `ramp_wood`) and scenery (`saguaro_a..c`, `pole_line`, `billboard`,
-`gas_station`). Original 1970s-Americana designs, CC0.
+(`fence`, `tank`, `ramp_wood`, `weapon_crate`, `crate_pad`) and scenery (`saguaro_a..c`,
+`pole_line`, `billboard`, `gas_station`). Original 1970s-Americana designs, CC0.
 
 Run via: ./scripts/build-assets.sh arena_kit   (CARWARS_PREVIEW=<dir> renders previews)
 """
@@ -18,7 +18,7 @@ import bpy
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
 from _buildings import billboard, gas_station
-from _props import fence, pole_line, ramp_wood, saguaro, tank
+from _props import crate_pad, fence, pole_line, ramp_wood, saguaro, tank, weapon_crate
 from _terrain import FORMATIONS, formation
 
 BUDGETS = {"formation": 6000, "prop": 8000, "set_piece": 14000}
@@ -42,6 +42,8 @@ def pieces():
     yield "fence", "prop", lambda m: fence(random.Random(5), m)
     yield "tank", "prop", lambda m: tank(random.Random(6), m)
     yield "ramp_wood", "prop", lambda m: ramp_wood(random.Random(7), m)
+    yield "weapon_crate", "prop", lambda m: weapon_crate(random.Random(11), m)
+    yield "crate_pad", "prop", lambda m: crate_pad(random.Random(12), m)
     for i, h in enumerate((7.5, 9.0, 5.5)):
         yield f"saguaro_{'abc'[i]}", "prop", lambda m, i=i, h=h: saguaro(random.Random(70 + i), m, h)
     yield "pole_line", "set_piece", lambda m: pole_line(random.Random(8), m)

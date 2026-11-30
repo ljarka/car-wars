@@ -1,7 +1,8 @@
-[gd_resource type="Theme" load_steps=18 format=3]
+[gd_resource type="Theme" load_steps=19 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Rubik-Variable.ttf" id="1_rubik"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_russo"]
+[ext_resource type="FontFile" path="res://assets/fonts/Righteous-Regular.ttf" id="6_righteous"]
 [ext_resource type="Texture2D" path="res://assets/generated/textures/ui_slider_grabber.png" id="3_grab"]
 [ext_resource type="Texture2D" path="res://assets/generated/textures/ui_toggle_on.png" id="4_on"]
 [ext_resource type="Texture2D" path="res://assets/generated/textures/ui_toggle_off.png" id="5_off"]
@@ -11,124 +12,130 @@ content_margin_left = 18.0
 content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
-bg_color = Color(0.15, 0.17, 0.23, 0.96)
+bg_color = Color(0.17, 0.1, 0.07, 0.94)
 border_width_left = 0
 border_width_top = 0
 border_width_right = 0
 border_width_bottom = 4
-border_color = Color(0.07, 0.08, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.95, 0.45, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+skew = Vector2(0.28, 0)
 
 [sub_resource type="StyleBoxFlat" id="btn_hover"]
 content_margin_left = 18.0
 content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
-bg_color = Color(0.2, 0.23, 0.31, 0.98)
+bg_color = Color(0.26, 0.15, 0.09, 0.96)
 border_width_left = 0
 border_width_top = 0
 border_width_right = 0
 border_width_bottom = 4
-border_color = Color(0.07, 0.08, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(1, 0.6, 0.15, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+skew = Vector2(0.28, 0)
 
 [sub_resource type="StyleBoxFlat" id="btn_pressed"]
 content_margin_left = 18.0
 content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
-bg_color = Color(1, 0.62, 0.12, 1)
+bg_color = Color(1, 0.58, 0.14, 1)
 border_width_left = 0
 border_width_top = 4
 border_width_right = 0
 border_width_bottom = 0
-border_color = Color(0.72, 0.4, 0.05, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.7, 0.28, 0.05, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+skew = Vector2(0.28, 0)
 
 [sub_resource type="StyleBoxFlat" id="btn_disabled"]
 content_margin_left = 18.0
 content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
-bg_color = Color(0.13, 0.14, 0.18, 0.6)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.14, 0.09, 0.07, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+skew = Vector2(0.28, 0)
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 22.0
 content_margin_top = 18.0
 content_margin_right = 22.0
 content_margin_bottom = 18.0
-bg_color = Color(0.06, 0.07, 0.1, 0.9)
+bg_color = Color(0.11, 0.07, 0.05, 0.9)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 0.62, 0.12, 0.55)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+border_color = Color(0.95, 0.5, 0.12, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="slider_track"]
 content_margin_left = 0.0
 content_margin_top = 8.0
 content_margin_right = 0.0
 content_margin_bottom = 8.0
-bg_color = Color(0.24, 0.27, 0.34, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.3, 0.2, 0.14, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="slider_fill"]
 content_margin_left = 0.0
 content_margin_top = 8.0
 content_margin_right = 0.0
 content_margin_bottom = 8.0
-bg_color = Color(1, 0.62, 0.12, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(1, 0.55, 0.12, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(0.1, 0.11, 0.15, 0.9)
+bg_color = Color(0.12, 0.07, 0.05, 0.88)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0, 0, 0, 0.6)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+border_color = Color(0.98, 0.88, 0.7, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+skew = Vector2(0.28, 0)
 
 [sub_resource type="StyleBoxFlat" id="bar_fill"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-bg_color = Color(1, 0.62, 0.12, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(1, 0.55, 0.12, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+skew = Vector2(0.28, 0)
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -147,13 +154,13 @@ variation_opentype = {
 [resource]
 default_font = SubResource("text_font")
 default_font_size = 26
-Button/colors/font_color = Color(0.93, 0.94, 0.97, 1)
+Button/colors/font_color = Color(0.99, 0.92, 0.8, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(0.08, 0.07, 0.05, 1)
-Button/colors/font_hover_pressed_color = Color(0.08, 0.07, 0.05, 1)
+Button/colors/font_pressed_color = Color(0.2, 0.08, 0.03, 1)
+Button/colors/font_hover_pressed_color = Color(0.2, 0.08, 0.03, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.57, 0.62, 0.7)
 Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/fonts/font = SubResource("text_bold")
+Button/fonts/font = ExtResource("6_righteous")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/hover = SubResource("btn_hover")
 Button/styles/pressed = SubResource("btn_pressed")
@@ -175,17 +182,18 @@ HSlider/icons/grabber_disabled = ExtResource("3_grab")
 HSlider/styles/slider = SubResource("slider_track")
 HSlider/styles/grabber_area = SubResource("slider_fill")
 HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
-Label/colors/font_color = Color(0.92, 0.93, 0.96, 1)
+Label/colors/font_color = Color(0.99, 0.93, 0.84, 1)
 PanelContainer/styles/panel = SubResource("panel")
 ProgressBar/styles/background = SubResource("bar_bg")
 ProgressBar/styles/fill = SubResource("bar_fill")
 ProgressBar/colors/font_color = Color(0.08, 0.07, 0.05, 1)
 TitleLabel/base_type = &"Label"
-TitleLabel/colors/font_color = Color(1, 0.62, 0.12, 1)
-TitleLabel/fonts/font = ExtResource("2_russo")
+TitleLabel/colors/font_color = Color(1, 0.6, 0.15, 1)
+TitleLabel/fonts/font = ExtResource("6_righteous")
 TitleLabel/font_sizes/font_size = 40
 HudLabel/base_type = &"Label"
-HudLabel/colors/font_outline_color = Color(0.04, 0.04, 0.06, 1)
+HudLabel/colors/font_color = Color(0.99, 0.93, 0.82, 1)
+HudLabel/colors/font_outline_color = Color(0.16, 0.07, 0.03, 1)
 HudLabel/constants/outline_size = 8
-HudLabel/fonts/font = ExtResource("2_russo")
+HudLabel/fonts/font = ExtResource("6_righteous")
 HudLabel/font_sizes/font_size = 30

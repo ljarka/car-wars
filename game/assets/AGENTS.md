@@ -9,7 +9,12 @@ particle flipbooks, `generated/` (outputs of `tools/assets/`), `LICENSE-ASSETS.m
 - `LICENSE-ASSETS.md` — every asset directory with source URL, version/date, license
   (`check-boundaries.sh` fails on an unlisted directory).
 - `icon.svg` — app icon (`application/config/icon`), made for this project, CC0.
-- `generated/cars/` — Blender combat-upgraded GLBs (`prototype`, `crusher`, `interceptor`,
+- `generated/roster/` — the 5 roster cars (look round 2, `tools/assets/roster/`): `body` +
+  `wheel-*`, materials `paint` (P1/P2 colour) and `taillight` (brake lights) are driven by code.
+- `generated/arena_kit/` — desert arena pieces (`tools/assets/arena_kit/`): formations (material
+  `rock` → `look/surface_rock.tres`), `fence`/`tank`/`ramp_wood`/`crate_pad`/`weapon_crate` for the
+  prefabs, scenery (`saguaro_*`, `pole_line`, `billboard`, `gas_station`).
+- `generated/cars/` — round-1 Blender combat-upgraded GLBs (no longer used by the game) (`prototype`, `crusher`, `interceptor`,
   `bruiser`, `viper`) built from `kenney_car-kit/` via `tools/assets/cars/generate.py`.
 - `kenney_car-kit/` — base CC0 cars, wheels, `cone.glb`, `box.glb`, `debris-*.glb`. Nodes `body` +
   `wheel-{front,back}-{left,right}`; front faces **+Z** (Godot forward is -Z), ~0.6 m wide.

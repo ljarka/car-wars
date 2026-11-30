@@ -10,7 +10,7 @@ const MIN_GROUNDED_CORNERS: int = 2
 ## Rear wheel contact points in car space (body centre origin), metres.
 const REAR_CONTACT_X: float = 0.62
 const REAR_CONTACT_Z: float = 1.0
-const DUST_TINT: Color = Color(0.86, 0.74, 0.58)
+const DUST_TINT: Color = Color(0.82, 0.58, 0.4)
 const DUST: Dictionary = {
 	"direction": Vector3(0, 0.8, 1), "spread": 35.0, "initial_velocity_min": 0.8,
 	"initial_velocity_max": 2.4, "gravity": Vector3(0, 0.4, 0), "damping_min": 1.0,
