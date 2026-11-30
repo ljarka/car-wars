@@ -1,7 +1,7 @@
 ## `ui:debug_overlay` — autoload `DebugOverlay` (docs/debug-protocol.md, ADR 0007): toggleable `DBG`
 ## panel (`F3`, or a 3-finger tap while `controls.debug_gestures` is on) with FPS, screen/arena
 ## IDs, net placeholder, tilt/rotation/alignment, throttle, the last 12 `FlightLog` events,
-## category chips, a `TUNE` pill placeholder (T-007b) and **`COPY FOR AI`**: Markdown snippet to
+## category chips, the `TUNE` pill (opens `TuningPanel`) and **`COPY FOR AI`**: Markdown snippet to
 ## the clipboard + `report_<YYYYMMDD_HHMMSS>.md/.png` in the bug-report dir (newest 20 pairs).
 ## Public: `REF_ID`, `toggle()`, `handle_input(event)`, `attach_input(controller)`,
 ## `extra_snapshot` (Callable `() -> Dictionary` merged into the report: arena, round, players…),
@@ -53,6 +53,8 @@ func _ready() -> void:
 	_copy.text = tr("DBG_COPY_FOR_AI")
 	_copy.pressed.connect(func() -> void: export_report())
 	_close.pressed.connect(toggle)
+	_tune.disabled = false
+	_tune.pressed.connect(func() -> void: TuningPanel.toggle())
 	var names: Array = CATEGORIES.keys()
 	for i: int in names.size():
 		var chip: Button = _chips.get_child(i)

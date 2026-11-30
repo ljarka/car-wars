@@ -8,11 +8,19 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 ## Files
 - `boot_placeholder.tscn` + `.gd` — main scene until the Title menu (T-019): translated title
   + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
+- `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
+  rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).
+- `TuningPanel`: `toggle()`, `open()`, `close()`, `handle_input(event)` (F4 / `toggle_tune`),
+  `show_tab(category)`, `current_tab`, `row_count()`, `row(key)`, `copy_diff_json()` (envelope
+  `car_wars_tuning_patch`), `paste_json(text) -> problems` (envelope or bare map, all-or-nothing),
+  `press_sandbox(id)`. Tabs: `TUNE_TAB_<CATEGORY>` keys; sandbox bar slots `refill_boost`,
+  `cycle_weapon`, `refill_special`, `dummy_mode`, `toggle_bot` (enabled once registered via
+  `Tuning.register_sandbox_action`); `sim` rows read-only and bar hidden in a 2P session.
 - `DebugOverlay`: `toggle()`, `handle_input(event)` (F3 / `toggle_debug`, 3-finger tap while
   `controls.debug_gestures`), `attach_input(controller)` (tilt/throttle readout + `[INP]` log),
   `extra_snapshot: Callable -> Dictionary` (arena, round, `players: [{label, veh, details}]`…),
@@ -21,4 +29,4 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 
 ## Tests
 - Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.
-- `tests/unit/test_debug_overlay.gd`; `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).
+- `tests/unit/test_tuning_panel.gd`, `tests/unit/test_debug_overlay.gd`; `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).

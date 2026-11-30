@@ -20,6 +20,7 @@ Authority="*res://sim/authority.gd"
 HapticsDirector="*res://sim/haptics_director.gd"
 FlightLog="*res://sim/flight_log.gd"
 DebugOverlay="*res://ui/debug_overlay.tscn"
+TuningPanel="*res://ui/tuning_panel.tscn"
 
 [debug]
 

@@ -1,12 +1,13 @@
 ## Sandbox Pause UI (T-007a): top-strip `PAUSE` + `DBG` buttons + panel with Resume, Re-center tilt,
-## target-car mode and reset. Emits intents only; `Sandbox` pauses the tree and acts on them.
-## Public: signals `pause_requested`, `debug_requested`, `resume_requested`, `recenter_requested`,
+## target-car mode, reset and `TUNE`. Emits intents only; `Sandbox` pauses the tree and acts on them.
+## Public: signals `pause_requested`, `debug_requested`, `tune_requested`, `resume_requested`, `recenter_requested`,
 ## `target_mode_requested`, `reset_requested`; `show_panel(on)`, `set_target_label(mode_name)`.
 class_name SandboxPause
 extends CanvasLayer
 
 signal pause_requested
 signal debug_requested
+signal tune_requested
 signal resume_requested
 signal recenter_requested
 signal target_mode_requested
@@ -20,6 +21,7 @@ signal reset_requested
 @onready var _recenter: Button = $Panel/Box/Recenter
 @onready var _target: Button = $Panel/Box/Target
 @onready var _reset: Button = $Panel/Box/Reset
+@onready var _tune: Button = $Panel/Box/Tune
 
 
 func _ready() -> void:
@@ -29,6 +31,8 @@ func _ready() -> void:
 	_resume.text = tr("SANDBOX_RESUME")
 	_recenter.text = tr("SANDBOX_RECENTER")
 	_reset.text = tr("SANDBOX_RESET")
+	_tune.text = tr("SANDBOX_TUNE")
+	_tune.pressed.connect(tune_requested.emit)
 	_pause_button.pressed.connect(pause_requested.emit)
 	_debug_button.pressed.connect(debug_requested.emit)
 	_resume.pressed.connect(resume_requested.emit)

@@ -1,0 +1,121 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/tuning_panel.gd" id="1_tune"]
+
+[sub_resource type="StyleBoxFlat" id="drawer_style"]
+bg_color = Color(0.05, 0.06, 0.09, 0.94)
+border_width_left = 2
+border_color = Color(1, 0.72, 0.2, 0.9)
+corner_radius_top_left = 16
+corner_radius_bottom_left = 16
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+
+[sub_resource type="ButtonGroup" id="tabs"]
+
+[sub_resource type="StyleBoxFlat" id="bar_style"]
+bg_color = Color(0.12, 0.14, 0.2, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[node name="TuningPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 110
+visible = false
+script = ExtResource("1_tune")
+tab_group = SubResource("tabs")
+
+[node name="Safe" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Drawer" type="PanelContainer" parent="Safe"]
+custom_minimum_size = Vector2(1240, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_styles/panel = SubResource("drawer_style")
+
+[node name="Box" type="VBoxContainer" parent="Safe/Drawer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Safe/Drawer/Box"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Safe/Drawer/Box/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
+theme_override_font_sizes/font_size = 36
+
+[node name="Close" type="Button" parent="Safe/Drawer/Box/Header"]
+custom_minimum_size = Vector2(80, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "✕"
+
+[node name="Tabs" type="HFlowContainer" parent="Safe/Drawer/Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Scroll" type="ScrollContainer" parent="Safe/Drawer/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Pages" type="VBoxContainer" parent="Safe/Drawer/Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Actions" type="HFlowContainer" parent="Safe/Drawer/Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="CopyDiff" type="Button" parent="Safe/Drawer/Box/Actions"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="Paste" type="Button" parent="Safe/Drawer/Box/Actions"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="ResetTab" type="Button" parent="Safe/Drawer/Box/Actions"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="ResetAll" type="Button" parent="Safe/Drawer/Box/Actions"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="SandboxBar" type="PanelContainer" parent="Safe/Drawer/Box"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("bar_style")
+
+[node name="Buttons" type="HFlowContainer" parent="Safe/Drawer/Box/SandboxBar"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Status" type="Label" parent="Safe/Drawer/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 0.6, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3

@@ -7,7 +7,19 @@ Updated: 2026-11-30
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
 (2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
-release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005**, **T-006a**, **T-006b**, **T-007a done** (2026-11-30); **ready to tag `v0.1.0-alpha.1`** (owner); next is **T-007b**.
+release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005**, **T-006a**, **T-006b**, **T-007a**, **T-007b done** (2026-11-30); **ready to tag `v0.1.0-alpha.1`** (owner); next is **T-007c**.
+
+## T-007b Live TUNE panel (done 2026-11-30)
+
+- Autoload `TuningPanel` (`ui:tuning_panel`): schema tabs/rows (slider or toggle, `-`/`+`,
+  amber `*`, `↺`), `COPY DIFF JSON` (`car_wars_tuning_patch` envelope), `PASTE JSON`
+  (all-or-nothing), `RESET TAB/ALL`, sandbox bar (`REFILL BOOST`, `DUMMY` registered by the
+  sandbox). Opens from `DBG` `TUNE`, `F4`, sandbox Pause → `TUNE`. Emulator: edit → copy → paste
+  → `COPY FOR AI` (`tuning_diff_keys=1`) checked end to end.
+- **Known issue (follow-up):** `PlayerInputController` reads touches in `_input`, so taps on UI
+  buttons below the top strip also count as gameplay gestures (seen as `[INP] gesture special`).
+  Harmless until weapons exist; fix before T-010 (move to `_unhandled_input` or skip touches
+  over visible UI).
 
 ## T-007a Prototype car & sandbox (done 2026-11-30)
 
@@ -228,6 +240,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 ## Next Up
 
 1. **Owner:** push tag `v0.1.0-alpha.1` (secrets are set) → signed APK on GitHub Releases / Obtainium; tilt check in both landscape sides.
-2. **[T-007b](tasks/T-007b-live-tuning-panel-and-json-patch.md)** (`ready`) — live `TUNE` panel.
+2. **[T-007c](tasks/T-007c-look-dev-slice.md)** (`ready`) — look-dev slice (`→ v0.1.0`, owner gate on the look).
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — phone model(s) + one APK install; Kenney kits imported.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

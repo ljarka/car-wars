@@ -8,7 +8,8 @@
 ## Public API (net, weapons, bot): `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `spawn_points`
 ## (Array[Transform3D] by slot), `get_car(slot) -> ChassisPhysics`, `set_car_driver(slot, driver)`
 ## (any object with `next_input(car, sim_delta) -> PlayerInput`; null = no input), `get_driver(slot)`,
-## `boost_meter(slot)`, `controller`, `camera`, `reset_cars()`, `set_paused(on)`.
+## `boost_meter(slot)`, `controller`, `camera`, `reset_cars()`, `set_paused(on)`. Registers the
+## TUNE sandbox-bar actions `refill_boost` and `dummy_mode` while it exists.
 class_name Sandbox
 extends Node3D
 
@@ -65,6 +66,8 @@ func _ready() -> void:
 	DebugOverlay.attach_input(controller)
 	DebugOverlay.extra_snapshot = _debug_snapshot
 	_connect_pause()
+	Tuning.register_sandbox_action("refill_boost", "TUNE_ACT_REFILL_BOOST", _refill_boost)
+	Tuning.register_sandbox_action("dummy_mode", "TUNE_ACT_DUMMY", _cycle_target_mode)
 	OrientationLock.lock_current_landscape()
 	DisplayServer.screen_set_keep_on(true)
 
@@ -74,6 +77,8 @@ func _exit_tree() -> void:
 	OrientationLock.unlock()
 	DisplayServer.screen_set_keep_on(false)
 	DebugOverlay.extra_snapshot = Callable()
+	Tuning.unregister_sandbox_action("refill_boost")
+	Tuning.unregister_sandbox_action("dummy_mode")
 
 
 func get_car(slot: int) -> ChassisPhysics:
@@ -182,6 +187,7 @@ func _connect_pause() -> void:
 	_pause.pause_requested.connect(func() -> void: set_paused(true))
 	_pause.resume_requested.connect(func() -> void: set_paused(false))
 	_pause.debug_requested.connect(DebugOverlay.toggle)
+	_pause.tune_requested.connect(TuningPanel.open)
 	_pause.recenter_requested.connect(func() -> void:
 		controller.calibrate()
 		set_paused(false))
@@ -190,6 +196,12 @@ func _connect_pause() -> void:
 		set_paused(false))
 	_pause.target_mode_requested.connect(_cycle_target_mode)
 	_pause.set_target_label(DummyDriver.Mode.keys()[_target_driver.mode])
+
+
+## Sandbox bar `REFILL BOOST` (TUNE panel): player's meter to full.
+func _refill_boost() -> void:
+	if Authority.require(&"refill_boost"):
+		_meters[PLAYER_SLOT].value = Tuning.get_float("driving.boost_meter_max")
 
 
 func _cycle_target_mode() -> void:
