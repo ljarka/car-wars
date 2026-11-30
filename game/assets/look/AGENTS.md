@@ -1,0 +1,21 @@
+# game/assets/look
+
+## Scope
+Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalette` resources,
+`ArenaLook` controller, `world_surface.gdshader`, surface materials, and car `BlobShadow`.
+
+## Files
+- `world_environment_base.tres` — shared sky, fog, glow, filmic tonemapping.
+- `look_palette.gd` (`LookPalette`) + `sandbox_palette.tres`, `sandbox_palette_low_sun.tres`.
+- `arena_look.gd` (`ArenaLook`) — duplicates base env, applies palette, sets `look_*` shader
+  globals, toggles sun shadow & glow on `vfx.low_quality`.
+- `world_surface.gdshader` + `surface_{ground,concrete,metal,rock,ramp,accent}.tres`.
+- `blob_shadow.tscn` — decal shadow on render layer 1 (cars render on layer 2).
+
+## Public API
+- `ArenaLook`: `@export var base_environment: Environment`, `@export var palette: LookPalette`,
+  `apply(p: LookPalette)`, `environment`, `sun`, `globals`.
+- `LookPalette`: sky/fog/sun/surface_0..3/accent colour properties.
+
+## Tests
+- `tests/unit/test_look_vfx.gd::test_arena_look_sets_palette_globals_and_low_preset`.

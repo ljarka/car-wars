@@ -4,10 +4,22 @@ Updated: 2026-11-30
 
 ## Current Phase
 
-**Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
-briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
-(2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
-release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005**, **T-006a**, **T-006b**, **T-007a**, **T-007b done** (2026-11-30); **ready to tag `v0.1.0-alpha.1`** (owner); next is **T-007c**.
+**Phase 0–1a complete.** Specs, 16 ADRs and **33 context-bounded task
+briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b done**
+(2026-11-30); **T-007c handed over (`waiting for owner: look approval`)** with shared look, juice,
+UI theme, and Blender-generated props + combat-upgraded cars; next is **T-008a** (netcode pure layer).
+
+## T-007c Look-dev slice & Blender combat cars (waiting for owner: look approval, 2026-11-30)
+
+- Shared look in `game/assets/look/` (`ArenaLook`, `world_environment_base.tres`, `sandbox_palette*.tres`,
+  `world_surface.gdshader`, `blob_shadow.tscn`), car juice + layered explosion in `game/sim/vfx/`,
+  shared `carwars_theme.tres` + OFL fonts (`Russo One`, `Rubik`), and ADR 0016 boundary checks.
+- Blender 5.2.3 asset pipeline (`scripts/build-assets.sh`, `tools/assets/`): generated `rock_mesa`,
+  `ramp`, `wall`, textures/flipbooks, and **5 combat-upgraded car GLBs** (`prototype`, `crusher`,
+  `interceptor`, `bruiser`, `viper`) in `game/assets/generated/cars/`.
+- Captures ready in `.captures/` (`look_boost_upgraded.png`, `cars_showcase.png`, `look_wide.png`,
+  `look_explosion.png`, `look_low_sun.png`, `look_ui.png`). Pending owner look approval -> commit
+  to `docs/screenshots/look-target/` and tag `v0.1.0`. Netcode (`T-008a`–`T-009`) proceeds in parallel.
 
 ## T-007b Live TUNE panel (done 2026-11-30)
 
