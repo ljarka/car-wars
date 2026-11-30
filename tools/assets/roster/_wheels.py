@@ -9,7 +9,8 @@ import _mesh_kit as mk
 WHEEL_NAMES = ("wheel-front-left", "wheel-front-right", "wheel-back-left", "wheel-back-right")
 
 
-def build_wheel(name, mats, radius=0.30, width=0.30, outward=1.0, rim_style="slot"):
+def build_wheel(name, mats, radius=0.30, width=0.30, outward=1.0, rim_style="slot",
+                tread="street"):
     """`outward` = +1 for a left wheel (face points +X), -1 for a right wheel."""
     hw = width / 2
     o = outward
@@ -20,10 +21,17 @@ def build_wheel(name, mats, radius=0.30, width=0.30, outward=1.0, rim_style="slo
         (radius * 0.97, hw * 0.9 * o), (radius * 0.86, hw * 1.02 * o), (radius * 0.66, hw * o),
     ]
 
-    def tread(seg, k):
+    def street(seg, k):
         return 0.012 if (seg % 2 == 0 and 3 <= k <= 5) else 0.0
 
-    tyre = mk.lathe(name + "_tyre", tyre_profile, 32, mats, "rubber", axis="X", bumps=tread)
+    def offroad(seg, k):  # staggered lugs reaching over the shoulders
+        if 2 <= k <= 6 and seg % 2 == 0:
+            return 0.03 if (k in (2, 3) and seg % 4 == 0) or (k in (5, 6) and seg % 4 == 2) \
+                or k == 4 else 0.0
+        return 0.0
+
+    bumps = offroad if tread == "offroad" else street
+    tyre = mk.lathe(name + "_tyre", tyre_profile, 32, mats, "rubber", axis="X", bumps=bumps)
     rr = radius * 0.66
     face = hw * o
     # Rim: chrome lip, deep dish down to a dark face, hub.
@@ -60,7 +68,7 @@ def place_wheels(spec, mats):
         front = "front" in name
         width = spec["front_tyre_w"] if front else spec["rear_tyre_w"]
         w = build_wheel(name, mats, spec["wheel_radius"], width, 1.0 if left else -1.0,
-                        spec.get("rim_style", "slot"))
+                        spec.get("rim_style", "slot"), spec.get("tread", "street"))
         mk.shade_sharp(w, 40.0)
         w.location = ((1.0 if left else -1.0) * spec["wheel_x"],
                       spec["front_axle_y"] if front else spec["rear_axle_y"], spec["wheel_z"])

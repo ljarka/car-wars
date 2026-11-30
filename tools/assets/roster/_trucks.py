@@ -1,0 +1,155 @@
+"""Work trucks (look round 2): `bruiser` (lifted 1970s 4x4 pickup with a roll bar, light bar and
+a bass-cannon subwoofer box in the bed) and `crusher` (armoured cab-over garbage truck with
+front hydraulic compactor jaws over its `CompactorBay`). Original designs.
+"""
+import _mesh_kit as mk
+from _body import round_light
+from _muscle import arch_flare
+
+BRUISER = {
+    "paint": (0.20, 0.30, 0.09), "colors": {"stripe": (0.88, 0.80, 0.58)},
+    "tuck": 0.03, "crown": 0.01,
+    "stations": [
+        (-1.40, 0.70, 0.56, 0.95, 0.94),
+        (-1.35, 0.745, 0.50, 1.00, 0.99),
+        (-1.00, 0.755, 0.50, 1.02, 1.00),
+        (-0.30, 0.755, 0.50, 1.03, 1.01),
+        (0.40, 0.755, 0.50, 1.03, 1.02),
+        (1.36, 0.755, 0.52, 1.03, 1.02),
+        (1.41, 0.72, 0.57, 1.00, 0.99),
+    ],
+    "greenhouse": {
+        "z_base": 1.02, "z_roof": 1.47, "w_base": 0.70, "w_roof": 0.64, "frame": 0.045,
+        "y_base": (-0.34, 0.28, 0.36), "y_roof": (-0.10, 0.32), "deck_drop": 0.0,
+    },
+    "front_axle_y": -0.88, "rear_axle_y": 0.90,
+    "wheel_x": 0.66, "wheel_z": 0.30, "wheel_radius": 0.30,
+    "front_tyre_w": 0.36, "rear_tyre_w": 0.36, "tread": "offroad", "rim_style": "steel",
+    "arch_radius": 0.43, "arch_inner_x": 0.38,
+}
+
+
+def bruiser_details(spec, mats):
+    p = []
+    # Nose: chrome grille shell, black mesh, rectangular lights, steel bumper and bull bar.
+    p.append(mk.box("grille", (0.0, -1.40, 0.80), (1.24, 0.05, 0.30), mats, "chrome", 0.02))
+    p.append(mk.box("grille_mesh", (0.0, -1.415, 0.80), (0.86, 0.03, 0.22), mats, "trim_black"))
+    for k in range(3):
+        p.append(mk.box("grille_bar", (0.0, -1.43, 0.73 + k * 0.07), (0.86, 0.02, 0.018), mats,
+                        "chrome"))
+    for sx in (1.0, -1.0):
+        p.append(mk.box("headlight", (sx * 0.52, -1.425, 0.80), (0.16, 0.03, 0.12), mats,
+                        "headlight", 0.01))
+        p.append(mk.box("taillight", (sx * 0.70, 1.425, 0.86), (0.08, 0.03, 0.24), mats,
+                        "taillight", 0.01))
+        p.append(mk.box("mirror", (sx * 0.80, -0.30, 1.20), (0.05, 0.12, 0.18), mats, "chrome",
+                        0.01))
+        p.append(mk.tube("step", (sx * 0.80, -0.55, 0.50), (sx * 0.80, 0.30, 0.50), 0.035, mats,
+                         "steel", 8))
+        p.append(mk.box("side_stripe", (sx * 0.757, 0.0, 0.92), (0.01, 2.6, 0.05), mats, "stripe"))
+        for y in (spec["front_axle_y"], spec["rear_axle_y"]):
+            p.append(arch_flare(sx, y, spec, mats, "trim_black", 0.08))
+            p.append(mk.tube("shock", (sx * 0.48, y + 0.12, 0.30), (sx * 0.58, y + 0.18, 0.66),
+                             0.035, mats, "paint_yellow", 8))
+    p.append(mk.box("bumper_f", (0.0, -1.47, 0.52), (1.56, 0.12, 0.16), mats, "steel", 0.02))
+    for sx in (1.0, -1.0):
+        p.append(mk.tube("bull_up", (sx * 0.36, -1.56, 0.45), (sx * 0.36, -1.50, 1.04), 0.04,
+                         mats, "steel", 8))
+    p.append(mk.tube("bull_top", (-0.40, -1.50, 1.04), (0.40, -1.50, 1.04), 0.04, mats, "steel", 8))
+    p.append(mk.tube("bull_mid", (-0.40, -1.56, 0.70), (0.40, -1.56, 0.70), 0.035, mats, "steel", 8))
+    p.append(mk.box("bumper_r", (0.0, 1.46, 0.55), (1.50, 0.10, 0.14), mats, "chrome", 0.02))
+    # Bed: walls, tailgate, black liner.
+    p.append(mk.box("bed_liner", (0.0, 0.90, 1.035), (1.38, 0.98, 0.01), mats, "trim_black"))
+    for sx in (1.0, -1.0):
+        p.append(mk.box("bed_wall", (sx * 0.72, 0.90, 1.165), (0.06, 1.02, 0.27), mats, "paint",
+                        0.015))
+    p.append(mk.box("tailgate", (0.0, 1.39, 1.165), (1.50, 0.06, 0.27), mats, "paint", 0.015))
+    p.append(mk.box("bed_front", (0.0, 0.41, 1.165), (1.50, 0.06, 0.27), mats, "paint", 0.015))
+    # Roll bar with four round off-road lights.
+    for sx in (1.0, -1.0):
+        p.append(mk.tube("roll_up", (sx * 0.64, 0.50, 1.03), (sx * 0.60, 0.48, 1.66), 0.045, mats,
+                         "steel", 10))
+        p.append(mk.tube("roll_stay", (sx * 0.60, 0.48, 1.66), (sx * 0.66, 1.25, 1.06), 0.035,
+                         mats, "steel", 8))
+    p.append(mk.tube("roll_top", (-0.62, 0.48, 1.66), (0.62, 0.48, 1.66), 0.045, mats, "steel", 10))
+    for x in (-0.45, -0.15, 0.15, 0.45):
+        p += round_light("spot", x, 0.40, 1.74, 0.065, mats)
+    # Bass cannon: subwoofer box facing aft with two cones.
+    p.append(mk.box("sub_box", (0.0, 1.0, 1.26), (1.04, 0.42, 0.44), mats, "trim_black", 0.03))
+    for x in (-0.26, 0.26):
+        p.append(mk.cylinder("sub_ring", (x, 1.215, 1.26), 0.18, 0.03, mats, "chrome", "Y", 24))
+        p.append(mk.cylinder("sub_cone", (x, 1.23, 1.26), 0.15, 0.02, mats, "rubber", "Y", 24))
+        p.append(mk.cylinder("sub_cap", (x, 1.245, 1.26), 0.05, 0.02, mats, "chrome", "Y", 16))
+    return p
+
+
+CRUSHER = {
+    "paint": (0.10, 0.24, 0.14), "colors": {"stripe": (0.92, 0.66, 0.08)},
+    "tuck": 0.03, "crown": 0.01,
+    "stations": [
+        (-1.44, 0.72, 0.44, 0.84, 0.83),
+        (-1.40, 0.76, 0.42, 0.86, 0.85),
+        (-0.60, 0.77, 0.42, 0.86, 0.85),
+        (1.42, 0.77, 0.42, 0.86, 0.85),
+        (1.46, 0.74, 0.46, 0.84, 0.83),
+    ],
+    "greenhouse": {
+        "z_base": 0.85, "z_roof": 1.52, "w_base": 0.74, "w_roof": 0.71, "frame": 0.05,
+        "y_base": (-1.32, -0.66, -0.62), "y_roof": (-1.22, -0.66), "deck_drop": 0.0,
+    },
+    "front_axle_y": -0.92, "rear_axle_y": 0.92,
+    "wheel_x": 0.64, "wheel_z": 0.30, "wheel_radius": 0.30,
+    "front_tyre_w": 0.30, "rear_tyre_w": 0.42, "rim_style": "steel",
+    "arch_radius": 0.40, "arch_inner_x": 0.40,
+}
+
+
+def crusher_details(spec, mats):
+    p = []
+    # Refuse body: ribbed box, top rails, rear tailgate with hazard chevrons.
+    p.append(mk.box("container", (0.0, 0.42, 1.30), (1.56, 1.98, 0.90), mats, "paint", 0.05))
+    for k in range(7):
+        y = -0.48 + k * 0.30
+        for sx in (1.0, -1.0):
+            p.append(mk.box("rib", (sx * 0.785, y, 1.30), (0.035, 0.07, 0.84), mats, "paint",
+                            0.01))
+    for sx in (1.0, -1.0):
+        p.append(mk.tube("rail", (sx * 0.70, -0.55, 1.80), (sx * 0.70, 1.38, 1.80), 0.03, mats,
+                         "galv", 8))
+        p.append(mk.box("band", (sx * 0.782, 0.42, 1.0), (0.01, 1.9, 0.08), mats, "stripe"))
+    p.append(mk.box("tailgate", (0.0, 1.45, 1.20), (1.50, 0.12, 1.0), mats, "galv", 0.03))
+    for k in range(5):
+        p.append(mk.box("chevron", (-0.56 + k * 0.28, 1.515, 1.0), (0.12, 0.01, 0.30), mats,
+                        "paint_yellow" if k % 2 == 0 else "trim_black", rot=(0.0, 0.5, 0.0)))
+    for sx in (1.0, -1.0):
+        p.append(mk.box("taillight", (sx * 0.62, 1.515, 0.62), (0.18, 0.02, 0.10), mats,
+                        "taillight", 0.008))
+        p.append(mk.tube("ram", (sx * 0.60, 1.40, 0.72), (sx * 0.66, 0.95, 1.65), 0.04, mats,
+                         "chrome", 8))
+    # Cab-over front: black grille, round lights, roof beacon, exhaust stack.
+    p.append(mk.box("grille", (0.0, -1.43, 0.66), (1.10, 0.04, 0.26), mats, "trim_black", 0.02))
+    for sx in (1.0, -1.0):
+        p += round_light("headlight", sx * 0.56, -1.44, 0.66, 0.07, mats)
+        p.append(mk.box("mirror", (sx * 0.86, -1.15, 1.30), (0.04, 0.10, 0.30), mats, "chrome",
+                        0.01))
+        p.append(mk.tube("mirror_arm", (sx * 0.76, -1.20, 1.30), (sx * 0.86, -1.15, 1.30), 0.015,
+                         mats, "chrome", 6))
+    p.append(mk.box("beacon", (0.0, -0.95, 1.57), (0.30, 0.14, 0.10), mats, "amber", 0.02))
+    p.append(mk.tube("stack", (0.74, -0.58, 0.85), (0.74, -0.58, 1.85), 0.05, mats, "chrome", 12))
+    # Compactor jaws over the front bay: steel arms, forks, hydraulics, ram plate.
+    for sx in (1.0, -1.0):
+        p.append(mk.tube("arm", (sx * 0.70, -1.10, 1.10), (sx * 0.70, -1.62, 0.62), 0.07, mats,
+                         "steel", 10))
+        p.append(mk.box("fork", (sx * 0.55, -1.80, 0.55), (0.10, 0.40, 0.08), mats, "steel", 0.02))
+        p.append(mk.tube("hydraulic", (sx * 0.62, -1.25, 0.78), (sx * 0.62, -1.62, 0.66), 0.035,
+                         mats, "chrome", 8))
+    p.append(mk.box("jaw_bar", (0.0, -1.64, 0.62), (1.44, 0.12, 0.12), mats, "steel", 0.02))
+    p.append(mk.box("plow", (0.0, -1.52, 0.36), (1.52, 0.10, 0.30), mats, "paint_yellow", 0.02,
+                    rot=(-0.35, 0.0, 0.0)))
+    for sx in (1.0, -1.0):
+        for y in (spec["front_axle_y"], spec["rear_axle_y"]):
+            p.append(arch_flare(sx, y, spec, mats, "trim_black", 0.06))
+    return p
+
+
+TRUCKS = {"bruiser": (BRUISER, bruiser_details), "crusher": (CRUSHER, crusher_details)}

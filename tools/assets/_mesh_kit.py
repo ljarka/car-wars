@@ -177,6 +177,11 @@ def loft(name, rings, mats, mat_name, closed_ring=True, cap=True, crease_cols=()
     if cap:
         bm.faces.new(list(reversed(vrings[0])))
         bm.faces.new(vrings[-1])
+        for ring in (vrings[0], vrings[-1]):  # keep end caps flat through subdivision
+            for i in range(span):
+                e = bm.edges.get((ring[i], ring[(i + 1) % n]))
+                if e is not None:
+                    e[layer] = 1.0
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return new_object(name, bm, [mat_name], mats)
 

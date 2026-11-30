@@ -81,10 +81,13 @@ def cut_wheel_wells(body, spec, mats):
 
 
 def build_body(spec, mats):
+    """Tub + optional greenhouse; wheel wells are cut only when `arch_radius` > 0."""
     tub = build_tub(spec, mats)
-    cut_wheel_wells(tub, spec, mats)
-    gh = build_greenhouse(spec, mats)
-    return [tub, gh]
+    if spec.get("arch_radius", 0.0) > 0.0:
+        cut_wheel_wells(tub, spec, mats)
+    if spec.get("greenhouse"):
+        return [tub, build_greenhouse(spec, mats)]
+    return [tub]
 
 
 def chrome_bumper(name, y, z, half_w, mats, depth=0.10, height=0.11, wrap=0.12, front=True):

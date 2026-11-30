@@ -1,16 +1,16 @@
-## Capture scene: showcase of all 5 Blender combat-upgraded cars (front 3/4 top row, rear 3/4
+## Capture scene: showcase of all 5 roster cars (tools/assets/roster) (front 3/4 top row, rear 3/4
 ## bottom row) under the shared look environment and sandbox palette.
 ## `./scripts/capture-scene.sh res://tests/capture/cars_showcase.tscn cars_showcase.png`
 extends Node3D
 
 const MODELS: PackedStringArray = [
-	"res://assets/generated/cars/prototype.glb",
-	"res://assets/generated/cars/crusher.glb",
-	"res://assets/generated/cars/interceptor.glb",
-	"res://assets/generated/cars/bruiser.glb",
-	"res://assets/generated/cars/viper.glb",
+	"res://assets/generated/roster/prototype.glb",
+	"res://assets/generated/roster/crusher.glb",
+	"res://assets/generated/roster/interceptor.glb",
+	"res://assets/generated/roster/bruiser.glb",
+	"res://assets/generated/roster/viper.glb",
 ]
-const SPACING_X: float = 2.6
+const SPACING_X: float = 3.2
 
 
 func _ready() -> void:

@@ -17,7 +17,7 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 | `wall` | Blender `generate.py` | `wall.glb` (matches `arenas/prefabs/wall.tscn`) |
 | `cars` | Blender `generate.py` | `prototype.glb`, `crusher.glb`, `interceptor.glb`, `bruiser.glb`, `viper.glb` (combat upgrades on Kenney Car Kit, ≤ 4500 tris each) |
 
-| `roster` | Blender `generate.py` | `prototype.glb` (original 1970s muscle car, from scratch; `body` with `paint`/`chrome`/`glass`/`taillight`… materials + 4 `wheel-*` nodes, ≤ 16000 tris) |
+| `roster` | Blender `generate.py` | original 1970s-inspired cars from scratch: `prototype` (muscle fastback), `interceptor` (black/gold, blower, wing), `bruiser` (lifted 4x4 pickup, light bar, bass cannon), `crusher` (cab-over garbage truck, front compactor jaws), `viper` (tube-cage buggy, missile pod). Each: `body` with `paint`/`chrome`/`glass`/`taillight`… materials + 4 `wheel-*` nodes, ≤ 16000 tris |
 | `arena_kit` | Blender `generate.py` | rock formations `mesa_wide`, `mesa_tall`, `butte`, `spire`, `ridge` (material `rock` → strata shader); `fence` (wall prefab), `tank` (pillar), `ramp_wood` (ramp); scenery `saguaro_a..c`, `pole_line`, `billboard`, `gas_station` |
 
 `_blender_common.py` holds shared helpers (flat shading, outward normals, budget check, GLB export).
