@@ -25,6 +25,8 @@ next is **T-008c** (`LanMatchTransport` & 2P spike screen).
 - HP bars mirrored left / right of the timer (Tekken style).
 - Driving controls follow the camera: always opposite the front camera (cutout, else rotation);
   emulator ROTATION_270 → slider left, Special right.
+- Screen side choice: Pause `Screen: auto / camera left / camera right` (`controls.screen_orientation`,
+  saved); fixed `Reset cars` crash (`controller.throttle` leftover) + test.
 - `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
   all live in `TUNE → controls/haptics`).
 

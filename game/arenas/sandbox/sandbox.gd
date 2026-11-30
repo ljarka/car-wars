@@ -114,7 +114,8 @@ func reset_cars() -> void:
 		_cars[slot].queue_correction(state, 1.0)
 		_cars[slot].boosting = false
 		_meters[slot].reset_round()
-	controller.throttle.reset()
+	controller.slider.reset()
+	controller.stick.reset()
 	camera.snap()
 
 
@@ -160,12 +161,19 @@ func _grip_settled() -> bool:
 ## Locks to the current landscape side while driving (ADR 0011); skipped where the display server
 ## has no orientation control (desktop), which would only log a warning into `[ERR]`.
 func _lock_orientation(locked: bool) -> void:
-	if not DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
-		return
-	if locked:
-		OrientationLock.lock_current_landscape()
-	else:
-		OrientationLock.unlock()
+	OrientationLock.apply(locked)
+
+
+## Pause `Screen:` button: Auto -> camera left -> camera right (saved `controls.screen_orientation`).
+func _cycle_screen_orientation() -> void:
+	var next: int = (Tuning.get_int("controls.screen_orientation") + 1) % OrientationLock.Choice.size()
+	Tuning.set_value("controls.screen_orientation", next)
+
+
+func _on_tuning_changed(key: String, _value: Variant) -> void:
+	if key == "controls.screen_orientation":
+		_pause.set_screen_choice(Tuning.get_int(key))
+		_lock_orientation(not get_tree().paused)
 
 
 func _notification(what: int) -> void:
@@ -212,6 +220,9 @@ func _connect_pause() -> void:
 		reset_cars()
 		set_paused(false))
 	_pause.target_mode_requested.connect(_cycle_target_mode)
+	_pause.screen_requested.connect(_cycle_screen_orientation)
+	_pause.set_screen_choice(Tuning.get_int("controls.screen_orientation"))
+	Tuning.tuning_changed.connect(_on_tuning_changed)
 	_pause.set_target_label(DummyDriver.Mode.keys()[_target_driver.mode])
 
 

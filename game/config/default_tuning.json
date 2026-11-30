@@ -17,6 +17,7 @@
   "vehicles.prototype.mass_kg": 1200.0,
   "controls.tilt_enabled": true,
   "controls.debug_gestures": false,
+  "controls.screen_orientation": 0,
   "controls.auto_center_settle_ms": 500.0,
   "driving.suspension_rest_m": 0.45,
   "driving.wheel_radius_m": 0.35,

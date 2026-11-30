@@ -20,7 +20,9 @@ mirror to keep driving opposite the front camera, `TouchZones.drive_side_for`); 
   stick double tap / `Shift` = `boost_counter += 1` (the BoostMeter owner decides, T-007a); `W`/`S`
   move the lever by `controls.throttle_key_step`. Test hooks: `gravity_source`, `gyro_source`,
   `rotation_source`, `handle_event()`, `configure_zones(area, px_per_dp)`.
-- `OrientationLock.lock_current_landscape()` / `unlock()`; `orientation_for_rotation(rotation)`.
+- `OrientationLock`: `Choice {AUTO, CAMERA_LEFT, CAMERA_RIGHT}` (`controls.screen_orientation`),
+  `apply(locked)`, `lock_current_landscape()` / `unlock()`, `fixed_orientation(choice)`,
+  `orientation_for_rotation(rotation)`.
 - Input actions (`project.godot`): `steer_left` A, `steer_right` D, `throttle_up` W,
   `throttle_down` S, `boost` Shift, `fire` Space, `special` E, `toggle_debug` F3, `toggle_tune` F4.
 

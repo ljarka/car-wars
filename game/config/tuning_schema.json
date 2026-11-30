@@ -164,6 +164,15 @@
     "label_en": "Show gesture debug",
     "label_pl": "Pokaż debug gestów"
   },
+  "controls.screen_orientation": {
+    "type": "int",
+    "min": 0,
+    "max": 2,
+    "step": 1,
+    "unit": "",
+    "label_en": "Screen: 0 auto, 1 camera left, 2 camera right",
+    "label_pl": "Ekran: 0 auto, 1 kamera po lewej, 2 kamera po prawej"
+  },
   "driving.suspension_rest_m": {
     "type": "float",
     "min": 0.1,

@@ -72,7 +72,10 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
   space (`sensor_screen_aligned = true`, verified against the pinned engine source in T-005; the
   `DBG` raw-gravity readout is the owner's sanity check); `controls.tilt_invert` (local) is the
   escape hatch (ADR 0011).
-- **Orientation lock:** at countdown start the screen orientation is locked to the current
+- **Screen side choice (`controls.screen_orientation`, Pause `Screen:` button / `TUNE`):** `auto`
+  (default, below), `camera left` (always `SCREEN_LANDSCAPE`) or `camera right` (always
+  `SCREEN_REVERSE_LANDSCAPE`); a fixed choice also applies in menus. Saved per device.
+- **Orientation lock (`auto`):** at countdown start the screen orientation is locked to the current
   landscape side for the whole round; menus use `sensor_landscape` again. The *current* side comes
   from `AndroidBridge.get_display_rotation()` (Godot's `screen_get_orientation()` only returns the
   requested `sensor_landscape`, ADR 0011).

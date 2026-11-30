@@ -1,7 +1,9 @@
 ## Sandbox Pause UI (T-007a): top-strip `PAUSE` + `DBG` buttons + panel with Resume, Re-center tilt,
-## target-car mode, reset and `TUNE`. Emits intents only; `Sandbox` pauses the tree and acts on them.
+## target-car mode, screen side (Auto / camera left / camera right), reset and `TUNE`. Emits intents
+## only; `Sandbox` pauses the tree and acts on them.
 ## Public: signals `pause_requested`, `debug_requested`, `tune_requested`, `resume_requested`, `recenter_requested`,
-## `target_mode_requested`, `reset_requested`; `show_panel(on)`, `set_target_label(mode_name)`.
+## `target_mode_requested`, `screen_requested`, `reset_requested`; `show_panel(on)`,
+## `set_target_label(mode_name)`, `set_screen_choice(choice)`.
 class_name SandboxPause
 extends CanvasLayer
 
@@ -12,6 +14,9 @@ signal resume_requested
 signal recenter_requested
 signal target_mode_requested
 signal reset_requested
+signal screen_requested
+
+const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT", "SANDBOX_SCREEN_RIGHT"]
 
 @onready var _pause_button: Button = $PauseButton
 @onready var _debug_button: Button = $DebugButton
@@ -21,6 +26,7 @@ signal reset_requested
 @onready var _recenter: Button = $Panel/Box/Recenter
 @onready var _target: Button = $Panel/Box/Target
 @onready var _reset: Button = $Panel/Box/Reset
+@onready var _screen: Button = $Panel/Box/Screen
 @onready var _tune: Button = $Panel/Box/Tune
 
 
@@ -39,6 +45,7 @@ func _ready() -> void:
 	_recenter.pressed.connect(recenter_requested.emit)
 	_target.pressed.connect(target_mode_requested.emit)
 	_reset.pressed.connect(reset_requested.emit)
+	_screen.pressed.connect(screen_requested.emit)
 	show_panel(false)
 
 
@@ -49,3 +56,8 @@ func show_panel(on: bool) -> void:
 
 func set_target_label(mode_name: String) -> void:
 	_target.text = tr("SANDBOX_TARGET") % mode_name
+
+
+## `OrientationLock.Choice` value -> button label.
+func set_screen_choice(choice: int) -> void:
+	_screen.text = tr("SANDBOX_SCREEN") % tr(SCREEN_KEYS[clampi(choice, 0, SCREEN_KEYS.size() - 1)])

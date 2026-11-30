@@ -52,6 +52,22 @@ func test_sandbox_loads() -> void:
 	assert_true(_sandbox.camera.target == _sandbox.get_car(Sandbox.PLAYER_SLOT), "camera follows P1")
 
 
+func test_reset_cars_centres_the_throttle() -> void:
+	_sandbox.controller.slider.value = 0.7
+	_sandbox.reset_cars()
+	assert_eq(_sandbox.controller.current_input().throttle, 0.0, "reset centres the lever")
+
+
+func test_pause_screen_button_cycles_the_saved_orientation() -> void:
+	var pause: SandboxPause = _sandbox.get_node("Pause")
+	var before: int = Tuning.get_int("controls.screen_orientation")
+	pause.screen_requested.emit()
+	assert_eq(Tuning.get_int("controls.screen_orientation"), (before + 1) % 3, "Auto -> left -> right")
+	var label: String = (pause.get_node("Panel/Box/Screen") as Button).text
+	assert_true(label.length() > 0, "label updated: %s" % label)
+	Tuning.set_value("controls.screen_orientation", before)
+
+
 func test_player_drives_10s_without_anomaly() -> void:
 	var events: Array[StringName] = []
 	var on_event: Callable = func(kind: StringName, _d: Dictionary) -> void: events.append(kind)

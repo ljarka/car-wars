@@ -32,6 +32,9 @@ double tap at the top for Boost, a non-interactive tilt gauge, and a stick when 
    left = throttle / right = fire split of ADR 0011. **Generalized:** the driving controls sit
    opposite the front camera (`TouchZones.drive_side_for`: cutout side, else rotation), so the
    layout mirrors when the phone is held the other way round.
+8. **Screen side is a player choice:** `controls.screen_orientation` (`0` auto, `1` camera left,
+   `2` camera right; local, saved) via the Pause `Screen:` button or `TUNE`; `OrientationLock`
+   applies it (fixed choices override the per-round auto lock).
 3. **Tilt OFF: stick** bottom-left (`VirtualStick`, `controls.stick_*`): x steers, y = lever,
    springs back; grab-release-grab = Boost. Replaces the `◀ ▶` steer pads.
 4. **Tilt gauge**: thin horizontal line with a needle at `steer`, drawn above the bottom-centre

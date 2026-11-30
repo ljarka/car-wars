@@ -120,6 +120,9 @@ func test_orientation_lock_mapping() -> void:
 	assert_eq(OrientationLock.orientation_for_rotation(-1), DisplayServer.SCREEN_LANDSCAPE, "desktop")
 	assert_eq(OrientationLock.lock_current_landscape(), DisplayServer.SCREEN_LANDSCAPE, "desktop lock")
 	OrientationLock.unlock()
+	assert_eq(OrientationLock.fixed_orientation(0), -1, "auto")
+	assert_eq(OrientationLock.fixed_orientation(1), DisplayServer.SCREEN_LANDSCAPE, "camera left")
+	assert_eq(OrientationLock.fixed_orientation(2), DisplayServer.SCREEN_REVERSE_LANDSCAPE, "camera right")
 
 
 func test_player_input_one_shot_counters_wrap_in_u8_space() -> void:
