@@ -85,5 +85,11 @@
   "vfx.brake_light_decel_mps2": 5.0,
   "vfx.skid_min_speed_mps": 6.0,
   "vfx.explosion_trauma": 0.8,
-  "vfx.explosion_flash_energy": 8.0
+  "vfx.explosion_flash_energy": 8.0,
+  "net.input_send_hz": 60,
+  "net.host_input_queue_target": 2,
+  "net.host_input_queue_max": 4,
+  "net.input_starved_neutral_ticks": 12,
+  "net.stall_timeout_ms": 3000,
+  "net.end_timeout_ms": 8000
 }

@@ -1,6 +1,6 @@
 # T-008a — `MatchTransport`, Loopback, Connection FSM, Codec & Host Input Queue (Pure Layer)
 
-- **Status:** queued (after T-007c hand-over; the look approval may still be pending)
+- **Status:** done (Antigravity, 2026-11-30)
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§1 table, §1.2, §3.3, §4), [ADR 0012](../decisions/0012-netcode-prediction-clocks-and-early-spike.md) (items 2, 3, 9), `game/core/AGENTS.md`, `game/net/AGENTS.md`
 - **Touch ONLY:** `game/net/match_transport.gd`, `game/net/loopback_match_transport.gd`, `game/net/connection_fsm.gd`, `game/net/host_input_queue.gd`, `game/core/net_codec.gd`, `game/core/net_codec_input.gd`, `game/core/net_codec_snapshot.gd`, `game/core/net_codec_reliable.gd`, `game/tests/unit/test_net_codec.gd`, `game/tests/unit/test_host_input_queue.gd`, `game/tests/unit/test_connection_fsm.gd`, `game/tests/unit/test_loopback_transport.gd`, shared files (`net.*` tuning keys)
 - **Subsystems:** `net/`, `core/` — no scenes, no physics; everything here is unit-testable

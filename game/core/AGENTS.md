@@ -15,6 +15,8 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `gesture_recognizer.gd` (`GestureRecognizer`) — controls maths (T-005, see `game/input/AGENTS.md`).
 - `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
+- `net_codec.gd` (`NetCodec`), `net_codec_input.gd` (`NetCodecInput`), `net_codec_snapshot.gd`
+  (`NetCodecSnapshot`), `net_codec_reliable.gd` (`NetCodecReliable`) — wire codecs (T-008a).
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,

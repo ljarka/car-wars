@@ -4,10 +4,23 @@ Updated: 2026-11-30
 
 ## Current Phase
 
-**Phase 0–1a complete.** Specs, 16 ADRs and **33 context-bounded task
-briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b done**
+**Phase 0–1a complete, Phase 1b in progress.** Specs, 16 ADRs and **33 context-bounded task
+briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b & T-008a done**
 (2026-11-30); **T-007c handed over (`waiting for owner: look approval`)** with shared look, juice,
-UI theme, and Blender-generated props + combat-upgraded cars; next is **T-008a** (netcode pure layer).
+UI theme, and Blender-generated props + combat-upgraded cars; next is **T-008b** (Host/Guest sessions,
+prediction, authority-follow & interpolation).
+
+## T-008a Transport, loopback, FSM, codecs & Host input queue (done 2026-11-30)
+
+- Wire codecs in `game/core/`: `NetCodec`, `NetCodecInput` (`12 + 4*n` B, max `60 B`),
+  `NetCodecSnapshot` (`115 + 19*N` B, max `419 B` ↔ `SnapshotState`), `NetCodecReliable` (`0x10`
+  JSON, `full_precision`, `≤ 30 000 B`, `ping`/`pong`/`combat_event` via `SimEventSchema`).
+- Pure `game/net/` layer: `MatchTransport` interface, `LoopbackMatchTransport` (deterministic
+  latency/jitter/fast-drop on virtual `RealClock`, byte-copy isolation, `WeakRef` pair),
+  `ConnectionFsm` (3 s `STALLED`, 8 s `ENDED`, direct `ENDED` on disconnect), `HostInputQueue`
+  (1/tick, duplicate ignore, overflow drop `> 4`, starvation repeat → neutral at 12 ticks,
+  u8 wrap-safe one-shot counters).
+- Added `net.*` local tuning keys + 12 new unit tests (`88 passed, 0 failed`).
 
 ## T-007c Look-dev slice & Blender combat cars (waiting for owner: look approval, 2026-11-30)
 

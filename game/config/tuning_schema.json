@@ -769,5 +769,59 @@
     "unit": "",
     "label_en": "Explosion flash brightness",
     "label_pl": "Jasność błysku wybuchu"
+  },
+  "net.input_send_hz": {
+    "type": "int",
+    "min": 15,
+    "max": 60,
+    "step": 5,
+    "unit": "Hz",
+    "label_en": "Guest input send rate",
+    "label_pl": "Częstotliwość wysyłania sterowania"
+  },
+  "net.host_input_queue_target": {
+    "type": "int",
+    "min": 1,
+    "max": 4,
+    "step": 1,
+    "unit": "ticks",
+    "label_en": "Host input queue target",
+    "label_pl": "Docelowa głębokość kolejki wejść"
+  },
+  "net.host_input_queue_max": {
+    "type": "int",
+    "min": 2,
+    "max": 8,
+    "step": 1,
+    "unit": "ticks",
+    "label_en": "Host input queue max depth",
+    "label_pl": "Maks. głębokość kolejki wejść"
+  },
+  "net.input_starved_neutral_ticks": {
+    "type": "int",
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "unit": "ticks",
+    "label_en": "Neutral fallback after starved ticks",
+    "label_pl": "Neutralny stan po braku wejść"
+  },
+  "net.stall_timeout_ms": {
+    "type": "int",
+    "min": 1000,
+    "max": 10000,
+    "step": 250,
+    "unit": "ms",
+    "label_en": "Connection stall timeout",
+    "label_pl": "Limit czasu zacięcia połączenia"
+  },
+  "net.end_timeout_ms": {
+    "type": "int",
+    "min": 3000,
+    "max": 20000,
+    "step": 500,
+    "unit": "ms",
+    "label_en": "Connection drop timeout",
+    "label_pl": "Limit czasu zerwania połączenia"
   }
 }
