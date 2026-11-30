@@ -13,6 +13,8 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 - `player_input.gd` (`PlayerInput`), `car_state.gd` (`CarState`).
 - `gyro_processor.gd` (`GyroProcessor`), `touch_zones.gd` (`TouchZones`),
   `gesture_recognizer.gd` (`GestureRecognizer`) — controls maths (T-005, see `game/input/AGENTS.md`).
+- `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
+  **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,
@@ -39,8 +41,17 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `configure(safe_area, px_per_dp, tilt_enabled)`, `begin/zone_of/end(index)`, `active_in(zone)`.
 - `GestureRecognizer.new(config, px_per_dp)`: `Gesture {NONE, SWIPE_UP, DOUBLE_SWIPE_UP,
   SWIPE_DOWN}`, `touch_down/move/up(index, pos, now_ms)` (RealClock ms).
+- `SimEventSchema` (static): `KINDS` (kind -> {field: int|float|bool|string|vec3}), `CATEGORY`,
+  `normalize(kind, data)`, `validate(kind, data) -> errors`, `make_envelope`, `envelope_to_wire`
+  (vec3 -> array), `parse_envelope(json_dict)`. New kinds: add to `KINDS` + `CATEGORY`.
+- `SnapshotState`: header (`match_id_hash snapshot_seq sim_tick last_input_seq round_time_ms
+  match_phase round_index time_scale_percent intact_props_mask active_pickups_mask`), `cars`
+  (2 x `Car`), `projectiles` (`add_projectile` <= 16), `Flag`, `has_flag/set_flag`, `copy()`.
+- `FlightRecorder`: `Category {INP PHY WPN VFX NET ERR}`, 150-entry ring, `record`,
+  `record_sim_event`, `entries(n)`, `format_line`, `format_markdown_report(category, snapshot)`.
 - `CarState`: `position`, `rotation` (Quaternion), `linear_velocity`, `angular_velocity`,
   `from_transform()`, `transform()`, `copy()`, `lerp_to()`, `distance_to()`.
 
 ## Tests
-- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`.
+- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`,
+  `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd` (`SnapshotState`).

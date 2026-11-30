@@ -115,6 +115,15 @@ for d in game/assets/*/; do
     || fail "game/assets/$name/ is not listed in game/assets/LICENSE-ASSETS.md"
 done
 
+# 11. Authority (ADR 0015): UI and input never call gameplay mutation APIs.
+MUTATION_RE='(\.|^|[^A-Za-z0-9_])(apply_damage|set_hp|consume_pickup|destroy_prop|add_charges)[[:space:]]*\(|SlowMoDirector\.request'
+for d in game/ui game/input; do
+  [ -d "$d" ] || continue
+  for v in $(grep -rnE "$MUTATION_RE" "$d" --include='*.gd' 2>/dev/null | cut -d: -f1,2); do
+    fail "$v calls a gameplay mutation API from $d (only the authoritative sim may, ADR 0015)"
+  done
+done
+
 if [ "$FAILS" -gt 0 ]; then
   echo "check-boundaries: $FAILS violation(s)"
   exit 1

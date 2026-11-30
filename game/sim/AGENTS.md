@@ -7,11 +7,22 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
 
 ## Files
 - `chase_camera.gd` (`ChaseCamera`) — chase rig, see Public API.
+- `authority.gd` — autoload `Authority` (ADR 0015); `flight_log.gd` — autoload `FlightLog`.
 - `haptics_director.gd` — autoload `HapticsDirector`.
 - Sub-folders: `chassis/` (raycast car physics — read `chassis/AGENTS.md`); later `weapons/`,
   `specials/`, `pickups/`, `props/`, `vfx/`, `match/`, `bot/`.
 
 ## Public API
+- `Authority`: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`; signals
+  `sim_event(kind, data)`, `envelope_emitted(envelope)`, `stale_event_dropped(envelope)`;
+  `begin_match(id)`, `emit(kind, data) -> bool` (authority only, normalized + validated),
+  `deliver_remote(wire_envelope) -> bool` (Guest), `require(api) -> bool` — **every mutation API
+  starts with `if not Authority.require(&"x"): return`**; `register/unregister_snapshot_writer/
+  reader`, `collect_snapshot(state)`, `apply_snapshot(playout, newest)`, `set_position_source`,
+  `set_history_provider`, `rewound_position(slot, ms)`, `reset()`. UI/input never call mutation
+  APIs (`check-boundaries.sh` rule 11).
+- `FlightLog`: `recorder` (`FlightRecorder`), `note(category, text)`, `attach_input(controller)`;
+  fed by `Authority.sim_event`, stale drops (`[NET]`) and engine errors (`[ERR]`).
 - `ChaseCamera` (`Node3D`): `target` (Node3D; a `ChassisPhysics` enables the Boost FOV kick),
   `add_trauma(amount 0..1)`, `snap()`, `camera` (`Camera3D` child, made current). Follows the
   target's interpolated transform; physics interpolation OFF; collision ray (mask `world`,
@@ -20,9 +31,10 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
 - `HapticsDirector.play(effect) -> bool` — `gear_tick`, `denied_blip`, `boost_kick`,
   `weapon_recoil`, `landing_thud`, `ram_thud`; priority guard on RealClock (a weaker effect never
   interrupts a stronger running one), amplitudes x `haptics.master_strength` x category strength;
-  `sink` Callable replaceable in tests. Hooks to `Authority.sim_event` arrive with T-006a.
+  `sink` Callable replaceable in tests. Listens to `Authority.sim_event` (ram/hit/denied).
 - Chassis: see `chassis/AGENTS.md`.
 
 ## Tests
-- `tests/sim/` (+ `test_loopback_<feature>.gd` per feature, ADR 0015); `tests/unit/test_haptics.gd`. Camera is exercised by
+- `tests/sim/` (+ `test_loopback_<feature>.gd` per feature, ADR 0015); `tests/unit/test_haptics.gd`, `test_authority_hooks.gd`,
+  `test_flight_recorder.gd`. Camera is exercised by
   `tests/capture/chassis_ramp_capture.tscn` (look at it with `capture-scene.sh`).

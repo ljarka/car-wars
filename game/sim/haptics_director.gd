@@ -5,7 +5,9 @@
 ## below are content (like a sound file); their strength is tuned via `haptics.*`.
 ## Public: `play(effect: StringName) -> bool`, `EFFECTS`, `last_effect`, `sink` (Callable
 ## `(timings_ms: PackedInt32Array, amplitudes: PackedInt32Array) -> void`, tests replace it).
-## Reacts to `Authority.sim_event` from T-006a on (ram/landing/explosion effects already defined).
+## Reacts to `Authority.sim_event` (ADR 0015): any `hit_confirmed` with `source == "ram"` -> `ram_thud`
+## (both cars feel a ram), other hits on `local_slot` -> `landing_thud`; own `boost_denied` /
+## `special_denied` -> `denied_blip`.
 extends Node
 
 const EFFECTS: Dictionary = {
@@ -31,6 +33,19 @@ var _busy_priority: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Authority.sim_event.connect(_on_sim_event)
+
+
+func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	match kind:
+		&"hit_confirmed":
+			if data["source"] == "ram":
+				play(&"ram_thud")
+			elif data["target"] == Authority.local_slot:
+				play(&"landing_thud")
+		&"boost_denied", &"special_denied":
+			if data["player_slot"] == Authority.local_slot:
+				play(&"denied_blip")
 
 
 ## Plays `effect` unless a higher-priority effect is still running or the strength is 0.

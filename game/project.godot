@@ -16,7 +16,9 @@ config/icon="res://assets/icon.svg"
 
 AndroidBridge="*res://platform/android_bridge.gd"
 Tuning="*res://config/tuning.gd"
+Authority="*res://sim/authority.gd"
 HapticsDirector="*res://sim/haptics_director.gd"
+FlightLog="*res://sim/flight_log.gd"
 
 [debug]
 

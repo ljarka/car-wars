@@ -1,6 +1,6 @@
 # T-006a — `Authority`, Sim Event Schema, Replication Hooks & `FlightRecorder`
 
-- **Status:** in progress (Claude Code, 2026-11-30)
+- **Status:** done (Claude Code, 2026-11-30)
 - **Read first (context budget):** [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), [specs/networking.md](../../specs/networking.md) §4.1 (envelope, normalization, event list) and §4.2 (last paragraph: replication hooks), [docs/debug-protocol.md](../debug-protocol.md) §2–§3, `game/core/AGENTS.md`, `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/authority.gd`, `game/sim/haptics_director.gd` (connect `sim_event`), `game/core/sim_event_schema.gd`, `game/core/snapshot_state.gd`, `game/core/flight_recorder.gd`, `scripts/check-boundaries.sh` (authority UI/input ban), `game/tests/unit/test_sim_events.gd`, `game/tests/unit/test_authority_hooks.gd`, `game/tests/unit/test_flight_recorder.gd`, shared files
 
@@ -34,3 +34,20 @@ The authority model every later gameplay and net task builds on — no UI in thi
 ## Done when
 - `./scripts/verify.sh --quick` green; the guard rule catches a deliberately unguarded mutation
   (checked, then reverted); `game/sim/AGENTS.md` and `game/core/AGENTS.md` list the new Public API.
+
+## Hand-off notes (2026-11-30)
+- Mutation guard: `if not Authority.require(&"apply_damage"): return` (asserts in debug, prints a
+  script error and returns `false` on a Guest; headless runs continue). Tests wrap it in
+  `TestLog.expect_errors_begin/end`.
+- Host forwarding (T-008b): connect `Authority.envelope_emitted` (full envelope with `event_seq`,
+  `sim_tick` from `Authority.tick_source`, default `Engine.get_physics_frames()`), send
+  `SimEventSchema.envelope_to_wire(e)` as JSON. Guest: `Authority.deliver_remote(parsed_json)`
+  drops foreign `match_id` / old `event_seq` and emits `stale_event_dropped` (logged as `[NET]`).
+- `round_start.spawn_slots` is an `int` (spawn layout id) — the schema has no array type yet.
+- Recorder autoload is `FlightLog` (`FlightLog.recorder`), since `FlightRecorder` is the class name;
+  T-006b reads it. `FlightLog.attach_input(controller)` must be called by the scene that creates
+  the `PlayerInputController` (T-007a sandbox).
+- `check-boundaries.sh` rule 11 was proven against a deliberate `car.apply_damage(5)` /
+  `SlowMoDirector.request(1)` in `game/input/` (2 violations), then reverted.
+- Fixed a runner bug: `before_each`/`after_each` coroutines were not awaited (leaked a
+  `GDScriptFunctionState` from `test_haptics`).

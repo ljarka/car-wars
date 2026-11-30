@@ -89,7 +89,7 @@ func _run_method(test: TestCase, path: String, method: String) -> void:
 	test.failures = PackedStringArray()
 	var errors_before: int = _counter.unexpected()
 	var state: Dictionary = {"done": false}
-	test.before_each()
+	await _invoke(test, "before_each", {"done": false})
 	_invoke(test, method, state)
 	var frames: int = 0
 	var started: int = Time.get_ticks_msec()
@@ -102,7 +102,7 @@ func _run_method(test: TestCase, path: String, method: String) -> void:
 			print("CARWARS_RUNNER_DONE failures=%d" % _failures)
 			get_tree().quit(1)
 			return
-	test.after_each()
+	await _invoke(test, "after_each", {"done": false})  # hooks may be coroutines
 	_reset_engine_state()
 	var problems: PackedStringArray = test.failures
 	problems.append_array(TestLog.take_failures())

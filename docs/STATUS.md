@@ -1,13 +1,22 @@
 # Car Wars — Status
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
 ## Current Phase
 
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
 (2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
-release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005 done** (2026-11-30); next is **T-006a**.
+release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005**, **T-006a done** (2026-11-30); next is **T-006b**.
+
+## T-006a Authority, sim events & flight recorder (done 2026-11-30)
+
+- Autoloads `Authority` (`emit`/`deliver_remote`/`require`, snapshot writer/reader hooks,
+  `rewound_position`) and `FlightLog` (owns the 150-entry `FlightRecorder`; sim events, stale
+  drops, engine errors via `Logger`, gestures via `attach_input`).
+- `SimEventSchema` (5 kinds, typed normalization, envelope JSON round trip), `SnapshotState`.
+- `HapticsDirector` reacts to `hit_confirmed` / `*_denied`; `check-boundaries.sh` rule 11 bans
+  mutation APIs from `game/ui/` + `game/input/`. Runner now awaits `before_each`/`after_each`.
 
 ## T-005 Controls & haptics (done 2026-11-30)
 
@@ -199,6 +208,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-006a](tasks/T-006a-authority-sim-events-and-flight-recorder.md)** (`ready`) — `Authority`, sim events, replication hooks & `FlightRecorder`.
+1. **[T-006b](tasks/T-006b-debug-overlay-and-copy-for-ai.md)** (`ready`) — `DBG` overlay, `COPY FOR AI` & `pull-bug-report.sh`.
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — phone model(s) + one APK install; Kenney kits imported.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).
