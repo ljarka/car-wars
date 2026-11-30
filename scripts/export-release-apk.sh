@@ -59,12 +59,19 @@ GODOT="$(cw_godot)"
 cw_timeout 1200 "$GODOT" --headless --path game --export-release "Android" "../$APK" > "$LOG" 2>&1 \
   || { cat "$LOG"; cw_die "release export failed"; }
 if grep -E 'SCRIPT ERROR|^ERROR:' "$LOG"; then cw_die "engine errors during release export"; fi
+grep -iE 'sign|keystore|apksigner' "$LOG" || true   # signing diagnostics (no secrets are logged)
 rm -f "$LOG"
 [ -f "$APK" ] || cw_die "no $APK produced"
 
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
-"$BT/apksigner" verify --print-certs "$APK" | grep -E 'Signer #1 certificate (DN|SHA-256)' \
-  || cw_die "apksigner verify failed for $APK"
+cw_log "verifying with $BT/apksigner"
+SIG_RC=0
+SIG_OUT="$("$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1)" || SIG_RC=$?
+if [ "$SIG_RC" -ne 0 ] || ! printf '%s\n' "$SIG_OUT" | grep -qE 'Signer #1 certificate (DN|SHA-256)'; then
+  printf '%s\n' "$SIG_OUT"
+  cw_die "apksigner verify failed for $APK (exit $SIG_RC)"
+fi
+printf '%s\n' "$SIG_OUT" | grep -E 'Verified using|Signer #1 certificate (DN|SHA-256)'
 GOT="$("$BT/aapt2" dump badging "$APK" | sed -nE "s/.*versionCode='([0-9]+)' versionName='([^']*)'.*/\1 \2/p")"
 [ "$GOT" = "$REL_code $REL_name" ] || cw_die "APK has version '$GOT', expected '$REL_code $REL_name'"
 ./scripts/check-manifest.sh "$APK" release
