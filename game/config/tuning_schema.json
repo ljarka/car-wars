@@ -920,6 +920,24 @@
     "label_en": "Skid marks from speed",
     "label_pl": "Ślady opon od prędkości"
   },
+  "vfx.wheel_steer_max_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 45.0,
+    "step": 1.0,
+    "unit": "°",
+    "label_en": "Front wheel steer angle",
+    "label_pl": "Skręt przednich kół"
+  },
+  "vfx.wheel_steer_response": {
+    "type": "float",
+    "min": 1.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "1/s",
+    "label_en": "Front wheel steer speed",
+    "label_pl": "Szybkość skrętu kół"
+  },
   "vfx.explosion_trauma": {
     "type": "float",
     "min": 0.0,

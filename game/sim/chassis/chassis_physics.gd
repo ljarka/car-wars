@@ -5,7 +5,7 @@
 ## `capture_state() -> CarState`, `queue_correction(CarState, blend)`,
 ## `apply_external_impulse(impulse, torque_impulse)`, `set_puppet_state(CarState)`,
 ## 2P flags `boosting`, `drive_scale`, `frozen_by_special` (+ read-only `drifting`),
-## `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`, shallow water
+## `forward_speed()`, `steer_input()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`, shallow water
 ## (`set_in_water(on)` from `WaterZone`, `in_water()`: `driving.water_*` speed/grip/drag),
 ## signal `ram_detected(other, closing_speed, dmg)` (damage applied via Authority, T-010).
 class_name ChassisPhysics
@@ -105,6 +105,11 @@ func ram_pre_contact_velocity() -> Vector3:
 
 func forward_speed() -> float:
 	return _drive.forward_speed
+
+
+## Last steer input (-1..1, +1 = right) for visuals (front-wheel angle); stale in PUPPET.
+func steer_input() -> float:
+	return clampf(_input.steer, -1.0, 1.0)
 
 
 func grounded_corners() -> int:

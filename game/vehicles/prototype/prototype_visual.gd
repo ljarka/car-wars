@@ -5,7 +5,9 @@
 ## `.glb` (`tools/assets/roster/`, Kenney car-kit space: `body` + `wheel-*`, wheel radius 0.3).
 ## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (so the
 ## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows while the car
-## decelerates harder than `vfx.brake_light_decel_mps2` or reverses.
+## decelerates harder than `vfx.brake_light_decel_mps2` or reverses. Front wheels turn with the
+## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
+## (remote / Guest view) estimate steer and speed from their placed transforms.
 ## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `braking`.
 extends Node3D
 
@@ -26,13 +28,22 @@ const BRAKE_COLOR: Color = Color(1.0, 0.08, 0.05)
 const BRAKE_ON_ENERGY: float = 4.0
 const BRAKE_OFF_ENERGY: float = 0.15
 const REVERSE_SPEED_MPS: float = 0.5
+## Below this reachable yaw rate (rad/s) a PUPPET's steer is not re-estimated (too slow to tell).
+const PUPPET_MIN_YAW: float = 0.2
 
 @export var paint_slot: int = 0
 
 var _car: ChassisPhysics
 var _model: Node3D
 var _wheels: Array[Node3D] = []
+var _wheel_rest: Array[Basis] = []
+var _wheel_front: Array[bool] = []
 var _wheel_angle: float = 0.0
+## Smoothed visual steer (-1..1, +1 = right) of the front wheels.
+var _steer: float = 0.0
+var _last_xf: Transform3D = Transform3D.IDENTITY
+var _has_last_xf: bool = false
+var _yaw_rate: float = 0.0
 var braking: bool = false
 var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
 var _last_speed: float = 0.0
@@ -45,6 +56,8 @@ func _ready() -> void:
 		var wheel: Node3D = _model.find_child(wheel_name, true, false) as Node3D
 		if wheel != null:
 			_wheels.append(wheel)
+			_wheel_rest.append(wheel.basis)
+			_wheel_front.append(wheel_name.begins_with("wheel-front"))
 	set_paint(PAINTS[clampi(paint_slot, 0, PAINTS.size() - 1)])
 	_set_layers(_model)
 	_build_brake_lights()
@@ -118,9 +131,44 @@ func _place() -> void:
 
 
 func _process(delta: float) -> void:
-	if _car == null or _wheels.is_empty():
+	if _car == null or _wheels.is_empty() or delta <= 0.0:
 		return
+	var puppet: bool = _car.control_mode == ChassisPhysics.ControlMode.PUPPET
+	var speed: float = _measure_puppet(delta) if puppet else _car.forward_speed()
 	var radius: float = MODEL_WHEEL_RADIUS * _model.scale.y
-	_wheel_angle = wrapf(_wheel_angle + _car.forward_speed() * delta / radius, -PI, PI)
-	for wheel: Node3D in _wheels:
-		wheel.rotation.x = _wheel_angle
+	_wheel_angle = wrapf(_wheel_angle + speed * delta / radius, -PI, PI)
+	var target: float = _puppet_steer(speed) if puppet else _car.steer_input()
+	_steer = lerpf(_steer, target, 1.0 - exp(-Tuning.get_float("vfx.wheel_steer_response") * delta))
+	# Steer +1 = right = negative yaw about the car's up axis (the model's 180° turn keeps Y).
+	var steer_basis: Basis = Basis(Vector3.UP, -_steer * deg_to_rad(Tuning.get_float("vfx.wheel_steer_max_deg")))
+	var spin_basis: Basis = Basis(Vector3.RIGHT, _wheel_angle)
+	for i: int in _wheels.size():
+		var outer: Basis = steer_basis if _wheel_front[i] else Basis.IDENTITY
+		_wheels[i].basis = outer * _wheel_rest[i] * spin_basis
+
+
+## PUPPET bodies run no drive model: forward speed and yaw rate come from the placed transforms.
+func _measure_puppet(delta: float) -> float:
+	var xf: Transform3D = _car.global_transform
+	var forward: Vector3 = -xf.basis.z
+	var speed: float = 0.0
+	if _has_last_xf:
+		speed = (xf.origin - _last_xf.origin).dot(forward) / delta
+		var last_fwd: Vector3 = Vector3(-_last_xf.basis.z.x, 0.0, -_last_xf.basis.z.z)
+		var flat_fwd: Vector3 = Vector3(forward.x, 0.0, forward.z)
+		_yaw_rate = last_fwd.signed_angle_to(flat_fwd, Vector3.UP) / delta \
+			if last_fwd.length_squared() > 0.0 and flat_fwd.length_squared() > 0.0 else 0.0
+	_last_xf = xf
+	_has_last_xf = true
+	return speed
+
+
+## Inverse of `DriveModel`'s yaw target: steer that would give the measured yaw rate.
+func _puppet_steer(speed: float) -> float:
+	var vid: String = "vehicles.%s." % _car.vehicle_id
+	var speed_factor: float = clampf(absf(speed) / Tuning.get_float("driving.turn_full_speed_mps"), 0.0, 1.0)
+	var max_yaw: float = deg_to_rad(Tuning.get_float(vid + "turn_speed")) * speed_factor
+	if max_yaw < PUPPET_MIN_YAW:
+		return _steer
+	var direction: float = 1.0 if speed >= 0.0 else -1.0
+	return clampf(-_yaw_rate / (max_yaw * direction), -1.0, 1.0)

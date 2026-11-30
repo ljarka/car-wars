@@ -103,6 +103,8 @@
   "vfx.dust_min_speed_mps": 4.0,
   "vfx.brake_light_decel_mps2": 5.0,
   "vfx.skid_min_speed_mps": 6.0,
+  "vfx.wheel_steer_max_deg": 30.0,
+  "vfx.wheel_steer_response": 12.0,
   "vfx.explosion_trauma": 0.8,
   "vfx.explosion_flash_energy": 8.0,
   "net.input_send_hz": 60,

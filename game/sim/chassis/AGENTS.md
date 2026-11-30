@@ -25,7 +25,7 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
 - `apply_external_impulse(impulse, torque_impulse)` — once, next tick (callers check Authority).
 - `set_puppet_state(CarState)` — PUPPET placement.
 - 2P flags: `boosting`, `drive_scale`, `frozen_by_special`; read-only `drifting`.
-- `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock` (`SimClock`).
+- `forward_speed()`, `steer_input()` (visual front-wheel angle; stale in PUPPET), `grounded_corners()`, `tilt_deg()`, `sim_clock` (`SimClock`).
 - `set_in_water(on)` / `in_water()` — from `WaterZone` (ADR 0017): top speed and grip scaled by
   `driving.water_speed_mult` / `water_grip_mult`, plus `driving.water_drag` on horizontal speed.
 - signal `ram_detected(other, closing_speed, dmg)` — dmg to *this* car (mass-ratio scaled,
