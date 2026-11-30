@@ -7,8 +7,8 @@
 ## Files
 - `prototype/prototype_car.tscn` (`veh:prototype`): `ChassisPhysics` root (`vehicle_id =
   prototype`, collider built from `vehicles.prototype.*`), `Visual` (`prototype_visual.gd`) with
-  the Kenney `sedan.glb` (x1.1, turned 180° so its +Z front faces -Z), markers `HoodMount`,
-  `RoofMount`, `CompactorBay`.
+  `assets/generated/cars/prototype.glb` (combat-upgraded Kenney `sedan.glb`, x1.1, turned 180°),
+  markers `HoodMount`, `RoofMount`, `CompactorBay`.
 - `prototype/prototype_visual.gd` — ride height from tuning, wheel spin, P1/P2 paint slot.
 - `prototype/vehicle_info.gd` (`PrototypeCarInfo`: `REF_ID`, `SCENE`, `TUNING_PREFIX`).
 

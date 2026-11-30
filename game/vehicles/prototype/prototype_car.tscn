@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://sim/chassis/chassis_physics.gd" id="1_chassis"]
 [ext_resource type="Script" path="res://vehicles/prototype/prototype_visual.gd" id="2_visual"]
-[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/sedan.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://assets/generated/cars/prototype.glb" id="3_model"]
 [ext_resource type="PackedScene" path="res://assets/look/blob_shadow.tscn" id="4_blob"]
 [ext_resource type="PackedScene" path="res://sim/vfx/car_vfx.tscn" id="5_vfx"]
 

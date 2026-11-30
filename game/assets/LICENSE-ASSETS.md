@@ -21,6 +21,7 @@ ADR 0003). Only CC0 / public-domain sources or assets made for this project.
 | `generated/rock_mesa/` | `tools/assets/rock_mesa/generate.py` (Blender 5.2.3, seeded) | 2026-11-30 | CC0 1.0 |
 | `generated/ramp/` | `tools/assets/ramp/generate.py` (Blender 5.2.3) | 2026-11-30 | CC0 1.0 |
 | `generated/wall/` | `tools/assets/wall/generate.py` (Blender 5.2.3, seeded) | 2026-11-30 | CC0 1.0 |
+| `generated/cars/` | `tools/assets/cars/generate.py` (Blender 5.2.3, combat upgrades on CC0 Kenney Car Kit) | 2026-11-30 | CC0 1.0 |
 
 Only the `GLB format` models (+ `Textures/colormap.png` they reference) and the `.ogg` audio are
 imported; previews, FBX/OBJ/STL/DAE copies and the zips' own docs are left out.
