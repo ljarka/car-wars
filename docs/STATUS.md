@@ -23,6 +23,8 @@ next is **T-008c** (`LanMatchTransport` & 2P spike screen).
   a pulsing halo when ready; the touch area stays `throttle_knob_dp` 60 dp.
 - Sides swapped: slider / stick bottom-right, fire on the left half, Special bottom-left.
 - HP bars mirrored left / right of the timer (Tekken style).
+- Driving controls follow the camera: always opposite the front camera (cutout, else rotation);
+  emulator ROTATION_270 → slider left, Special right.
 - `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
   all live in `TUNE → controls/haptics`).
 

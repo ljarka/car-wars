@@ -1,9 +1,11 @@
 ## Multi-touch zone ownership (ADR 0011/0018, specs/game-design.md §2.0): a touch belongs to the
 ## zone where it started until released. Zones live inside the display safe area: top strip (buttons
-## only), left half = `FIRE` (Standard weapon) with the golden Special button bottom-left, right half
-## = `DRIVE` (throttle slider bottom-right with tilt ON, stick with tilt OFF; the rest is inert).
-## Sizes from `controls.*` (fractions of the safe area / dp).
-## Public: `Zone`, `configure(safe_area, px_per_dp, tilt_enabled)`, `classify(pos) -> Zone`,
+## only), the camera side = `FIRE` (Standard weapon) with the golden Special button in its bottom
+## corner, the other side = `DRIVE` (throttle slider in its bottom corner with tilt ON, stick with
+## tilt OFF; the rest is inert). `drive_on_right` picks the side (`drive_side_for` from the camera
+## cutout / display rotation). Sizes from `controls.*` (fractions of the safe area / dp).
+## Public: `Zone`, `configure(safe_area, px_per_dp, tilt_enabled, drive_on_right := true)`, `classify(pos) -> Zone`,
+## `drive_on_right`, static `drive_side_for(cutouts, window_width, rotation) -> bool`,
 ## `begin(index, pos) -> Zone`, `zone_of(index) -> Zone`, `end(index) -> Zone`,
 ## `active_in(zone) -> int`, `special_rect`, `slider_rect` (hit + drawn track), `slider_knob_radius`,
 ## `stick_center`, `stick_radius`, `stick_knob_radius`, `split_x`, `px_per_dp`.
@@ -23,6 +25,7 @@ var stick_center: Vector2 = Vector2.ZERO
 var stick_radius: float = 0.0
 var stick_knob_radius: float = 0.0
 var tilt_enabled: bool = true
+var drive_on_right: bool = true
 var _config: TuningConfig
 var _owners: Dictionary = {}
 
@@ -31,23 +34,28 @@ func _init(config: TuningConfig) -> void:
 	_config = config
 
 
-func configure(area: Rect2, dp_scale: float, tilt_on: bool) -> void:
+func configure(area: Rect2, dp_scale: float, tilt_on: bool, drive_right: bool = true) -> void:
 	safe_area = area
 	px_per_dp = dp_scale
 	tilt_enabled = tilt_on
-	split_x = area.position.x + area.size.x * _config.get_float("controls.touch_split_x")
+	drive_on_right = drive_right
+	var fire_frac: float = _config.get_float("controls.touch_split_x")  # share of the fire side
+	split_x = area.position.x + area.size.x * (fire_frac if drive_right else 1.0 - fire_frac)
 	top_y = area.position.y + area.size.y * _config.get_float("controls.top_strip_frac")
 	var margin: float = _config.get_float("controls.special_margin_dp") * px_per_dp
 	var special: float = _config.get_float("controls.special_button_dp") * px_per_dp
-	special_rect = Rect2(Vector2(area.position.x + margin, area.end.y - margin - special), Vector2(special, special))
+	var special_x: float = area.position.x + margin if drive_right else area.end.x - margin - special
+	special_rect = Rect2(Vector2(special_x, area.end.y - margin - special), Vector2(special, special))
 	var usable_h: float = maxf(area.end.y - top_y - 2.0 * margin, 1.0)
 	var slider_w: float = _config.get_float("controls.throttle_slider_width_dp") * px_per_dp
 	var slider_h: float = minf(_config.get_float("controls.throttle_slider_height_dp") * px_per_dp, usable_h)
-	slider_rect = Rect2(Vector2(area.end.x - margin - slider_w, area.end.y - margin - slider_h),
+	var slider_x: float = area.end.x - margin - slider_w if drive_right else area.position.x + margin
+	slider_rect = Rect2(Vector2(slider_x, area.end.y - margin - slider_h),
 			Vector2(slider_w, slider_h))
 	slider_knob_radius = minf(_config.get_float("controls.throttle_knob_dp") * px_per_dp, slider_w) * 0.5
 	stick_radius = minf(_config.get_float("controls.stick_dp") * px_per_dp, usable_h) * 0.5
-	stick_center = Vector2(area.end.x - margin - stick_radius, area.end.y - margin - stick_radius)
+	var stick_x: float = area.end.x - margin - stick_radius if drive_right else area.position.x + margin + stick_radius
+	stick_center = Vector2(stick_x, area.end.y - margin - stick_radius)
 	stick_knob_radius = stick_radius * _config.get_float("controls.stick_knob_frac")
 
 
@@ -58,13 +66,22 @@ func classify(pos: Vector2) -> Zone:
 		return Zone.TOP
 	if special_rect.has_point(pos):
 		return Zone.SPECIAL
-	if pos.x < split_x:
+	if (pos.x < split_x) == drive_on_right:
 		return Zone.FIRE
 	if tilt_enabled and slider_rect.has_point(pos):
 		return Zone.SLIDER
 	if not tilt_enabled and pos.distance_to(stick_center) <= stick_radius:
 		return Zone.STICK
 	return Zone.DRIVE
+
+
+## Driving controls go opposite the front camera: a display cutout's side wins (window px);
+## without one, Android `Surface.ROTATION_270` puts the camera on the right, anything else
+## (ROTATION_90 = phone turned left, desktop -1) on the left.
+static func drive_side_for(cutouts: Array[Rect2], window_width: float, rotation: int) -> bool:
+	if not cutouts.is_empty():
+		return cutouts[0].get_center().x < window_width * 0.5
+	return rotation != 3
 
 
 func begin(index: int, pos: Vector2) -> Zone:

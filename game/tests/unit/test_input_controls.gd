@@ -40,6 +40,10 @@ func test_safe_area_offset_slider_and_stick() -> void:
 	assert_eq(z.classify(z.stick_center - Vector2(z.stick_radius * 0.9, 0)), TouchZones.Zone.DRIVE,
 			"no stick with tilt on; rest of the right half is inert")
 	assert_true(z.slider_rect.end.y <= 1080.0 and z.slider_rect.end.x <= 1820.0, "slider bottom-right")
+	z.configure(Rect2(100, 0, 1720, 1080), 1.0, true, false)
+	assert_true(z.slider_rect.position.x < 300.0 and z.special_rect.end.x > 1600.0, "camera right: mirrored")
+	assert_eq(z.classify(Vector2(1500, 500)), TouchZones.Zone.FIRE, "camera right: right half fires")
+	assert_eq(z.classify(z.slider_rect.get_center()), TouchZones.Zone.SLIDER, "slider bottom-left")
 	z.configure(Rect2(0, 0, 1920, 300), 4.0, true)
 	assert_true(z.slider_rect.position.y >= z.top_y, "short screens shrink the slider below the top strip")
 
@@ -97,6 +101,17 @@ func test_gyro_calibration_and_smoothing() -> void:
 	assert_near(gp.filtered_roll_deg, 40.0, 0.01, "converges within 1 s")
 	gp.update(Vector3.ZERO, Vector3.ZERO, 0.016, 1)
 	assert_near(gp.filtered_roll_deg, 40.0, 0.01, "no sensor -> keeps last value")
+
+
+func test_drive_side_opposite_the_camera() -> void:
+	var none: Array[Rect2] = []
+	assert_true(TouchZones.drive_side_for(none, 2400.0, 1), "ROTATION_90: camera left -> drive right")
+	assert_false(TouchZones.drive_side_for(none, 2400.0, 3), "ROTATION_270: camera right -> drive left")
+	assert_true(TouchZones.drive_side_for(none, 1920.0, -1), "desktop -> drive right")
+	var right_hole: Array[Rect2] = [Rect2(2300, 500, 60, 60)]
+	assert_false(TouchZones.drive_side_for(right_hole, 2400.0, 1), "cutout wins over rotation")
+	var left_hole: Array[Rect2] = [Rect2(20, 500, 60, 60)]
+	assert_true(TouchZones.drive_side_for(left_hole, 2400.0, 3), "cutout on the left -> drive right")
 
 
 func test_orientation_lock_mapping() -> void:

@@ -57,10 +57,10 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
   **Auto-Cannon**, and **Proximity Mines**.
 - **Tactile Landscape Controls & Dual Weapon Slots:**
   - **Tilt left / right** — steer, with a thin tilt gauge on the HUD (or an on-screen stick with tilt off)
-  - **Throttle slider bottom-right** — knob up = drive (top = full speed), centre = hold, down = brake, then reverse
+  - **Throttle slider bottom corner opposite the front camera** — knob up = drive (top = full speed), centre = hold, down = brake, then reverse
   - **Double tap the knob at the top** — Boost / Turbo
-  - **Tap / hold the left half** — fire Standard Weapon (Slot 1, with gyro-friendly aim-assist)
-  - **Golden Special button (bottom-left)** — fire Vehicle Special (Slot 2)
+  - **Tap / hold the camera-side half** — fire Standard Weapon (Slot 1, with gyro-friendly aim-assist)
+  - **Golden Special button (camera-side bottom corner)** — fire Vehicle Special (Slot 2)
 - **Multi-Layered Android HD Haptics (`VibrationEffect` Waveforms):** Knob grab clicks, hard launch / brake rumble,
   2-stage Boost turbine kick, staccato gunfire recoil, `"INCOMING!"` radar heartbeat, **4-wave
   hydraulic crunch** inside *Crusher's* Compactor, and decaying *Burnout* Slow-Mo explosion rumbles

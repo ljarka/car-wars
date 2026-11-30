@@ -46,10 +46,13 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
 | Zone | Area | Accepts |
 |---|---|---|
 | **Top strip** | top `12%` of screen height | Pause / `DBG` / `TUNE` buttons only — no gestures |
-| **Left half** | `x < 0.5 * viewport_width` (below top strip, excluding Special button rect) | Tap / hold = fire Standard Weapon |
-| **Special button** | bottom-left golden button (`≥ 96 dp`) | Tap = fire Special |
-| **Right half** | `x >= 0.5 * viewport_width` (below top strip) | Throttle slider in the bottom-right corner (tilt ON) or the stick (tilt OFF); the rest of the right half is inert |
+| **Fire half** (camera side) | half of the safe area on the front-camera side (below top strip, excluding Special button rect) | Tap / hold = fire Standard Weapon |
+| **Special button** | golden button in the fire half's bottom corner (`≥ 96 dp`) | Tap = fire Special |
+| **Drive half** (opposite the camera) | the other half (below top strip) | Throttle slider in its bottom corner (tilt ON) or the stick (tilt OFF); the rest is inert |
 
+- **Sides follow the camera:** the driving controls go opposite the front camera — the display
+  cutout's side if Android reports one, else the rotation (`ROTATION_90` = camera left → drive
+  right, `ROTATION_270` = camera right → drive left); re-checked every `500 ms` (ADR 0018).
 - Each touch (`index`) is **owned by the zone where it started** for its whole lifetime, so the left
   thumb holds fire while the right thumb holds the throttle knob (owner swap, ADR 0018). A finger sliding across the center never
   switches zones.

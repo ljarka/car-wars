@@ -13,7 +13,9 @@
 ## `gesture_recognized(kind)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`, `special`;
 ## `detent_tick` only plays haptics),
 ## signals `debug_toggled`, `tune_toggled`; test hooks `gravity_source`, `gyro_source`,
-## `rotation_source` (Callables), `handle_event(event)`, `configure_zones(area, px_per_dp)`.
+## `rotation_source` (Callables), `handle_event(event)`, `configure_zones(area, px_per_dp,
+## drive_right)`. Driving controls sit opposite the front camera (`TouchZones.drive_side_for`,
+## re-checked every `ROTATION_POLL_MS`).
 class_name PlayerInputController
 extends Node
 
@@ -36,6 +38,11 @@ var _fire_key: bool = false
 var _zone_area_override: bool = false
 var _px_per_dp: float = 1.0
 var _layout_tilt: bool = true
+var _drive_right: bool = true
+var _last_rotation: int = -2
+var _next_rotation_poll_ms: float = 0.0
+## How often the display rotation is re-read (phone flipped 180°: camera side and safe area move).
+const ROTATION_POLL_MS: float = 500.0
 
 
 func _ready() -> void:
@@ -74,9 +81,11 @@ func tilt_active() -> bool:
 	return Tuning.get_bool("controls.tilt_enabled")
 
 
-## Tests / custom layouts: zones inside `area` (viewport coordinates).
-func configure_zones(area: Rect2, px_per_dp: float) -> void:
+## Tests / custom layouts: zones inside `area` (viewport coordinates); `drive_right` = driving
+## controls on the right (camera on the left).
+func configure_zones(area: Rect2, px_per_dp: float, drive_right: bool = true) -> void:
 	_zone_area_override = true
+	_drive_right = drive_right
 	_apply_layout(area, px_per_dp)
 
 
@@ -89,6 +98,11 @@ func _process(delta: float) -> void:
 		steer = stick.steer()
 	var keys: float = Input.get_axis(&"steer_left", &"steer_right")
 	_state.steer = keys if keys != 0.0 else steer
+	var now: float = RealClock.now_ms()
+	if not _zone_area_override and now >= _next_rotation_poll_ms:
+		_next_rotation_poll_ms = now + ROTATION_POLL_MS
+		if int(rotation_source.call()) != _last_rotation:
+			_configure_from_display()
 
 
 func _input(event: InputEvent) -> void:
@@ -173,7 +187,7 @@ func _feedback(kind: StringName, effect: StringName) -> void:
 
 func _apply_layout(area: Rect2, px_per_dp: float) -> void:
 	_px_per_dp = px_per_dp
-	zones.configure(area, px_per_dp, tilt_active())
+	zones.configure(area, px_per_dp, tilt_active(), _drive_right)
 	slider.configure(zones.slider_rect, zones.slider_knob_radius)
 	stick.configure(zones.stick_center, zones.stick_radius, zones.stick_knob_radius)
 	if tilt_active() != _layout_tilt:  # switching tilt on/off drops the hidden control's state
@@ -189,9 +203,13 @@ func _configure_from_display() -> void:
 	var window: Vector2 = Vector2(DisplayServer.window_get_size())
 	var scale: float = visible.size.x / maxf(window.x, 1.0)
 	var area: Rect2 = visible
+	_last_rotation = int(rotation_source.call())
+	var cutouts: Array[Rect2] = []
 	if OS.has_feature("mobile"):
 		var safe: Rect2 = Rect2(DisplayServer.get_display_safe_area())
 		area = Rect2(safe.position * scale, safe.size * scale).intersection(visible)
+		cutouts = DisplayServer.get_display_cutouts()
+	_drive_right = TouchZones.drive_side_for(cutouts, window.x, _last_rotation)
 	_apply_layout(area, maxf(DisplayServer.screen_get_dpi() / 160.0, 1.0) * scale)
 
 
