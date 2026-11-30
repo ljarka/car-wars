@@ -3,3 +3,14 @@ BOOT_TITLE,Car Wars,Car Wars
 BOOT_SUBTITLE,Engine bootstrap OK,Silnik uruchomiony
 BOOT_ROTATION,Display rotation: %s,Obrót ekranu: %s
 BOOT_TAP_HINT,Tap to test vibration,"Dotknij, aby przetestować wibracje"
+DBG_TITLE,DBG,DBG
+DBG_TUNE,TUNE,TUNE
+DBG_EVENTS,Last %d events,Ostatnie zdarzenia (%d)
+DBG_NO_EVENTS,(no events yet),(brak zdarzeń)
+DBG_COPY_FOR_AI,COPY FOR AI,KOPIUJ DLA AI
+DBG_COPIED,Copied to clipboard · saved %s,Skopiowano do schowka · zapisano %s
+DBG_CAT_PHYSICS,Physics/Controls,Fizyka/Sterowanie
+DBG_CAT_WEAPON,Weapon/Special,Broń/Specjal
+DBG_CAT_CAMERA,Camera/SlowMo,Kamera/SlowMo
+DBG_CAT_NETWORK,Network/2P,Sieć/2P
+DBG_CAT_VISUAL,UI/Visual,UI/Grafika

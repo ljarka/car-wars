@@ -1,0 +1,146 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/debug_overlay.gd" id="1_dbg"]
+
+[sub_resource type="StyleBoxFlat" id="panel_style"]
+bg_color = Color(0.05, 0.06, 0.09, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.72, 0.2, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+
+[sub_resource type="ButtonGroup" id="chips"]
+
+[node name="DebugOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+visible = false
+script = ExtResource("1_dbg")
+
+[node name="Safe" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Safe"]
+custom_minimum_size = Vector2(980, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("panel_style")
+
+[node name="Box" type="VBoxContainer" parent="Safe/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Safe/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Safe/Panel/Box/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
+theme_override_font_sizes/font_size = 34
+
+[node name="Tune" type="Button" parent="Safe/Panel/Box/Header"]
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+disabled = true
+theme_override_font_sizes/font_size = 28
+
+[node name="Close" type="Button" parent="Safe/Panel/Box/Header"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "✕"
+
+[node name="Info" type="Label" parent="Safe/Panel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="EventsTitle" type="Label" parent="Safe/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.8, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Events" type="Label" parent="Safe/Panel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+max_lines_visible = 12
+
+[node name="Chips" type="HFlowContainer" parent="Safe/Panel/Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Physics" type="Button" parent="Safe/Panel/Box/Chips"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+toggle_mode = true
+theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
+button_pressed = true
+button_group = SubResource("chips")
+
+[node name="Weapon" type="Button" parent="Safe/Panel/Box/Chips"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+toggle_mode = true
+theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
+button_group = SubResource("chips")
+
+[node name="Camera" type="Button" parent="Safe/Panel/Box/Chips"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+toggle_mode = true
+theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
+button_group = SubResource("chips")
+
+[node name="Network" type="Button" parent="Safe/Panel/Box/Chips"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+toggle_mode = true
+theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
+button_group = SubResource("chips")
+
+[node name="Visual" type="Button" parent="Safe/Panel/Box/Chips"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+toggle_mode = true
+theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
+button_group = SubResource("chips")
+
+[node name="Copy" type="Button" parent="Safe/Panel/Box"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+
+[node name="Status" type="Label" parent="Safe/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 0.6, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="Refresh" type="Timer" parent="."]
+wait_time = 0.25
+autostart = true
+ignore_time_scale = true

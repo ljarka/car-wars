@@ -1,6 +1,6 @@
 # T-006b — `DBG` Overlay, 1-Tap `COPY FOR AI` & `pull-bug-report.sh`
 
-- **Status:** in progress (Claude Code, 2026-11-30)
+- **Status:** done (Claude Code, 2026-11-30)
 - **Read first (context budget):** [docs/debug-protocol.md](../debug-protocol.md), [ADR 0007](../decisions/0007-ai-flight-recorder-and-screenshots.md), `game/core/AGENTS.md` (`FlightRecorder`), `game/platform/AGENTS.md`, `game/ui/AGENTS.md`
 - **Touch ONLY:** `game/ui/debug_overlay.gd`, `game/ui/debug_overlay.tscn`, `scripts/pull-bug-report.sh`, `game/tests/unit/test_debug_overlay.gd`, shared files
 
@@ -24,3 +24,16 @@ bug-report channel for every later phone playtest.
 
 ## Done when
 - `./scripts/verify.sh --quick` green; `COPY FOR AI` copies valid Markdown on desktop.
+
+## Hand-off notes (2026-11-30)
+- The overlay is an **autoload scene** (`DebugOverlay`, `CanvasLayer` 100, `PROCESS_MODE_ALWAYS`),
+  so every screen has it. The scene that creates the `PlayerInputController` (T-007a sandbox)
+  calls `DebugOverlay.attach_input(controller)` and sets `DebugOverlay.extra_snapshot` (arena id,
+  `players`); the T-007b `TUNE` panel wires the disabled `Tune` pill.
+- `toggle_debug` now also has a **keycode** F3 binding: `adb shell input keyevent 133` sends no
+  scancode, so the physical-key binding alone never fires from adb (KEYCODE_F3 is 133, not 131).
+- Report names: `report_<YYYYMMDD_HHMMSS>[_NN].md`; the suffix continues after the highest one in
+  that second (reusing a freed name made the newest report sort first and get rotated away).
+- Headless display server has no clipboard (`clipboard_get` errors): the overlay checks
+  `FEATURE_CLIPBOARD`; the clipboard + PNG path is covered by the windowed smoke test.
+- The report PNG includes the overlay itself (it is the screen state at the tap).

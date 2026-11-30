@@ -1,6 +1,6 @@
 # T-007a — Prototype Car, Prefabs & Drivable Sandbox (First Phone Build)
 
-- **Status:** queued (after T-006b)
+- **Status:** ready
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2, §10), `game/sim/AGENTS.md`, `game/sim/chassis/AGENTS.md`, `game/input/AGENTS.md`, `game/ui/AGENTS.md`, `game/assets/AGENTS.md`
 - **Touch ONLY:** `game/vehicles/prototype/`, `game/arenas/prefabs/` (`ramp.tscn`, `crate_pad.tscn`, `pillar.tscn`, `wall.tscn`), `game/arenas/sandbox/`, `game/sim/dummy_driver.gd`, `game/sim/audio_director.gd` (minimal), `game/tests/sim/test_sandbox.gd`, shared files
 - **Subsystems:** scene assembly (`vehicles/prototype`, `arenas/`)

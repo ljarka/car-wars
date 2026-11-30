@@ -8,9 +8,17 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 ## Files
 - `boot_placeholder.tscn` + `.gd` — main scene until the Title menu (T-019): translated title
   + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
+- `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
+  `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 
 ## Public API
-- _(none — the placeholder has no API)_
+- Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).
+- `DebugOverlay`: `toggle()`, `handle_input(event)` (F3 / `toggle_debug`, 3-finger tap while
+  `controls.debug_gestures`), `attach_input(controller)` (tilt/throttle readout + `[INP]` log),
+  `extra_snapshot: Callable -> Dictionary` (arena, round, `players: [{label, veh, details}]`…),
+  `category`, `build_markdown()`, `export_report() -> {markdown, md_path, png_path}`,
+  `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
 
 ## Tests
 - Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.
+- `tests/unit/test_debug_overlay.gd`; `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).

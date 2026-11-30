@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/capture/debug_overlay_capture.gd" id="1_cap"]
+[ext_resource type="PackedScene" path="res://ui/boot_placeholder.tscn" id="2_boot"]
+
+[node name="DebugOverlayCapture" type="Node"]
+script = ExtResource("1_cap")
+
+[node name="Boot" parent="." instance=ExtResource("2_boot")]
