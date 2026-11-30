@@ -1,21 +1,27 @@
 ## Multi-touch zone ownership (ADR 0011, specs/game-design.md §2.0): a touch belongs to the zone
 ## where it started until released. Zones live inside the display safe area: top strip (buttons
-## only), left half (throttle gestures + steer pads when tilt is off), right half (fire), golden
-## Special button bottom-right. Sizes from `controls.*` (fractions of the safe area / dp).
+## only), left half (throttle slider bottom-left with tilt ON, stick with tilt OFF; the rest of the
+## left half is inert), right half (fire), golden Special button bottom-right. Sizes from
+## `controls.*` (fractions of the safe area / dp).
 ## Public: `Zone`, `configure(safe_area, px_per_dp, tilt_enabled)`, `classify(pos) -> Zone`,
 ## `begin(index, pos) -> Zone`, `zone_of(index) -> Zone`, `end(index) -> Zone`,
-## `active_in(zone) -> int`, `special_rect`, `pad_left_rect`, `pad_right_rect`, `split_x`.
+## `active_in(zone) -> int`, `special_rect`, `slider_rect` (hit + drawn track), `slider_knob_radius`,
+## `stick_center`, `stick_radius`, `stick_knob_radius`, `split_x`, `px_per_dp`.
 class_name TouchZones
 extends RefCounted
 
-enum Zone { NONE, TOP, LEFT, RIGHT, SPECIAL, PAD_LEFT, PAD_RIGHT }
+enum Zone { NONE, TOP, LEFT, RIGHT, SPECIAL, SLIDER, STICK }
 
 var safe_area: Rect2 = Rect2()
+var px_per_dp: float = 1.0
 var split_x: float = 0.0
 var top_y: float = 0.0
 var special_rect: Rect2 = Rect2()
-var pad_left_rect: Rect2 = Rect2()
-var pad_right_rect: Rect2 = Rect2()
+var slider_rect: Rect2 = Rect2()
+var slider_knob_radius: float = 0.0
+var stick_center: Vector2 = Vector2.ZERO
+var stick_radius: float = 0.0
+var stick_knob_radius: float = 0.0
 var tilt_enabled: bool = true
 var _config: TuningConfig
 var _owners: Dictionary = {}
@@ -25,18 +31,24 @@ func _init(config: TuningConfig) -> void:
 	_config = config
 
 
-func configure(area: Rect2, px_per_dp: float, tilt_on: bool) -> void:
+func configure(area: Rect2, dp_scale: float, tilt_on: bool) -> void:
 	safe_area = area
+	px_per_dp = dp_scale
 	tilt_enabled = tilt_on
 	split_x = area.position.x + area.size.x * _config.get_float("controls.touch_split_x")
 	top_y = area.position.y + area.size.y * _config.get_float("controls.top_strip_frac")
 	var margin: float = _config.get_float("controls.special_margin_dp") * px_per_dp
 	var special: float = _config.get_float("controls.special_button_dp") * px_per_dp
 	special_rect = Rect2(area.end - Vector2(special + margin, special + margin), Vector2(special, special))
-	var pad: float = _config.get_float("controls.steer_pad_dp") * px_per_dp
-	var pad_y: float = area.end.y - pad - margin
-	pad_left_rect = Rect2(Vector2(area.position.x + margin, pad_y), Vector2(pad, pad))
-	pad_right_rect = Rect2(Vector2(area.position.x + 2.0 * margin + pad, pad_y), Vector2(pad, pad))
+	var usable_h: float = maxf(area.end.y - top_y - 2.0 * margin, 1.0)
+	var slider_w: float = _config.get_float("controls.throttle_slider_width_dp") * px_per_dp
+	var slider_h: float = minf(_config.get_float("controls.throttle_slider_height_dp") * px_per_dp, usable_h)
+	slider_rect = Rect2(Vector2(area.position.x + margin, area.end.y - margin - slider_h),
+			Vector2(slider_w, slider_h))
+	slider_knob_radius = minf(_config.get_float("controls.throttle_knob_dp") * px_per_dp, slider_w) * 0.5
+	stick_radius = minf(_config.get_float("controls.stick_dp") * px_per_dp, usable_h) * 0.5
+	stick_center = Vector2(area.position.x + margin + stick_radius, area.end.y - margin - stick_radius)
+	stick_knob_radius = stick_radius * _config.get_float("controls.stick_knob_frac")
 
 
 func classify(pos: Vector2) -> Zone:
@@ -48,11 +60,10 @@ func classify(pos: Vector2) -> Zone:
 		return Zone.SPECIAL
 	if pos.x >= split_x:
 		return Zone.RIGHT
-	if not tilt_enabled:
-		if pad_left_rect.has_point(pos):
-			return Zone.PAD_LEFT
-		if pad_right_rect.has_point(pos):
-			return Zone.PAD_RIGHT
+	if tilt_enabled and slider_rect.has_point(pos):
+		return Zone.SLIDER
+	if not tilt_enabled and pos.distance_to(stick_center) <= stick_radius:
+		return Zone.STICK
 	return Zone.LEFT
 
 

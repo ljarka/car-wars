@@ -17,7 +17,7 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
 ## Public API
 - `ChassisPhysics` (`vehicle_id`, default `prototype`): layer `vehicles`, mask
   `world|vehicles|barriers`; builds a `BodyShape` box from `vehicles.<id>.*` when the prefab has none.
-- `set_input(PlayerInput)` — throttle_state (-1/0/1) + steer (-1..1, +1 = right).
+- `set_input(PlayerInput)` — throttle lever (-1..1: drive share / 0 hold / brake then reverse) + steer (-1..1, +1 = right).
 - `control_mode` = `ControlMode.AUTHORITATIVE | PREDICTED | PUPPET` (PUPPET = frozen kinematic).
 - `capture_state() -> CarState`; `queue_correction(CarState, blend)` — applied in the next
   `_integrate_forces`; the written state **replaces that tick's integration**, i.e. after that

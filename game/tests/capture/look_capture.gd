@@ -21,7 +21,7 @@ class StageDriver:
 	func next_input(_car: ChassisPhysics, _dt: float) -> PlayerInput:
 		ticks += 1
 		var input: PlayerInput = PlayerInput.new()
-		input.throttle_state = ThrottleStateMachine.State.DRIVE
+		input.throttle = 1.0
 		input.steer = steer
 		input.boost_counter = 1 if ticks >= BOOST_FRAME else 0
 		return input

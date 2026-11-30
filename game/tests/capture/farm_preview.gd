@@ -45,7 +45,7 @@ func _ready() -> void:
 		_camera.look_at(Vector3(0, 2, -14))
 	else:
 		var input: PlayerInput = PlayerInput.new()
-		input.throttle_state = ThrottleStateMachine.State.DRIVE
+		input.throttle = 1.0
 		_car.set_input(input)
 
 

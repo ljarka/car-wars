@@ -9,6 +9,16 @@ briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. 
 T-008a & T-008b done** (2026-11-30); **T-007c handed over (`waiting for owner: look approval`)**;
 next is **T-008c** (`LanMatchTransport` & 2P spike screen).
 
+## Throttle slider & tilt gauge (2026-11-30, owner request, ADR 0018)
+
+- Owner playtest: speed control via swipes was the main problem → bottom-left **throttle slider**
+  (analog lever `-1..1`, knob grows + vibrates on grab, gold top cap = double tap for Boost,
+  hard launch / hard brake rumble), **stick** instead of steer pads with tilt off, thin **tilt
+  gauge** above the bottom-centre HUD. `PlayerInput.throttle` is analog; the chassis decides brake
+  vs reverse (half lever → 14.6 m/s of 30, full brake 152 ticks then reverse −10.4 of 10.5 m/s).
+- `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
+  all live in `TUNE → controls/haptics`).
+
 ## Look round 2 & Prairie Farm groundwork (2026-11-30, T-007c / ADR 0016 item 7, ADR 0017)
 
 - Owner feedback "not professional" → modern remake of 1970s desert car combat: 5 original roster

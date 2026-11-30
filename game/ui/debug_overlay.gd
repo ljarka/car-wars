@@ -21,7 +21,6 @@ const CATEGORIES: Dictionary = {
 	"Physics/Controls": "DBG_CAT_PHYSICS", "Weapon/Special": "DBG_CAT_WEAPON",
 	"Camera/SlowMo": "DBG_CAT_CAMERA", "Network/2P": "DBG_CAT_NETWORK", "UI/Visual": "DBG_CAT_VISUAL",
 }
-const THROTTLE_NAMES: Dictionary = {-1: "REVERSE", 0: "STOP", 1: "DRIVE"}
 const MS_PER_S: float = 1000.0
 ## Minimum distance (canvas px) between the panel and the screen / safe-area edge.
 const EDGE_PADDING: int = 24
@@ -164,13 +163,12 @@ func _input_line() -> String:
 	if _controller == null or not is_instance_valid(_controller):
 		return "`controller=none` `rotation=%d`" % rotation
 	var gyro: GyroProcessor = _controller.get("gyro")
-	var throttle: ThrottleStateMachine = _controller.get("throttle")
 	var g: Vector3 = gyro.raw_gravity
 	var input: PlayerInput = _controller.call("current_input")
 	return ("`gravity_raw=(%.2f, %.2f, %.2f)` `rotation=%d` `screen_aligned=%s` `tilt=%+.1f°` " +
-		"`zero=%+.1f°` `steer=%+.2f` `throttle=%s` `boost=%d`") % [g.x, g.y, g.z, rotation,
+		"`zero=%+.1f°` `steer=%+.2f` `throttle=%+.2f` `boost=%d`") % [g.x, g.y, g.z, rotation,
 		str(gyro.screen_aligned), gyro.filtered_roll_deg, gyro.neutral_deg, gyro.steer,
-		THROTTLE_NAMES.get(throttle.state, "?"), input.boost_counter]
+		input.throttle, input.boost_counter]
 
 
 func _screen_id() -> String:

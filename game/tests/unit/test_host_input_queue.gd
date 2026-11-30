@@ -4,11 +4,11 @@
 extends TestCase
 
 
-func _mk(steer: float, throttle: int = 1, boost_c: int = 0, spec_c: int = 0) -> PlayerInput:
+func _mk(steer: float, throttle: float = 1.0, boost_c: int = 0, spec_c: int = 0) -> PlayerInput:
 	var inp: PlayerInput = PlayerInput.new()
 	inp.steer = steer
-	inp.throttle_state = throttle
-	inp.fire_held = throttle == 1
+	inp.throttle = throttle
+	inp.fire_held = throttle == 1.0
 	inp.boost_counter = boost_c
 	inp.special_counter = spec_c
 	return inp
@@ -60,14 +60,14 @@ func test_starvation_repeats_then_goes_neutral() -> void:
 		assert_true(r.starved, "starved tick %d" % (i + 1))
 		assert_false(r.starved_neutral, "not neutral yet at tick %d" % (i + 1))
 		assert_near(r.input.steer, 0.8, 0.001, "repeats steer")
-		assert_eq(r.input.throttle_state, 1, "repeats throttle")
+		assert_eq(r.input.throttle, 1.0, "repeats throttle")
 		assert_eq(r.boost_presses, 0, "no phantom boost on repeat")
 
 	# Tick 12 forces neutral (steer=0, throttle=STOP, fire=false).
 	var neutral: HostInputQueue.TickResult = q.pop_tick()
 	assert_true(neutral.starved and neutral.starved_neutral, "neutral at tick 12")
 	assert_eq(neutral.input.steer, 0.0, "neutral steer 0")
-	assert_eq(neutral.input.throttle_state, 0, "neutral throttle STOP")
+	assert_eq(neutral.input.throttle, 0.0, "neutral throttle STOP")
 	assert_false(neutral.input.fire_held, "neutral fire false")
 	assert_true(logs.has("input_starved") and logs.has("input_starved_neutral"), "logged tags")
 

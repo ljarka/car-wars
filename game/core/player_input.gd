@@ -8,8 +8,9 @@ extends RefCounted
 
 ## -1 (full left) .. +1 (full right).
 var steer: float = 0.0
-## ThrottleStateMachine.State value: -1 REVERSE, 0 STOP, 1 DRIVE.
-var throttle_state: int = 0
+## Throttle lever -1..+1: > 0 drive toward that share of top speed, 0 brake & hold, < 0 brake while
+## rolling forward, then reverse (share of reverse speed). The chassis decides brake vs reverse.
+var throttle: float = 0.0
 var fire_held: bool = false
 var boost_counter: int = 0
 var special_counter: int = 0
@@ -18,7 +19,7 @@ var special_counter: int = 0
 func copy() -> PlayerInput:
 	var out: PlayerInput = PlayerInput.new()
 	out.steer = steer
-	out.throttle_state = throttle_state
+	out.throttle = throttle
 	out.fire_held = fire_held
 	out.boost_counter = boost_counter
 	out.special_counter = special_counter
@@ -26,7 +27,7 @@ func copy() -> PlayerInput:
 
 
 func equals(other: PlayerInput) -> bool:
-	return other != null and steer == other.steer and throttle_state == other.throttle_state \
+	return other != null and steer == other.steer and throttle == other.throttle \
 			and fire_held == other.fire_held and boost_counter == other.boost_counter \
 			and special_counter == other.special_counter
 

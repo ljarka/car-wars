@@ -34,8 +34,8 @@ internet required.
   Android phones directly over BLE + Wi-Fi Direct without needing a Wi-Fi router or mobile hotspot
   — plus ENet/UDP LAN mode for desktop instances, desktop ↔ emulator (join by IP), and phones on a
   shared Wi-Fi.
-- **Clutter-free tactile controls:** Landscape gyro steering + swipe up/down throttle & brake +
-  double swipe up boost + right-side tap for Standard Weapon + golden button for Vehicle **Special**.
+- **Clutter-free tactile controls:** Landscape gyro steering + bottom-left throttle slider (drive / brake /
+  reverse) + double tap boost + right-side tap for Standard Weapon + golden button for Vehicle **Special**.
 - **All-in arcade roster from the start:** All 4 Vigilante-style armed vehicles and all 4
   interactive 3D arenas (explosive barrels, ramps, breakable guardrails) are unlocked out of the box.
 - **Agent-native 3D engine:** Godot 4 with strict statically typed GDScript, plain-text `.tscn`

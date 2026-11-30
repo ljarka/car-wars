@@ -1,6 +1,6 @@
-## Input controls (T-005, ADR 0011): gesture thresholds, zone ownership with two simultaneous
-## touches, safe-area offsets, steer pads, gyro curve x both orientations x both alignment flags
-## x invert, orientation lock mapping.
+## Input controls (T-005, ADR 0011): zone ownership with two simultaneous touches, safe-area
+## offsets, throttle slider / stick placement, gyro curve x both orientations x both alignment
+## flags x invert, orientation lock mapping.
 extends TestCase
 
 const G: float = 9.81
@@ -9,34 +9,6 @@ var _cfg: TuningConfig
 
 func before_each() -> void:
 	_cfg = TuningConfig.from_files("res://config/tuning_schema.json", "res://config/default_tuning.json")
-
-
-func test_swipes_thresholds_and_windows() -> void:
-	var g: GestureRecognizer = GestureRecognizer.new(_cfg, 2.0)  # 2 px per dp
-	g.touch_down(0, Vector2(100, 500), 0.0)
-	assert_eq(g.touch_move(0, Vector2(100, 420), 50.0), GestureRecognizer.Gesture.NONE, "40 dp < 48 dp")
-	assert_eq(g.touch_move(0, Vector2(100, 400), 80.0), GestureRecognizer.Gesture.SWIPE_UP, "50 dp up")
-	assert_eq(g.touch_up(0, Vector2(100, 300), 120.0), GestureRecognizer.Gesture.NONE, "one gesture per touch")
-	g.touch_down(1, Vector2(100, 300), 1000.0)
-	assert_eq(g.touch_up(1, Vector2(100, 420), 1100.0), GestureRecognizer.Gesture.SWIPE_DOWN, "60 dp down")
-	g.touch_down(2, Vector2(100, 500), 2000.0)
-	assert_eq(g.touch_up(2, Vector2(100, 380), 2350.0), GestureRecognizer.Gesture.NONE, "too slow (> 300 ms)")
-	g.touch_down(3, Vector2(100, 500), 3000.0)
-	assert_eq(g.touch_up(3, Vector2(180, 400), 3100.0), GestureRecognizer.Gesture.NONE, "too diagonal")
-
-
-func test_double_swipe_window() -> void:
-	var g: GestureRecognizer = GestureRecognizer.new(_cfg, 1.0)
-	g.touch_down(0, Vector2(100, 500), 0.0)
-	assert_eq(g.touch_up(0, Vector2(100, 400), 100.0), GestureRecognizer.Gesture.SWIPE_UP, "first")
-	g.touch_down(0, Vector2(100, 500), 250.0)
-	assert_eq(g.touch_up(0, Vector2(100, 400), 440.0), GestureRecognizer.Gesture.DOUBLE_SWIPE_UP,
-			"second ends 440 ms after the first started")
-	g.touch_down(0, Vector2(100, 500), 1000.0)
-	g.touch_up(0, Vector2(100, 400), 1100.0)
-	g.touch_down(0, Vector2(100, 500), 1300.0)
-	assert_eq(g.touch_up(0, Vector2(100, 400), 1460.0), GestureRecognizer.Gesture.SWIPE_UP,
-			"460 ms > 450 ms window -> plain swipe")
 
 
 func test_zone_ownership_two_touches() -> void:
@@ -53,16 +25,22 @@ func test_zone_ownership_two_touches() -> void:
 	assert_eq(z.active_in(TouchZones.Zone.RIGHT), 0, "fire released")
 
 
-func test_safe_area_offset_and_pads() -> void:
+func test_safe_area_offset_slider_and_stick() -> void:
 	var z: TouchZones = TouchZones.new(_cfg)
 	z.configure(Rect2(100, 0, 1720, 1080), 1.0, false)
 	assert_eq(z.classify(Vector2(50, 600)), TouchZones.Zone.NONE, "camera cutout outside the safe area")
 	assert_near(z.split_x, 100.0 + 860.0, 1e-3, "split inside the safe area")
 	assert_true(z.special_rect.end.x <= 1820.0, "special inside the safe area")
-	assert_eq(z.classify(z.pad_left_rect.get_center()), TouchZones.Zone.PAD_LEFT, "pad left (tilt off)")
-	assert_eq(z.classify(z.pad_right_rect.get_center()), TouchZones.Zone.PAD_RIGHT, "pad right")
+	assert_eq(z.classify(z.stick_center), TouchZones.Zone.STICK, "stick (tilt off)")
+	assert_eq(z.classify(z.slider_rect.get_center()), TouchZones.Zone.STICK, "no slider with tilt off")
+	assert_true(z.stick_center.x - z.stick_radius >= 100.0, "stick inside the safe area")
 	z.configure(Rect2(100, 0, 1720, 1080), 1.0, true)
-	assert_eq(z.classify(z.pad_left_rect.get_center()), TouchZones.Zone.LEFT, "no pads with tilt on")
+	assert_eq(z.classify(z.slider_rect.get_center()), TouchZones.Zone.SLIDER, "slider (tilt on)")
+	assert_eq(z.classify(z.stick_center + Vector2(z.stick_radius * 0.9, 0)), TouchZones.Zone.LEFT,
+			"no stick with tilt on; rest of the left half is inert")
+	assert_true(z.slider_rect.end.y <= 1080.0 and z.slider_rect.position.x >= 100.0, "slider bottom-left")
+	z.configure(Rect2(0, 0, 1920, 300), 4.0, true)
+	assert_true(z.slider_rect.position.y >= z.top_y, "short screens shrink the slider below the top strip")
 
 
 ## Screen-space gravity of a landscape phone turned clockwise (steer right) by `deg`.

@@ -13,6 +13,12 @@ extends Node
 const EFFECTS: Dictionary = {
 	&"gear_tick": {"timings": [0, 16], "amps": [0, 150], "priority": 1,
 		"strength": "haptics.gesture_tick_strength"},
+	&"knob_grab": {"timings": [0, 22], "amps": [0, 190], "priority": 1,
+		"strength": "haptics.gesture_tick_strength"},
+	&"hard_launch": {"timings": [0, 70, 25, 110], "amps": [0, 230, 0, 150], "priority": 2,
+		"strength": "haptics.throttle_rumble_strength"},
+	&"hard_brake": {"timings": [0, 35, 20, 35, 20, 60], "amps": [0, 220, 0, 200, 0, 150], "priority": 2,
+		"strength": "haptics.throttle_rumble_strength"},
 	&"denied_blip": {"timings": [0, 12, 40, 12], "amps": [0, 90, 0, 90], "priority": 1,
 		"strength": "haptics.gesture_tick_strength"},
 	&"boost_kick": {"timings": [0, 40, 30, 110], "amps": [0, 255, 0, 170], "priority": 3,

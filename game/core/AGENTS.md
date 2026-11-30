@@ -9,10 +9,10 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 ## Files
 - `tuning_schema.gd` (`TuningSchema`), `tuning_config.gd` (`TuningConfig`) — ADR 0009.
 - `sim_clock.gd` (`SimClock`), `real_clock.gd` (`RealClock`) — specs/game-design.md §3.
-- `throttle_state_machine.gd` (`ThrottleStateMachine`), `boost_meter.gd` (`BoostMeter`).
+- `throttle_slider.gd` (`ThrottleSlider`), `virtual_stick.gd` (`VirtualStick`), `boost_meter.gd` (`BoostMeter`).
 - `player_input.gd` (`PlayerInput`), `car_state.gd` (`CarState`).
-- `gyro_processor.gd` (`GyroProcessor`), `touch_zones.gd` (`TouchZones`),
-  `gesture_recognizer.gd` (`GestureRecognizer`) — controls maths (T-005, see `game/input/AGENTS.md`).
+- `gyro_processor.gd` (`GyroProcessor`), `touch_zones.gd` (`TouchZones`) — controls maths
+  (T-005, see `game/input/AGENTS.md`).
 - `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 - `net_codec.gd` (`NetCodec`), `net_codec_input.gd` (`NetCodecInput`), `net_codec_snapshot.gd`
@@ -29,13 +29,13 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `quantize`, `keys`). Gameplay code uses the `Tuning` autoload (`game/config/`) instead.
 - `SimClock`: `advance(delta)` per physics step (scaled delta), `now_s()`, `ticks()`, `since(t)`.
 - `RealClock` (static): `now_ms()`; virtual in tests (`set_virtual`, `step_virtual_frame`).
-- `ThrottleStateMachine.new(config, initial)`: `State {REVERSE=-1, STOP=0, DRIVE=1}`, `state`,
-  `swipe_up()`, `swipe_down(forward_speed)`, `double_swipe_up()` (→ bool changed),
-  `throttle_axis()`, `is_braking()`, `reset()`.
+- `ThrottleSlider.new(config)`: `value` (-1..1 lever), `configure(track, knob_r)`, `grab/drag(index,
+  pos, now_ms, forward_speed) -> Event` bit flags (`GRAB BOOST HARD_LAUNCH HARD_BRAKE`), `release`,
+  `nudge`, `knob_center()`, `at_top()`. `VirtualStick.new(config)`: `grab/drag/release`, `steer()`, `throttle()`.
 - `BoostMeter.new(config)`: `value`, `tick(sim_delta, drifting)`, `can_boost()`,
   `try_activate() -> bool`, `add_pad()`, `is_active()`, `remaining_s()`, `speed_multiplier()`,
   `reset_round()`. Owned by the Host in 2P (ADR 0012).
-- `PlayerInput`: `steer`, `throttle_state`, `fire_held`, `boost_counter`, `special_counter`
+- `PlayerInput`: `steer`, `throttle` (-1..1 lever), `fire_held`, `boost_counter`, `special_counter`
   (one-shots are counters), `copy()`, `equals()`, `boost_presses_since(prev)`.
 - `GyroProcessor.new(config, screen_aligned)`: `update(gravity, gyro, real_dt, rotation) -> steer`,
   `calibrate()`, raw `raw_gravity/raw_roll_deg/filtered_roll_deg/neutral_deg/steer` (for `DBG`).

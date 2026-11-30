@@ -56,12 +56,12 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
   and drops onto the opponent's predicted position — dodge it when the ground ring appears!), **Homing Missiles**, **3x Rocket Salvo**,
   **Auto-Cannon**, and **Proximity Mines**.
 - **Tactile Landscape Controls & Dual Weapon Slots:**
-  - **Tilt left / right** — steer (or on-screen steer pads with tilt off)
-  - **Swipe up / down on the left half** — `REVERSE ↔ STOP ↔ DRIVE` (auto-throttle in `DRIVE`)
-  - **Double swipe up** — Boost / Turbo
+  - **Tilt left / right** — steer, with a thin tilt gauge on the HUD (or an on-screen stick with tilt off)
+  - **Throttle slider bottom-left** — knob up = drive (top = full speed), centre = hold, down = brake, then reverse
+  - **Double tap the knob at the top** — Boost / Turbo
   - **Tap / hold the right half** — fire Standard Weapon (Slot 1, with gyro-friendly aim-assist)
   - **Golden Special button** — fire Vehicle Special (Slot 2)
-- **Multi-Layered Android HD Haptics (`VibrationEffect` Waveforms):** Crisp swipe gear-clicks,
+- **Multi-Layered Android HD Haptics (`VibrationEffect` Waveforms):** Knob grab clicks, hard launch / brake rumble,
   2-stage Boost turbine kick, staccato gunfire recoil, `"INCOMING!"` radar heartbeat, **4-wave
   hydraulic crunch** inside *Crusher's* Compactor, and decaying *Burnout* Slow-Mo explosion rumbles
   (live-tunable under `Haptics` in `TUNE`).

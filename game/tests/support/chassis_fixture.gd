@@ -2,7 +2,7 @@
 ## with throw-away primitive visuals. Not used by the game (prefabs arrive in T-007a).
 ## Public (static): `build_ground(parent, size)`, `build_ramp(parent, origin, length, height,
 ## width) -> StaticBody3D`, `spawn_car(parent, position, yaw_deg) -> ChassisPhysics`,
-## `drive(car, throttle_state, steer)`, `add_light_and_env(parent)`.
+## `drive(car, throttle, steer)`, `add_light_and_env(parent)`.
 class_name ChassisFixture
 extends RefCounted
 
@@ -56,9 +56,9 @@ static func spawn_car(parent: Node, at: Vector3, yaw_deg: float = 0.0) -> Chassi
 	return car
 
 
-static func drive(car: ChassisPhysics, throttle_state: int, steer: float = 0.0) -> void:
+static func drive(car: ChassisPhysics, throttle: float, steer: float = 0.0) -> void:
 	var input: PlayerInput = PlayerInput.new()
-	input.throttle_state = throttle_state
+	input.throttle = throttle
 	input.steer = steer
 	car.set_input(input)
 

@@ -1,5 +1,7 @@
-## Arcade drive forces (ADR 0002 item 1, specs/game-design.md §2.2/§4.1): auto-throttle toward the
-## target speed, STOP brakes and holds, REVERSE capped at `reverse_speed`, lateral grip (lower
+## Arcade drive forces (ADR 0002 item 1, specs/game-design.md §2.2/§4.1): analog throttle lever
+## (`PlayerInput.throttle`): > 0 drives toward that share of the top speed, 0 brakes and holds, < 0
+## brakes (scaled) above `driving.brake_to_reverse_speed_mps`, below it reverses toward that share
+## of `reverse_speed`; lateral grip (lower
 ## while drifting) and speed-scaled turning through yaw torque. Forces only (never per-tick
 ## impulses); scaled by the grounded share of the four corners.
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult) -> void`,
@@ -21,20 +23,22 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	forward_speed = velocity.dot(forward)
 	var lateral_speed: float = velocity.dot(right)
 	var steer: float = clampf(input.steer if input != null else 0.0, -1.0, 1.0)
-	var throttle: int = input.throttle_state if input != null else 0
+	var throttle: float = clampf(input.throttle, -1.0, 1.0) if input != null else 0.0
 	drifting = grounded_ratio > 0.0 and absf(steer) >= cfg.get_float("driving.drift_steer_threshold") \
-			and absf(forward_speed) >= cfg.get_float("driving.drift_min_speed_mps") and throttle > 0
+			and absf(forward_speed) >= cfg.get_float("driving.drift_min_speed_mps") and throttle > 0.0
 	if grounded_ratio <= 0.0:
 		return
 	var mass: float = body.mass
 	# Longitudinal: taper toward the target speed so the car settles at it.
 	var force: float = 0.0
-	if throttle > 0:
-		var target: float = cfg.get_float(prefix + "max_speed") * speed_mult
-		force = cfg.get_float(prefix + "engine_force") * _taper(target - forward_speed, target, cfg)
-	elif throttle < 0:
-		var target_rev: float = cfg.get_float(prefix + "reverse_speed")
-		force = -cfg.get_float(prefix + "engine_force") * _taper(forward_speed + target_rev, target_rev, cfg)
+	if throttle > 0.0:
+		var top: float = cfg.get_float(prefix + "max_speed") * speed_mult
+		force = cfg.get_float(prefix + "engine_force") * _taper(top * throttle - forward_speed, top, cfg)
+	elif throttle < 0.0 and forward_speed > cfg.get_float("driving.brake_to_reverse_speed_mps"):
+		force = -cfg.get_float(prefix + "brake_force") * -throttle
+	elif throttle < 0.0:
+		var rev: float = cfg.get_float(prefix + "reverse_speed")
+		force = -cfg.get_float(prefix + "engine_force") * _taper(forward_speed + rev * -throttle, rev, cfg)
 	else:
 		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
 	state.apply_central_force(forward * force * grounded_ratio)

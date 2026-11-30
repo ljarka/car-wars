@@ -33,7 +33,7 @@ Title Screen (Nickname + Stats + Quick Debug toggle)
 
 ### 1.1 Round Start State
 - Both cars spawn at the arena's two opposing spawn points, full HP, **no Standard Weapon**,
-  **0 Special charges**, Boost meter `50`, throttle state `STOP`.
+  **0 Special charges**, Boost meter `50`, throttle lever centred (`0` = brake & hold).
 - During the `3-2-1` countdown cars are frozen; gyro neutral is captured at `1`.
 
 ## 2. Controls Specification (Landscape Only)
@@ -46,12 +46,12 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
 | Zone | Area | Accepts |
 |---|---|---|
 | **Top strip** | top `12%` of screen height | Pause / `DBG` / `TUNE` buttons only — no gestures |
-| **Left half** | `x < 0.5 * viewport_width` (below top strip) | Throttle gestures: Swipe Up, Double Swipe Up, Swipe Down (+ steer pads when tilt is off) |
+| **Left half** | `x < 0.5 * viewport_width` (below top strip) | Throttle slider in the bottom-left corner (tilt ON) or the stick (tilt OFF); the rest of the left half is inert |
 | **Right half** | `x >= 0.5 * viewport_width` (below top strip, excluding Special button rect) | Tap / hold = fire Standard Weapon |
 | **Special button** | bottom-right golden button (`≥ 96 dp`) | Tap = fire Special |
 
 - Each touch (`index`) is **owned by the zone where it started** for its whole lifetime, so the left
-  thumb can swipe while the right thumb holds fire. A finger sliding across the center never
+  thumb can hold the throttle knob while the right thumb holds fire. A finger sliding across the center never
   switches zones.
 - The split position is tunable (`controls.touch_split_x`, default `0.5`).
 
@@ -81,24 +81,37 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
   - Deadzone: `±4°` → `steer = 0.0`.
   - Full lock: `±35°` default (Settings presets: Low `45°` / Medium `35°` / High `25°`).
   - Curve: `sign(x) * pow(abs(x), 1.35)` applied to the normalized value after the deadzone.
-- **Tilt OFF mode (Settings, all devices):** two on-screen steer pads (`◀` `▶`) in the bottom-left
-  corner of the left zone; throttle swipes still work in the rest of the left zone. Also used on the
-  Android emulator.
-- **Desktop fallback:** `A / D` steer, `W / S` = Swipe Up / Down, `Shift` boost, `Space` fire
+- **Tilt indicator (tilt ON):** a thin horizontal gauge line above the bottom-centre HUD with a
+  needle at the current `steer` (centre notch = straight, orange needle = turning). It is a
+  read-out, not a control: no knob, no touch area.
+- **Tilt OFF mode (Settings, all devices):** the throttle slider is replaced by an on-screen
+  **stick** (knob in a ring, `controls.stick_dp`) in the bottom-left corner: x steers, up = throttle,
+  down = brake / reverse; it springs back to the centre on release; grab-release-grab within
+  `controls.throttle_double_tap_ms` requests a Boost. Also used on the Android emulator.
+- **Desktop fallback:** `A / D` steer, `W / S` = lever one step (`controls.throttle_key_step`) up /
+  down, `Shift` floors the lever + boost, `Space` fire
   Standard Weapon, `E` fire Special, `F3` toggle Debug Overlay, `F4` toggle `TUNE` panel.
 
-### 2.2 Throttle, Brake, Reverse & Boost — Swipe State Machine
+### 2.2 Throttle, Brake, Reverse & Boost — Throttle Slider
 
-`DRIVE` means **full automatic throttle** (arcade auto-accelerate); the player never holds a gas
-pedal. Vertical swipes in the **left zone** drive the **Throttle State Machine**:
+A vertical **throttle slider** sits in the bottom-left corner of the left zone (tilt ON). Its knob
+is a throttle lever (`PlayerInput.throttle`, `-1..+1`) and **stays where it is released**
+(`controls.throttle_spring_return` makes it snap back to the centre instead):
 
-| Gesture | Recognition Threshold | Effect |
-|---|---|---|
-| **Swipe Up** | `dy < -48 dp` within `300 ms`, `abs(dy) > 1.5 * abs(dx)` | `REVERSE → STOP`, `STOP → DRIVE`; in `DRIVE` no change |
-| **Double Swipe Up** | Two Swipe Ups within `450 ms` (start of 1st to end of 2nd) | Activates **Boost** (`1.8 s`, `+55%` top speed, forward impulse, exhaust flames, FOV kick) if meter `≥ 40`; always ends in `DRIVE`. If meter `< 40`, plays a "denied" blip |
-| **Swipe Down** | `dy > +48 dp` within `300 ms`, `abs(dy) > 1.5 * abs(dx)` | If `forward_speed > 2.0 m/s`: **Brake** → `STOP` (skid marks, brake lights); if `≤ 2.0 m/s`: `REVERSE` (max `35%` top speed) |
+| Knob | Effect |
+|---|---|
+| **Centre** (default, `±controls.throttle_deadzone`) | Brakes to a standstill and holds (not a coast state) |
+| **Up** | Drives toward that share of the top speed; at the very top = full speed |
+| **Down** | While `forward_speed > driving.brake_to_reverse_speed_mps` (`2.0 m/s`): brakes, harder the lower the knob; below it: reverses toward that share of `reverse_speed` |
+| **Double tap on the knob at the top** (`value ≥ controls.throttle_boost_min`, two taps within `controls.throttle_double_tap_ms`) | Requests **Boost** (`1.8 s`, `+55%` top speed, forward impulse, exhaust flames, FOV kick) if meter `≥ 40`; otherwise a "denied" blip |
 
-- `STOP` actively brakes to a standstill and holds; it is not a coast state.
+- Touching the knob grabs it without a jump: it **grows** (`controls.throttle_knob_grab_scale`) and
+  gives a short **vibration** (`knob_grab`). Touching the track elsewhere jumps the knob to the
+  finger. The top cap of the track is gold (boost zone); the knob turns gold there.
+- **Hard launch / hard brake vibration:** a fast knob move (`controls.throttle_hard_rate_per_s`)
+  past `+controls.throttle_hard_level` while slower than `throttle_hard_launch_max_mps`
+  (`hard_launch`), or past `-throttle_hard_level` while faster than `throttle_hard_brake_min_mps`
+  (`hard_brake`). Local feedback only.
 - **Boost meter (`0..100`):** starts each round at `50`; recharges passively at `12/s` (`+18/s`
   extra while drifting); `+50` on Boost Pads; triggering Boost costs `40`.
 
@@ -331,7 +344,7 @@ pooled swept queries (ray/shape cast from previous to current position each tick
 
 ## 9. Solo AI Bot
 
-The bot drives through the same `PlayerInput` interface as a human (steer, throttle state, fire
+The bot drives through the same `PlayerInput` interface as a human (steer, throttle lever, fire
 flags) — no cheating physics. It navigates the arena's waypoint graph and switches between
 `SEEK_PICKUP`, `CHASE`, `ATTACK`, `EVADE` (incoming warning) and `RECOVER` (stuck > 2 s → reverse).
 
@@ -355,7 +368,7 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
   `DisplayServer.get_display_safe_area()` and composed of sub-scenes (sub-scenes target `.tscn` ≤ 250
   lines; root composition scenes may use the ADR 0008 allowlisted exception).
 - **Haptics (`HapticsDirector`, `game/sim/haptics_director.gd`):** layered Android `VibrationEffect`
-  waveforms via the plugin's `vibrateWaveform` (fallback `Input.vibrate_handheld`): swipe gear-tick,
+  waveforms via the plugin's `vibrateWaveform` (fallback `Input.vibrate_handheld`): knob grab tick, hard launch / hard brake rumble,
   2-stage Boost kick, staccato gunfire recoil, hard landing / ram thud, `INCOMING!` heartbeat,
   4-wave Compactor crunch, decaying slow-mo explosion rumble. Priority-guarded (a stronger effect
   interrupts a weaker one), scaled by `haptics.*` in `TuningConfig`, master toggle in Settings.

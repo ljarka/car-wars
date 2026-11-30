@@ -151,8 +151,8 @@ runs dry, extrapolate from the last velocity for at most `150 ms`, then hold.
    Host's ram sets `external_impulse` on the Guest car and item 3 resolves it. Damage and ram
    impulses always come from the Host. The T-008b loopback test and the T-008c owner checklist
    include a head-on and a side ram.
-7. **Input ownership:** Guest owns its throttle state (`REVERSE/STOP/DRIVE`, computed with its
-   predicted speed) and sends it. Host owns the Boost meter and Special charges; a denied request is
+7. **Input ownership:** Guest owns its throttle lever (`-1..+1`; brake vs reverse is decided by the
+   chassis from its speed) and sends it. Host owns the Boost meter and Special charges; a denied request is
    answered with `boost_denied` / `special_denied`. Guest predicts a Boost only when the newest
    snapshot shows meter `≥ cost`.
 8. Weapons are **not** predicted (MVP): Guest shows its own muzzle flash/SFX immediately, but the
@@ -165,7 +165,7 @@ runs dry, extrapolate from the last velocity for at most `150 ms`, then hold.
 Host keeps a jitter queue of Guest inputs (target depth `net.host_input_queue_target`, default `2`)
 and consumes **exactly one input per physics tick**. Empty queue → repeat the last input
 (logged `[NET] input_starved`); after `net.input_starved_neutral_ticks` consecutive starved ticks
-(default `12`), Host forces a neutral input (`steer = 0`, `throttle = STOP`, `fire = false`) and
+(default `12`), Host forces a neutral input (`steer = 0`, `throttle = 0` (brake & hold), `fire = false`) and
 logs `[NET] input_starved_neutral`. Depth `> 4` → drop the oldest to catch up (slow-mo needs no
 special case: both sides keep ticking at `60 Hz`, ADR 0002).
 Inputs with `seq <= last_applied_seq` (duplicates from batching) are ignored. One-shot counters are
@@ -262,8 +262,8 @@ Prefix byte = `packet_type`. ENet channel 1 (unreliable ordered); on Nearby, sam
    - `u32 match_id_hash` (low 32 bits of `match_id`)
    - `u32 newest_seq` (Guest physics tick of the newest entry)
    - `u8 count` (`n`) — entries cover seqs `newest_seq - n + 1 .. newest_seq`
-   - `n ×` per-tick input: `i16 steer_permille` (`-1000..+1000`), `i8 throttle_state`
-     (`-1` Reverse, `0` Stop, `+1` Drive), `u8 held_flags` (bit 0 = `fire_standard_held`)
+   - `n ×` per-tick input: `i16 steer_permille` (`-1000..+1000`), `i8 throttle_pct`
+     (`-100..+100`, lever × 100), `u8 held_flags` (bit 0 = `fire_standard_held`)
    - `u8 boost_counter` — wrapping counter, `+1` per Boost request
    - `u8 special_counter` — wrapping counter, `+1` per Special tap
 

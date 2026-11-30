@@ -21,8 +21,8 @@ func next_input(car: ChassisPhysics, _sim_delta: float) -> PlayerInput:
 	var input: PlayerInput = PlayerInput.new()
 	car.drive_scale = Tuning.get_float("bot.dummy_speed_scale") if mode == Mode.CIRCLE else 1.0
 	if mode == Mode.CIRCLE:
-		input.throttle_state = ThrottleStateMachine.State.DRIVE
+		input.throttle = 1.0
 		input.steer = Tuning.get_float("bot.dummy_circle_steer")
 	else:
-		input.throttle_state = ThrottleStateMachine.State.STOP
+		input.throttle = 0.0
 	return input

@@ -1,0 +1,43 @@
+# 0018 — Throttle Slider, Analog Throttle & Tilt Gauge
+
+- Status: Accepted (owner request, 2026-11-30); supersedes the swipe throttle of ADR 0005/0011
+- Date: 2026-11-30
+
+## Context
+
+After the first playtests the owner found speed control the main problem: Swipe Up / Swipe Down
+(`REVERSE ↔ STOP ↔ DRIVE`) gives no fine control and no feeling of what the car is doing. The
+owner asked for a slider with a knob instead, haptics on grab / hard launch / hard brake, a
+double tap at the top for Boost, a non-interactive tilt gauge, and a stick when tilt is off.
+
+## Decision
+
+1. **`PlayerInput.throttle` is an analog lever `-1..+1`** (was `throttle_state` `-1/0/1`).
+   `> 0` drives toward that share of top speed (× boost), `0` brakes and holds, `< 0` brakes
+   (scaled) while `forward_speed > driving.brake_to_reverse_speed_mps`, then reverses toward that
+   share of `reverse_speed`. **The chassis** (`DriveModel`) decides brake vs reverse from its own
+   speed, so Host, Guest prediction and bots agree. Wire: `i8 throttle_pct` (`-100..100`), same
+   packet size (specs/networking.md §4.2).
+2. **Tilt ON: vertical throttle slider** bottom-left (`ThrottleSlider`, `controls.throttle_*`). The
+   knob stays where released (lever; `controls.throttle_spring_return` option). Grab = knob grows
+   + `knob_grab` tick; fast moves past `±throttle_hard_level` = `hard_launch` / `hard_brake`
+   rumble (local feedback only); double tap on the knob at the top = Boost request (counter).
+3. **Tilt OFF: stick** bottom-left (`VirtualStick`, `controls.stick_*`): x steers, y = lever,
+   springs back; grab-release-grab = Boost. Replaces the `◀ ▶` steer pads.
+4. **Tilt gauge**: thin horizontal line with a needle at `steer`, drawn above the bottom-centre
+   HUD; deliberately looks like a read-out (no knob, no touch area).
+5. Swipe gestures (`GestureRecognizer`, `ThrottleStateMachine`, `controls.swipe_*`) are removed;
+   the rest of the left half is inert.
+
+## Consequences
+
+- Bots (T-018) output a lever value; `DummyDriver` uses `1.0` / `0.0`.
+- Saved TUNE overrides for removed keys are dropped on load (TuningConfig sanitizes).
+
+## How to verify it still holds
+
+- `tests/unit/test_throttle.gd` (slider grab/jump/lever/deadzone, hard launch/brake, double tap,
+  stick), `tests/unit/test_input_controls.gd` (zones), `tests/sim/test_tilt_steering.gd` (touch
+  slider + stick through the controller), `tests/sim/test_analog_throttle.gd` (half lever ≈ half
+  top speed, brake then reverse, centre holds), `tests/unit/test_net_codec.gd`.
+- Look: `./scripts/capture-scene.sh res://arenas/sandbox/sandbox.tscn sandbox.png`.

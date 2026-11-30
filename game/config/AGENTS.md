@@ -29,8 +29,8 @@ match` (synced in 2P) · **local** `controls camera haptics net audio bot`.
 (max_speed, reverse_speed, engine_force, brake_force, turn_speed, max_hp, mass_kg, half_length_m,
 half_width_m, body_height_m, com_offset_y_m); `camera.*` (distance, height, pitch, follow, FOV,
 boost FOV, shake, collision margin); `controls.*` (tilt_enabled, debug_gestures, gyro_*,
-tilt_invert, touch_split_x, top_strip_frac, special_*, steer_pad_dp, swipe_*, double_swipe_ms);
-`haptics.*` (master, gesture tick, boost kick, weapon recoil, impacts).
+tilt_invert, touch_split_x, top_strip_frac, special_*, throttle_* slider, stick_*,
+tilt_indicator_dp); `haptics.*` (master, gesture tick, throttle rumble, boost kick, weapon recoil, impacts).
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

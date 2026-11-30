@@ -1,7 +1,8 @@
 ## `hud:sample` (T-007c look target, ADR 0016 item 4): one themed HUD strip — HP bars, timer and
 ## round pips (mock), the `R / STOP / DRIVE / BOOST` pill + Boost bar (live from a `Sandbox`),
-## Standard weapon card (`EMPTY`) and the golden Special button. The real HUD is built in T-017a
-## from these styles. Public: `REF_ID`, `bind(sandbox)`.
+## Standard weapon card (`EMPTY`), the golden Special button and the live driving controls
+## (`DriveControls`: throttle slider / stick + tilt gauge). The real HUD is built in T-017a from
+## these styles. Public: `REF_ID`, `bind(sandbox)`.
 extends CanvasLayer
 
 const REF_ID: String = "hud:sample"
@@ -12,6 +13,7 @@ const GEAR_FONT: int = 30
 
 var _sandbox: Node = null
 var _gears: Array[Label] = []
+var _controls: DriveControls = null
 
 @onready var _boost_bar: ProgressBar = $Root/Gear/Boost
 @onready var _pill: HBoxContainer = $Root/Gear/Pill
@@ -31,11 +33,14 @@ func _ready() -> void:
 		_pill.add_child(l)
 		_gears.append(l)
 	_boost_bar.max_value = Tuning.get_float("driving.boost_meter_max")
+	_controls = DriveControls.new()
+	$Root.add_child(_controls)
 
 
 ## Live values from a sandbox (`boost_meter(slot)`, `controller.throttle`, `get_car(slot)`).
 func bind(sandbox: Node) -> void:
 	_sandbox = sandbox
+	_controls.bind(sandbox.get("controller"))
 
 
 func _process(_delta: float) -> void:
@@ -45,7 +50,12 @@ func _process(_delta: float) -> void:
 	_boost_bar.value = meter.value
 	var controller: PlayerInputController = _sandbox.get("controller")
 	var car: ChassisPhysics = _sandbox.call("get_car", 0)
-	var active: int = controller.throttle.state + 1  # REVERSE -1 -> 0, STOP 0 -> 1, DRIVE 1 -> 2
+	var throttle: float = controller.current_input().throttle
+	var active: int = 1  # STOP (also while braking)
+	if throttle > 0.0:
+		active = 2
+	elif throttle < 0.0 and car.forward_speed() <= Tuning.get_float("driving.brake_to_reverse_speed_mps"):
+		active = 0
 	if car.boosting:
 		active = GEAR_KEYS.size() - 1
 	for i: int in _gears.size():

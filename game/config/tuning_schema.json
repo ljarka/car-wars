@@ -5,7 +5,7 @@
     "max": 10.0,
     "step": 0.1,
     "unit": "m/s",
-    "label_en": "Swipe-down brake vs reverse speed",
+    "label_en": "Brake vs reverse speed",
     "label_pl": "Prędkość: hamowanie czy wsteczny"
   },
   "driving.boost_meter_max": {
@@ -602,50 +602,155 @@
     "label_en": "Button margin",
     "label_pl": "Margines przycisków"
   },
-  "controls.steer_pad_dp": {
+  "controls.throttle_slider_height_dp": {
     "type": "float",
-    "min": 64.0,
-    "max": 200.0,
+    "min": 120.0,
+    "max": 400.0,
+    "step": 4.0,
+    "unit": "dp",
+    "label_en": "Throttle slider height",
+    "label_pl": "Wysokość suwaka gazu"
+  },
+  "controls.throttle_slider_width_dp": {
+    "type": "float",
+    "min": 48.0,
+    "max": 160.0,
     "step": 2.0,
     "unit": "dp",
-    "label_en": "Steer pad size",
-    "label_pl": "Rozmiar padów skrętu"
+    "label_en": "Throttle slider width",
+    "label_pl": "Szerokość suwaka gazu"
   },
-  "controls.swipe_min_dp": {
+  "controls.throttle_knob_dp": {
     "type": "float",
-    "min": 16.0,
-    "max": 200.0,
-    "step": 1.0,
+    "min": 32.0,
+    "max": 120.0,
+    "step": 2.0,
     "unit": "dp",
-    "label_en": "Swipe distance",
-    "label_pl": "Długość przesunięcia"
+    "label_en": "Throttle knob size",
+    "label_pl": "Rozmiar gałki gazu"
   },
-  "controls.swipe_max_ms": {
-    "type": "float",
-    "min": 80.0,
-    "max": 1000.0,
-    "step": 10.0,
-    "unit": "ms",
-    "label_en": "Swipe time window",
-    "label_pl": "Czas przesunięcia"
-  },
-  "controls.double_swipe_ms": {
-    "type": "float",
-    "min": 150.0,
-    "max": 1500.0,
-    "step": 10.0,
-    "unit": "ms",
-    "label_en": "Double swipe window",
-    "label_pl": "Okno podwójnego przesunięcia"
-  },
-  "controls.swipe_axis_ratio": {
+  "controls.throttle_knob_grab_scale": {
     "type": "float",
     "min": 1.0,
-    "max": 5.0,
-    "step": 0.1,
+    "max": 2.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "Knob size while held",
+    "label_pl": "Powiększenie trzymanej gałki"
+  },
+  "controls.throttle_deadzone": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.3,
+    "step": 0.01,
     "unit": "",
-    "label_en": "Swipe straightness",
-    "label_pl": "Prostoliniowość przesunięcia"
+    "label_en": "Throttle centre deadzone",
+    "label_pl": "Martwa strefa gazu"
+  },
+  "controls.throttle_spring_return": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Throttle knob returns to centre",
+    "label_pl": "Gałka gazu wraca na środek"
+  },
+  "controls.throttle_boost_min": {
+    "type": "float",
+    "min": 0.5,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Knob height for boost tap",
+    "label_pl": "Pozycja gałki dla dopalacza"
+  },
+  "controls.throttle_double_tap_ms": {
+    "type": "float",
+    "min": 150.0,
+    "max": 800.0,
+    "step": 10.0,
+    "unit": "ms",
+    "label_en": "Boost double tap window",
+    "label_pl": "Okno podwójnego tapnięcia"
+  },
+  "controls.throttle_hard_level": {
+    "type": "float",
+    "min": 0.3,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Hard launch / brake knob level",
+    "label_pl": "Próg ostrego ruszania/hamowania"
+  },
+  "controls.throttle_hard_rate_per_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "1/s",
+    "label_en": "Hard move knob speed",
+    "label_pl": "Szybkość ruchu gałki (ostro)"
+  },
+  "controls.throttle_hard_launch_max_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Hard launch below speed",
+    "label_pl": "Ostre ruszanie poniżej prędkości"
+  },
+  "controls.throttle_hard_brake_min_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Hard brake above speed",
+    "label_pl": "Mocne hamowanie powyżej prędkości"
+  },
+  "controls.throttle_key_step": {
+    "type": "float",
+    "min": 0.1,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Keyboard throttle step",
+    "label_pl": "Krok gazu z klawiatury"
+  },
+  "controls.stick_dp": {
+    "type": "float",
+    "min": 100.0,
+    "max": 300.0,
+    "step": 2.0,
+    "unit": "dp",
+    "label_en": "Stick size (tilt off)",
+    "label_pl": "Rozmiar gałki (bez przechyłu)"
+  },
+  "controls.stick_knob_frac": {
+    "type": "float",
+    "min": 0.2,
+    "max": 0.6,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Stick knob size",
+    "label_pl": "Rozmiar kółka gałki"
+  },
+  "controls.stick_deadzone": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.4,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Stick deadzone",
+    "label_pl": "Martwa strefa gałki"
+  },
+  "controls.tilt_indicator_dp": {
+    "type": "float",
+    "min": 120.0,
+    "max": 500.0,
+    "step": 4.0,
+    "unit": "dp",
+    "label_en": "Tilt indicator width",
+    "label_pl": "Szerokość wskaźnika skrętu"
   },
   "haptics.master_strength": {
     "type": "float",
@@ -664,6 +769,15 @@
     "unit": "",
     "label_en": "Gesture tick",
     "label_pl": "Tyknięcie gestu"
+  },
+  "haptics.throttle_rumble_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Hard launch / brake rumble",
+    "label_pl": "Wibracja ostrego ruszania/hamowania"
   },
   "haptics.boost_kick_strength": {
     "type": "float",

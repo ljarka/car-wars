@@ -30,7 +30,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **In-game AI Debug Overlay (`COPY FOR AI`) & canonical IDs** | [docs/debug-protocol.md](docs/debug-protocol.md) |
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
 | **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-025`, 33 briefs incl. `a`/`b`/`c` parts) |
-| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0016`) |
+| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0018`) |
 | **Current status** | [docs/STATUS.md](docs/STATUS.md) |
 | **Subsystem scope, files & Public API (`< 60` lines each)** | `game/<dir>/AGENTS.md` (+ nested, e.g. `game/sim/chassis/AGENTS.md`), `android-plugin/AGENTS.md` |
 

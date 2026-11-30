@@ -10,6 +10,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
 - `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
+- `hud/hud_sample.tscn` + `.gd` — themed HUD sample (sandbox); adds `hud/drive_controls.gd`
+  (`DriveControls`: throttle slider / stick + thin tilt gauge, drawn at the controller's zones).
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 
@@ -26,6 +28,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `extra_snapshot: Callable -> Dictionary` (arena, round, `players: [{label, veh, details}]`…),
   `category`, `build_markdown()`, `export_report() -> {markdown, md_path, png_path}`,
   `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
+
+- `DriveControls`: `bind(controller: PlayerInputController)`; drawing only (knob grows while held).
 
 ## Tests
 - Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.

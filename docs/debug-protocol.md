@@ -35,7 +35,7 @@ directly in its `.tscn`/`.gd` script so an AI agent can jump straight to the exa
   combat events; input, net, and error hooks add the rest. Timestamps use **real time** plus the
   current physics tick.
 - Event categories:
-  - `[INP]` — gesture recognized (`SwipeUp`, `DoubleSwipeUp`, `SwipeDown`, `RightTap`, `SpecialTap`), tilt re-zeroed, orientation lock.
+  - `[INP]` — gesture recognized (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`, `special`), tilt re-zeroed, orientation lock.
   - `[PHY]` — car-to-car ram (`rel_speed`, `dmg`), ramp launch, upside-down auto-righting, rooftop fall-off (`-35 HP`), anomaly warning (e.g. `speed > 60 m/s` or `NaN` guard).
   - `[WPN]` — weapon/special fired (`id`, `aim_assist_deg`, `lock_target`, `scatter_m`), hit confirmed, crate collected, compactor grab/crush/eject/cancel/whiff, boost/special denied.
   - `[VFX]` — slow-mo triggered/ended (`time_scale`, `reason`), barrel/guardrail destroyed (`prop_id`).

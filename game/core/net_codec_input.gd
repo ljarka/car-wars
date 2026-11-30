@@ -10,6 +10,7 @@ const ENTRY_BYTES: int = 4
 const FOOTER_BYTES: int = 2
 const FLAG_FIRE_HELD: int = 1 << 0
 const STEER_SCALE: float = 1000.0
+const THROTTLE_SCALE: float = 100.0
 
 
 static func expected_size(count: int) -> int:
@@ -31,7 +32,7 @@ static func encode(match_id_hash: int, newest_seq: int, inputs: Array[PlayerInpu
 	peer.put_u8(n)
 	for inp: PlayerInput in inputs:
 		var steer_pm: int = clampi(roundi(inp.steer * STEER_SCALE), -1000, 1000)
-		var throttle: int = clampi(inp.throttle_state, -1, 1)
+		var throttle: int = clampi(roundi(inp.throttle * THROTTLE_SCALE), -100, 100)
 		var flags: int = FLAG_FIRE_HELD if inp.fire_held else 0
 		peer.put_16(steer_pm)
 		peer.put_8(throttle)
@@ -60,7 +61,7 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 	for i: int in n:
 		var inp: PlayerInput = PlayerInput.new()
 		inp.steer = float(clampi(peer.get_16(), -1000, 1000)) / STEER_SCALE
-		inp.throttle_state = clampi(peer.get_8(), -1, 1)
+		inp.throttle = float(clampi(peer.get_8(), -100, 100)) / THROTTLE_SCALE
 		var flags: int = peer.get_u8()
 		inp.fire_held = (flags & FLAG_FIRE_HELD) != 0
 		inputs.append(inp)

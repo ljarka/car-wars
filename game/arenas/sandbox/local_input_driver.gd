@@ -1,5 +1,5 @@
 ## Driver backed by the local `PlayerInputController` (T-007a): feeds the car's forward speed back
-## (Swipe Down brake-vs-reverse) and returns the controller's input. Same contract as
+## (hard launch / hard brake haptics) and returns the controller's input. Same contract as
 ## `DummyDriver`: `next_input(car, sim_delta) -> PlayerInput`.
 ## Public: `controller`, `next_input(car, sim_delta)`.
 class_name LocalInputDriver

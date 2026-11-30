@@ -16,7 +16,7 @@ func test_input_packet_sizes_and_round_trip() -> void:
 		for i: int in count:
 			var inp: PlayerInput = PlayerInput.new()
 			inp.steer = -0.75 + 0.1 * float(i)
-			inp.throttle_state = (i % 3) - 1
+			inp.throttle = float((i % 3) - 1) * 0.37
 			inp.fire_held = (i % 2) == 1
 			inp.boost_counter = 7
 			inp.special_counter = 254
@@ -33,7 +33,7 @@ func test_input_packet_sizes_and_round_trip() -> void:
 		assert_eq(out_inputs.size(), count, "decoded count")
 		var last_out: PlayerInput = out_inputs[count - 1]
 		assert_near(last_out.steer, batch[count - 1].steer, 0.002, "steer permille accuracy")
-		assert_eq(last_out.throttle_state, batch[count - 1].throttle_state, "throttle_state")
+		assert_near(last_out.throttle, batch[count - 1].throttle, 0.006, "throttle")
 		assert_eq(last_out.fire_held, batch[count - 1].fire_held, "fire_held")
 
 	assert_eq(NetCodecInput.decode(PackedByteArray()), {}, "empty bytes rejected")

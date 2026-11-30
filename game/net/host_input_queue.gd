@@ -129,7 +129,7 @@ func _lowest_seq() -> int:
 func _neutral_input() -> PlayerInput:
 	var n: PlayerInput = PlayerInput.new()
 	n.steer = 0.0
-	n.throttle_state = 0
+	n.throttle = 0.0
 	n.fire_held = false
 	n.boost_counter = _last_boost_counter
 	n.special_counter = _last_special_counter

@@ -1,9 +1,10 @@
 # game/input
 
 ## Scope
-Local player controls (ADR 0005/0011, specs/game-design.md §2): tilt or steer pads, touch zones,
-throttle swipes, fire/Special, keyboard; produces `PlayerInput` (`game/core/`). Pure maths lives in
-`game/core/` (`GyroProcessor`, `TouchZones`, `GestureRecognizer`, `ThrottleStateMachine`).
+Local player controls (ADR 0005/0011, specs/game-design.md §2): tilt + bottom-left throttle slider,
+or with tilt off a bottom-left stick; touch zones, fire/Special, keyboard; produces `PlayerInput`
+(`game/core/`). Pure maths lives in `game/core/` (`GyroProcessor`, `TouchZones`, `ThrottleSlider`,
+`VirtualStick`). Drawing: `ui/hud/drive_controls.gd` (`DriveControls`).
 
 ## Files
 - `player_input_controller.gd` (`PlayerInputController`, Node) — one per local player.
@@ -11,12 +12,13 @@ throttle swipes, fire/Special, keyboard; produces `PlayerInput` (`game/core/`). 
 
 ## Public API
 - `PlayerInputController`: `current_input() -> PlayerInput` (read each physics tick),
-  `forward_speed` (owner sets it every tick; Swipe Down brake-vs-reverse), `calibrate()` (3-2-1 /
-  Pause re-center), `throttle`, `gyro`, `zones`, `gestures`; signals
-  `gesture_recognized(kind: StringName)` (`swipe_up`, `double_swipe_up`, `swipe_down`,
-  `special`), `debug_toggled` (F3), `tune_toggled` (F4). Double Swipe Up / `Shift` = DRIVE +
-  `boost_counter += 1` (the BoostMeter owner decides, T-007a). Test hooks: `gravity_source`,
-  `gyro_source`, `rotation_source`, `handle_event()`, `configure_zones(area, px_per_dp)`.
+  `forward_speed` (owner sets it every tick; hard launch / brake haptics), `calibrate()` (3-2-1 /
+  Pause re-center), `slider`, `stick`, `gyro`, `zones`, `tilt_active()`; signals
+  `gesture_recognized(kind: StringName)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`,
+  `special`), `debug_toggled` (F3), `tune_toggled` (F4). Double tap on the knob at the top /
+  stick double tap / `Shift` = `boost_counter += 1` (the BoostMeter owner decides, T-007a); `W`/`S`
+  move the lever by `controls.throttle_key_step`. Test hooks: `gravity_source`, `gyro_source`,
+  `rotation_source`, `handle_event()`, `configure_zones(area, px_per_dp)`.
 - `OrientationLock.lock_current_landscape()` / `unlock()`; `orientation_for_rotation(rotation)`.
 - Input actions (`project.godot`): `steer_left` A, `steer_right` D, `throttle_up` W,
   `throttle_down` S, `boost` Shift, `fire` Space, `special` E, `toggle_debug` F3, `toggle_tune` F4.
@@ -31,4 +33,5 @@ throttle swipes, fire/Special, keyboard; produces `PlayerInput` (`game/core/`). 
   `+20.0°`; `-3.355` → `-20.0°`. Owner sanity check on a phone: `DBG` raw gravity (T-006b).
 
 ## Tests
-- `tests/unit/test_input_controls.gd`, `tests/sim/test_tilt_steering.gd` (live `controls.*`).
+- `tests/unit/test_input_controls.gd`, `tests/unit/test_throttle.gd` (slider, stick),
+  `tests/sim/test_tilt_steering.gd` (live `controls.*`, touch slider + stick), `tests/sim/test_analog_throttle.gd`.

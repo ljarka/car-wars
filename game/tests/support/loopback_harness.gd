@@ -68,17 +68,17 @@ func setup(host_spawn: Vector3 = Vector3(-12.0, 1.0, 0.0), host_yaw_deg: float =
 	guest_session.setup(guest_transport, host_car_g, guest_car_g, "1", guest_authority)
 
 
-func set_host_input(throttle: int, steer: float = 0.0) -> void:
+func set_host_input(throttle: float, steer: float = 0.0) -> void:
 	var inp: PlayerInput = PlayerInput.new()
-	inp.throttle_state = throttle
+	inp.throttle = throttle
 	inp.steer = steer
 	host_session.set_host_input(inp)
 
 
-func set_guest_input(throttle: int, steer: float = 0.0, boost_counter: int = 0,
+func set_guest_input(throttle: float, steer: float = 0.0, boost_counter: int = 0,
 		special_counter: int = 0) -> void:
 	var inp: PlayerInput = PlayerInput.new()
-	inp.throttle_state = throttle
+	inp.throttle = throttle
 	inp.steer = steer
 	inp.boost_counter = boost_counter
 	inp.special_counter = special_counter

@@ -20,7 +20,7 @@ class ScriptDriver:
 	func next_input(_car: ChassisPhysics, _sim_delta: float) -> PlayerInput:
 		ticks += 1
 		var input: PlayerInput = PlayerInput.new()
-		input.throttle_state = ThrottleStateMachine.State.DRIVE
+		input.throttle = 1.0
 		input.steer = 0.5 * sin(ticks / 90.0)
 		if ticks == BOOST_TICK or ticks == BOOST_TICK + 1:
 			boosts += 1
