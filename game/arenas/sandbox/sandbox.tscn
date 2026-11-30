@@ -1,0 +1,108 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://arenas/sandbox/sandbox.gd" id="1_sb"]
+[ext_resource type="PackedScene" path="res://arenas/prefabs/wall.tscn" id="2_wall"]
+[ext_resource type="PackedScene" path="res://arenas/prefabs/ramp.tscn" id="3_ramp"]
+[ext_resource type="PackedScene" path="res://arenas/prefabs/pillar.tscn" id="4_pillar"]
+[ext_resource type="PackedScene" path="res://arenas/prefabs/crate_pad.tscn" id="5_pad"]
+[ext_resource type="PackedScene" path="res://arenas/sandbox/sandbox_pause.tscn" id="6_pause"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.32, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.88, 1)
+ground_bottom_color = Color(0.2, 0.17, 0.14, 1)
+ground_horizon_color = Color(0.6, 0.55, 0.5, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.36, 0.42, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+material = SubResource("ground_mat")
+size = Vector3(80, 1, 80)
+
+[node name="Sandbox" type="Node3D"]
+script = ExtResource("1_sb")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.87, 0.61, 0)
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground/Shape"]
+mesh = SubResource("ground_mesh")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="WallN1" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(-20, 0, -40)
+
+[node name="WallN2" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(20, 0, -40)
+
+[node name="WallS1" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(-20, 0, 40)
+
+[node name="WallS2" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(20, 0, 40)
+
+[node name="WallW1" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(-40, 0, -20)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="WallW2" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(-40, 0, 20)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="WallE1" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(40, 0, -20)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="WallE2" parent="Props" instance=ExtResource("2_wall")]
+position = Vector3(40, 0, 20)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="RampA" parent="Props" instance=ExtResource("3_ramp")]
+position = Vector3(-22, 0, 12)
+
+[node name="RampB" parent="Props" instance=ExtResource("3_ramp")]
+position = Vector3(22, 0, -12)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="PillarA" parent="Props" instance=ExtResource("4_pillar")]
+position = Vector3(-10, 0, -24)
+
+[node name="PillarB" parent="Props" instance=ExtResource("4_pillar")]
+position = Vector3(10, 0, -24)
+
+[node name="PillarC" parent="Props" instance=ExtResource("4_pillar")]
+position = Vector3(0, 0, -32)
+
+[node name="PadA" parent="Props" instance=ExtResource("5_pad")]
+position = Vector3(0, 0, 14)
+
+[node name="PadB" parent="Props" instance=ExtResource("5_pad")]
+position = Vector3(-26, 0, -28)
+
+[node name="Pause" parent="." instance=ExtResource("6_pause")]

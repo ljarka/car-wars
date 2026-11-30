@@ -1,0 +1,210 @@
+## `arena:sandbox` (T-007a) — main scene until the menus exist: flat arena with walls, ramps and
+## pillars, the player's prototype car (chase cam, local input, DBG overlay, Pause) and a target
+## car driven by `DummyDriver`. Spawns come from `layout.json`. Owns one `BoostMeter` per slot
+## (Authority: Solo/Host) and announces `boost_activated` / `boost_denied`.
+## Tilt neutral is captured once the grip is plausible and held still (`_grip_settled`) and on
+## Pause -> Re-center; the screen is
+## locked to the current landscape side while driving and unlocked in Pause; Android back = Pause.
+## Public API (net, weapons, bot): `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `spawn_points`
+## (Array[Transform3D] by slot), `get_car(slot) -> ChassisPhysics`, `set_car_driver(slot, driver)`
+## (any object with `next_input(car, sim_delta) -> PlayerInput`; null = no input), `get_driver(slot)`,
+## `boost_meter(slot)`, `controller`, `camera`, `reset_cars()`, `set_paused(on)`.
+class_name Sandbox
+extends Node3D
+
+const REF_ID: String = "arena:sandbox"
+const LAYOUT: String = "res://arenas/sandbox/layout.json"
+const PLAYER_SLOT: int = 0
+const TARGET_SLOT: int = 1
+const LABELS: PackedStringArray = ["P1", "P2"]
+## `GyroProcessor` ignores gravity vectors shorter than this (no sensor); same threshold here.
+const MIN_GRAVITY: float = 0.1
+
+var spawn_points: Array[Transform3D] = []
+var controller: PlayerInputController
+var camera: ChaseCamera
+
+var _cars: Array[ChassisPhysics] = []
+var _drivers: Array[Object] = []
+var _meters: Array[BoostMeter] = []
+var _last_inputs: Array[PlayerInput] = []
+var _calibrated: bool = false
+var _settle_ref_deg: float = INF
+var _settle_since_ms: float = 0.0
+var _audio: AudioDirector
+var _target_driver: DummyDriver = DummyDriver.new(DummyDriver.Mode.CIRCLE)
+
+@onready var _pause: SandboxPause = $Pause
+
+
+func _ready() -> void:
+	_load_spawns()
+	var car_scene: PackedScene = load(PrototypeCarInfo.SCENE)
+	for slot: int in spawn_points.size():
+		var car: ChassisPhysics = car_scene.instantiate()
+		car.name = "Car%s" % LABELS[slot]
+		(car.get_node("Visual") as Node).set("paint_slot", slot)
+		car.transform = spawn_points[slot]
+		add_child(car)
+		_cars.append(car)
+		_drivers.append(null)
+		_meters.append(BoostMeter.new(Tuning.config))
+		_last_inputs.append(null)
+	controller = PlayerInputController.new()
+	controller.name = "PlayerInput"
+	add_child(controller)
+	set_car_driver(PLAYER_SLOT, LocalInputDriver.new(controller))
+	set_car_driver(TARGET_SLOT, _target_driver)
+	camera = ChaseCamera.new()
+	camera.target = _cars[PLAYER_SLOT]
+	add_child(camera)
+	_audio = AudioDirector.new()
+	add_child(_audio)
+	_audio.follow(_cars[PLAYER_SLOT], PLAYER_SLOT)
+	Authority.local_slot = PLAYER_SLOT
+	DebugOverlay.attach_input(controller)
+	DebugOverlay.extra_snapshot = _debug_snapshot
+	_connect_pause()
+	OrientationLock.lock_current_landscape()
+	DisplayServer.screen_set_keep_on(true)
+
+
+func _exit_tree() -> void:
+	get_tree().paused = false
+	OrientationLock.unlock()
+	DisplayServer.screen_set_keep_on(false)
+	DebugOverlay.extra_snapshot = Callable()
+
+
+func get_car(slot: int) -> ChassisPhysics:
+	return _cars[slot]
+
+
+func get_driver(slot: int) -> Object:
+	return _drivers[slot]
+
+
+func set_car_driver(slot: int, driver: Object) -> void:
+	_drivers[slot] = driver
+	_last_inputs[slot] = null  # resync one-shot counters with the new driver
+
+
+func boost_meter(slot: int) -> BoostMeter:
+	return _meters[slot]
+
+
+## Back to the layout spawns, at rest, with fresh boost meters.
+func reset_cars() -> void:
+	for slot: int in _cars.size():
+		var state: CarState = CarState.from_transform(spawn_points[slot], Vector3.ZERO, Vector3.ZERO)
+		_cars[slot].queue_correction(state, 1.0)
+		_cars[slot].boosting = false
+		_meters[slot].reset_round()
+	controller.throttle.reset()
+	camera.snap()
+
+
+func set_paused(on: bool) -> void:
+	get_tree().paused = on
+	_pause.show_panel(on)
+	if on:
+		OrientationLock.unlock()
+	else:
+		OrientationLock.lock_current_landscape()
+
+
+func _physics_process(delta: float) -> void:
+	for slot: int in _cars.size():
+		var driver: Object = _drivers[slot]
+		var car: ChassisPhysics = _cars[slot]
+		var input: PlayerInput = PlayerInput.new()
+		if driver != null:
+			input = driver.call("next_input", car, delta)
+		_update_boost(slot, car, input, delta)
+		car.set_input(input)
+
+
+func _process(_delta: float) -> void:
+	if not _calibrated and Tuning.get_bool("controls.tilt_enabled") and _grip_settled():
+		controller.calibrate()
+		_calibrated = true
+
+
+## Auto neutral only from a plausible landscape grip held still for `auto_center_settle_ms`
+## (real time): a portrait first sample, the emulator default or a fused gravity sensor still
+## swinging into landscape would otherwise offset the neutral and pin the steering.
+func _grip_settled() -> bool:
+	var gyro: GyroProcessor = controller.gyro
+	var roll: float = gyro.filtered_roll_deg
+	var now: float = RealClock.now_ms()
+	if gyro.raw_gravity.length() < MIN_GRAVITY \
+			or absf(roll) > Tuning.get_float("controls.gyro_max_tilt_deg") \
+			or absf(roll - _settle_ref_deg) > Tuning.get_float("controls.gyro_deadzone_deg"):
+		_settle_ref_deg = roll
+		_settle_since_ms = now
+		return false
+	return now - _settle_since_ms >= Tuning.get_float("controls.auto_center_settle_ms")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
+		set_paused(not get_tree().paused)
+
+
+func _update_boost(slot: int, car: ChassisPhysics, input: PlayerInput, delta: float) -> void:
+	var meter: BoostMeter = _meters[slot]
+	meter.tick(delta, car.drifting)
+	if _last_inputs[slot] != null and Authority.is_authority:
+		for i: int in input.boost_presses_since(_last_inputs[slot]):
+			if meter.try_activate():
+				Authority.emit(&"boost_activated", {"player_slot": slot})
+			else:
+				Authority.emit(&"boost_denied", {"player_slot": slot})
+	_last_inputs[slot] = input
+	car.boosting = meter.is_active()
+
+
+func _load_spawns() -> void:
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(LAYOUT)) != OK:
+		push_error("Sandbox: invalid %s: %s" % [LAYOUT, json.get_error_message()])
+		return
+	var spawns: Array = (json.data as Dictionary).get("spawns", [])
+	spawn_points.resize(spawns.size())
+	for entry: Variant in spawns:
+		var spawn: Dictionary = entry
+		var p: Array = spawn["pos"]
+		var basis: Basis = Basis(Vector3.UP, deg_to_rad(float(spawn["yaw_deg"])))
+		spawn_points[int(spawn["slot"])] = Transform3D(basis, Vector3(p[0], p[1], p[2]))
+
+
+func _connect_pause() -> void:
+	_pause.pause_requested.connect(func() -> void: set_paused(true))
+	_pause.resume_requested.connect(func() -> void: set_paused(false))
+	_pause.debug_requested.connect(DebugOverlay.toggle)
+	_pause.recenter_requested.connect(func() -> void:
+		controller.calibrate()
+		set_paused(false))
+	_pause.reset_requested.connect(func() -> void:
+		reset_cars()
+		set_paused(false))
+	_pause.target_mode_requested.connect(_cycle_target_mode)
+	_pause.set_target_label(DummyDriver.Mode.keys()[_target_driver.mode])
+
+
+func _cycle_target_mode() -> void:
+	var next: int = (_target_driver.mode + 1) % DummyDriver.Mode.size()
+	_target_driver.mode = next as DummyDriver.Mode
+	_pause.set_target_label(DummyDriver.Mode.keys()[next])
+
+
+func _debug_snapshot() -> Dictionary:
+	var players: Array = []
+	for slot: int in _cars.size():
+		var car: ChassisPhysics = _cars[slot]
+		var p: Vector3 = car.global_position
+		var v: Vector3 = car.linear_velocity
+		players.append({"label": LABELS[slot], "veh": PrototypeCarInfo.REF_ID,
+			"details": "`pos=(%.1f, %.1f, %.1f)` `vel=(%.1f, %.1f, %.1f)` `speed=%.1f` `boost=%d` `tilt=%.0f°`"
+			% [p.x, p.y, p.z, v.x, v.y, v.z, car.forward_speed(), roundi(_meters[slot].value), car.tilt_deg()]})
+	return {"screen": "ui:sandbox", "arena": REF_ID, "players": players}

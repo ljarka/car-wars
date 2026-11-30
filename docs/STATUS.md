@@ -7,7 +7,18 @@ Updated: 2026-11-30
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
 (2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
-release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005**, **T-006a**, **T-006b done** (2026-11-30); next is **T-007a**.
+release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005**, **T-006a**, **T-006b**, **T-007a done** (2026-11-30); **ready to tag `v0.1.0-alpha.1`** (owner); next is **T-007b**.
+
+## T-007a Prototype car & sandbox (done 2026-11-30)
+
+- Main scene `arena:sandbox`: walls, 2 ramps, pillars, crate pads; player `veh:prototype`
+  (Kenney `sedan.glb` on the raycast chassis) with chase cam, tilt/swipe input, `DBG` + `PAUSE`
+  buttons, Android back = Pause; target car on `DummyDriver` (`CIRCLE` / `IDLE`).
+- Boost owned by the sandbox (`BoostMeter` per slot) → `boost_activated` / `boost_denied` sim
+  events (haptics kick, whoosh). Minimal `AudioDirector` (engine pitch by speed).
+- Emulator: drove with swipes + tilt (+19° → steer +0.30), Pause/Re-center/Reset work. Found and
+  fixed: auto tilt-neutral grabbed the emulator's portrait start (`zero=+90°`, steer pinned) —
+  now captured only from a plausible grip held still for `controls.auto_center_settle_ms`.
 
 ## T-006b DBG overlay & COPY FOR AI (done 2026-11-30)
 
@@ -206,7 +217,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 ## Waiting for Owner (when the task gets there)
 
 - T-002: test phone model(s) (performance target).
-- T-003: 3 GitHub secrets (`CARWARS_KEYSTORE_BASE64`, `CARWARS_KEY_ALIAS`, `CARWARS_KEYSTORE_PASSWORD`).
+- T-003: 3 GitHub secrets — **set by the owner 2026-11-30**; first tag `v0.1.0-alpha.1` is the owner's.
 - T-002: install the debug APK once (rotation readout + vibration).
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
 - T-007c: approve the look-target captures (2–3 feedback rounds expected; `v0.1.0`).
@@ -216,6 +227,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-007a](tasks/T-007a-prototype-car-and-sandbox.md)** (`ready`) — prototype car, prefabs & drivable sandbox (`→ v0.1.0-alpha.1`).
+1. **Owner:** push tag `v0.1.0-alpha.1` (secrets are set) → signed APK on GitHub Releases / Obtainium; tilt check in both landscape sides.
+2. **[T-007b](tasks/T-007b-live-tuning-panel-and-json-patch.md)** (`ready`) — live `TUNE` panel.
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — phone model(s) + one APK install; Kenney kits imported.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

@@ -104,6 +104,7 @@ done
 # 9. Arenas are data (ADR 0008 item 2): an arena folder with a scene needs layout.json.
 for d in game/arenas/*/; do
   [ -d "$d" ] || continue
+  [ "$d" = game/arenas/prefabs/ ] && continue  # shared building blocks, not an arena
   ls "$d"*.tscn >/dev/null 2>&1 && { [ -f "${d}layout.json" ] || fail "${d} has no layout.json"; }
 done
 

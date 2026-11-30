@@ -6,8 +6,8 @@
 ## Public: `play(effect: StringName) -> bool`, `EFFECTS`, `last_effect`, `sink` (Callable
 ## `(timings_ms: PackedInt32Array, amplitudes: PackedInt32Array) -> void`, tests replace it).
 ## Reacts to `Authority.sim_event` (ADR 0015): any `hit_confirmed` with `source == "ram"` -> `ram_thud`
-## (both cars feel a ram), other hits on `local_slot` -> `landing_thud`; own `boost_denied` /
-## `special_denied` -> `denied_blip`.
+## (both cars feel a ram), other hits on `local_slot` -> `landing_thud`; own `boost_activated` ->
+## `boost_kick`, own `boost_denied` / `special_denied` -> `denied_blip`.
 extends Node
 
 const EFFECTS: Dictionary = {
@@ -43,6 +43,9 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 				play(&"ram_thud")
 			elif data["target"] == Authority.local_slot:
 				play(&"landing_thud")
+		&"boost_activated":
+			if data["player_slot"] == Authority.local_slot:
+				play(&"boost_kick")
 		&"boost_denied", &"special_denied":
 			if data["player_slot"] == Authority.local_slot:
 				play(&"denied_blip")

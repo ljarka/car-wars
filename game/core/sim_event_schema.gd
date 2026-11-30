@@ -25,6 +25,8 @@ const KINDS: Dictionary = {
 	## `winner_slot` is `-1` for a draw.
 	&"round_over": {"winner_slot": T_INT, "host_wins": T_INT, "guest_wins": T_INT,
 		"match_over": T_BOOL},
+	## T-007a: a Boost started (the BoostMeter owner accepted the request).
+	&"boost_activated": {"player_slot": T_INT},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -34,6 +36,7 @@ const CATEGORY: Dictionary = {
 	&"special_denied": "WPN",
 	&"round_start": "PHY",
 	&"round_over": "PHY",
+	&"boost_activated": "PHY",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

@@ -14,3 +14,9 @@ DBG_CAT_WEAPON,Weapon/Special,Broń/Specjal
 DBG_CAT_CAMERA,Camera/SlowMo,Kamera/SlowMo
 DBG_CAT_NETWORK,Network/2P,Sieć/2P
 DBG_CAT_VISUAL,UI/Visual,UI/Grafika
+SANDBOX_PAUSE,PAUSE,PAUZA
+SANDBOX_PAUSED,Paused,Pauza
+SANDBOX_RESUME,Resume,Wznów
+SANDBOX_RECENTER,Re-center tilt,Wycentruj przechył
+SANDBOX_TARGET,Target car: %s,Auto-cel: %s
+SANDBOX_RESET,Reset cars,Resetuj auta

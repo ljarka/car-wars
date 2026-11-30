@@ -5,10 +5,17 @@
 `interceptor`, `bruiser`, `viper`). Adding a car never touches another (ADR 0008 item 4).
 
 ## Files
-- _(empty — created by T-007a / T-013)_
+- `prototype/prototype_car.tscn` (`veh:prototype`): `ChassisPhysics` root (`vehicle_id =
+  prototype`, collider built from `vehicles.prototype.*`), `Visual` (`prototype_visual.gd`) with
+  the Kenney `sedan.glb` (x1.1, turned 180° so its +Z front faces -Z), markers `HoodMount`,
+  `RoofMount`, `CompactorBay`.
+- `prototype/prototype_visual.gd` — ride height from tuning, wheel spin, P1/P2 paint slot.
+- `prototype/vehicle_info.gd` (`PrototypeCarInfo`: `REF_ID`, `SCENE`, `TUNING_PREFIX`).
 
 ## Public API
-- _(none yet)_
+- Instance `PrototypeCarInfo.SCENE`; set `Visual.paint_slot` (0 = P1, 1 = P2) before adding it;
+  `Visual.set_paint(color)`, `Visual.ride_height()`. Driving API: `game/sim/chassis/AGENTS.md`.
 
 ## Tests
-- `tests/sim/` (T-007a, T-013).
+- `tests/sim/test_sandbox.gd`; look: `./scripts/capture-scene.sh
+  res://tests/capture/prototype_car_capture.tscn car.png --frames 90` (sits on its wheels).

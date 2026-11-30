@@ -9,6 +9,8 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
 - `chase_camera.gd` (`ChaseCamera`) — chase rig, see Public API.
 - `authority.gd` — autoload `Authority` (ADR 0015); `flight_log.gd` — autoload `FlightLog`.
 - `haptics_director.gd` — autoload `HapticsDirector`.
+- `dummy_driver.gd` (`DummyDriver`: `IDLE` / `CIRCLE`, `bot.dummy_*`), `audio_director.gd`
+  (`AudioDirector`, minimal engine loop + boost whoosh, `audio.*`; full mix T-025).
 - Sub-folders: `chassis/` (raycast car physics — read `chassis/AGENTS.md`); later `weapons/`,
   `specials/`, `pickups/`, `props/`, `vfx/`, `match/`, `bot/`.
 
@@ -31,7 +33,10 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
 - `HapticsDirector.play(effect) -> bool` — `gear_tick`, `denied_blip`, `boost_kick`,
   `weapon_recoil`, `landing_thud`, `ram_thud`; priority guard on RealClock (a weaker effect never
   interrupts a stronger running one), amplitudes x `haptics.master_strength` x category strength;
-  `sink` Callable replaceable in tests. Listens to `Authority.sim_event` (ram/hit/denied).
+  `sink` Callable replaceable in tests. Listens to `Authority.sim_event` (ram/hit/boost/denied).
+- `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)` (sets `car.drive_scale`).
+- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`; `AudioServer.playback_speed_scale` =
+  `Engine.time_scale`; plays nothing on the headless `Dummy` driver (it never releases streams).
 - Chassis: see `chassis/AGENTS.md`.
 
 ## Tests

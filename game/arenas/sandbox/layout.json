@@ -1,0 +1,9 @@
+{
+  "id": "arena:sandbox",
+  "size_m": [80, 80],
+  "spawns": [
+    {"slot": 0, "pos": [0.0, 1.2, 25.0], "yaw_deg": 0.0},
+    {"slot": 1, "pos": [10.0, 1.2, -6.0], "yaw_deg": 180.0}
+  ],
+  "notes": "Hand-placed test arena (T-007a); props live in sandbox.tscn. Real arenas are built from layout.json by arena_builder.gd (T-015)."
+}

@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://sim/chassis/chassis_physics.gd" id="1_chassis"]
+[ext_resource type="Script" path="res://vehicles/prototype/prototype_visual.gd" id="2_visual"]
+[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/sedan.glb" id="3_model"]
+
+[node name="PrototypeCar" type="RigidBody3D"]
+script = ExtResource("1_chassis")
+vehicle_id = "prototype"
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="Model" parent="Visual" instance=ExtResource("3_model")]
+transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)
+
+[node name="HoodMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.25, -0.9)
+
+[node name="RoofMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.55, 0.1)
+
+[node name="CompactorBay" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, -1.55)

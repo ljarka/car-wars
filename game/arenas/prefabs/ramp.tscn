@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="BoxShape3D" id="slab_shape"]
+size = Vector3(8, 0.4, 10.308)
+
+[sub_resource type="StandardMaterial3D" id="slab_mat"]
+albedo_color = Color(0.86, 0.56, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="slab_mesh"]
+material = SubResource("slab_mat")
+size = Vector3(8, 0.4, 10.308)
+
+[sub_resource type="BoxMesh" id="stripe_mesh"]
+size = Vector3(0.5, 0.42, 10.308)
+
+[node name="Ramp" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Slab" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.056, -5.0485)
+rotation = Vector3(0.24498, 0, 0)
+shape = SubResource("slab_shape")
+
+[node name="SlabMesh" type="MeshInstance3D" parent="Slab"]
+mesh = SubResource("slab_mesh")
+
+[node name="StripeLeft" type="MeshInstance3D" parent="Slab"]
+position = Vector3(-3.5, 0, 0)
+mesh = SubResource("stripe_mesh")
+
+[node name="StripeRight" type="MeshInstance3D" parent="Slab"]
+position = Vector3(3.5, 0, 0)
+mesh = SubResource("stripe_mesh")

@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="BoxShape3D" id="wall_shape"]
+size = Vector3(40, 3, 1)
+
+[sub_resource type="StandardMaterial3D" id="wall_mat"]
+albedo_color = Color(0.55, 0.58, 0.64, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+material = SubResource("wall_mat")
+size = Vector3(40, 3, 1)
+
+[node name="Wall" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("wall_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Shape"]
+mesh = SubResource("wall_mesh")
