@@ -12,6 +12,6 @@ func _init(input_controller: PlayerInputController) -> void:
 	controller = input_controller
 
 
-func next_input(car: ChassisPhysics, _sim_delta: float) -> PlayerInput:
-	controller.forward_speed = car.forward_speed()
+func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
+	controller.observe_motion(car.forward_speed(), sim_delta)
 	return controller.current_input()

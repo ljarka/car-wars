@@ -12,7 +12,7 @@ or with tilt off a bottom-left stick; touch zones, fire/Special, keyboard; produ
 
 ## Public API
 - `PlayerInputController`: `current_input() -> PlayerInput` (read each physics tick),
-  `forward_speed` (owner sets it every tick; hard launch / brake haptics), `calibrate()` (3-2-1 /
+  `observe_motion(forward_speed, sim_delta)` (owner, every tick: real-acceleration rumble via `AccelFeel`), `calibrate()` (3-2-1 /
   Pause re-center), `slider`, `stick`, `gyro`, `zones`, `tilt_active()`; signals
   `gesture_recognized(kind: StringName)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`,
   `special`), `debug_toggled` (F3), `tune_toggled` (F4). Double tap on the knob at the top /

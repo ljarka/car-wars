@@ -15,6 +15,8 @@ const EFFECTS: Dictionary = {
 		"strength": "haptics.gesture_tick_strength"},
 	&"knob_grab": {"timings": [0, 22], "amps": [0, 190], "priority": 1,
 		"strength": "haptics.gesture_tick_strength"},
+	&"detent_tick": {"timings": [0, 12], "amps": [0, 140], "priority": 1,
+		"strength": "haptics.detent_strength"},
 	&"hard_launch": {"timings": [0, 70, 25, 110], "amps": [0, 230, 0, 150], "priority": 2,
 		"strength": "haptics.throttle_rumble_strength"},
 	&"hard_brake": {"timings": [0, 35, 20, 35, 20, 60], "amps": [0, 220, 0, 200, 0, 150], "priority": 2,

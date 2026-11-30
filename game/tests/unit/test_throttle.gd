@@ -1,4 +1,4 @@
-## ThrottleSlider, VirtualStick + BoostMeter (specs/game-design.md §2.2), driven by the project defaults.
+## ThrottleSlider, VirtualStick, AccelFeel + BoostMeter (specs/game-design.md §2.2), driven by the project defaults.
 extends TestCase
 
 var _cfg: TuningConfig
@@ -21,70 +21,86 @@ func _y(value: float) -> float:
 
 func test_slider_grab_drag_and_lever_release() -> void:
 	var s: ThrottleSlider = _slider()
-	assert_eq(s.grab(0, Vector2(50, 205), 0.0, 0.0), ThrottleSlider.Event.GRAB, "grab knob, no jump")
+	assert_eq(s.grab(0, Vector2(50, 205), 0.0), ThrottleSlider.Event.GRAB, "grab knob, no jump")
 	assert_eq(s.value, 0.0, "centre = brake & hold")
-	assert_eq(s.drag(0, Vector2(50, _y(0.5) + 5.0), 1000.0, 0.0), ThrottleSlider.Event.NONE, "slow move")
+	assert_eq(s.drag(0, Vector2(50, _y(0.5) + 5.0)), ThrottleSlider.Event.NONE, "move")
 	assert_near(s.value, 0.5, 1e-4, "half throttle (grab offset kept)")
-	assert_eq(s.drag(1, Vector2(50, 0), 1100.0, 0.0), ThrottleSlider.Event.NONE, "other finger ignored")
+	assert_eq(s.drag(1, Vector2(50, 0)), ThrottleSlider.Event.NONE, "other finger ignored")
 	assert_true(s.release(0), "released")
 	assert_near(s.value, 0.5, 1e-4, "lever stays where released")
-	s.drag(0, Vector2(50, _y(0.04)), 1200.0, 0.0)
+	s.drag(0, Vector2(50, _y(0.04)))
 	assert_near(s.value, 0.5, 1e-4, "no drag after release")
-	s.grab(0, Vector2(50, _y(0.5)), 2000.0, 0.0)
-	s.drag(0, Vector2(50, _y(0.04)), 3000.0, 0.0)
+	s.grab(0, Vector2(50, _y(0.5)), 2000.0)
+	s.drag(0, Vector2(50, _y(0.04)))
 	assert_eq(s.value, 0.0, "inside the centre deadzone snaps to 0")
-	s.drag(0, Vector2(50, 9999.0), 4000.0, 0.0)
+	s.drag(0, Vector2(50, 9999.0))
 	assert_eq(s.value, -1.0, "clamped at the bottom")
 	_cfg.set_value("controls.throttle_spring_return", true)
 	s.release(0)
 	assert_eq(s.value, 0.0, "spring return option")
 
 
-func test_slider_track_tap_jumps_and_hard_launch() -> void:
+func test_slider_track_tap_jumps_and_detents() -> void:
 	var s: ThrottleSlider = _slider()
-	var events: int = s.grab(0, Vector2(50, 10), 0.0, 0.5)
+	var events: int = s.grab(0, Vector2(50, 10), 0.0)
 	assert_eq(s.value, 1.0, "tap on the track jumps the knob to the finger")
-	assert_true((events & ThrottleSlider.Event.HARD_LAUNCH) != 0, "flooring it from standstill rumbles")
-	s.release(0)
-	s.value = 0.0
-	events = s.grab(0, Vector2(50, 10), 100.0, 15.0)
-	assert_false((events & ThrottleSlider.Event.HARD_LAUNCH) != 0, "no launch rumble when already fast")
-	s.release(0)
-	s.value = 0.0
-	s.grab(0, Vector2(50, 200), 1000.0, 0.0)
-	assert_true((s.drag(0, Vector2(50, _y(0.9)), 1050.0, 0.0) & ThrottleSlider.Event.HARD_LAUNCH) != 0, "fast flick up")
-	s.release(0)
-	s.value = 0.0
-	s.grab(0, Vector2(50, 200), 2000.0, 0.0)
-	assert_false((s.drag(0, Vector2(50, _y(0.9)), 3000.0, 0.0) & ThrottleSlider.Event.HARD_LAUNCH) != 0, "slow push")
+	assert_eq(events, ThrottleSlider.Event.GRAB | ThrottleSlider.Event.DETENT, "top notch")
+	assert_eq(s.drag(0, Vector2(50, 0)), ThrottleSlider.Event.NONE, "stays at the top: one notch")
+	assert_eq(s.drag(0, Vector2(50, _y(0.5))), ThrottleSlider.Event.NONE, "no notch mid-way")
+	assert_eq(s.drag(0, Vector2(50, _y(0.03))), ThrottleSlider.Event.DETENT, "centre notch")
+	assert_eq(s.drag(0, Vector2(50, _y(-0.5))), ThrottleSlider.Event.NONE, "leaving the centre")
+	assert_eq(s.drag(0, Vector2(50, _y(-1.2))), ThrottleSlider.Event.DETENT, "bottom notch")
+	s.drag(0, Vector2(50, _y(0.6)))
+	assert_eq(s.drag(0, Vector2(50, _y(-0.6))), ThrottleSlider.Event.DETENT, "crossing the centre in one move")
 
 
-func test_slider_hard_brake_needs_speed_and_flick() -> void:
-	var s: ThrottleSlider = _slider()
-	s.value = 0.5
-	s.grab(0, Vector2(50, _y(0.5)), 0.0, 20.0)
-	assert_true((s.drag(0, Vector2(50, _y(-0.9)), 60.0, 20.0) & ThrottleSlider.Event.HARD_BRAKE) != 0, "slam down at speed")
-	s.release(0)
-	s.value = 0.5
-	s.grab(0, Vector2(50, _y(0.5)), 1000.0, 2.0)
-	assert_false((s.drag(0, Vector2(50, _y(-0.9)), 1060.0, 2.0) & ThrottleSlider.Event.HARD_BRAKE) != 0, "slow car")
+func test_accel_feel_uses_real_acceleration() -> void:
+	var f: AccelFeel = AccelFeel.new(_cfg)
+	var dt: float = 1.0 / 60.0
+	var speed: float = 0.0
+	var launches: int = 0
+	f.update(speed, 1.0, dt)
+	for i: int in 60:  # 7.5 m/s² engine pull
+		speed += 7.5 * dt
+		launches += int(f.update(speed, 1.0, dt) == AccelFeel.Kind.HARD_LAUNCH)
+	assert_eq(launches, 1, "one hard launch while pulling 7.5 m/s²")
+	f.reset()
+	f.update(speed, 1.0, dt)
+	var gentle: int = 0
+	for i: int in 60:  # 3 m/s²
+		speed += 3.0 * dt
+		gentle += int(f.update(speed, 1.0, dt) != AccelFeel.Kind.NONE)
+	assert_eq(gentle, 0, "gentle acceleration is quiet")
+	var brakes: int = 0
+	for i: int in 60:  # 10 m/s² braking with the lever down
+		speed = maxf(speed - 10.0 * dt, 0.0)
+		brakes += int(f.update(speed, -1.0, dt) == AccelFeel.Kind.HARD_BRAKE)
+	assert_eq(brakes, 1, "one hard brake")
+	f.reset()
+	speed = 20.0
+	f.update(speed, 1.0, dt)
+	var crash: int = 0
+	for i: int in 20:  # wall hit with the lever forward
+		speed = maxf(speed - 40.0 * dt, 0.0)
+		crash += int(f.update(speed, 1.0, dt) != AccelFeel.Kind.NONE)
+	assert_eq(crash, 0, "crash deceleration with the lever forward is not a brake")
 
 
 func test_slider_double_tap_at_top_boosts() -> void:
 	var s: ThrottleSlider = _slider()
 	s.value = 1.0
-	assert_eq(s.grab(0, Vector2(50, _y(1.0)), 0.0, 10.0), ThrottleSlider.Event.GRAB, "first tap")
+	assert_eq(s.grab(0, Vector2(50, _y(1.0)), 0.0), ThrottleSlider.Event.GRAB, "first tap")
 	s.release(0)
-	assert_true((s.grab(0, Vector2(50, _y(1.0)), 200.0, 10.0) & ThrottleSlider.Event.BOOST) != 0, "second tap")
+	assert_true((s.grab(0, Vector2(50, _y(1.0)), 200.0) & ThrottleSlider.Event.BOOST) != 0, "second tap")
 	s.release(0)
-	assert_false((s.grab(0, Vector2(50, _y(1.0)), 300.0, 10.0) & ThrottleSlider.Event.BOOST) != 0, "third starts over")
+	assert_false((s.grab(0, Vector2(50, _y(1.0)), 300.0) & ThrottleSlider.Event.BOOST) != 0, "third starts over")
 	s.release(0)
-	assert_false((s.grab(0, Vector2(50, _y(1.0)), 1000.0, 10.0) & ThrottleSlider.Event.BOOST) != 0, "outside window")
+	assert_false((s.grab(0, Vector2(50, _y(1.0)), 1000.0) & ThrottleSlider.Event.BOOST) != 0, "outside window")
 	s.release(0)
 	s.value = 0.6
-	s.grab(0, Vector2(50, _y(0.6)), 1100.0, 10.0)
+	s.grab(0, Vector2(50, _y(0.6)), 1100.0)
 	s.release(0)
-	assert_false((s.grab(0, Vector2(50, _y(0.6)), 1200.0, 10.0) & ThrottleSlider.Event.BOOST) != 0, "not at the top")
+	assert_false((s.grab(0, Vector2(50, _y(0.6)), 1200.0) & ThrottleSlider.Event.BOOST) != 0, "not at the top")
 	s.nudge(0.5)
 	assert_eq(s.value, 1.0, "keyboard step clamps")
 

@@ -9,7 +9,7 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 ## Files
 - `tuning_schema.gd` (`TuningSchema`), `tuning_config.gd` (`TuningConfig`) — ADR 0009.
 - `sim_clock.gd` (`SimClock`), `real_clock.gd` (`RealClock`) — specs/game-design.md §3.
-- `throttle_slider.gd` (`ThrottleSlider`), `virtual_stick.gd` (`VirtualStick`), `boost_meter.gd` (`BoostMeter`).
+- `throttle_slider.gd`, `virtual_stick.gd`, `accel_feel.gd` (`AccelFeel`), `boost_meter.gd` (`BoostMeter`).
 - `player_input.gd` (`PlayerInput`), `car_state.gd` (`CarState`).
 - `gyro_processor.gd` (`GyroProcessor`), `touch_zones.gd` (`TouchZones`) — controls maths
   (T-005, see `game/input/AGENTS.md`).
@@ -29,9 +29,9 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `quantize`, `keys`). Gameplay code uses the `Tuning` autoload (`game/config/`) instead.
 - `SimClock`: `advance(delta)` per physics step (scaled delta), `now_s()`, `ticks()`, `since(t)`.
 - `RealClock` (static): `now_ms()`; virtual in tests (`set_virtual`, `step_virtual_frame`).
-- `ThrottleSlider.new(config)`: `value` (-1..1 lever), `configure(track, knob_r)`, `grab/drag(index,
-  pos, now_ms, forward_speed) -> Event` bit flags (`GRAB BOOST HARD_LAUNCH HARD_BRAKE`), `release`,
-  `nudge`, `knob_center()`, `at_top()`. `VirtualStick.new(config)`: `grab/drag/release`, `steer()`, `throttle()`.
+- `ThrottleSlider.new(config)`: `value` (-1..1), `configure(track, knob_r)`, `grab(index, pos, now_ms)` /
+  `drag(index, pos)` -> `Event` flags (`GRAB BOOST DETENT`), `release`, `nudge`, `knob_center()`, `at_top()`.
+  `VirtualStick`: `grab/drag/release`, `steer()`, `throttle()`. `AccelFeel.update(speed, lever, dt) -> Kind`.
 - `BoostMeter.new(config)`: `value`, `tick(sim_delta, drifting)`, `can_boost()`,
   `try_activate() -> bool`, `add_pad()`, `is_active()`, `remaining_s()`, `speed_multiplier()`,
   `reset_round()`. Owned by the Host in 2P (ADR 0012).

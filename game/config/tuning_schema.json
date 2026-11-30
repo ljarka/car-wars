@@ -671,42 +671,6 @@
     "label_en": "Boost double tap window",
     "label_pl": "Okno podwójnego tapnięcia"
   },
-  "controls.throttle_hard_level": {
-    "type": "float",
-    "min": 0.3,
-    "max": 1.0,
-    "step": 0.05,
-    "unit": "",
-    "label_en": "Hard launch / brake knob level",
-    "label_pl": "Próg ostrego ruszania/hamowania"
-  },
-  "controls.throttle_hard_rate_per_s": {
-    "type": "float",
-    "min": 0.5,
-    "max": 20.0,
-    "step": 0.5,
-    "unit": "1/s",
-    "label_en": "Hard move knob speed",
-    "label_pl": "Szybkość ruchu gałki (ostro)"
-  },
-  "controls.throttle_hard_launch_max_mps": {
-    "type": "float",
-    "min": 0.0,
-    "max": 20.0,
-    "step": 0.5,
-    "unit": "m/s",
-    "label_en": "Hard launch below speed",
-    "label_pl": "Ostre ruszanie poniżej prędkości"
-  },
-  "controls.throttle_hard_brake_min_mps": {
-    "type": "float",
-    "min": 0.0,
-    "max": 40.0,
-    "step": 0.5,
-    "unit": "m/s",
-    "label_en": "Hard brake above speed",
-    "label_pl": "Mocne hamowanie powyżej prędkości"
-  },
   "controls.throttle_key_step": {
     "type": "float",
     "min": 0.1,
@@ -778,6 +742,51 @@
     "unit": "",
     "label_en": "Hard launch / brake rumble",
     "label_pl": "Wibracja ostrego ruszania/hamowania"
+  },
+  "haptics.detent_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Slider notch (bottom / centre / top)",
+    "label_pl": "Ząbki suwaka (dół / środek / góra)"
+  },
+  "haptics.hard_launch_accel_mps2": {
+    "type": "float",
+    "min": 1.0,
+    "max": 20.0,
+    "step": 0.25,
+    "unit": "m/s²",
+    "label_en": "Hard launch acceleration",
+    "label_pl": "Przyspieszenie: ostre ruszanie"
+  },
+  "haptics.hard_brake_decel_mps2": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.25,
+    "unit": "m/s²",
+    "label_en": "Hard brake deceleration",
+    "label_pl": "Opóźnienie: mocne hamowanie"
+  },
+  "haptics.hard_brake_min_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Hard brake above speed",
+    "label_pl": "Mocne hamowanie powyżej prędkości"
+  },
+  "haptics.accel_smoothing_hz": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "Hz",
+    "label_en": "Acceleration smoothing",
+    "label_pl": "Wygładzanie przyspieszenia"
   },
   "haptics.boost_kick_strength": {
     "type": "float",

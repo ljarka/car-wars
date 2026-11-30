@@ -16,6 +16,8 @@ next is **T-008c** (`LanMatchTransport` & 2P spike screen).
   hard launch / hard brake rumble), **stick** instead of steer pads with tilt off, thin **tilt
   gauge** above the bottom-centre HUD. `PlayerInput.throttle` is analog; the chassis decides brake
   vs reverse (half lever → 14.6 m/s of 30, full brake 152 ticks then reverse −10.4 of 10.5 m/s).
+- Owner round 2 (alpha.2 test): thinner translucent track, gear pill removed, light notches at
+  bottom / centre / top, hard launch / brake rumble from real acceleration (`AccelFeel`).
 - `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
   all live in `TUNE → controls/haptics`).
 

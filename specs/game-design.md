@@ -82,7 +82,7 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
   - Full lock: `±35°` default (Settings presets: Low `45°` / Medium `35°` / High `25°`).
   - Curve: `sign(x) * pow(abs(x), 1.35)` applied to the normalized value after the deadzone.
 - **Tilt indicator (tilt ON):** a thin horizontal gauge line above the bottom-centre HUD with a
-  needle at the current `steer` (centre notch = straight, orange needle = turning). It is a
+  needle at the current `steer` (no gear pill: the `R / STOP / DRIVE / BOOST` indicator was removed) (centre notch = straight, orange needle = turning). It is a
   read-out, not a control: no knob, no touch area.
 - **Tilt OFF mode (Settings, all devices):** the throttle slider is replaced by an on-screen
   **stick** (knob in a ring, `controls.stick_dp`) in the bottom-left corner: x steers, up = throttle,
@@ -108,10 +108,12 @@ is a throttle lever (`PlayerInput.throttle`, `-1..+1`) and **stays where it is r
 - Touching the knob grabs it without a jump: it **grows** (`controls.throttle_knob_grab_scale`) and
   gives a short **vibration** (`knob_grab`). Touching the track elsewhere jumps the knob to the
   finger. The top cap of the track is gold (boost zone); the knob turns gold there.
-- **Hard launch / hard brake vibration:** a fast knob move (`controls.throttle_hard_rate_per_s`)
-  past `+controls.throttle_hard_level` while slower than `throttle_hard_launch_max_mps`
-  (`hard_launch`), or past `-throttle_hard_level` while faster than `throttle_hard_brake_min_mps`
-  (`hard_brake`). Local feedback only.
+- **Notches:** reaching the bottom, the centre or the top gives a light vibration (`detent_tick`).
+- The track is deliberately subtle (thin translucent lane); the knob is the control.
+- **Hard launch / hard brake vibration** follows the car's **real** acceleration (`AccelFeel`):
+  `≥ haptics.hard_launch_accel_mps2` with the lever forward (`hard_launch`), deceleration
+  `≥ haptics.hard_brake_decel_mps2` with the lever back above `hard_brake_min_mps` (`hard_brake`).
+  Crashes don't count (lever gating). Local feedback only.
 - **Boost meter (`0..100`):** starts each round at `50`; recharges passively at `12/s` (`+18/s`
   extra while drifting); `+50` on Boost Pads; triggering Boost costs `40`.
 

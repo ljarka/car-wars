@@ -19,8 +19,10 @@ const GAUGE: Color = Color(0.98, 0.88, 0.7, 0.45)
 const KNOB_ANIM_RATE: float = 14.0
 const LINE_PX: float = 3.0
 const OUTLINE_PX: float = 4.0
-## Tilt gauge: height above the bottom of the safe area (viewport px), just above the gear pill.
-const GAUGE_BOTTOM_PX: float = 186.0
+## Slider lane width as a share of the touch track width (visual only).
+const LANE_FRAC: float = 0.12
+## Tilt gauge: height above the bottom of the safe area (viewport px), just above the Boost bar.
+const GAUGE_BOTTOM_PX: float = 112.0
 
 var _controller: PlayerInputController = null
 var _knob_scale: float = 1.0
@@ -55,26 +57,26 @@ func _draw() -> void:
 		_draw_stick(_controller.stick)
 
 
+## Subtle track (owner: the knob is the control, the bar only hints the range): thin translucent
+## lane, faint gold boost cap, soft drive/brake fill, faint notches at bottom / centre / top.
 func _draw_slider(s: ThrottleSlider) -> void:
 	var track: Rect2 = s.track
 	var mid: Vector2 = track.get_center()
-	var w: float = track.size.x * 0.34
-	var lane: Rect2 = Rect2(mid.x - w * 0.5, track.position.y, w, track.size.y)
-	draw_rect(lane.grow(OUTLINE_PX), SHADOW)
-	draw_rect(lane, Color(CREAM, 0.18))
-	var cap: float = (1.0 - Tuning.get_float("controls.throttle_boost_min")) * s.travel() + s.knob_radius
-	draw_rect(Rect2(lane.position, Vector2(lane.size.x, cap)), Color(GOLD, 0.55))
+	var w: float = maxf(track.size.x * LANE_FRAC, LINE_PX * 2.0)
+	var lane: Rect2 = Rect2(mid.x - w * 0.5, track.position.y + s.knob_radius * 0.5, w,
+			track.size.y - s.knob_radius)
+	draw_rect(lane, Color(CREAM, 0.16))
+	var cap: float = (1.0 - Tuning.get_float("controls.throttle_boost_min")) * s.travel() + s.knob_radius * 0.5
+	draw_rect(Rect2(lane.position, Vector2(lane.size.x, cap)), Color(GOLD, 0.35))
 	var knob: Vector2 = s.knob_center()
 	if s.value != 0.0:
 		var top: float = minf(knob.y, mid.y)
 		draw_rect(Rect2(lane.position.x, top, lane.size.x, absf(knob.y - mid.y)),
-				Color(ORANGE if s.value > 0.0 else BRAKE, 0.85))
-	draw_line(Vector2(track.position.x, mid.y), Vector2(track.end.x, mid.y), Color(CREAM, 0.8), LINE_PX)
-	var tick: float = track.size.x * 0.18
-	for k: int in [-1, 1]:
-		var y: float = mid.y - k * s.travel() * 0.5
-		draw_line(Vector2(lane.position.x - tick, y), Vector2(lane.position.x, y), GAUGE, LINE_PX)
-		draw_line(Vector2(lane.end.x, y), Vector2(lane.end.x + tick, y), GAUGE, LINE_PX)
+				Color(ORANGE if s.value > 0.0 else BRAKE, 0.45))
+	var notch: float = w * 1.6
+	for k: int in [-1, 0, 1]:
+		var y: float = mid.y - k * s.travel()
+		draw_line(Vector2(mid.x - notch, y), Vector2(mid.x + notch, y), Color(CREAM, 0.35), LINE_PX * 0.67)
 	var fill: Color = GOLD if s.at_top() else (BRAKE if s.value < 0.0 else ORANGE)
 	if s.value == 0.0:
 		fill = CREAM

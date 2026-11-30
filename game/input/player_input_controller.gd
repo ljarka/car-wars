@@ -4,10 +4,13 @@
 ## (`steer_left/right`, `throttle_up/down` = lever steps, `boost`, `fire`, `special`,
 ## `toggle_debug`, `toggle_tune`). Steering updates in `_process` on real time; the same
 ## `PlayerInput` struct feeds the car, bot and net. Local feedback (not gameplay): `knob_grab`,
-## `hard_launch`, `hard_brake` haptics; the boost kick itself comes from the sim.
-## Public: `current_input() -> PlayerInput`, `forward_speed` (set by the car owner each tick),
+## `detent_tick` (slider bottom / centre / top), `hard_launch` / `hard_brake` from the car's real
+## acceleration (`AccelFeel`); the boost kick itself comes from the sim.
+## Public: `current_input() -> PlayerInput`, `observe_motion(forward_speed, sim_delta)` (car owner,
+## every physics tick), `forward_speed`, `accel_feel`,
 ## `calibrate()`, `slider`, `stick`, `gyro`, `zones`, `tilt_active()`, signal
-## `gesture_recognized(kind)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`, `special`),
+## `gesture_recognized(kind)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`, `special`;
+## `detent_tick` only plays haptics),
 ## signals `debug_toggled`, `tune_toggled`; test hooks `gravity_source`, `gyro_source`,
 ## `rotation_source` (Callables), `handle_event(event)`, `configure_zones(area, px_per_dp)`.
 class_name PlayerInputController
@@ -20,6 +23,7 @@ signal tune_toggled
 var forward_speed: float = 0.0
 var slider: ThrottleSlider
 var stick: VirtualStick
+var accel_feel: AccelFeel
 var gyro: GyroProcessor
 var zones: TouchZones
 var gravity_source: Callable = Input.get_gravity
@@ -38,6 +42,7 @@ func _ready() -> void:
 	var cfg: TuningConfig = Tuning.config
 	slider = ThrottleSlider.new(cfg)
 	stick = VirtualStick.new(cfg)
+	accel_feel = AccelFeel.new(cfg)
 	gyro = GyroProcessor.new(cfg, true)  # pinned 4.6.3 rotates sensors to the screen (input/AGENTS.md)
 	zones = TouchZones.new(cfg)
 	_configure_from_display()
@@ -48,6 +53,16 @@ func current_input() -> PlayerInput:
 	_state.throttle = clampf(slider.value + stick.throttle(), -1.0, 1.0)
 	_state.fire_held = _fire_key or zones.active_in(TouchZones.Zone.RIGHT) > 0
 	return _state.copy()
+
+
+## Car owner, every physics tick: real acceleration -> hard launch / hard brake rumble.
+func observe_motion(speed: float, sim_delta: float) -> void:
+	forward_speed = speed
+	match accel_feel.update(speed, current_input().throttle, sim_delta):
+		AccelFeel.Kind.HARD_LAUNCH:
+			_feedback(&"hard_launch", &"hard_launch")
+		AccelFeel.Kind.HARD_BRAKE:
+			_feedback(&"hard_brake", &"hard_brake")
 
 
 func calibrate() -> void:
@@ -96,7 +111,7 @@ func handle_event(event: InputEvent) -> void:
 	if drag != null:
 		match zones.zone_of(drag.index):
 			TouchZones.Zone.SLIDER:
-				_slider_events(slider.drag(drag.index, drag.position, now, forward_speed))
+				_slider_events(slider.drag(drag.index, drag.position))
 			TouchZones.Zone.STICK:
 				stick.drag(drag.index, drag.position)
 		return
@@ -124,7 +139,7 @@ func handle_event(event: InputEvent) -> void:
 func _touch_down(index: int, pos: Vector2, now: float) -> void:
 	match zones.begin(index, pos):
 		TouchZones.Zone.SLIDER:
-			_slider_events(slider.grab(index, pos, now, forward_speed))
+			_slider_events(slider.grab(index, pos, now))
 		TouchZones.Zone.STICK:
 			var boost: bool = stick.grab(index, pos, now)
 			_feedback(&"knob_grab", &"knob_grab")
@@ -140,10 +155,8 @@ func _slider_events(events: int) -> void:
 		_feedback(&"knob_grab", &"knob_grab")
 	if events & ThrottleSlider.Event.BOOST:
 		_request_boost()
-	if events & ThrottleSlider.Event.HARD_LAUNCH:
-		_feedback(&"hard_launch", &"hard_launch")
-	if events & ThrottleSlider.Event.HARD_BRAKE:
-		_feedback(&"hard_brake", &"hard_brake")
+	if (events & ThrottleSlider.Event.DETENT) != 0 and (events & ThrottleSlider.Event.GRAB) == 0:
+		HapticsDirector.play(&"detent_tick")
 
 
 ## The BoostMeter owner decides (counter, ADR 0012); `boost_kick` / `denied_blip` come from the sim.
