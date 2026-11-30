@@ -50,7 +50,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | Task | Phase / Release | Touches (code subsystems) | Status |
 |---|---|---|---|
 | [T-001 Pinned Godot, Jolt, strict typing, scene test runner, `capture-scene.sh` & `check-boundaries.sh`](T-001-godot-project-and-boundaries.md) | 0.1 | `game/` skeleton, `scripts/` | done |
-| [T-002 Kenney kits, Kotlin v2 plugin stub (full manifest), Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | waiting for owner: Kenney kits, phone model, APK install |
+| [T-002 Kenney kits, Kotlin v2 plugin stub (full manifest), Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | waiting for owner: phone model, APK install |
 | [T-003 GitHub Actions `ci.yml` + signed `release.yml` for Obtainium](T-003-github-actions-and-obtainium.md) | 0.3 | `.github/workflows/`, `scripts/` | done (live tag: waiting for owner: keystore secrets) |
 | [T-004a `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`](T-004a-tuning-config-clocks-and-throttle.md) | 1.1a | `game/config/`, `game/core/` | done |
 | [T-004b Split raycast chassis (control modes) & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/chassis/` | done |

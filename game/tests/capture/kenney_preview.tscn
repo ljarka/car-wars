@@ -1,0 +1,73 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/garbage-truck.glb" id="c0"]
+[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/sedan-sports.glb" id="c1"]
+[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/truck.glb" id="c2"]
+[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/race-future.glb" id="c3"]
+[ext_resource type="PackedScene" path="res://assets/kenney_car-kit/cone.glb" id="p0"]
+[ext_resource type="PackedScene" path="res://assets/kenney_racing-kit/barrierRed.glb" id="p1"]
+[ext_resource type="PackedScene" path="res://assets/kenney_factory-kit/box-large.glb" id="p2"]
+[ext_resource type="PackedScene" path="res://assets/kenney_city-kit-industrial/shipping-container-a.glb" id="p3"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.32, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.88, 1)
+ground_bottom_color = Color(0.2, 0.17, 0.14, 1)
+ground_horizon_color = Color(0.6, 0.55, 0.5, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.35, 0.4, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="ground"]
+size = Vector2(40, 40)
+
+[node name="KenneyPreview" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 6, 0)
+shadow_enabled = true
+
+[node name="garbage-truck" parent="." instance=ExtResource("c0")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -6, 0, 0)
+
+[node name="sedan-sports" parent="." instance=ExtResource("c1")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -2, 0, 0)
+
+[node name="truck" parent="." instance=ExtResource("c2")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 2, 0, 0)
+
+[node name="race-future" parent="." instance=ExtResource("c3")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 6, 0, 0)
+
+[node name="cone" parent="." instance=ExtResource("p0")]
+transform = Transform3D(2.0, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -6, 0, 5)
+
+[node name="barrier" parent="." instance=ExtResource("p1")]
+transform = Transform3D(2.0, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -2, 0, 5)
+
+[node name="box" parent="." instance=ExtResource("p2")]
+transform = Transform3D(2.0, 0, 0, 0, 2.0, 0, 0, 0, 2.0, 2, 0, 5)
+
+[node name="container" parent="." instance=ExtResource("p3")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 6, 0, 5)
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("ground")
+surface_material_override/0 = SubResource("ground_mat")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 6, 15)
+current = true

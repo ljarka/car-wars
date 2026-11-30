@@ -38,7 +38,11 @@ release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005 done** 
   `car-wars-vX.Y.Z.apk` from `v*` tags (`release-version.sh` codes, highest-published guard, notes).
 - Release APK 52 MB (compressed native libs); dry-run release verified on the emulator.
 
-## T-002 Android toolchain (2026-11-30, waiting for owner: Kenney kits, phone model, APK install)
+## T-002 Android toolchain (2026-11-30, waiting for owner: phone model, APK install)
+
+- Kenney kits imported (2026-11-30): Car Kit, Racing, City Industrial, Factory, Graveyard +
+  Impact / Interface / Sci-fi sounds (`game/assets/kenney_*/`, GLB + `.ogg` only, ~25 MB).
+  Cars: Crusher `garbage-truck`, Interceptor `sedan-sports`, Bruiser `truck`, Viper `race-future`.
 
 - `scripts/android-env.sh`: templates, build template, JDK 17 (Temurin), exact SDK/NDK packages,
   editor settings, stable debug keystore → `build/android-env.vars`.
@@ -184,7 +188,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Waiting for Owner (when the task gets there)
 
-- T-002: test phone model(s) (performance target); **Kenney kit zips into `~/Downloads` (CLI download blocked, `403`)**.
+- T-002: test phone model(s) (performance target).
 - T-003: 3 GitHub secrets (`CARWARS_KEYSTORE_BASE64`, `CARWARS_KEY_ALIAS`, `CARWARS_KEYSTORE_PASSWORD`).
 - T-002: install the debug APK once (rotation readout + vibration).
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
@@ -196,5 +200,5 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 ## Next Up
 
 1. **[T-006a](tasks/T-006a-authority-sim-events-and-flight-recorder.md)** (`ready`) — `Authority`, sim events, replication hooks & `FlightRecorder`.
-2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — Kenney kits import once the zips are downloaded.
+2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — phone model(s) + one APK install; Kenney kits imported.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

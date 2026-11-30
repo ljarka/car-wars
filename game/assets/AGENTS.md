@@ -9,11 +9,20 @@ particle flipbooks, `generated/` (outputs of `tools/assets/`), `LICENSE-ASSETS.m
 - `LICENSE-ASSETS.md` — every asset directory with source URL, version/date, license
   (`check-boundaries.sh` fails on an unlisted directory).
 - `icon.svg` — app icon (`application/config/icon`), made for this project, CC0.
-- Kenney Car Kit / props kit / SFX pack: **waiting for owner** (CLI download blocked, T-002).
-  Record the 4 car file names (Crusher = garbage truck, Interceptor, Bruiser, Viper) here.
+- `kenney_car-kit/` — cars, wheels, `cone.glb`, `box.glb`, `debris-*.glb`. Vehicle models:
+  Crusher = `garbage-truck.glb`, Interceptor = `sedan-sports.glb`, Bruiser = `truck.glb`,
+  Viper = `race-future.glb`. Nodes `body` + `wheel-{front,back}-{left,right}` (+ `arm`/`trash`
+  on the truck, `spoiler` on the sedan); front faces **+Z** (Godot forward is -Z), ~0.6 m wide.
+- `kenney_racing-kit/` (barriers, cones, ramps), `kenney_city-kit-industrial/` (containers,
+  tanks), `kenney_factory-kit/` (boxes, pipes), `kenney_graveyard-kit/` — arena props.
+  **Kit scales differ** (racing/industrial are miniature): set the scale per kit in the scene.
+- `kenney_impact-sounds/`, `kenney_sci-fi-sounds/` (lasers, explosions, engines),
+  `kenney_interface-sounds/` — `.ogg` SFX.
+- Each kit keeps its `License.txt`; GLBs reference `Textures/colormap.png` — keep it beside them.
 
 ## Public API
-- `res://assets/icon.svg`.
+- `res://assets/icon.svg`, `res://assets/kenney_<kit>/<model>.glb|.ogg`.
 
 ## Tests
-- Loaded by the runner's load check; looks verified with `capture-scene.sh`.
+- Loaded by the runner's load check; looks verified with `capture-scene.sh`
+  (`res://tests/capture/kenney_preview.tscn` shows the 4 cars + props).

@@ -1,6 +1,6 @@
 # T-002 — CC0 Kenney Kits, Kotlin v2 Plugin Stub, Gradle Build Environment & APK Export
 
-- **Status:** waiting for owner: Kenney kits download, test phone model(s), APK install on a phone (everything else done 2026-11-30)
+- **Status:** waiting for owner: test phone model(s), APK install on a phone (everything else done 2026-11-30)
 - **Read first (context budget):** [specs/tech-stack.md](../../specs/tech-stack.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md), [ADR 0014](../decisions/0014-godot-v2-android-plugin-and-gradle-build.md), [docs/release-and-obtainium.md](../release-and-obtainium.md) §1, `scripts/verify.sh`
 - **Touch ONLY:** `game/assets/`, `game/addons/carwars_nearby/`, `game/platform/`, `game/export_presets.cfg`, `android-plugin/`, `scripts/verify.sh`, `scripts/android-env.sh`, `scripts/check-manifest.sh`, `scripts/check-boundaries.sh` (ADR 0003 asset-listing rule), `scripts/install-godot.sh`, `scripts/lib/`, `game/ui/boot_placeholder.*` (rotation + vibration readout), `game/tests/` (bridge test, `.gdignore` skip), `specs/tech-stack.md` (SDK + target device lines), shared files (ADR 0008)
 
@@ -49,10 +49,11 @@ Gradle build template, two export presets, and a debug APK export checked by `ve
   the placeholder scene shows the display rotation and vibrates on tap.
 
 ## Hand-off notes (2026-11-30)
-- **Waiting for owner:** kenney.nl answers `403` to CLI downloads — download the Car Kit, a props kit
-  (barrels/cones/crates) and an SFX pack zip into `~/Downloads`; an agent then imports them and
-  fills `game/assets/LICENSE-ASSETS.md` + `AGENTS.md`. Also: test phone model(s), and install
-  `build/car-wars-debug.apk` once (rotation readout + tap vibration).
+- **Waiting for owner:** test phone model(s), and install `build/car-wars-debug.apk` once (rotation
+  readout + tap vibration).
+- Kenney kits imported 2026-11-30 from owner-downloaded zips (kenney.nl answers `403` to CLI):
+  GLB + `Textures/colormap.png` + `.ogg` only. Car models and per-kit scale notes are in
+  `game/assets/AGENTS.md`; `tests/capture/kenney_preview.tscn` renders them (checked by eye).
 - Verified on the emulator (API 37, arm64): app launches landscape + immersive, plugin initialises,
   rotation readout `90°` matches the system, one tap = one waveform vibration in `dumpsys`.
 - Template 4.6.3: targetSdk/compileSdk **36**, JDK 17, AGP 8.6.1, Kotlin 2.1.21, NDK 29.
