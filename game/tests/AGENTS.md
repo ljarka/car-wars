@@ -41,4 +41,5 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
   equal fall in sim time (measured 0.62 % apart on 4.6.3, limit 1 %).
 - `unit/test_tuning_*.gd`, `unit/test_throttle.gd`, `unit/test_clocks.gd`, `unit/test_android_bridge.gd`.
 - `sim/test_chassis.gd`, `sim/test_chassis_modes.gd` — chassis (T-004b).
+- `unit/test_input_controls.gd`, `unit/test_haptics.gd`, `sim/test_tilt_steering.gd` — controls (T-005).
 - `smoke/test_windowed_renderer.gd` — `mobile` renderer, non-blank viewport (windowed only).

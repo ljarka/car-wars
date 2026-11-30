@@ -11,6 +11,8 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 - `sim_clock.gd` (`SimClock`), `real_clock.gd` (`RealClock`) — specs/game-design.md §3.
 - `throttle_state_machine.gd` (`ThrottleStateMachine`), `boost_meter.gd` (`BoostMeter`).
 - `player_input.gd` (`PlayerInput`), `car_state.gd` (`CarState`).
+- `gyro_processor.gd` (`GyroProcessor`), `touch_zones.gd` (`TouchZones`),
+  `gesture_recognizer.gd` (`GestureRecognizer`) — controls maths (T-005, see `game/input/AGENTS.md`).
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,
@@ -31,8 +33,14 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `reset_round()`. Owned by the Host in 2P (ADR 0012).
 - `PlayerInput`: `steer`, `throttle_state`, `fire_held`, `boost_counter`, `special_counter`
   (one-shots are counters), `copy()`, `equals()`, `boost_presses_since(prev)`.
+- `GyroProcessor.new(config, screen_aligned)`: `update(gravity, gyro, real_dt, rotation) -> steer`,
+  `calibrate()`, raw `raw_gravity/raw_roll_deg/filtered_roll_deg/neutral_deg/steer` (for `DBG`).
+- `TouchZones.new(config)`: `Zone {NONE, TOP, LEFT, RIGHT, SPECIAL, PAD_LEFT, PAD_RIGHT}`,
+  `configure(safe_area, px_per_dp, tilt_enabled)`, `begin/zone_of/end(index)`, `active_in(zone)`.
+- `GestureRecognizer.new(config, px_per_dp)`: `Gesture {NONE, SWIPE_UP, DOUBLE_SWIPE_UP,
+  SWIPE_DOWN}`, `touch_down/move/up(index, pos, now_ms)` (RealClock ms).
 - `CarState`: `position`, `rotation` (Quaternion), `linear_velocity`, `angular_velocity`,
   `from_transform()`, `transform()`, `copy()`, `lerp_to()`, `distance_to()`.
 
 ## Tests
-- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`.
+- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`.

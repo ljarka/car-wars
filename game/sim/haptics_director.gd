@@ -1,0 +1,71 @@
+## Autoload `HapticsDirector` (specs/game-design.md §10): priority-guarded waveform player. A new
+## effect interrupts a running one only with equal or higher priority (real-time scheduling on
+## RealClock). Amplitudes scaled by `haptics.master_strength` x the effect's category strength.
+## Output: `AndroidBridge.vibrate_waveform(...)`, fallback `Input.vibrate_handheld`. Waveform shapes
+## below are content (like a sound file); their strength is tuned via `haptics.*`.
+## Public: `play(effect: StringName) -> bool`, `EFFECTS`, `last_effect`, `sink` (Callable
+## `(timings_ms: PackedInt32Array, amplitudes: PackedInt32Array) -> void`, tests replace it).
+## Reacts to `Authority.sim_event` from T-006a on (ram/landing/explosion effects already defined).
+extends Node
+
+const EFFECTS: Dictionary = {
+	&"gear_tick": {"timings": [0, 16], "amps": [0, 150], "priority": 1,
+		"strength": "haptics.gesture_tick_strength"},
+	&"denied_blip": {"timings": [0, 12, 40, 12], "amps": [0, 90, 0, 90], "priority": 1,
+		"strength": "haptics.gesture_tick_strength"},
+	&"boost_kick": {"timings": [0, 40, 30, 110], "amps": [0, 255, 0, 170], "priority": 3,
+		"strength": "haptics.boost_kick_strength"},
+	&"weapon_recoil": {"timings": [0, 18, 22], "amps": [0, 200, 0], "priority": 2,
+		"strength": "haptics.weapon_recoil_strength"},
+	&"landing_thud": {"timings": [0, 55, 45], "amps": [0, 210, 70], "priority": 2,
+		"strength": "haptics.impact_and_explosion_strength"},
+	&"ram_thud": {"timings": [0, 80, 60], "amps": [0, 255, 100], "priority": 4,
+		"strength": "haptics.impact_and_explosion_strength"},
+}
+
+var sink: Callable = _default_sink
+var last_effect: StringName = &""
+var _busy_until_ms: float = -INF
+var _busy_priority: int = 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Plays `effect` unless a higher-priority effect is still running or the strength is 0.
+func play(effect: StringName) -> bool:
+	if not EFFECTS.has(effect):
+		push_error("HapticsDirector: unknown effect %s" % effect)
+		return false
+	var spec: Dictionary = EFFECTS[effect]
+	var scale: float = Tuning.get_float("haptics.master_strength") * Tuning.get_float(str(spec["strength"]))
+	if scale <= 0.0:
+		return false
+	var now: float = RealClock.now_ms()
+	var priority: int = spec["priority"]
+	if now < _busy_until_ms and priority < _busy_priority:
+		return false
+	var timings: PackedInt32Array = PackedInt32Array(spec["timings"])
+	var amps: PackedInt32Array = PackedInt32Array()
+	var duration: int = 0
+	for i: int in timings.size():
+		amps.append(clampi(roundi(float(spec["amps"][i]) * scale), 0, 255))
+		duration += timings[i]
+	_busy_until_ms = now + duration
+	_busy_priority = priority
+	last_effect = effect
+	sink.call(timings, amps)
+	return true
+
+
+func _default_sink(timings: PackedInt32Array, amps: PackedInt32Array) -> void:
+	if AndroidBridge.vibrate_waveform(timings, amps, -1):
+		return
+	var duration: int = 0
+	var peak: int = 0
+	for i: int in timings.size():
+		duration += timings[i]
+		peak = maxi(peak, amps[i])
+	if OS.has_feature("mobile"):
+		Input.vibrate_handheld(duration, peak / 255.0)

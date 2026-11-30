@@ -1,0 +1,81 @@
+## Tilt steering from `Input.get_gravity()` (ADR 0011, specs/game-design.md §2.1). Godot 4.6.3
+## hands Android gravity over screen-rotated (GodotInputHandler.java:780-820) and negated
+## (InputEventRunnable.java:328): held in landscape it reads (0, -9.81, 0) and turning the phone
+## clockwise (steer right) adds +x. Roll = atan2(g.x, -g.y); right-positive gyro rate = -gyro.z.
+## Pipeline: (rotate if not screen aligned) -> roll -> low-pass (`gyro_smoothing_hz`, real time)
+## + optional gyro blend -> minus neutral -> deadzone / max tilt / curve -> invert.
+## Public: `screen_aligned`, `update(gravity, gyro, real_dt, display_rotation) -> float` (steer),
+## `calibrate()`, raw values `raw_gravity`, `raw_roll_deg`, `filtered_roll_deg`, `neutral_deg`, `steer`,
+## static `roll_deg(gravity)`, `align(v, rotation)`, `shape(angle_deg, cfg) -> float`.
+class_name GyroProcessor
+extends RefCounted
+
+var screen_aligned: bool = true
+var raw_gravity: Vector3 = Vector3.ZERO
+var raw_roll_deg: float = 0.0
+var filtered_roll_deg: float = 0.0
+var neutral_deg: float = 0.0
+var steer: float = 0.0
+var _config: TuningConfig
+var _has_sample: bool = false
+
+
+func _init(config: TuningConfig, aligned: bool = true) -> void:
+	_config = config
+	screen_aligned = aligned
+
+
+## One real-time update; returns the shaped steer value in -1..1 (+ = right).
+func update(gravity: Vector3, gyro: Vector3, real_dt: float, display_rotation: int) -> float:
+	raw_gravity = gravity
+	var g: Vector3 = gravity if screen_aligned else align(gravity, display_rotation)
+	var w: Vector3 = gyro if screen_aligned else align(gyro, display_rotation)
+	if g.length() < 0.1:  # no sensor (desktop) or free fall: keep the last value
+		return steer
+	raw_roll_deg = roll_deg(g)
+	if not _has_sample:
+		filtered_roll_deg = raw_roll_deg
+		_has_sample = true
+	else:
+		var hz: float = _config.get_float("controls.gyro_smoothing_hz")
+		var alpha: float = 1.0 - exp(-TAU * hz * maxf(real_dt, 0.0))
+		var blend: float = _config.get_float("controls.gyro_blend")
+		var predicted: float = filtered_roll_deg + rad_to_deg(-w.z) * real_dt
+		var base: float = lerpf(filtered_roll_deg, predicted, blend)
+		filtered_roll_deg = lerpf(base, raw_roll_deg, alpha)
+	steer = shape(filtered_roll_deg - neutral_deg, _config)
+	return steer
+
+
+## Current filtered roll becomes neutral (every 3-2-1 countdown, Pause "re-center").
+func calibrate() -> void:
+	neutral_deg = filtered_roll_deg
+	steer = 0.0
+
+
+static func roll_deg(gravity: Vector3) -> float:
+	return rad_to_deg(atan2(gravity.x, -gravity.y))
+
+
+## Device-natural vector -> screen space, the same mapping as GodotInputHandler.onSensorChanged.
+static func align(v: Vector3, display_rotation: int) -> Vector3:
+	match display_rotation:
+		1:
+			return Vector3(-v.y, v.x, v.z)
+		2:
+			return Vector3(-v.x, -v.y, v.z)
+		3:
+			return Vector3(v.y, -v.x, v.z)
+	return v
+
+
+## Deadzone -> normalized -> sign(x) * |x|^curve -> clamp -> optional invert.
+static func shape(angle_deg: float, cfg: TuningConfig) -> float:
+	var deadzone: float = cfg.get_float("controls.gyro_deadzone_deg")
+	var max_tilt: float = cfg.get_float("controls.gyro_max_tilt_deg")
+	var magnitude: float = absf(angle_deg)
+	if magnitude <= deadzone:
+		return 0.0
+	var x: float = clampf((magnitude - deadzone) / maxf(max_tilt - deadzone, 0.001), 0.0, 1.0)
+	var value: float = signf(angle_deg) * pow(x, cfg.get_float("controls.gyro_curve_exp"))
+	return -value if cfg.get_bool("controls.tilt_invert") else value

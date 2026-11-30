@@ -1,6 +1,6 @@
 # T-006a — `Authority`, Sim Event Schema, Replication Hooks & `FlightRecorder`
 
-- **Status:** queued (after T-005)
+- **Status:** ready
 - **Read first (context budget):** [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), [specs/networking.md](../../specs/networking.md) §4.1 (envelope, normalization, event list) and §4.2 (last paragraph: replication hooks), [docs/debug-protocol.md](../debug-protocol.md) §2–§3, `game/core/AGENTS.md`, `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/authority.gd`, `game/sim/haptics_director.gd` (connect `sim_event`), `game/core/sim_event_schema.gd`, `game/core/snapshot_state.gd`, `game/core/flight_recorder.gd`, `scripts/check-boundaries.sh` (authority UI/input ban), `game/tests/unit/test_sim_events.gd`, `game/tests/unit/test_authority_hooks.gd`, `game/tests/unit/test_flight_recorder.gd`, shared files
 

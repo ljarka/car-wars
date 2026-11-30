@@ -478,5 +478,182 @@
     "unit": "m",
     "label_en": "Camera wall margin",
     "label_pl": "Margines kamery od ścian"
+  },
+  "controls.gyro_deadzone_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "°",
+    "label_en": "Tilt deadzone",
+    "label_pl": "Martwa strefa przechyłu"
+  },
+  "controls.gyro_max_tilt_deg": {
+    "type": "float",
+    "min": 10.0,
+    "max": 80.0,
+    "step": 1.0,
+    "unit": "°",
+    "label_en": "Tilt for full lock",
+    "label_pl": "Przechył pełnego skrętu"
+  },
+  "controls.gyro_curve_exp": {
+    "type": "float",
+    "min": 0.5,
+    "max": 3.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Tilt response curve",
+    "label_pl": "Krzywa reakcji przechyłu"
+  },
+  "controls.gyro_smoothing_hz": {
+    "type": "float",
+    "min": 0.5,
+    "max": 60.0,
+    "step": 0.5,
+    "unit": "Hz",
+    "label_en": "Tilt smoothing",
+    "label_pl": "Wygładzanie przechyłu"
+  },
+  "controls.gyro_blend": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.98,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Gyro blend",
+    "label_pl": "Udział żyroskopu"
+  },
+  "controls.tilt_invert": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Invert tilt",
+    "label_pl": "Odwróć przechył"
+  },
+  "controls.touch_split_x": {
+    "type": "float",
+    "min": 0.2,
+    "max": 0.8,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Left/right split",
+    "label_pl": "Podział lewo/prawo"
+  },
+  "controls.top_strip_frac": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.3,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Top button strip",
+    "label_pl": "Pasek przycisków u góry"
+  },
+  "controls.special_button_dp": {
+    "type": "float",
+    "min": 96.0,
+    "max": 220.0,
+    "step": 2.0,
+    "unit": "dp",
+    "label_en": "Special button size",
+    "label_pl": "Rozmiar przycisku specjalnego"
+  },
+  "controls.special_margin_dp": {
+    "type": "float",
+    "min": 0.0,
+    "max": 80.0,
+    "step": 2.0,
+    "unit": "dp",
+    "label_en": "Button margin",
+    "label_pl": "Margines przycisków"
+  },
+  "controls.steer_pad_dp": {
+    "type": "float",
+    "min": 64.0,
+    "max": 200.0,
+    "step": 2.0,
+    "unit": "dp",
+    "label_en": "Steer pad size",
+    "label_pl": "Rozmiar padów skrętu"
+  },
+  "controls.swipe_min_dp": {
+    "type": "float",
+    "min": 16.0,
+    "max": 200.0,
+    "step": 1.0,
+    "unit": "dp",
+    "label_en": "Swipe distance",
+    "label_pl": "Długość przesunięcia"
+  },
+  "controls.swipe_max_ms": {
+    "type": "float",
+    "min": 80.0,
+    "max": 1000.0,
+    "step": 10.0,
+    "unit": "ms",
+    "label_en": "Swipe time window",
+    "label_pl": "Czas przesunięcia"
+  },
+  "controls.double_swipe_ms": {
+    "type": "float",
+    "min": 150.0,
+    "max": 1500.0,
+    "step": 10.0,
+    "unit": "ms",
+    "label_en": "Double swipe window",
+    "label_pl": "Okno podwójnego przesunięcia"
+  },
+  "controls.swipe_axis_ratio": {
+    "type": "float",
+    "min": 1.0,
+    "max": 5.0,
+    "step": 0.1,
+    "unit": "",
+    "label_en": "Swipe straightness",
+    "label_pl": "Prostoliniowość przesunięcia"
+  },
+  "haptics.master_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Vibration strength",
+    "label_pl": "Siła wibracji"
+  },
+  "haptics.gesture_tick_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Gesture tick",
+    "label_pl": "Tyknięcie gestu"
+  },
+  "haptics.boost_kick_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Boost kick",
+    "label_pl": "Kopnięcie dopalacza"
+  },
+  "haptics.weapon_recoil_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Weapon recoil",
+    "label_pl": "Odrzut broni"
+  },
+  "haptics.impact_and_explosion_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Impacts & explosions",
+    "label_pl": "Uderzenia i wybuchy"
   }
 }

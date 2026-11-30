@@ -7,7 +7,15 @@ Updated: 2026-11-29
 **Phase 0 — Bootstrap, Assets & Obtainium CI/CD.** Specs, 16 ADRs and **33 context-bounded task
 briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001 done**
 (2026-11-29); **T-002 done except owner steps**, **T-003 done** (CI green on GitHub; first signed
-release waits for the keystore secrets), **T-004a**, **T-004b done** (2026-11-30); next is **T-005**.
+release waits for the keystore secrets), **T-004a**, **T-004b**, **T-005 done** (2026-11-30); next is **T-006a**.
+
+## T-005 Controls & haptics (done 2026-11-30)
+
+- `GyroProcessor` (gravity roll, low-pass, gyro blend, calibration, curve, invert, both
+  alignment flags), `TouchZones` (per-touch ownership, safe area, pads), `GestureRecognizer`
+  (dp swipes, real-time windows), `PlayerInputController` (+ keyboard actions), `OrientationLock`,
+  `HapticsDirector` autoload (priority guard, `haptics.*` scaling).
+- Tilt sign verified in the 4.6.3 source and on the emulator (20° clockwise → roll +20.0°).
 
 ## T-004b Chassis & chase camera (done 2026-11-30)
 
@@ -187,6 +195,6 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Next Up
 
-1. **[T-005](tasks/T-005-camera-gyro-and-gestures.md)** (`ready`) — tilt steering, touch zones, gestures, orientation lock & haptics.
+1. **[T-006a](tasks/T-006a-authority-sim-events-and-flight-recorder.md)** (`ready`) — `Authority`, sim events, replication hooks & `FlightRecorder`.
 2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — Kenney kits import once the zips are downloaded.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

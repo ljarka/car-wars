@@ -1,8 +1,8 @@
 # T-005 — Tilt Steering, Touch Zones, Gestures, Tilt-Off Pads, Orientation Lock & Haptics
 
-- **Status:** in progress (Claude Code, 2026-11-30)
+- **Status:** done (2026-11-30)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2), [ADR 0011](../decisions/0011-touch-zones-and-gravity-tilt.md), `game/core/AGENTS.md`, `game/sim/AGENTS.md`, `game/platform/AGENTS.md`
-- **Touch ONLY:** `game/core/gyro_processor.gd`, `game/core/gesture_recognizer.gd`, `game/core/touch_zones.gd`, `game/input/`, `game/sim/haptics_director.gd`, `game/tests/unit/test_input_controls.gd`, `game/tests/unit/test_haptics.gd`, shared files (`project.godot` input actions)
+- **Touch ONLY:** `game/core/gyro_processor.gd`, `game/core/gesture_recognizer.gd`, `game/core/touch_zones.gd`, `game/input/`, `game/sim/haptics_director.gd`, `game/tests/unit/test_input_controls.gd`, `game/tests/unit/test_haptics.gd`, `game/tests/sim/test_tilt_steering.gd`, `game/core/AGENTS.md`, `game/sim/AGENTS.md`, shared files (`project.godot` input actions + `HapticsDirector` autoload) (`project.godot` input actions)
 
 ## Goal
 `TuningConfig`-driven tilt steering from `Input.get_gravity()`, multi-touch zone ownership,
@@ -38,3 +38,13 @@ lock, and `HapticsDirector` waveforms (swipe gear-tick, boost kick, hard landing
 ## Done when
 - `./scripts/verify.sh --quick` green; live changes to `controls.*` immediately affect steering in a
   sim test.
+
+## Hand-off notes (2026-11-30)
+- `sensor_screen_aligned = true` confirmed in the 4.6.3 source **and** on the emulator (roll
+  +20.0° for a 20° clockwise turn); source lines in `game/input/AGENTS.md`. Note Godot also
+  negates `TYPE_GRAVITY`, so `roll = atan2(g.x, -g.y)`.
+- `AndroidBridge` method is `display_rotation()` (the brief's `get_display_rotation()` = same).
+- `HapticsDirector` is an autoload; gestures play `gear_tick` locally (UI feedback). The boost
+  kick/denied blip need the BoostMeter result → wired when the owner of the meter exists (T-007a,
+  2P via sim events T-006a).
+- Process order: `await process_frame` resumes before the nodes' `_process` of that frame.
