@@ -48,7 +48,9 @@ func _ready() -> void:
 	_car = get_parent() as ChassisPhysics
 	_visual = _car.get_node_or_null("Visual") if _car != null else null
 	skid_marks = $SkidMarks
-	_set_dust_material(DUST)
+	var dust: ParticleProcessMaterial = ParticlePresets.build(DUST)
+	for d: GPUParticles3D in _dust:
+		d.process_material = dust
 	_exhaust.process_material = ParticlePresets.build(FLAME)
 	_apply_quality()
 	Tuning.tuning_changed.connect(func(key: String, _v: Variant) -> void:
@@ -63,12 +65,14 @@ func _physics_process(_delta: float) -> void:
 	var grounded: bool = _car.grounded_corners() >= MIN_GROUNDED_CORNERS
 	var wet: bool = _car.in_water()
 	if wet != _wet:
+		# Dust emitters turn into water spray while wading: same material re-tuned in place.
 		_wet = wet
-		_set_dust_material(SPRAY if wet else DUST)
+		ParticlePresets.apply(_dust[0].process_material as ParticleProcessMaterial,
+				SPRAY if wet else DUST)
 	var min_speed: float = Tuning.get_float("vfx.dust_min_speed_mps") * (0.3 if wet else 1.0)
-	var dusty: bool = grounded and (speed > min_speed or _car.drifting)
+	var kicking: bool = grounded and (speed > min_speed or _car.drifting)
 	for d: GPUParticles3D in _dust:
-		d.emitting = dusty
+		d.emitting = kicking
 	_exhaust.emitting = _car.boosting
 	_boost_light.light_energy = BOOST_LIGHT_ENERGY if _car.boosting else 0.0
 	var braking: bool = _visual != null and bool(_visual.get("braking"))
@@ -78,14 +82,6 @@ func _physics_process(_delta: float) -> void:
 	var xf: Transform3D = _car.global_transform
 	skid_marks.track(0, xf * Vector3(-REAR_CONTACT_X, ground_y, REAR_CONTACT_Z), skidding)
 	skid_marks.track(1, xf * Vector3(REAR_CONTACT_X, ground_y, REAR_CONTACT_Z), skidding)
-
-
-## Rebuilt on each (rare) dry/wet switch and owned only by the emitters: a process material kept
-## alive elsewhere outlives the particle shader cleanup and leaks at exit on Godot 4.6.3.
-func _set_dust_material(spec: Dictionary) -> void:
-	var material: ParticleProcessMaterial = ParticlePresets.build(spec)
-	for d: GPUParticles3D in _dust:
-		d.process_material = material
 
 
 func _ride_height() -> float:

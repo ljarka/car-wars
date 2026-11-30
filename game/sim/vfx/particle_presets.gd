@@ -3,7 +3,8 @@
 ## reported as a leaked particle shader at exit (`ParticlesShaderRD were never freed`), the same
 ## material built at runtime is not. Draw-pass materials (flipbook textures) stay in the scenes.
 ## Spec: any `ParticleProcessMaterial` property name -> value, plus `ramp` (alpha/colour over
-## life) as `[[offset, Color], ...]`. Public (static): `build(spec) -> ParticleProcessMaterial`.
+## life) as `[[offset, Color], ...]`. Public (static): `build(spec) -> ParticleProcessMaterial`,
+## `apply(material, spec)`.
 class_name ParticlePresets
 extends RefCounted
 
@@ -12,12 +13,18 @@ const RAMP_KEY: String = "ramp"
 
 static func build(spec: Dictionary) -> ParticleProcessMaterial:
 	var m: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	apply(m, spec)
+	return m
+
+
+## Re-tunes an existing material in place (uniforms only — same shader variant as long as both
+## specs set the same keys): switching to a new material mid-game leaks a particle shader (4.6.3).
+static func apply(m: ParticleProcessMaterial, spec: Dictionary) -> void:
 	for key: String in spec:
 		if key == RAMP_KEY:
 			m.color_ramp = _ramp(spec[key])
 		else:
 			m.set(key, spec[key])
-	return m
 
 
 static func _ramp(points: Array) -> GradientTexture1D:
