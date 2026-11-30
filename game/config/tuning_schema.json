@@ -823,5 +823,95 @@
     "unit": "ms",
     "label_en": "Connection drop timeout",
     "label_pl": "Limit czasu zerwania połączenia"
+  },
+  "net.snapshot_send_hz": {
+    "type": "int",
+    "min": 10,
+    "max": 60,
+    "step": 5,
+    "unit": "Hz",
+    "label_en": "Host snapshot send rate",
+    "label_pl": "Częstotliwość snapshotów Hosta"
+  },
+  "net.interp_buffer_ms": {
+    "type": "int",
+    "min": 30,
+    "max": 250,
+    "step": 10,
+    "unit": "ms",
+    "label_en": "Remote car interpolation buffer",
+    "label_pl": "Bufor interpolacji przeciwnika"
+  },
+  "net.interp_max_extrap_ms": {
+    "type": "int",
+    "min": 0,
+    "max": 300,
+    "step": 10,
+    "unit": "ms",
+    "label_en": "Max remote extrapolation",
+    "label_pl": "Maks. ekstrapolacja przeciwnika"
+  },
+  "net.prediction_history": {
+    "type": "int",
+    "min": 30,
+    "max": 240,
+    "step": 10,
+    "unit": "ticks",
+    "label_en": "Guest prediction history",
+    "label_pl": "Historia predykcji gościa"
+  },
+  "net.prediction_blend": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Prediction correction blend",
+    "label_pl": "Siła korekty predykcji"
+  },
+  "net.prediction_blend_slowmo": {
+    "type": "float",
+    "min": 0.1,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Slow-mo correction blend",
+    "label_pl": "Siła korekty w slow-mo"
+  },
+  "net.slowmo_resync_ms": {
+    "type": "int",
+    "min": 50,
+    "max": 1000,
+    "step": 25,
+    "unit": "ms",
+    "label_en": "Slow-mo resync window",
+    "label_pl": "Okno resynchronizacji slow-mo"
+  },
+  "net.prediction_snap_m": {
+    "type": "float",
+    "min": 1.0,
+    "max": 15.0,
+    "step": 0.5,
+    "unit": "m",
+    "label_en": "Hard-snap position threshold",
+    "label_pl": "Próg twardego przeskoku pozycji"
+  },
+  "net.prediction_vel_snap_mps": {
+    "type": "float",
+    "min": 1.0,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Authority-follow velocity error",
+    "label_pl": "Próg błędu prędkości (impuls)"
+  },
+  "net.impulse_flag_ticks": {
+    "type": "int",
+    "min": 2,
+    "max": 30,
+    "step": 1,
+    "unit": "ticks",
+    "label_en": "External impulse flag duration",
+    "label_pl": "Czas trwania flagi impulsu"
   }
 }

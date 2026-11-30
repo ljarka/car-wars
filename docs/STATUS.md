@@ -5,10 +5,26 @@ Updated: 2026-11-30
 ## Current Phase
 
 **Phase 0–1a complete, Phase 1b in progress.** Specs, 16 ADRs and **33 context-bounded task
-briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b & T-008a done**
-(2026-11-30); **T-007c handed over (`waiting for owner: look approval`)** with shared look, juice,
-UI theme, and Blender-generated props + combat-upgraded cars; next is **T-008b** (Host/Guest sessions,
-prediction, authority-follow & interpolation).
+briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
+T-008a & T-008b done** (2026-11-30); **T-007c handed over (`waiting for owner: look approval`)**;
+next is **T-008c** (`LanMatchTransport` & 2P spike screen).
+
+## T-008b Host/Guest sessions, Guest prediction, authority-follow & interpolation (done 2026-11-30)
+
+- `HostSession` (`PROCESS_MODE_ALWAYS`, 30 Hz snapshots via `Authority.collect_snapshot`, reliable
+  `combat_event` forwarding, `apply_external_impulse` + ram `EXTERNAL_IMPULSE` flag, `PositionHistory`
+  rewind), `GuestSession` (`PREDICTED` own car + `PUPPET` opponent, `Authority.apply_snapshot`,
+  own-car immediate vs world playhead-delayed events, RTT from `last_input_seq` echo).
+- `GuestPrediction` (history ring, smooth blend, `RTT/2` ballistic authority-follow, slow-mo blend
+  window, hard snap) + `SnapshotInterpolator` (100 ms playout keyed by `sim_tick`, ≤ 150 ms extrap).
+- Reusable dual-`SubViewport` `LoopbackHarness` + `test_loopback_driving.gd` (`80 ms` RTT, `20 ms`
+  jitter, `5%` drop): 10 s driving avg error **`0.031 m` @ 60 Hz / `0.135 m` @ 30 Hz** (`< 1.5 m`),
+  `12 m/s` knockback+launch **`0.126 m` @ 300 ms**, head-on ram **`0.026 m`**, side ram **`0.070 m`**,
+  `0.35x` slow-mo max **`0.924 m`** → final **`0.020 m`**.
+- Fixed a latent T-008a exit leak exposed by the new `net/` scripts (load order put
+  `match_transport.gd` before `loopback_match_transport.gd`): `LoopbackMatchTransport` no longer
+  uses its own class at runtime; `create_pair` returns `Array[MatchTransport]` (gotcha in
+  `game/net/AGENTS.md`).
 
 ## T-008a Transport, loopback, FSM, codecs & Host input queue (done 2026-11-30)
 

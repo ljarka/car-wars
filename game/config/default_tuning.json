@@ -91,5 +91,15 @@
   "net.host_input_queue_max": 4,
   "net.input_starved_neutral_ticks": 12,
   "net.stall_timeout_ms": 3000,
-  "net.end_timeout_ms": 8000
+  "net.end_timeout_ms": 8000,
+  "net.snapshot_send_hz": 30,
+  "net.interp_buffer_ms": 100,
+  "net.interp_max_extrap_ms": 150,
+  "net.prediction_history": 120,
+  "net.prediction_blend": 0.15,
+  "net.prediction_blend_slowmo": 0.5,
+  "net.slowmo_resync_ms": 250,
+  "net.prediction_snap_m": 4.0,
+  "net.prediction_vel_snap_mps": 4.0,
+  "net.impulse_flag_ticks": 12
 }

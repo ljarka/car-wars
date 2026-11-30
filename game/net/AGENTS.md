@@ -6,26 +6,37 @@ prediction, authority-follow, interpolation, lobby (ADR 0004, ADR 0012). Multipl
 only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 
 ## Files
-- `match_transport.gd` (`MatchTransport`) — abstract byte-only transport interface (T-008a).
-- `loopback_match_transport.gd` (`LoopbackMatchTransport`) — deterministic in-memory pair with
-  latency, jitter, and fast-path drop on `RealClock` (T-008a).
-- `connection_fsm.gd` (`ConnectionFsm`) — transport-agnostic connection FSM with 3 s `STALLED`
-  and 8 s `ENDED` liveness timers on `RealClock` (T-008a).
-- `host_input_queue.gd` (`HostInputQueue`) — Host jitter queue for batched Guest inputs (T-008a).
+- `match_transport.gd` (`MatchTransport`), `loopback_match_transport.gd` (`LoopbackMatchTransport`)
+  — byte-only transport interface + deterministic loopback on `RealClock` (T-008a).
+- `connection_fsm.gd` (`ConnectionFsm`), `host_input_queue.gd` (`HostInputQueue`) — FSM + Host
+  jitter queue (T-008a).
+- `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — authoritative Host
+  (30 Hz snapshots, event forwarding, `apply_external_impulse`) & Guest sessions (T-008b).
+- `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
+  `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
 
 ## Public API
-- `MatchTransport`: signals `peer_connected(peer_id)`, `peer_disconnected(peer_id, reason)`,
-  `packet_received(bytes, reliable)`; `send_reliable`, `send_fast`, `poll`, `close`,
-  `is_connected_peer`, `transport_name`.
-- `LoopbackMatchTransport`: `create_pair(seed) -> [host, guest]`, `configure(lat, jit, drop)`,
-  `connect_pair()`, `disconnect_pair(reason)`, `poll()`, `pending_count()`.
-- `ConnectionFsm.new(stall_ms, end_ms)`: `State`, `state`, `transition(to, reason)`,
-  `mark_packet_received()`, `on_transport_disconnected(reason)`, `tick()`, `reset()`,
-  `state_name(s)`, `on_log`, signals `state_changed`, `invalid_transition`.
-- `HostInputQueue.new(target, max, starved_neutral)`: `push_batch(newest_seq, inputs) -> int`,
-  `pop_tick() -> TickResult` (`input`, `applied_seq`, `starved`, `starved_neutral`,
-  `boost_presses`, `special_presses`), `depth()`, `last_applied_seq`, `reset()`, `on_log`.
+- `MatchTransport`: signals `peer_connected`, `peer_disconnected`, `packet_received`;
+  `send_reliable`, `send_fast`, `poll`, `close`, `is_connected_peer`, `transport_name`.
+- `LoopbackMatchTransport`: `create_pair(seed) -> Array[MatchTransport]`, `configure(lat, jit, drop)`, `connect_pair()`,
+  `disconnect_pair(reason)`, `poll()`, `pending_count()`.
+- `ConnectionFsm`: `State`, `transition`, `mark_packet_received`, `on_transport_disconnected`,
+  `tick`, `reset`, `state_name`, `on_log`.
+- `HostInputQueue`: `push_batch(newest_seq, inputs)`, `pop_tick() -> TickResult`, `depth`, `reset`.
+- `HostSession`: `setup(transport, host_car, guest_car, match_id, auth, ...)`, `teardown()`,
+  `apply_external_impulse(slot, imp, torque)`, `set_host_input`, `input_queue`, `position_history`.
+- `GuestSession`: `setup(transport, host_car, guest_car, match_id, auth)`, `teardown()`,
+  `set_local_input`, `prediction`, `interpolator`, `rtt_ms`, `synced_time_scale`.
+- `GuestPrediction`: `record(seq, state)`, `reconcile(car, host_car, ack_seq, newest, ts, now_ms)`.
+- `SnapshotInterpolator`: `push(snap, now_ms)`, `advance(now_ms)`, `sample()`, `playout_tick()`.
+- `PositionHistory`: `record(slot, pos, now_ms)`, `sample(slot, ago_ms) -> Vector3`, `clear()`.
 
 ## Tests
-- `tests/unit/test_loopback_transport.gd`, `test_connection_fsm.gd`, `test_host_input_queue.gd`.
-- `tests/sim/` (loopback, T-008b+), `tests/net_real/` (real sockets, T-008c+).
+- `tests/unit/test_{loopback_transport,connection_fsm,host_input_queue,net_codec}.gd`.
+- `tests/sim/test_loopback_driving.gd` (fixture `tests/support/loopback_harness.gd`).
+
+## Gotchas
+- Godot 4.6 leaks scripts at exit ("N resources still in use", fails `verify.sh`) when a subclass
+  of a project class uses its **own** `class_name` at runtime (`X.new()`, `Array[X]`, `as X`, a
+  typed `var v: X = <Variant>`) and the base script happens to load first. Inside such a class use
+  `new()` and base-typed peers (see `loopback_match_transport.gd`); plain annotations are fine.

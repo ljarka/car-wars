@@ -1,6 +1,6 @@
 # T-008b — Host/Guest Sessions, Guest Prediction, Authority-Follow & Interpolation (Loopback)
 
-- **Status:** queued (after T-008a)
+- **Status:** done (Antigravity, 2026-11-30)
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§3, §4.2 replication hooks), [ADR 0012](../decisions/0012-netcode-prediction-clocks-and-early-spike.md), [ADR 0002](../decisions/0002-arcade-raycast-rigidbody-physics.md) (items 3, 9), `game/net/AGENTS.md`, `game/sim/AGENTS.md` (`Authority`), `game/sim/chassis/AGENTS.md`, `game/arenas/AGENTS.md` (sandbox API)
 - **Touch ONLY:** `game/net/host_session.gd`, `game/net/guest_session.gd`, `game/net/guest_prediction.gd`, `game/net/snapshot_interpolator.gd`, `game/net/position_history.gd`, `game/tests/support/loopback_harness.gd`, `game/tests/sim/test_loopback_driving.gd`, shared files (`net.*` keys)
 - **Subsystems:** `net/` (+ test harness)

@@ -4,7 +4,7 @@ extends TestCase
 
 
 func test_connect_byte_isolation_and_latency() -> void:
-	var pair: Array[LoopbackMatchTransport] = LoopbackMatchTransport.create_pair(42)
+	var pair: Array[MatchTransport] = LoopbackMatchTransport.create_pair(42)
 	var host: LoopbackMatchTransport = pair[0]
 	var guest: LoopbackMatchTransport = pair[1]
 	host.configure(50, 0, 0.0)
@@ -40,7 +40,7 @@ func test_connect_byte_isolation_and_latency() -> void:
 
 
 func test_fast_drops_but_reliable_never_drops_or_reorders() -> void:
-	var pair: Array[LoopbackMatchTransport] = LoopbackMatchTransport.create_pair(7)
+	var pair: Array[MatchTransport] = LoopbackMatchTransport.create_pair(7)
 	var host: LoopbackMatchTransport = pair[0]
 	var guest: LoopbackMatchTransport = pair[1]
 	host.configure(40, 20, 0.5)

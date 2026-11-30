@@ -24,9 +24,12 @@ var _seq: int = 0
 
 
 ## Creates a linked `[host_side, guest_side]` pair with deterministic RNG seed.
-static func create_pair(rng_seed: int = 1) -> Array[LoopbackMatchTransport]:
-	var host: LoopbackMatchTransport = LoopbackMatchTransport.new()
-	var guest: LoopbackMatchTransport = LoopbackMatchTransport.new()
+## Never use this class's own name at runtime inside it (`LoopbackMatchTransport.new()`,
+## `Array[...]`, `as`, or a typed var assigned from a Variant): when `MatchTransport` is loaded
+## first, Godot 4.6 then leaks scripts at exit ("resources still in use"). Use `new()` instead.
+static func create_pair(rng_seed: int = 1) -> Array[MatchTransport]:
+	var host: LoopbackMatchTransport = new()
+	var guest: LoopbackMatchTransport = new()
 	host.peer_id = "guest"
 	guest.peer_id = "host"
 	host._peer_ref = weakref(guest)
@@ -36,10 +39,13 @@ static func create_pair(rng_seed: int = 1) -> Array[LoopbackMatchTransport]:
 	return [host, guest]
 
 
-func _peer() -> LoopbackMatchTransport:
+## Peer side typed as the base class on purpose (see `create_pair`); its private state is
+## reached through `get`/`set`/`call`.
+func _peer() -> MatchTransport:
 	if _peer_ref == null:
 		return null
-	return _peer_ref.get_ref() as LoopbackMatchTransport
+	var peer: MatchTransport = _peer_ref.get_ref()
+	return peer
 
 
 func configure(p_latency_ms: int, p_jitter_ms: int = 0, p_drop_rate: float = 0.0) -> void:
@@ -49,13 +55,13 @@ func configure(p_latency_ms: int, p_jitter_ms: int = 0, p_drop_rate: float = 0.0
 
 
 func connect_pair() -> void:
-	var peer: LoopbackMatchTransport = _peer()
+	var peer: MatchTransport = _peer()
 	if peer == null or _connected:
 		return
 	_connected = true
-	peer._connected = true
+	peer.set("_connected", true)
 	peer_connected.emit(peer_id)
-	peer.peer_connected.emit(peer.peer_id)
+	peer.peer_connected.emit(str(peer.get("peer_id")))
 
 
 func disconnect_pair(reason: String = "closed") -> void:
@@ -63,28 +69,28 @@ func disconnect_pair(reason: String = "closed") -> void:
 		return
 	_connected = false
 	_inbox.clear()
-	var peer: LoopbackMatchTransport = _peer()
-	if peer != null and peer._connected:
-		peer._connected = false
-		peer._inbox.clear()
+	var peer: MatchTransport = _peer()
+	if peer != null and peer.is_connected_peer():
+		peer.set("_connected", false)
+		peer.call("_clear_inbox")
 		peer_disconnected.emit(peer_id, reason)
-		peer.peer_disconnected.emit(peer.peer_id, reason)
+		peer.peer_disconnected.emit(str(peer.get("peer_id")), reason)
 	else:
 		peer_disconnected.emit(peer_id, reason)
 
 
 func send_reliable(bytes: PackedByteArray) -> bool:
-	var peer: LoopbackMatchTransport = _peer()
+	var peer: MatchTransport = _peer()
 	if not _connected or peer == null:
 		return false
 	sent_reliable += 1
 	var deliver_ms: int = _compute_deliver_ms(true)
-	peer._enqueue(bytes.duplicate(), true, deliver_ms)
+	peer.call("_enqueue", bytes.duplicate(), true, deliver_ms)
 	return true
 
 
 func send_fast(bytes: PackedByteArray) -> bool:
-	var peer: LoopbackMatchTransport = _peer()
+	var peer: MatchTransport = _peer()
 	if not _connected or peer == null:
 		return false
 	sent_fast += 1
@@ -92,7 +98,7 @@ func send_fast(bytes: PackedByteArray) -> bool:
 		dropped_fast += 1
 		return true
 	var deliver_ms: int = _compute_deliver_ms(false)
-	peer._enqueue(bytes.duplicate(), false, deliver_ms)
+	peer.call("_enqueue", bytes.duplicate(), false, deliver_ms)
 	return true
 
 
@@ -135,6 +141,10 @@ func pending_count() -> int:
 
 func transport_name() -> String:
 	return "loopback"
+
+
+func _clear_inbox() -> void:
+	_inbox.clear()
 
 
 func _enqueue(bytes: PackedByteArray, reliable: bool, deliver_ms: int) -> void:
