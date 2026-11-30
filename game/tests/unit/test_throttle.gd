@@ -125,17 +125,17 @@ func test_virtual_stick_axes_spring_and_double_tap() -> void:
 
 func test_boost_meter_cost_duration_and_denial() -> void:
 	var b: BoostMeter = BoostMeter.new(_cfg)
-	assert_eq(b.value, 50.0, "starts at 50")
-	assert_true(b.try_activate(), "50 >= 40")
-	assert_near(b.value, 10.0, 1e-9, "cost 40")
+	assert_eq(b.value, 40.0, "starts full (one boost)")
+	assert_true(b.try_activate(), "40 >= 40")
+	assert_near(b.value, 0.0, 1e-9, "one boost empties the knob")
 	assert_true(b.is_active(), "active")
 	assert_near(b.speed_multiplier(), 1.55, 1e-9, "+55% top speed")
-	assert_false(b.try_activate(), "denied below 40")
+	assert_false(b.try_activate(), "denied while empty")
 	for i: int in 108:  # 1.8 s of simulation time
 		b.tick(1.0 / 60.0, false)
 	assert_false(b.is_active(), "boost ends after 1.8 s sim time")
 	assert_eq(b.speed_multiplier(), 1.0, "back to normal")
-	assert_near(b.value, 10.0 + 12.0 * 1.8, 1e-6, "recharged 12/s")
+	assert_near(b.value, 12.0 * 1.8, 1e-6, "recharged 12/s")
 
 
 func test_boost_duration_uses_sim_time() -> void:
@@ -149,9 +149,11 @@ func test_boost_duration_uses_sim_time() -> void:
 
 func test_drift_bonus_pad_and_cap() -> void:
 	var b: BoostMeter = BoostMeter.new(_cfg)
+	b.try_activate()
 	b.tick(1.0, true)
-	assert_near(b.value, 50.0 + 12.0 + 18.0, 1e-6, "drift adds 18/s")
+	assert_near(b.value, 12.0 + 18.0, 1e-6, "drift adds 18/s")
 	b.add_pad()
-	assert_eq(b.value, 100.0, "capped at 100")
+	assert_eq(b.value, 40.0, "capped at one boost")
+	b.try_activate()
 	b.reset_round()
-	assert_eq(b.value, 50.0, "round reset")
+	assert_eq(b.value, 40.0, "round reset")

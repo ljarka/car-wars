@@ -33,7 +33,7 @@ Title Screen (Nickname + Stats + Quick Debug toggle)
 
 ### 1.1 Round Start State
 - Both cars spawn at the arena's two opposing spawn points, full HP, **no Standard Weapon**,
-  **0 Special charges**, Boost meter `50`, throttle lever centred (`0` = brake & hold).
+  **0 Special charges**, Boost meter full (`40` = one boost), throttle lever centred (`0` = brake & hold).
 - During the `3-2-1` countdown cars are frozen; gyro neutral is captured at `1`.
 
 ## 2. Controls Specification (Landscape Only)
@@ -114,8 +114,9 @@ is a throttle lever (`PlayerInput.throttle`, `-1..+1`) and **stays where it is r
   `≥ haptics.hard_launch_accel_mps2` with the lever forward (`hard_launch`), deceleration
   `≥ haptics.hard_brake_decel_mps2` with the lever back above `hard_brake_min_mps` (`hard_brake`).
   Crashes don't count (lever gating). Local feedback only.
-- **Boost meter (`0..100`):** starts each round at `50`; recharges passively at `12/s` (`+18/s`
-  extra while drifting); `+50` on Boost Pads; triggering Boost costs `40`.
+- **Boost meter (`0..40` = one boost, ADR 0018):** shown as the gold fill of the throttle knob
+  (no separate bar); starts each round full; recharges passively at `12/s` (`+18/s` extra while
+  drifting); Boost Pads refill it; triggering Boost costs `40` and empties the knob.
 
 ### 2.3 Dual Weapon Firing & Aim-Assist
 
@@ -281,7 +282,7 @@ pooled swept queries (ray/shape cast from previous to current position each tick
 | **`?` Weapon Crate** | Spinning cyan/orange `?` cube | `8 s` | Random Standard Weapon (uniform, seeded by the match seed on the Host) |
 | **Golden Special Crate** | Large gold prism + light beam at the arena hotspot | first spawn `20 s` into the round, then `18 s` after pickup | Sets Special charges to the vehicle's maximum |
 | **Repair Kit** | Green cross crate | `14 s` | `+40 HP` (capped at max HP) |
-| **Boost Pad** | Glowing ground chevrons | always active, `3 s` per-car cooldown | `+50` Boost meter + speed kick |
+| **Boost Pad** | Glowing ground chevrons | always active, `3 s` per-car cooldown | full Boost meter + speed kick |
 
 **Pickup rules:**
 - `?` Crate gives the **same** weapon you hold → ammo refilled to max. A **different** weapon →

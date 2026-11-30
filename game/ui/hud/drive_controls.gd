@@ -1,10 +1,11 @@
 ## `hud:drive_controls` (specs/game-design.md §2.1/§2.2): draws the local driving controls at the
 ## exact viewport rects of the bound `PlayerInputController`'s touch zones. Tilt ON: the vertical
-## throttle slider (track, centre notch, gold boost cap, drive/brake fill, knob that grows while held
-## and turns gold at the top) + the tilt indicator, a thin non-interactive gauge line above the bottom
-## edge with a needle at the current steer. Tilt OFF: the stick (ring + knob). Look: UI theme
-## palette (ADR 0016). Drawing only: input is handled by the controller.
-## Public: `REF_ID`, `bind(controller)`.
+## throttle slider (thin track, notches, gold boost cap, drive/brake fill, knob that grows while
+## held) + the tilt indicator, a thin non-interactive gauge line above the bottom edge with a needle
+## at the current steer. Tilt OFF: the stick (ring + knob). The knob is also the **Boost meter**: it
+## fills with gold from the bottom up to `driving.boost_cost` and pulses when a boost is ready; a
+## boost drains it. Look: UI theme palette (ADR 0016). Drawing only: input is the controller's.
+## Public: `REF_ID`, `bind(controller, boost_meter: Callable -> BoostMeter)`.
 class_name DriveControls
 extends Control
 
@@ -13,18 +14,20 @@ const CREAM: Color = Color(0.98, 0.88, 0.7, 1)
 const ORANGE: Color = Color(1, 0.55, 0.12, 1)
 const GOLD: Color = Color(1, 0.8, 0.22, 1)
 const BRAKE: Color = Color(0.9, 0.22, 0.12, 1)
-const SHADOW: Color = Color(0.11, 0.07, 0.05, 0.55)
 const GAUGE: Color = Color(0.98, 0.88, 0.7, 0.45)
 ## Visual-only animation rate of the knob grow / shrink (1/s).
 const KNOB_ANIM_RATE: float = 14.0
 const LINE_PX: float = 3.0
-const OUTLINE_PX: float = 4.0
 ## Slider lane width as a share of the touch track width (visual only).
 const LANE_FRAC: float = 0.12
-## Tilt gauge: height above the bottom of the safe area (viewport px), just above the Boost bar.
-const GAUGE_BOTTOM_PX: float = 112.0
+## Tilt gauge: height above the bottom of the safe area (viewport px).
+const GAUGE_BOTTOM_PX: float = 64.0
+## Boost-ready pulse of the knob ring (visual only).
+const PULSE_HZ: float = 1.6
+const ARC_POINTS: int = 32
 
 var _controller: PlayerInputController = null
+var _boost_meter: Callable = Callable()
 var _knob_scale: float = 1.0
 
 
@@ -33,8 +36,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func bind(controller: PlayerInputController) -> void:
+func bind(controller: PlayerInputController, boost_meter: Callable = Callable()) -> void:
 	_controller = controller
+	_boost_meter = boost_meter
 
 
 func _process(delta: float) -> void:
@@ -77,28 +81,53 @@ func _draw_slider(s: ThrottleSlider) -> void:
 	for k: int in [-1, 0, 1]:
 		var y: float = mid.y - k * s.travel()
 		draw_line(Vector2(mid.x - notch, y), Vector2(mid.x + notch, y), Color(CREAM, 0.35), LINE_PX * 0.67)
-	var fill: Color = GOLD if s.at_top() else (BRAKE if s.value < 0.0 else ORANGE)
-	if s.value == 0.0:
-		fill = CREAM
-	_draw_knob(knob, s.knob_radius * _knob_scale, fill)
+	var visual: float = Tuning.get_float("controls.throttle_knob_visual_dp") * _controller.zones.px_per_dp * 0.5
+	_draw_knob(knob, minf(visual, s.knob_radius) * _knob_scale)
 
 
 func _draw_stick(st: VirtualStick) -> void:
-	draw_circle(st.center, st.radius + OUTLINE_PX, SHADOW)
 	draw_circle(st.center, st.radius, Color(CREAM, 0.12))
 	draw_arc(st.center, st.radius, 0.0, TAU, 64, Color(CREAM, 0.7), LINE_PX, true)
 	draw_line(st.center - Vector2(st.radius * 0.8, 0), st.center + Vector2(st.radius * 0.8, 0), GAUGE, LINE_PX * 0.5)
 	draw_line(st.center - Vector2(0, st.radius * 0.8), st.center + Vector2(0, st.radius * 0.8), GAUGE, LINE_PX * 0.5)
-	var t: float = st.throttle()
-	var fill: Color = CREAM if t == 0.0 else (ORANGE if t > 0.0 else BRAKE)
-	_draw_knob(st.knob_center(), st.knob_radius * _knob_scale, fill)
+	_draw_knob(st.knob_center(), st.knob_radius * _knob_scale)
 
 
-func _draw_knob(center: Vector2, radius: float, fill: Color) -> void:
-	draw_circle(center + Vector2(0, OUTLINE_PX), radius + OUTLINE_PX, SHADOW)
-	draw_circle(center, radius + OUTLINE_PX * 0.5, Color(0.2, 0.1, 0.05, 1))
-	draw_circle(center, radius, fill)
-	draw_circle(center - Vector2(0, radius * 0.25), radius * 0.55, Color(1, 1, 1, 0.18))
+## Flat knob (drawn smaller than its touch area): translucent cream disc, thin ring, filled with gold
+## from the bottom by the boost charge; full = ready (pulsing halo).
+func _draw_knob(center: Vector2, radius: float) -> void:
+	var charge: float = _boost_charge()
+	if charge >= 1.0:
+		var pulse: float = 0.5 + 0.5 * sin(RealClock.now_ms() / 1000.0 * TAU * PULSE_HZ)
+		draw_circle(center, radius * (1.25 + 0.25 * pulse), Color(GOLD, 0.15 + 0.25 * pulse))
+	draw_circle(center, radius, Color(CREAM, 0.55))
+	if charge >= 1.0:
+		draw_circle(center, radius, GOLD)
+	elif charge > 0.0:
+		draw_colored_polygon(_bottom_segment(center, radius, charge), Color(GOLD, 0.95))
+	draw_arc(center, radius, 0.0, TAU, ARC_POINTS * 2, Color(CREAM, 0.9), LINE_PX * 0.67, true)
+
+
+## 0..1: boost meter over the cost of one boost (1 = a boost is available).
+func _boost_charge() -> float:
+	if not _boost_meter.is_valid():
+		return 0.0
+	var meter: BoostMeter = _boost_meter.call()
+	if meter == null:
+		return 0.0
+	return clampf(meter.value / maxf(Tuning.get_float("driving.boost_cost"), 0.001), 0.0, 1.0)
+
+
+## Part of the circle below the liquid level (`frac` of the height, from the bottom).
+func _bottom_segment(center: Vector2, radius: float, frac: float) -> PackedVector2Array:
+	var d: float = clampf(1.0 - 2.0 * frac, -1.0, 1.0)  # level, in radii below the centre (y down)
+	var from: float = asin(d)
+	var to: float = PI - from
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in ARC_POINTS + 1:
+		var a: float = lerpf(from, to, float(i) / ARC_POINTS)
+		points.append(center + Vector2(cos(a), sin(a)) * radius)
+	return points
 
 
 ## Thin gauge line, not a control: dim deadzone band, centre notch and a needle at `steer`.

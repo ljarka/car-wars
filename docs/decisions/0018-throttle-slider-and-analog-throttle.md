@@ -24,6 +24,9 @@ double tap at the top for Boost, a non-interactive tilt gauge, and a stick when 
    top = Boost request (counter). Thin translucent track (owner: subtle). `hard_launch` /
    `hard_brake` rumble follows the car's real acceleration (`AccelFeel`, `haptics.*`), gated by
    the lever direction so crashes don't rumble. The gear pill (`R / STOP / DRIVE / BOOST`) is gone.
+6. **The knob is the Boost meter:** it fills with gold up to one boost and pulses when ready; the
+   separate Boost bar is gone. The meter holds exactly one boost (`driving.boost_meter_max =
+   boost_cost = 40`, start and pad `40`) so a boost visibly empties the knob (owner, 2026-11-30).
 3. **Tilt OFF: stick** bottom-left (`VirtualStick`, `controls.stick_*`): x steers, y = lever,
    springs back; grab-release-grab = Boost. Replaces the `◀ ▶` steer pads.
 4. **Tilt gauge**: thin horizontal line with a needle at `steer`, drawn above the bottom-centre

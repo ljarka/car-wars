@@ -626,8 +626,17 @@
     "max": 120.0,
     "step": 2.0,
     "unit": "dp",
-    "label_en": "Throttle knob size",
-    "label_pl": "Rozmiar gałki gazu"
+    "label_en": "Throttle knob touch size",
+    "label_pl": "Obszar dotyku gałki gazu"
+  },
+  "controls.throttle_knob_visual_dp": {
+    "type": "float",
+    "min": 16.0,
+    "max": 120.0,
+    "step": 2.0,
+    "unit": "dp",
+    "label_en": "Throttle knob drawn size",
+    "label_pl": "Widoczny rozmiar gałki gazu"
   },
   "controls.throttle_knob_grab_scale": {
     "type": "float",

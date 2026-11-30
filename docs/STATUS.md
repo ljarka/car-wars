@@ -18,6 +18,9 @@ next is **T-008c** (`LanMatchTransport` & 2P spike screen).
   vs reverse (half lever → 14.6 m/s of 30, full brake 152 ticks then reverse −10.4 of 10.5 m/s).
 - Owner round 2 (alpha.2 test): thinner translucent track, gear pill removed, light notches at
   bottom / centre / top, hard launch / brake rumble from real acceleration (`AccelFeel`).
+- Boost bar removed: the throttle knob fills with gold (= Boost meter, one boost: max 40) and
+  empties after the double tap. Knob drawn smaller and flat (`throttle_knob_visual_dp` 34 dp) with
+  a pulsing halo when ready; the touch area stays `throttle_knob_dp` 60 dp.
 - `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
   all live in `TUNE → controls/haptics`).
 
