@@ -126,3 +126,17 @@ func test_orientation_lock_mapping() -> void:
 	assert_eq(OrientationLock.orientation_for_rotation(-1), DisplayServer.SCREEN_LANDSCAPE, "desktop")
 	assert_eq(OrientationLock.lock_current_landscape(), DisplayServer.SCREEN_LANDSCAPE, "desktop lock")
 	OrientationLock.unlock()
+
+
+func test_player_input_one_shot_counters_wrap_in_u8_space() -> void:
+	var before: PlayerInput = PlayerInput.new()
+	before.boost_counter = 255
+	before.special_counter = 254
+	var after: PlayerInput = PlayerInput.new()
+	after.boost_counter = 1
+	after.special_counter = 1
+	assert_eq(after.boost_presses_since(before), 2, "255 -> 1 wrap yields two boost presses")
+	assert_eq(after.special_presses_since(before), 3, "254 -> 1 wrap yields three special presses")
+	var invalid_jump: PlayerInput = PlayerInput.new()
+	invalid_jump.boost_counter = 200
+	assert_eq(invalid_jump.boost_presses_since(before), 0, "implausible backward jump rejected")

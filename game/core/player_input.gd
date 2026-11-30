@@ -1,7 +1,8 @@
 ## One tick of player intent, shared by input (T-005), chassis (T-004b), bot (T-018) and net
 ## (ADR 0012). One-shot actions are monotonically increasing counters so a lost/duplicated
-## packet can never drop or double a boost/special. Public fields + `copy()`, `equals()`,
-## `boost_presses_since(other)`, `special_presses_since(other)`.
+## packet can never drop or double a boost/special; deltas are wrap-aware in u8 space.
+## Public fields + `copy()`, `equals()`, `boost_presses_since(other)`,
+## `special_presses_since(other)`.
 class_name PlayerInput
 extends RefCounted
 
@@ -32,8 +33,13 @@ func equals(other: PlayerInput) -> bool:
 
 ## Boost presses since an older input (0 when `previous` is null or newer).
 func boost_presses_since(previous: PlayerInput) -> int:
-	return maxi(0, boost_counter - (previous.boost_counter if previous != null else 0))
+	return _u8_delta(boost_counter, previous.boost_counter if previous != null else 0)
 
 
 func special_presses_since(previous: PlayerInput) -> int:
-	return maxi(0, special_counter - (previous.special_counter if previous != null else 0))
+	return _u8_delta(special_counter, previous.special_counter if previous != null else 0)
+
+
+static func _u8_delta(current: int, previous: int) -> int:
+	var diff: int = ((current & 0xFF) - (previous & 0xFF)) & 0xFF
+	return diff if diff < 128 else 0

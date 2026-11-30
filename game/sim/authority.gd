@@ -148,12 +148,13 @@ func reset() -> void:
 
 
 func _valid(kind: StringName, data: Dictionary) -> bool:
-	if not OS.is_debug_build():
-		return SimEventSchema.has_kind(kind)
 	var errors: PackedStringArray = SimEventSchema.validate(kind, data)
 	if errors.is_empty():
 		return true
-	push_error("Authority: invalid sim event: %s" % "; ".join(errors))
+	if OS.is_debug_build():
+		push_error("Authority: invalid sim event: %s" % "; ".join(errors))
+	else:
+		push_warning("Authority: invalid sim event dropped: %s" % "; ".join(errors))
 	return false
 
 

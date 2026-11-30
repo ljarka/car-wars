@@ -23,6 +23,7 @@ var _cars: Array[ChassisPhysics] = []
 var _boosts: Array[BoostMeter] = []
 var _impulse_ticks: PackedInt32Array = PackedInt32Array([0, 0])
 var _steer_visual: PackedInt32Array = PackedInt32Array([0, 0])
+var _ram_callbacks: Array[Callable] = []
 var _last_snapshot_ms: float = -1e9
 var _active: bool = false
 var _writer_cb: Callable = Callable()
@@ -51,6 +52,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	guest_boosts_applied = 0
 	_impulse_ticks = PackedInt32Array([0, 0])
 	_steer_visual = PackedInt32Array([0, 0])
+	_ram_callbacks.clear()
 	_last_snapshot_ms = -1e9
 	input_queue = HostInputQueue.new(
 		Tuning.get_int("net.host_input_queue_target"),
@@ -62,8 +64,12 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	for i: int in _cars.size():
 		if _cars[i] != null:
 			_cars[i].control_mode = ChassisPhysics.ControlMode.AUTHORITATIVE
-			if not _cars[i].ram_detected.is_connected(_on_car_ram):
-				_cars[i].ram_detected.connect(_on_car_ram.bind(i))
+			var ram_cb: Callable = Callable(self, "_on_car_ram").bind(i)
+			_ram_callbacks.append(ram_cb)
+			if not _cars[i].ram_detected.is_connected(ram_cb):
+				_cars[i].ram_detected.connect(ram_cb)
+		else:
+			_ram_callbacks.append(Callable())
 
 	_authority.set("is_authority", true)
 	_authority.set("local_slot", 0)
@@ -91,8 +97,12 @@ func teardown() -> void:
 	if _transport != null and _transport.packet_received.is_connected(_on_packet_received):
 		_transport.packet_received.disconnect(_on_packet_received)
 	for i: int in _cars.size():
-		if _cars[i] != null and _cars[i].ram_detected.is_connected(_on_car_ram):
-			_cars[i].ram_detected.disconnect(_on_car_ram)
+		if _cars[i] == null or i >= _ram_callbacks.size():
+			continue
+		var ram_cb: Callable = _ram_callbacks[i]
+		if ram_cb.is_valid() and _cars[i].ram_detected.is_connected(ram_cb):
+			_cars[i].ram_detected.disconnect(ram_cb)
+	_ram_callbacks.clear()
 
 
 func set_host_input(inp: PlayerInput) -> void:

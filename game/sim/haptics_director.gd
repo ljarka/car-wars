@@ -39,15 +39,17 @@ func _ready() -> void:
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	match kind:
 		&"hit_confirmed":
-			if data["source"] == "ram":
+			if str(data.get("source", "")) == "ram":
 				play(&"ram_thud")
-			elif data["target"] == Authority.local_slot:
+			elif data.has("target") and data["target"] is int and int(data["target"]) == Authority.local_slot:
 				play(&"landing_thud")
 		&"boost_activated":
-			if data["player_slot"] == Authority.local_slot:
+			if data.has("player_slot") and data["player_slot"] is int \
+					and int(data["player_slot"]) == Authority.local_slot:
 				play(&"boost_kick")
 		&"boost_denied", &"special_denied":
-			if data["player_slot"] == Authority.local_slot:
+			if data.has("player_slot") and data["player_slot"] is int \
+					and int(data["player_slot"]) == Authority.local_slot:
 				play(&"denied_blip")
 
 

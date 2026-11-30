@@ -67,6 +67,10 @@ func test_10s_driving_60hz_and_30hz() -> void:
 		assert_eq(neutral_fallbacks, 0, "%d Hz: no neutral starvation gaps after warm-up" % hz)
 		assert_eq(h.host_session.guest_boosts_applied, 2, "%d Hz: both boosts applied once" % hz)
 		assert_true(h.guest_session.rtt_ms > 20.0, "%d Hz: RTT measured from input echo" % hz)
+		assert_true((h.guest_session.get("_seq_sent_ms") as Dictionary).size() <= 160,
+			"%d Hz: sent-seq map bounded" % hz)
+		assert_true((h.guest_session.get("_sent_seq_order") as Array).size() <= 160,
+			"%d Hz: sent-seq order bounded" % hz)
 		after_each()
 
 
@@ -168,3 +172,17 @@ func test_events_and_position_history_rewind() -> void:
 	await await_physics_frames(20)
 	assert_true(received.has(&"boost_denied"), "own-car event delivered to Guest")
 	assert_true(received.has(&"round_start"), "world event delivered at interpolation playhead")
+
+
+func test_host_session_reconnect_keeps_single_ram_hook_per_car() -> void:
+	var h: LoopbackHarness = _make_harness(Vector3(-12.0, 1.0, 0.0), 0.0,
+		Vector3(12.0, 1.0, 0.0), 0.0, 601)
+	await await_physics_frames(1)
+	assert_eq(h.host_car_h.ram_detected.get_connections().size(), 1, "host car has one ram listener")
+	assert_eq(h.guest_car_h.ram_detected.get_connections().size(), 1, "guest car has one ram listener")
+	h.host_session.teardown()
+	assert_eq(h.host_car_h.ram_detected.get_connections().size(), 0, "host listener removed")
+	assert_eq(h.guest_car_h.ram_detected.get_connections().size(), 0, "guest listener removed")
+	h.host_session.setup(h.host_transport, h.host_car_h, h.guest_car_h, "1", h.host_authority)
+	assert_eq(h.host_car_h.ram_detected.get_connections().size(), 1, "host reconnect adds one listener")
+	assert_eq(h.guest_car_h.ram_detected.get_connections().size(), 1, "guest reconnect adds one listener")

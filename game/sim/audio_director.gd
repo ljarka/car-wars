@@ -58,6 +58,7 @@ func _process(_delta: float) -> void:
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
-	if _audible and kind == &"boost_activated" and data["player_slot"] == _slot:
+	if _audible and kind == &"boost_activated" and data.has("player_slot") \
+			and data["player_slot"] is int and int(data["player_slot"]) == _slot:
 		_boost.volume_db = Tuning.get_float("audio.boost_volume_db")
 		_boost.play()

@@ -32,6 +32,7 @@ var _guest_car: ChassisPhysics = null
 var _local_input: PlayerInput = PlayerInput.new()
 var _input_ring: Array[PlayerInput] = []
 var _seq_sent_ms: Dictionary = {}  # input_seq: int -> float
+var _sent_seq_order: Array[int] = []
 var _delayed_events: Array[Dictionary] = []
 var _last_input_send_ms: float = -1e9
 var _active: bool = false
@@ -59,6 +60,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	_local_input = PlayerInput.new()
 	_input_ring.clear()
 	_seq_sent_ms.clear()
+	_sent_seq_order.clear()
 	_delayed_events.clear()
 	_last_input_send_ms = -1e9
 	prediction.reset()
@@ -138,10 +140,7 @@ func _maybe_send_input(now_ms: float) -> void:
 		batch.append(_input_ring[i])
 	var bytes: PackedByteArray = NetCodecInput.encode(match_id_hash, local_input_seq, batch)
 	if _transport.send_fast(bytes):
-		_seq_sent_ms[local_input_seq] = now_ms
-		if _seq_sent_ms.size() > 160:
-			var oldest_key: int = local_input_seq - 160
-			_seq_sent_ms.erase(oldest_key)
+		_remember_sent_seq(local_input_seq, now_ms)
 
 
 func _read_cars_snapshot(playout: SnapshotState, newest: SnapshotState) -> void:
@@ -186,6 +185,7 @@ func _handle_snapshot(bytes: PackedByteArray) -> void:
 		var sample_rtt: float = maxf(0.0, now_ms - float(_seq_sent_ms[snap.last_input_seq]))
 		last_rtt_ms = sample_rtt
 		rtt_ms = sample_rtt if rtt_ms <= 0.0 else lerpf(rtt_ms, sample_rtt, RTT_ALPHA)
+	_discard_sent_through(snap.last_input_seq)
 	if _guest_car != null and snap.cars.size() > OWN_SLOT:
 		prediction.reconcile(_guest_car, snap.cars[OWN_SLOT], snap.last_input_seq,
 			local_input_seq, snap.time_scale_percent, now_ms, rtt_ms)
@@ -223,3 +223,15 @@ func _is_immediate_event(env: Dictionary) -> bool:
 	if data.has("target") and int(data["target"]) == OWN_SLOT:
 		return true
 	return false
+
+
+func _remember_sent_seq(seq: int, now_ms: float) -> void:
+	_seq_sent_ms[seq] = now_ms
+	_sent_seq_order.append(seq)
+	while _sent_seq_order.size() > 160:
+		_seq_sent_ms.erase(_sent_seq_order.pop_front())
+
+
+func _discard_sent_through(ack_seq: int) -> void:
+	while not _sent_seq_order.is_empty() and _sent_seq_order[0] <= ack_seq:
+		_seq_sent_ms.erase(_sent_seq_order.pop_front())

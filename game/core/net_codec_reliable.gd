@@ -49,8 +49,14 @@ static func decode_message(bytes: PackedByteArray) -> Dictionary:
 	if msg_type == TYPE_PING or msg_type == TYPE_PONG:
 		if not msg.has("seq") or not msg.has("ts_ms"):
 			return {}
-		msg["seq"] = roundi(float(msg["seq"]))
-		msg["ts_ms"] = roundi(float(msg["ts_ms"]))
+		if not _is_finite_number(msg["seq"]) or not _is_finite_number(msg["ts_ms"]):
+			return {}
+		var seq: float = float(msg["seq"])
+		var ts_ms: float = float(msg["ts_ms"])
+		if seq < 0.0 or ts_ms < 0.0:
+			return {}
+		msg["seq"] = roundi(seq)
+		msg["ts_ms"] = roundi(ts_ms)
 	elif msg_type == TYPE_COMBAT_EVENT:
 		var env: Dictionary = SimEventSchema.parse_envelope(msg)
 		if env.is_empty():
@@ -78,3 +84,9 @@ static func decode_combat_event(msg: Dictionary) -> Dictionary:
 	if str(msg.get("type", "")) != TYPE_COMBAT_EVENT:
 		return {}
 	return SimEventSchema.parse_envelope(msg)
+
+
+static func _is_finite_number(value: Variant) -> bool:
+	if not (value is int or value is float):
+		return false
+	return is_finite(float(value))

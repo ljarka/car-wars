@@ -135,3 +135,11 @@ func test_reliable_json_ping_pong_combat_event_and_size_cap() -> void:
 	var huge: PackedByteArray = NetCodecReliable.encode_message("blob", {"pad": "x".repeat(30500)})
 	TestLog.expect_errors_end(1)
 	assert_true(huge.is_empty(), "oversized > 30 000 B frame rejected")
+
+	var invalid_ping: PackedByteArray = PackedByteArray([NetCodec.PacketType.RELIABLE_JSON])
+	invalid_ping.append_array("{\"type\":\"ping\",\"seq\":\"nope\",\"ts_ms\":1}".to_utf8_buffer())
+	assert_eq(NetCodecReliable.decode_message(invalid_ping), {}, "ping requires numeric seq")
+
+	var invalid_pong: PackedByteArray = PackedByteArray([NetCodec.PacketType.RELIABLE_JSON])
+	invalid_pong.append_array("{\"type\":\"pong\",\"seq\":2,\"ts_ms\":-1}".to_utf8_buffer())
+	assert_eq(NetCodecReliable.decode_message(invalid_pong), {}, "pong rejects negative ts_ms")
