@@ -4,3 +4,4 @@
 
 # Placeholder that can never match real output (keeps grep -f happy with an empty list).
 ^@@CARWARS_NO_NOISE_PLACEHOLDER@@$
+

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/generated/textures/blob_shadow.png" id="1_blob"]
+
+[node name="BlobShadow" type="Decal"]
+size = Vector3(2.3, 2.0, 3.5)
+texture_albedo = ExtResource("1_blob")
+modulate = Color(1, 1, 1, 0.8)
+upper_fade = 0.6
+lower_fade = 0.6
+cull_mask = 1

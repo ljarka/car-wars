@@ -9,7 +9,8 @@
 ## (Array[Transform3D] by slot), `get_car(slot) -> ChassisPhysics`, `set_car_driver(slot, driver)`
 ## (any object with `next_input(car, sim_delta) -> PlayerInput`; null = no input), `get_driver(slot)`,
 ## `boost_meter(slot)`, `controller`, `camera`, `reset_cars()`, `set_paused(on)`. Registers the
-## TUNE sandbox-bar actions `refill_boost` and `dummy_mode` while it exists.
+## TUNE sandbox-bar actions `refill_boost`, `dummy_mode`, `explode_barrel` while it exists and
+## shows the themed HUD sample (`ui/hud/hud_sample.tscn`). `explode_ahead() -> Explosion`.
 class_name Sandbox
 extends Node3D
 
@@ -20,6 +21,9 @@ const TARGET_SLOT: int = 1
 const LABELS: PackedStringArray = ["P1", "P2"]
 ## `GyroProcessor` ignores gravity vectors shorter than this (no sensor); same threshold here.
 const MIN_GRAVITY: float = 0.1
+const HUD_SAMPLE: String = "res://ui/hud/hud_sample.tscn"
+## Sandbox-bar explosion demo: this far ahead of the player car, on the ground.
+const EXPLOSION_AHEAD_M: float = 11.0
 
 var spawn_points: Array[Transform3D] = []
 var controller: PlayerInputController
@@ -68,17 +72,22 @@ func _ready() -> void:
 	_connect_pause()
 	Tuning.register_sandbox_action("refill_boost", "TUNE_ACT_REFILL_BOOST", _refill_boost)
 	Tuning.register_sandbox_action("dummy_mode", "TUNE_ACT_DUMMY", _cycle_target_mode)
-	OrientationLock.lock_current_landscape()
+	Tuning.register_sandbox_action("explode_barrel", "TUNE_ACT_EXPLODE", explode_ahead)
+	var hud: Node = (load(HUD_SAMPLE) as PackedScene).instantiate()
+	add_child(hud)
+	hud.call("bind", self)
+	_lock_orientation(true)
 	DisplayServer.screen_set_keep_on(true)
 
 
 func _exit_tree() -> void:
 	get_tree().paused = false
-	OrientationLock.unlock()
+	_lock_orientation(false)
 	DisplayServer.screen_set_keep_on(false)
 	DebugOverlay.extra_snapshot = Callable()
 	Tuning.unregister_sandbox_action("refill_boost")
 	Tuning.unregister_sandbox_action("dummy_mode")
+	Tuning.unregister_sandbox_action("explode_barrel")
 
 
 func get_car(slot: int) -> ChassisPhysics:
@@ -112,10 +121,7 @@ func reset_cars() -> void:
 func set_paused(on: bool) -> void:
 	get_tree().paused = on
 	_pause.show_panel(on)
-	if on:
-		OrientationLock.unlock()
-	else:
-		OrientationLock.lock_current_landscape()
+	_lock_orientation(not on)
 
 
 func _physics_process(delta: float) -> void:
@@ -149,6 +155,17 @@ func _grip_settled() -> bool:
 		_settle_since_ms = now
 		return false
 	return now - _settle_since_ms >= Tuning.get_float("controls.auto_center_settle_ms")
+
+
+## Locks to the current landscape side while driving (ADR 0011); skipped where the display server
+## has no orientation control (desktop), which would only log a warning into `[ERR]`.
+func _lock_orientation(locked: bool) -> void:
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
+		return
+	if locked:
+		OrientationLock.lock_current_landscape()
+	else:
+		OrientationLock.unlock()
 
 
 func _notification(what: int) -> void:
@@ -196,6 +213,19 @@ func _connect_pause() -> void:
 		set_paused(false))
 	_pause.target_mode_requested.connect(_cycle_target_mode)
 	_pause.set_target_label(DummyDriver.Mode.keys()[_target_driver.mode])
+
+
+## Sandbox bar `EXPLODE BARREL` (look-dev demo, T-007c): layered explosion ahead of the player
+## car + camera trauma. Presentation only (real barrels arrive with T-015).
+func explode_ahead() -> Explosion:
+	var car: ChassisPhysics = _cars[PLAYER_SLOT]
+	var ahead: Vector3 = car.global_position - car.global_basis.z * EXPLOSION_AHEAD_M
+	var boom: Explosion = (load(Explosion.SCENE) as PackedScene).instantiate()
+	add_child(boom)
+	boom.global_position = Vector3(ahead.x, 0.0, ahead.z)
+	boom.play()
+	camera.add_trauma(Tuning.get_float("vfx.explosion_trauma"))
+	return boom
 
 
 ## Sandbox bar `REFILL BOOST` (TUNE panel): player's meter to full.

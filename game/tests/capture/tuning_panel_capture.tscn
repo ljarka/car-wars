@@ -1,9 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="Script" path="res://tests/capture/tuning_panel_capture.gd" id="1_cap"]
-[ext_resource type="PackedScene" path="res://arenas/sandbox/sandbox.tscn" id="2_sb"]
-
-[node name="TuningPanelCapture" type="Node"]
-script = ExtResource("1_cap")
-
-[node name="Sandbox" parent="." instance=ExtResource("2_sb")]

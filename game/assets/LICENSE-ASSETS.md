@@ -14,6 +14,13 @@ ADR 0003). Only CC0 / public-domain sources or assets made for this project.
 | `kenney_impact-sounds/` | Kenney — Impact Sounds, https://kenney.nl/assets/impact-sounds | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
 | `kenney_interface-sounds/` | Kenney — Interface Sounds, https://kenney.nl/assets/interface-sounds | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
 | `kenney_sci-fi-sounds/` | Kenney — Sci-fi Sounds, https://kenney.nl/assets/sci-fi-sounds | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
+| `look/` | Made for this project (T-007c): shared environment, palettes, `world_surface.gdshader`, surface materials, blob shadow | 2026-11-30 | CC0 1.0 |
+| `fonts/` | Russo One (Jovanny Lemonad) + Rubik (The Rubik Project Authors), https://github.com/google/fonts (`ofl/russoone`, `ofl/rubik`) | downloaded 2026-11-30 | SIL OFL 1.1 (`OFL-*.txt` beside the fonts) |
+| `generated/` | Own generated assets (ADR 0016 item 6), one folder per generator in `tools/assets/` | 2026-11-30 | CC0 1.0 |
+| `generated/textures/` | `tools/assets/textures/generate.gd` (Godot, seeded noise): surface detail, flipbooks, decals, UI icons | 2026-11-30 | CC0 1.0 |
+| `generated/rock_mesa/` | `tools/assets/rock_mesa/generate.py` (Blender 5.2.3, seeded) | 2026-11-30 | CC0 1.0 |
+| `generated/ramp/` | `tools/assets/ramp/generate.py` (Blender 5.2.3) | 2026-11-30 | CC0 1.0 |
+| `generated/wall/` | `tools/assets/wall/generate.py` (Blender 5.2.3, seeded) | 2026-11-30 | CC0 1.0 |
 
 Only the `GLB format` models (+ `Textures/colormap.png` they reference) and the `.ogg` audio are
 imported; previews, FBX/OBJ/STL/DAE copies and the zips' own docs are left out.

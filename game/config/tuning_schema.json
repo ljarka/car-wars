@@ -718,5 +718,56 @@
     "unit": "dB",
     "label_en": "Boost whoosh volume",
     "label_pl": "Głośność dopalacza"
+  },
+  "vfx.low_quality": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Low quality effects (Low preset)",
+    "label_pl": "Efekty niskiej jakości (preset Low)"
+  },
+  "vfx.dust_min_speed_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Tyre dust from speed",
+    "label_pl": "Kurz spod kół od prędkości"
+  },
+  "vfx.brake_light_decel_mps2": {
+    "type": "float",
+    "min": 0.5,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s²",
+    "label_en": "Brake lights from deceleration",
+    "label_pl": "Światła stop od opóźnienia"
+  },
+  "vfx.skid_min_speed_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Skid marks from speed",
+    "label_pl": "Ślady opon od prędkości"
+  },
+  "vfx.explosion_trauma": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Explosion camera shake",
+    "label_pl": "Wstrząs kamery przy wybuchu"
+  },
+  "vfx.explosion_flash_energy": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "",
+    "label_en": "Explosion flash brightness",
+    "label_pl": "Jasność błysku wybuchu"
   }
 }

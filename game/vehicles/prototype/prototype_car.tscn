@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://sim/chassis/chassis_physics.gd" id="1_chassis"]
 [ext_resource type="Script" path="res://vehicles/prototype/prototype_visual.gd" id="2_visual"]
 [ext_resource type="PackedScene" path="res://assets/kenney_car-kit/sedan.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://assets/look/blob_shadow.tscn" id="4_blob"]
+[ext_resource type="PackedScene" path="res://sim/vfx/car_vfx.tscn" id="5_vfx"]
 
 [node name="PrototypeCar" type="RigidBody3D"]
 script = ExtResource("1_chassis")
@@ -13,6 +15,10 @@ script = ExtResource("2_visual")
 
 [node name="Model" parent="Visual" instance=ExtResource("3_model")]
 transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)
+
+[node name="BlobShadow" parent="Visual" instance=ExtResource("4_blob")]
+
+[node name="CarVfx" parent="." instance=ExtResource("5_vfx")]
 
 [node name="HoodMount" type="Marker3D" parent="."]
 position = Vector3(0, 0.25, -0.9)

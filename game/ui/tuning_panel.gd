@@ -25,7 +25,7 @@ const TAB_HEIGHT: float = 72.0
 const BUTTON_FONT: int = 26
 ## Tab order of docs/tuning-panel.md §2; categories not listed follow alphabetically.
 const CATEGORY_ORDER: PackedStringArray = ["controls", "driving", "vehicles", "weapons", "slowmo",
-	"camera", "haptics", "bot", "net", "audio", "match"]
+	"camera", "vfx", "haptics", "bot", "net", "audio", "match"]
 const DISPLAY_DECIMALS: int = 4
 ## Tab label keys: `TUNE_TAB_<CATEGORY>` in strings.csv (one per schema category).
 const TAB_KEY_PREFIX: String = "TUNE_TAB_"

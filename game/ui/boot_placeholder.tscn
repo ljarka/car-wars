@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="th_carwars"]
 [ext_resource type="Script" path="res://ui/boot_placeholder.gd" id="1_boot"]
 
 [node name="BootPlaceholder" type="Control"]
+theme = ExtResource("th_carwars")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,6 +40,7 @@ grow_vertical = 2
 layout_mode = 2
 
 [node name="Title" type="Label" parent="Center/Box"]
+theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
 theme_override_font_sizes/font_size = 120

@@ -101,6 +101,29 @@ sensors/enable_gyroscope=true
 
 locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.pl.translation")
 
+[shader_globals]
+
+look_surface_0={
+"type": "color",
+"value": Color(0.72, 0.58, 0.42, 1)
+}
+look_surface_1={
+"type": "color",
+"value": Color(0.72, 0.7, 0.66, 1)
+}
+look_surface_2={
+"type": "color",
+"value": Color(0.68, 0.45, 0.3, 1)
+}
+look_surface_3={
+"type": "color",
+"value": Color(0.36, 0.4, 0.48, 1)
+}
+look_accent={
+"type": "color",
+"value": Color(1, 0.62, 0.12, 1)
+}
+
 [layer_names]
 
 3d_physics/layer_1="world"

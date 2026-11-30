@@ -125,6 +125,37 @@ for d in game/ui game/input; do
   done
 done
 
+# 12. ADR 0016: every arena scene (game/arenas/<id>/<id>.tscn) uses the shared environment + a palette.
+for f in game/arenas/*/*.tscn; do
+  [ -f "$f" ] || continue
+  id="$(basename "$(dirname "$f")")"
+  [ "$(basename "$f" .tscn)" = "$id" ] || continue
+  grep -q 'res://assets/look/world_environment_base.tres' "$f" \
+    || fail "$f does not use assets/look/world_environment_base.tres (ADR 0016)"
+  grep -qE 'res://assets/look/[a-z0-9_]+_palette[a-z0-9_]*\.tres' "$f" \
+    || fail "$f has no assets/look/*_palette.tres (ADR 0016)"
+done
+
+# 13. ADR 0016: every UI scene uses the shared theme.
+for f in $(find game/ui -name '*.tscn' 2>/dev/null); do
+  grep -q 'res://ui/theme/carwars_theme.tres' "$f" || fail "$f does not use ui/theme/carwars_theme.tres (ADR 0016)"
+done
+
+# 14. ADR 0016: particles are textured (a scene with GPUParticles3D carries an albedo texture).
+for f in $(our_files '*.tscn'); do
+  grep -q 'type="GPUParticles3D"' "$f" || continue
+  grep -q '^albedo_texture = ' "$f" || fail "$f has GPUParticles3D without a textured material (ADR 0016)"
+done
+
+# 15. ADR 0016: generated assets come from a committed generator and are licensed.
+for d in game/assets/generated/*/; do
+  [ -d "$d" ] || continue
+  name="$(basename "$d")"
+  [ -d "tools/assets/$name" ] || fail "game/assets/generated/$name/ has no generator tools/assets/$name/"
+  grep -q "\`generated/$name/\`" game/assets/LICENSE-ASSETS.md \
+    || fail "game/assets/generated/$name/ is not listed in game/assets/LICENSE-ASSETS.md"
+done
+
 if [ "$FAILS" -gt 0 ]; then
   echo "check-boundaries: $FAILS violation(s)"
   exit 1

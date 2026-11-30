@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="th_carwars"]
 [node name="TuningRow" type="HBoxContainer"]
+theme = ExtResource("th_carwars")
 custom_minimum_size = Vector2(0, 88)
 theme_override_constants/separation = 12
 

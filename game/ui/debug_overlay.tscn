@@ -1,5 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="th_carwars"]
 [ext_resource type="Script" path="res://ui/debug_overlay.gd" id="1_dbg"]
 
 [sub_resource type="StyleBoxFlat" id="panel_style"]
@@ -27,6 +28,7 @@ visible = false
 script = ExtResource("1_dbg")
 
 [node name="Safe" type="MarginContainer" parent="."]
+theme = ExtResource("th_carwars")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -50,6 +52,7 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Safe/Panel/Box/Header"]
+theme_type_variation = &"TitleLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
@@ -92,7 +95,6 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 toggle_mode = true
-theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
 button_pressed = true
 button_group = SubResource("chips")
 
@@ -101,7 +103,6 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 toggle_mode = true
-theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
 button_group = SubResource("chips")
 
 [node name="Camera" type="Button" parent="Safe/Panel/Box/Chips"]
@@ -109,7 +110,6 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 toggle_mode = true
-theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
 button_group = SubResource("chips")
 
 [node name="Network" type="Button" parent="Safe/Panel/Box/Chips"]
@@ -117,7 +117,6 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 toggle_mode = true
-theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
 button_group = SubResource("chips")
 
 [node name="Visual" type="Button" parent="Safe/Panel/Box/Chips"]
@@ -125,7 +124,6 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 toggle_mode = true
-theme_override_colors/font_pressed_color = Color(1, 0.72, 0.2, 1)
 button_group = SubResource("chips")
 
 [node name="Copy" type="Button" parent="Safe/Panel/Box"]

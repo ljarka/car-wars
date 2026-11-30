@@ -1,0 +1,92 @@
+## Look & juice (T-007c): particle presets, skid-mark ring buffer, ArenaLook palette -> global
+## shader uniforms + Low preset, explosion lifecycle, sandbox explosion hook.
+extends TestCase
+
+const PALETTE: String = "res://assets/look/sandbox_palette.tres"
+const LOW_SUN: String = "res://assets/look/sandbox_palette_low_sun.tres"
+const ENV: String = "res://assets/look/world_environment_base.tres"
+## Wheel travel per tick slightly above one segment (exact multiples sit on the float edge).
+const STEP: float = 1.05
+
+
+func after_each() -> void:
+	var tuning: Node = get_node("/root/Tuning")
+	tuning.call("reset_all")
+	tuning.call("save_now")
+
+
+func test_particle_presets_build_properties_and_ramp() -> void:
+	var m: ParticleProcessMaterial = ParticlePresets.build({"spread": 12.0, "scale_min": 0.5,
+		"ramp": [[0.0, Color(1, 0, 0, 0)], [1.0, Color(0, 0, 1, 1)]]})
+	assert_eq(m.spread, 12.0, "spread")
+	assert_eq(m.scale_min, 0.5, "scale_min")
+	var ramp: GradientTexture1D = m.color_ramp as GradientTexture1D
+	assert_true(ramp != null, "ramp texture built")
+	assert_eq(ramp.gradient.get_point_count(), 2, "two ramp points")
+
+
+func test_skid_marks_lay_segments_and_respect_capacity() -> void:
+	var skids: SkidMarks = SkidMarks.new()
+	add_child(skids)
+	skids.track(0, Vector3.ZERO, true)  # first point only anchors
+	assert_eq(skids.segment_count(), 0, "anchor, no segment yet")
+	for i: int in 10:
+		skids.track(0, Vector3(0, 0, -(i + 1) * SkidMarks.SEGMENT_M * STEP), true)
+	assert_eq(skids.segment_count(), 10, "one segment per SEGMENT_M")
+	skids.track(0, Vector3(0, 0, -100), false)
+	skids.track(0, Vector3(0, 0, -200), true)  # re-anchors after a gap, no streak across it
+	assert_eq(skids.segment_count(), 10, "no segment across the gap")
+	Tuning.set_value("vfx.low_quality", true)
+	for i: int in SkidMarks.MAX_SEGMENTS:
+		skids.track(1, Vector3(5, 0, -(i + 1) * SkidMarks.SEGMENT_M * STEP), true)
+	assert_eq(skids.segment_count(), SkidMarks.MAX_SEGMENTS / 2, "Low preset caps the buffer")
+	skids.queue_free()
+
+
+func test_arena_look_sets_palette_globals_and_low_preset() -> void:
+	var look: ArenaLook = ArenaLook.new()
+	look.base_environment = load(ENV)
+	look.palette = load(PALETTE)
+	add_child(look)
+	var low_sun: LookPalette = load(LOW_SUN)
+	look.apply(low_sun)
+	assert_eq(look.globals[&"look_accent"], low_sun.accent, "accent global (dummy renderer cannot read it back)")
+	assert_eq(look.sun.light_color, low_sun.sun_color, "sun colour")
+	assert_near(look.sun.rotation_degrees.x, -low_sun.sun_elevation_deg, 0.001, "sun elevation")
+	assert_true(look.sun.shadow_enabled, "shadows on by default")
+	assert_true(look.environment != load(ENV), "base environment is duplicated, not mutated")
+	Tuning.set_value("vfx.low_quality", true)
+	assert_false(look.sun.shadow_enabled, "Low preset: no sun shadows")
+	assert_false(look.environment.glow_enabled, "Low preset: no glow")
+	look.queue_free()
+
+
+func test_explosion_plays_and_frees_itself() -> void:
+	tick_budget = 900
+	var boom: Explosion = (load(Explosion.SCENE) as PackedScene).instantiate()
+	add_child(boom)
+	var done: Dictionary = {"finished": false}
+	boom.finished.connect(func() -> void: done["finished"] = true)
+	boom.play()
+	await await_process_frames(2)
+	assert_true(boom.get_node("Fireball").get("emitting") as bool, "fireball emitting")
+	assert_true(boom.get_node("FlashLight").get("light_energy") as float > 0.0, "flash light on")
+	while not done["finished"]:
+		await get_tree().process_frame
+	await await_process_frames(1)
+	assert_false(is_instance_valid(boom), "explosion freed itself after the scorch faded")
+
+
+func test_sandbox_explosion_hook() -> void:
+	var sandbox: Sandbox = (load("res://arenas/sandbox/sandbox.tscn") as PackedScene).instantiate()
+	add_child(sandbox)
+	await await_physics_frames(2)
+	assert_true(Tuning.sandbox_actions().has("explode_barrel"), "sandbox bar action registered")
+	var boom: Explosion = sandbox.explode_ahead()
+	assert_true(boom.is_inside_tree(), "explosion spawned")
+	var car: ChassisPhysics = sandbox.get_car(Sandbox.PLAYER_SLOT)
+	assert_near(boom.global_position.distance_to(Vector3(car.global_position.x, 0.0,
+		car.global_position.z)), 11.0, 0.5, "ahead of the player car")
+	sandbox.queue_free()
+	await await_process_frames(1)
+	assert_false(Tuning.sandbox_actions().has("explode_barrel"), "unregistered with the sandbox")

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/look/world_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/generated/textures/surface_noise.png" id="2_noise"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/surface_slot = 2
+shader_parameter/detail = ExtResource("2_noise")
+shader_parameter/stripe_every_m = 0.0

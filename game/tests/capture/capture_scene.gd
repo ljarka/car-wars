@@ -9,6 +9,9 @@ const DEFAULT_FRAMES: int = 30
 ## Pixels compared on a grid; an image whose samples all match the first one is "single-color".
 const GRID: int = 48
 const COLOR_EPSILON: float = 0.02
+const RELEASE_FRAMES: int = 3
+
+var _scene: Node = null
 
 
 func _ready() -> void:
@@ -29,7 +32,9 @@ func _ready() -> void:
 	if packed == null:
 		_finish(2, "cannot load scene %s" % scene_path)
 		return
-	get_parent().add_child.call_deferred(packed.instantiate())
+	_scene = packed.instantiate()
+	get_parent().add_child.call_deferred(_scene)
+	packed = null  # a PackedScene alive at quit keeps its particle shaders past renderer teardown
 	for i: int in maxi(frames, 1):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -60,4 +65,11 @@ func _finish(code: int, message: String) -> void:
 		print(message)
 	else:
 		printerr("CAPTURE FAILED: ", message)
+	# Free the captured scene and let a few frames pass first: audio streams stopped in
+	# `_exit_tree` are only released by the audio thread's next mix (otherwise "resources still
+	# in use at exit" shows up intermittently).
+	if _scene != null and is_instance_valid(_scene):
+		_scene.queue_free()
+	for i: int in RELEASE_FRAMES:
+		await get_tree().process_frame
 	get_tree().quit(code)

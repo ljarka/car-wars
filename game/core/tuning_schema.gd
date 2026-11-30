@@ -7,7 +7,8 @@ class_name TuningSchema
 extends RefCounted
 
 const SIM_CATEGORIES: PackedStringArray = ["driving", "vehicles", "weapons", "slowmo", "match"]
-const LOCAL_CATEGORIES: PackedStringArray = ["controls", "camera", "haptics", "net", "audio", "bot"]
+const LOCAL_CATEGORIES: PackedStringArray = ["controls", "camera", "haptics", "net", "audio", "bot",
+	"vfx"]
 const TYPES: PackedStringArray = ["float", "int", "bool"]
 ## Fixed float formatting for hashes (identical text on every platform).
 const HASH_FLOAT_FORMAT: String = "%.6f"
