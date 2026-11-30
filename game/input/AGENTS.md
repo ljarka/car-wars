@@ -16,7 +16,9 @@ mirror to keep driving opposite the front camera, `TouchZones.drive_side_for`); 
   `observe_motion(forward_speed, sim_delta)` (owner, every tick: real-acceleration rumble via `AccelFeel`), `calibrate()` (3-2-1 /
   Pause re-center), `slider`, `stick`, `gyro`, `zones`, `tilt_active()`; signals
   `gesture_recognized(kind: StringName)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`,
-  `special`), `debug_toggled` (F3), `tune_toggled` (F4). Double tap on the knob at the top /
+  `special`), `debug_toggled` (F3), `tune_toggled` (F4), `look_dragged(relative: Vector2)` (a drag
+  started in the drive/fire area — a camera-side FIRE drag is a look-around gesture, a tap still
+  fires — or a right-mouse drag, viewport px). Double tap on the knob at the top /
   stick double tap / `Shift` = `boost_counter += 1` (the BoostMeter owner decides, T-007a); `W`/`S`
   move the lever by `controls.throttle_key_step`. Test hooks: `gravity_source`, `gyro_source`,
   `rotation_source`, `handle_event()`, `configure_zones(area, px_per_dp)`.

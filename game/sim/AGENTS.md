@@ -29,7 +29,9 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
   `add_trauma(amount 0..1)`, `snap()`, `camera` (`Camera3D` child, made current). Follows the
   target's interpolated transform; physics interpolation OFF; collision ray (mask `world`,
   excluding the car) + smoothing in `_process` with **unscaled** delta (real-time during
-  slow-mo). Live `camera.*` tuning.
+  slow-mo). Live `camera.*` tuning. Look-around: `orbit(relative)` swings the camera around a
+  stopped target (`can_orbit()`; `orbit_yaw_deg` / `orbit_pitch_deg`, 0 = classic chase); the
+  orbit eases back once the target moves again.
 - `HapticsDirector.play(effect) -> bool` — `gear_tick`, `denied_blip`, `boost_kick`,
   `weapon_recoil`, `landing_thud`, `ram_thud`; priority guard on RealClock (a weaker effect never
   interrupts a stronger running one), amplitudes x `haptics.master_strength` x category strength;
@@ -41,5 +43,5 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
 
 ## Tests
 - `tests/sim/` (+ `test_loopback_<feature>.gd` per feature, ADR 0015); `tests/unit/test_haptics.gd`, `test_authority_hooks.gd`,
-  `test_flight_recorder.gd`. Camera is exercised by
-  `tests/capture/chassis_ramp_capture.tscn` (look at it with `capture-scene.sh`).
+  `test_flight_recorder.gd`. Camera is exercised by `tests/sim/test_orbit_camera.gd` (look-around
+  orbit) and `tests/capture/chassis_ramp_capture.tscn` (look at it with `capture-scene.sh`).

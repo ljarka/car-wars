@@ -12,14 +12,19 @@
 ## `calibrate()`, `slider`, `stick`, `gyro`, `zones`, `tilt_active()`, signal
 ## `gesture_recognized(kind)` (`knob_grab`, `boost_tap`, `hard_launch`, `hard_brake`, `special`;
 ## `detent_tick` only plays haptics),
-## signals `debug_toggled`, `tune_toggled`; test hooks `gravity_source`, `gyro_source`,
+## signals `debug_toggled`, `tune_toggled`, `look_dragged(relative)`; test hooks `gravity_source`, `gyro_source`,
 ## `rotation_source` (Callables), `handle_event(event)`, `configure_zones(area, px_per_dp,
 ## drive_right)`. Driving controls sit opposite the front camera (`TouchZones.drive_side_for`,
-## re-checked every `ROTATION_POLL_MS`).
+## re-checked every `ROTATION_POLL_MS`). `look_dragged` fires for a drag started in the drive/fire
+## area (or a right-mouse drag); while the car is stopped a drag on the camera side is a look-around
+## gesture (the camera decides whether that is allowed), a tap still fires.
 class_name PlayerInputController
 extends Node
 
 signal gesture_recognized(kind: StringName)
+## A drag that started outside the controls (drive / fire area) or a right-mouse drag, in viewport
+## px: the owner may orbit the camera with it (the camera decides when that is allowed).
+signal look_dragged(relative: Vector2)
 signal debug_toggled
 signal tune_toggled
 
@@ -41,6 +46,9 @@ var _layout_tilt: bool = true
 var _drive_right: bool = true
 var _last_rotation: int = -2
 var _next_rotation_poll_ms: float = 0.0
+## Camera-side (FIRE zone) touches that turned into an orbit drag (index -> true): a tap on the
+## camera side still fires, a drag is a look-around gesture and does not fire.
+var _orbit_touches: Dictionary = {}
 ## How often the display rotation is re-read (phone flipped 180°: camera side and safe area move).
 const ROTATION_POLL_MS: float = 500.0
 
@@ -59,8 +67,19 @@ func _ready() -> void:
 
 func current_input() -> PlayerInput:
 	_state.throttle = clampf(slider.value + stick.throttle(), -1.0, 1.0)
-	_state.fire_held = _fire_key or zones.active_in(TouchZones.Zone.FIRE) > 0
+	_state.fire_held = _fire_key or _camera_side_fire()
 	return _state.copy()
+
+
+## Camera-side fire: a touch in the FIRE zone fires — unless the car is stopped and the touch
+## turned into an orbit drag (the drag orbits the camera, it does not fire).
+func _camera_side_fire() -> bool:
+	if absf(forward_speed) > Tuning.get_float("camera.orbit_max_speed_mps"):
+		return zones.active_in(TouchZones.Zone.FIRE) > 0
+	for idx: Variant in _orbit_touches:
+		if not _orbit_touches[idx]:
+			return true
+	return false
 
 
 ## Car owner, every physics tick: real acceleration -> hard launch / hard brake rumble.
@@ -121,14 +140,25 @@ func handle_event(event: InputEvent) -> void:
 				slider.release(touch.index)
 			elif zone == TouchZones.Zone.STICK:
 				stick.release(touch.index, now)
+			_orbit_touches.erase(touch.index)
 		return
 	var drag: InputEventScreenDrag = event as InputEventScreenDrag
 	if drag != null:
-		match zones.zone_of(drag.index):
+		var zone: TouchZones.Zone = zones.zone_of(drag.index)
+		match zone:
 			TouchZones.Zone.SLIDER:
 				_slider_events(slider.drag(drag.index, drag.position))
 			TouchZones.Zone.STICK:
 				stick.drag(drag.index, drag.position)
+			TouchZones.Zone.DRIVE, TouchZones.Zone.FIRE:
+				if zone == TouchZones.Zone.FIRE:
+					_orbit_touches[drag.index] = true
+				look_dragged.emit(drag.relative)
+		return
+	var mouse: InputEventMouseMotion = event as InputEventMouseMotion
+	if mouse != null:
+		if mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			look_dragged.emit(mouse.relative)
 		return
 	if event.is_echo():
 		return
@@ -152,7 +182,10 @@ func handle_event(event: InputEvent) -> void:
 
 
 func _touch_down(index: int, pos: Vector2, now: float) -> void:
-	match zones.begin(index, pos):
+	var zone: TouchZones.Zone = zones.begin(index, pos)
+	if zone == TouchZones.Zone.FIRE:
+		_orbit_touches[index] = false  # a fresh camera-side touch: fires until it drags
+	match zone:
 		TouchZones.Zone.SLIDER:
 			_slider_events(slider.grab(index, pos, now))
 		TouchZones.Zone.STICK:

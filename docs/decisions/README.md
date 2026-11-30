@@ -25,6 +25,7 @@ the ADR's status line.)
 | [0016](0016-visual-identity-and-look-dev-gate.md) | Visual identity: shared look, juice budget, CC0 sources & owner-approved look target | Accepted |
 | [0017](0017-prairie-farm-arena-water-and-drive-through-buildings.md) | Prairie Farm arena, shallow water & drive-through buildings | Accepted |
 | [0018](0018-throttle-slider-and-analog-throttle.md) | Throttle slider, analog throttle lever, stick (tilt off) & tilt gauge | Accepted |
+| [0019](0019-look-around-camera-while-stopped.md) | Look-around camera while stopped (drag to orbit, ease back once moving) | Accepted |
 
 ## Template
 

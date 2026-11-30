@@ -2,8 +2,11 @@
 ## *interpolated* transform, physics interpolation OFF on the rig, collision ray (excluding the
 ## target car) and smoothing in `_process` with **unscaled** delta so camera moves keep real-time
 ## speed during slow-mo. Live `camera.*` tuning, Boost FOV kick, trauma shake (cosmetic, local).
-## Public: `target` (Node3D; a ChassisPhysics enables the boost FOV), `add_trauma(amount)`,
-## `snap()` (jump to the follow pose), `camera` (the Camera3D child).
+## Look-around: while the target is (nearly) stopped, `orbit(relative_px)` swings the camera around
+## it (drag right = the car turns right under the finger); once it moves again the orbit eases
+## back behind the car. Public: `target` (Node3D; a ChassisPhysics enables the boost FOV),
+## `add_trauma(amount)`, `snap()` (jump to the follow pose), `camera` (the Camera3D child),
+## `orbit(relative)`, `can_orbit()`, `orbit_yaw_deg` / `orbit_pitch_deg` (0 = classic chase).
 class_name ChaseCamera
 extends Node3D
 
@@ -12,6 +15,8 @@ const WORLD_MASK: int = 1
 @export var target: Node3D = null
 
 var camera: Camera3D
+var orbit_yaw_deg: float = 0.0
+var orbit_pitch_deg: float = 0.0
 var _trauma: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _snap_next: bool = true
@@ -34,6 +39,8 @@ func add_trauma(amount: float) -> void:
 
 func snap() -> void:
 	_snap_next = true
+	orbit_yaw_deg = 0.0
+	orbit_pitch_deg = 0.0
 
 
 func _process(delta: float) -> void:
@@ -45,20 +52,63 @@ func _process(delta: float) -> void:
 	if flat_forward.length() < 0.01:
 		flat_forward = Vector3(0.0, 0.0, -1.0)
 	flat_forward = flat_forward.normalized()
-	var desired: Vector3 = car.origin - flat_forward * Tuning.get_float("camera.distance_m") \
-			+ Vector3.UP * Tuning.get_float("camera.height_m")
+	_update_orbit(real_delta)
+	var distance: float = Tuning.get_float("camera.distance_m")
+	var height: float = Tuning.get_float("camera.height_m")
+	var desired: Vector3 = car.origin + _orbit_offset(flat_forward, distance, height)
 	desired = _avoid_walls(car.origin + Vector3.UP * 0.5, desired)
 	var weight: float = 1.0 - exp(-Tuning.get_float("camera.follow_lerp_speed") * real_delta)
 	global_position = desired if _snap_next else global_position.lerp(desired, weight)
 	_snap_next = false
 	# Look slightly ahead/above the car so the view pitches down by ~camera.pitch_deg.
-	var look_drop: float = tan(deg_to_rad(Tuning.get_float("camera.pitch_deg"))) \
-			* Tuning.get_float("camera.distance_m")
-	var look_at_point: Vector3 = car.origin + Vector3.UP * (Tuning.get_float("camera.height_m") - look_drop)
+	var look_drop: float = tan(deg_to_rad(Tuning.get_float("camera.pitch_deg"))) * distance
+	var look_at_point: Vector3 = car.origin + Vector3.UP * (height - look_drop)
 	if global_position.distance_to(look_at_point) > 0.01:
 		look_at(look_at_point, Vector3.UP)
 	_update_fov(real_delta)
 	_update_shake(real_delta)
+
+
+## Look around a stopped car: a drag of `relative` viewport px (x = around, y = up/down);
+## ignored while the target moves faster than `camera.orbit_max_speed_mps`.
+func orbit(relative: Vector2) -> void:
+	if not can_orbit():
+		return
+	var width: float = maxf(get_viewport().get_visible_rect().size.x, 1.0)
+	var deg_per_px: float = Tuning.get_float("camera.orbit_deg_per_screen") / width
+	orbit_yaw_deg = wrapf(orbit_yaw_deg - relative.x * deg_per_px, -180.0, 180.0)
+	orbit_pitch_deg = clampf(orbit_pitch_deg + relative.y * deg_per_px,
+			Tuning.get_float("camera.orbit_pitch_min_deg") - _base_elevation_deg(),
+			Tuning.get_float("camera.orbit_pitch_max_deg") - _base_elevation_deg())
+
+
+func can_orbit() -> bool:
+	var body: RigidBody3D = target as RigidBody3D
+	var speed: float = body.linear_velocity.length() if body != null else 0.0
+	if target is ChassisPhysics:
+		speed = maxf(speed, absf((target as ChassisPhysics).forward_speed()))
+	return speed <= Tuning.get_float("camera.orbit_max_speed_mps")
+
+
+## Moving again: the orbit eases back behind the car (`camera.orbit_return_speed`, 1/s).
+func _update_orbit(real_delta: float) -> void:
+	if can_orbit():
+		return
+	var keep: float = exp(-Tuning.get_float("camera.orbit_return_speed") * real_delta)
+	orbit_yaw_deg *= keep
+	orbit_pitch_deg *= keep
+
+
+## Chase offset (behind + above) rotated by the orbit around the car; no orbit = classic chase.
+func _orbit_offset(flat_forward: Vector3, distance: float, height: float) -> Vector3:
+	var radius: float = sqrt(distance * distance + height * height)
+	var elevation: float = deg_to_rad(_base_elevation_deg() + orbit_pitch_deg)
+	var back: Vector3 = (-flat_forward).rotated(Vector3.UP, deg_to_rad(orbit_yaw_deg))
+	return (back * cos(elevation) + Vector3.UP * sin(elevation)) * radius
+
+
+func _base_elevation_deg() -> float:
+	return rad_to_deg(atan2(Tuning.get_float("camera.height_m"), Tuning.get_float("camera.distance_m")))
 
 
 func _avoid_walls(from: Vector3, to: Vector3) -> Vector3:

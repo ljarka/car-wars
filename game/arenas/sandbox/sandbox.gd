@@ -63,6 +63,7 @@ func _ready() -> void:
 	camera = ChaseCamera.new()
 	camera.target = _cars[PLAYER_SLOT]
 	add_child(camera)
+	controller.look_dragged.connect(camera.orbit)
 	_audio = AudioDirector.new()
 	add_child(_audio)
 	_audio.follow(_cars[PLAYER_SLOT], PLAYER_SLOT)
