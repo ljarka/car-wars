@@ -34,7 +34,7 @@ Estimates include agent sessions **and** owner playtesting/feedback loops (the r
 | **`v0.1.1`** *(2P Driving Spike)* | T-008a – T-009 | ~14–26 h | Two cars driving on two phones (LAN + Nearby) incl. rams, a debug knockback and slow-mo, measured RTT/backpressure → **go/no-go gate 1** |
 | **`v0.2.0`** *(Weapons, Crusher & Slow-Mo)* | T-010 – T-013 | ~25–45 h | Standard weapons, Crusher Compactor, slow-mo, mini HUD (vs. the sandbox target car) |
 | **`v0.2.1`** *(2P Combat Slice)* | T-013b | ~6–12 h | Two players fighting in the sandbox: all weapons, Compactor both roles, slow-mo → **go/no-go gate 2** |
-| **`v0.3.0`** *(Full Solo Game)* | T-014 – T-021 | ~45–85 h | 4 cars, 3 arenas, Best-of-3, HUD, AI bot, menus, Garage, EN+PL, README screenshots |
+| **`v0.3.0`** *(Full Solo Game)* | T-014 – T-021 | ~45–85 h | 4 cars, 4 arenas, Best-of-3, HUD, AI bot, menus, Garage, EN+PL, README screenshots |
 | **`v1.0.0`** *(2P Match + Audio MVP)* | T-022 – T-025 | ~25–50 h | Full 2P match over Nearby, lobby, audio mix, 2-phone sign-off |
 | **Total** | **T-001 – T-025** (33 briefs) | **~140–270 h** | ≈ 2–4 months part-time |
 

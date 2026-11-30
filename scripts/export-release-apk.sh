@@ -67,11 +67,15 @@ BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
 cw_log "verifying with $BT/apksigner"
 SIG_RC=0
 SIG_OUT="$("$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1)" || SIG_RC=$?
-if [ "$SIG_RC" -ne 0 ] || ! printf '%s\n' "$SIG_OUT" | grep -qE 'Signer #1 certificate (DN|SHA-256)'; then
+# Cert lines are "Signer #1 certificate DN: ..." (build-tools <= 36) or "V2 Signer: certificate DN:
+# ..." (37+); the runner may pick a newer build-tools than the pinned template.
+CERT_RE='(Signer #1|V[0-9.]+ Signer:) certificate (DN|SHA-256)'
+if [ "$SIG_RC" -ne 0 ] || ! printf '%s\n' "$SIG_OUT" | grep -qx 'Verifies' \
+    || ! printf '%s\n' "$SIG_OUT" | grep -qE "$CERT_RE"; then
   printf '%s\n' "$SIG_OUT"
   cw_die "apksigner verify failed for $APK (exit $SIG_RC)"
 fi
-printf '%s\n' "$SIG_OUT" | grep -E 'Verified using|Signer #1 certificate (DN|SHA-256)'
+printf '%s\n' "$SIG_OUT" | grep -E "Verifies|Verified using v2|$CERT_RE"
 GOT="$("$BT/aapt2" dump badging "$APK" | sed -nE "s/.*versionCode='([0-9]+)' versionName='([^']*)'.*/\1 \2/p")"
 [ "$GOT" = "$REL_code $REL_name" ] || cw_die "APK has version '$GOT', expected '$REL_code $REL_name'"
 ./scripts/check-manifest.sh "$APK" release

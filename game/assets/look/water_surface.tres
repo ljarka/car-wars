@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/look/water_surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/generated/textures/surface_noise.png" id="2_noise"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_shader")
+shader_parameter/detail = ExtResource("2_noise")

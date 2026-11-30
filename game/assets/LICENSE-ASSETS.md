@@ -23,6 +23,7 @@ ADR 0003). Only CC0 / public-domain sources or assets made for this project.
 | `generated/wall/` | `tools/assets/wall/generate.py` (Blender 5.2.3, seeded) | 2026-11-30 | CC0 1.0 |
 | `generated/roster/` | `tools/assets/roster/generate.py` (Blender 5.2.3): original 1970s-inspired cars modelled from scratch | 2026-11-30 | CC0 1.0 |
 | `generated/arena_kit/` | `tools/assets/arena_kit/generate.py` (Blender 5.2.3, seeded): rock formations, fence, tank, wooden ramp, cacti, poles, billboard, gas station | 2026-11-30 | CC0 1.0 |
+| `generated/farm_kit/` | `tools/assets/farm_kit/generate.py` (Blender 5.2.3, seeded): barn, pond, silo, windmill, hay bale, ranch fence | 2026-11-30 | CC0 1.0 |
 | `generated/cars/` | `tools/assets/cars/generate.py` (Blender 5.2.3, combat upgrades on CC0 Kenney Car Kit) | 2026-11-30 | CC0 1.0 |
 
 Only the `GLB format` models (+ `Textures/colormap.png` they reference) and the `.ogg` audio are

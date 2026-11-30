@@ -9,6 +9,16 @@ briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. 
 T-008a & T-008b done** (2026-11-30); **T-007c handed over (`waiting for owner: look approval`)**;
 next is **T-008c** (`LanMatchTransport` & 2P spike screen).
 
+## Look round 2 & Prairie Farm groundwork (2026-11-30, T-007c / ADR 0016 item 7, ADR 0017)
+
+- Owner feedback "not professional" → modern remake of 1970s desert car combat: 5 original roster
+  cars (`tools/assets/roster/`), desert arena kit, golden-hour palette, strata/hardpan shader,
+  weapon crate, retro UI theme (Righteous). Captures `.captures/r2_*.png`, awaiting approval.
+- Owner request: shallow slowing water + drive-through barns, **not** on the desert map → new 4th
+  arena `arena:prairie_farm` (ADR 0017, brief T-016b). Ready now: `WaterZone` + chassis
+  `driving.water_*` (crossing 29 → 14.6 m/s, loopback avg pred. error 0.035 m), `barn.tscn`,
+  `water_pool.tscn`, `farm_kit` art, spray VFX, farm look-dev captures.
+
 ## T-008b Host/Guest sessions, Guest prediction, authority-follow & interpolation (done 2026-11-30)
 
 - `HostSession` (`PROCESS_MODE_ALWAYS`, 30 Hz snapshots via `Authority.collect_snapshot`, reliable

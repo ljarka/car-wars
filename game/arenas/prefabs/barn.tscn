@@ -1,0 +1,86 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/generated/farm_kit/barn.glb" id="1_barn"]
+
+[sub_resource type="BoxShape3D" id="long_wall"]
+size = Vector3(0.3, 4.6, 14)
+
+[sub_resource type="BoxShape3D" id="gable_side"]
+size = Vector3(2, 4.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="gable_top"]
+size = Vector3(10, 3.9, 0.3)
+
+[sub_resource type="BoxShape3D" id="roof_low"]
+size = Vector3(2.8, 0.3, 14.8)
+
+[sub_resource type="BoxShape3D" id="roof_high"]
+size = Vector3(4, 0.3, 14.8)
+
+[sub_resource type="BoxShape3D" id="hay"]
+size = Vector3(1.1, 1.8, 12)
+
+[node name="Barn" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="WallE" type="CollisionShape3D" parent="."]
+position = Vector3(5, 2.3, 0)
+shape = SubResource("long_wall")
+
+[node name="WallW" type="CollisionShape3D" parent="."]
+position = Vector3(-5, 2.3, 0)
+shape = SubResource("long_wall")
+
+[node name="GableNE" type="CollisionShape3D" parent="."]
+position = Vector3(4, 2.3, -7)
+shape = SubResource("gable_side")
+
+[node name="GableNW" type="CollisionShape3D" parent="."]
+position = Vector3(-4, 2.3, -7)
+shape = SubResource("gable_side")
+
+[node name="GableSE" type="CollisionShape3D" parent="."]
+position = Vector3(4, 2.3, 7)
+shape = SubResource("gable_side")
+
+[node name="GableSW" type="CollisionShape3D" parent="."]
+position = Vector3(-4, 2.3, 7)
+shape = SubResource("gable_side")
+
+[node name="GableTopN" type="CollisionShape3D" parent="."]
+position = Vector3(0, 6.25, -7)
+shape = SubResource("gable_top")
+
+[node name="GableTopS" type="CollisionShape3D" parent="."]
+position = Vector3(0, 6.25, 7)
+shape = SubResource("gable_top")
+
+[node name="RoofLowE" type="CollisionShape3D" parent="."]
+position = Vector3(4.47, 5.6, 0)
+rotation = Vector3(0, 0, -0.888)
+shape = SubResource("roof_low")
+
+[node name="RoofLowW" type="CollisionShape3D" parent="."]
+position = Vector3(-4.47, 5.6, 0)
+rotation = Vector3(0, 0, 0.888)
+shape = SubResource("roof_low")
+
+[node name="RoofHighE" type="CollisionShape3D" parent="."]
+position = Vector3(1.8, 7.5, 0)
+rotation = Vector3(0, 0, -0.429)
+shape = SubResource("roof_high")
+
+[node name="RoofHighW" type="CollisionShape3D" parent="."]
+position = Vector3(-1.8, 7.5, 0)
+rotation = Vector3(0, 0, 0.429)
+shape = SubResource("roof_high")
+
+[node name="HayE" type="CollisionShape3D" parent="."]
+position = Vector3(4.15, 0.9, 0)
+shape = SubResource("hay")
+
+[node name="HayW" type="CollisionShape3D" parent="."]
+position = Vector3(-4.15, 0.9, 0)
+shape = SubResource("hay")
+
+[node name="Visual" parent="." instance=ExtResource("1_barn")]

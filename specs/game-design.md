@@ -9,7 +9,7 @@ arenas, HUD, debug telemetry, and match rules specification for **Car Wars** (Go
 
 ## 1. Core Loop & Content Philosophy
 
-- **Everything unlocked from minute one:** All 4 vehicles and all 3 3D arenas are immediately
+- **Everything unlocked from minute one:** All 4 vehicles and all 4 3D arenas are immediately
   playable in both 2P Wireless and Solo modes — zero paywalls or unlock grind.
 - **Local player profile:** Saved locally (`user://profile.json`) with player nickname, preferred
   vehicle, settings (gyro sensitivity, tilt on/off, audio toggles, haptics toggle, debug overlay
@@ -276,7 +276,7 @@ pooled swept queries (ray/shape cast from previous to current position each tick
 - Pickups are collected on overlap by the first car (Host decides ties in 2P). Pickup `Area3D`s
   live on the `pickups` layer and only the authority resolves them (ADR 0015).
 
-## 7. Interactive 3D Arenas (MVP: 3 Maps)
+## 7. Interactive 3D Arenas (MVP: 4 Maps)
 
 ### 7.1 Common Arena Contract (every arena)
 - Playable area `110–140 m` across, bounded by walls or (Rooftop only) a fall-off edge.
@@ -299,7 +299,13 @@ pooled swept queries (ray/shape cast from previous to current position each tick
   Guardrails are solid below `weapons.guardrail_break_speed_mps` and break just before contact
   above it (ADR 0002 item 4).
 
-### 7.2 The Three Arenas
+- **Optional terrain features (ADR 0017):** *shallow water* (`water_pool.tscn` / `WaterZone`):
+  while wading, top speed `× driving.water_speed_mult` (`0.55`), grip `× driving.water_grip_mult`
+  (`0.75`), plus horizontal drag `driving.water_drag` (`0.9 /s`); spray instead of dust.
+  *Drive-through buildings* (`barn.tscn`): solid walls/roof, open 6 m doors at both ends. Used by
+  Prairie Farm only (not Desert Canyon).
+
+### 7.2 The Four Arenas
 1. **Desert Canyon (`arena:desert_canyon`)** — red-rock mesas, two opposing jump ramps over a
    central plateau (Golden Crate), 4 sandstone pillars, barrel clusters.
 2. **Scrapyard Ring (`arena:scrapyard_ring`)** — shipping containers, sunken central pit with 4
@@ -308,6 +314,9 @@ pooled swept queries (ray/shape cast from previous to current position each tick
    (Golden Crate), corner ramps, HVAC blocks, barrels, and **breakable perimeter guardrails**.
    Falling off: `-35 HP`, respawn at the nearest rooftop spawn with `1.0 s` invulnerability
    (falling off at `≤ 35 HP` is a KO).
+4. **Prairie Farm (`arena:prairie_farm`, ADR 0017)** — 1970s Midwest farm at late afternoon: two
+   red drive-through barns, three shallow ponds that slow cars, silos and a windmill as cover,
+   round hay bales, ranch-fence perimeter, Golden Crate inside the central barn.
 
 ## 8. Match Rules
 

@@ -2,7 +2,7 @@
 ## target speed, STOP brakes and holds, REVERSE capped at `reverse_speed`, lateral grip (lower
 ## while drifting) and speed-scaled turning through yaw torque. Forces only (never per-tick
 ## impulses); scaled by the grounded share of the four corners.
-## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult) -> void`,
+## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult) -> void`,
 ## `drifting`, `forward_speed`.
 class_name DriveModel
 extends RefCounted
@@ -12,7 +12,8 @@ var forward_speed: float = 0.0
 
 
 func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
-		cfg: TuningConfig, prefix: String, grounded_ratio: float, speed_mult: float) -> void:
+		cfg: TuningConfig, prefix: String, grounded_ratio: float, speed_mult: float,
+		grip_mult: float = 1.0) -> void:
 	var basis: Basis = state.transform.basis
 	var forward: Vector3 = -basis.z
 	var right: Vector3 = basis.x
@@ -38,7 +39,7 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
 	state.apply_central_force(forward * force * grounded_ratio)
 	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).
-	var grip: float = cfg.get_float("driving.drift_grip" if drifting else "driving.lateral_grip")
+	var grip: float = cfg.get_float("driving.drift_grip" if drifting else "driving.lateral_grip") * grip_mult
 	state.apply_central_force(-right * lateral_speed * grip * mass * grounded_ratio)
 	# Steering: yaw-rate target scaled by speed, reversed when rolling backwards.
 	var speed_factor: float = clampf(absf(forward_speed) / cfg.get_float("driving.turn_full_speed_mps"), 0.0, 1.0)

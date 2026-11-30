@@ -26,11 +26,14 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
 - `set_puppet_state(CarState)` — PUPPET placement.
 - 2P flags: `boosting`, `drive_scale`, `frozen_by_special`; read-only `drifting`.
 - `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock` (`SimClock`).
+- `set_in_water(on)` / `in_water()` — from `WaterZone` (ADR 0017): top speed and grip scaled by
+  `driving.water_speed_mult` / `water_grip_mult`, plus `driving.water_drag` on horizontal speed.
 - signal `ram_detected(other, closing_speed, dmg)` — dmg to *this* car (mass-ratio scaled,
   capped, per-pair cooldown); damage is applied via `Authority` (T-010).
 
 ## Tests
 - `tests/sim/test_chassis.gd` (accel, brake/hold, reverse cap, boost, steering, ramp, auto-right,
   ram), `tests/sim/test_chassis_modes.gd` (time-scale 1.0 vs 0.25 flat 0.09 m / ramp 1.8 %,
-  exact correction replay, PUPPET, one-shot impulse). Fixture: `tests/support/chassis_fixture.gd`.
+  exact correction replay, PUPPET, one-shot impulse), `tests/sim/test_water.gd`, `test_barn.gd`.
+  Fixture: `tests/support/chassis_fixture.gd`.
 - Look: `./scripts/capture-scene.sh res://tests/capture/chassis_ramp_capture.tscn ramp.png --frames 150`.

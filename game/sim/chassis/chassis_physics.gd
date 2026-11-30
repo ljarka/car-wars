@@ -5,7 +5,8 @@
 ## `capture_state() -> CarState`, `queue_correction(CarState, blend)`,
 ## `apply_external_impulse(impulse, torque_impulse)`, `set_puppet_state(CarState)`,
 ## 2P flags `boosting`, `drive_scale`, `frozen_by_special` (+ read-only `drifting`),
-## `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`,
+## `forward_speed()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`, shallow water
+## (`set_in_water(on)` from `WaterZone`, `in_water()`: `driving.water_*` speed/grip/drag),
 ## signal `ram_detected(other, closing_speed, dmg)` (damage applied via Authority, T-010).
 class_name ChassisPhysics
 extends RigidBody3D
@@ -40,6 +41,8 @@ var _pending_impulse: Vector3 = Vector3.ZERO
 var _pending_torque_impulse: Vector3 = Vector3.ZERO
 var _has_pending_impulse: bool = false
 var _puppet_state: CarState = CarState.new()
+## Overlapping `WaterZone`s (static arena geometry: Host and Guest derive it identically).
+var _water_zones: int = 0
 
 
 func _ready() -> void:
@@ -87,6 +90,15 @@ func set_puppet_state(state: CarState) -> void:
 		global_transform = state.transform()
 
 
+## Called by `WaterZone` on enter (true) / exit (false); zones may overlap.
+func set_in_water(on: bool) -> void:
+	_water_zones = maxi(0, _water_zones + (1 if on else -1))
+
+
+func in_water() -> bool:
+	return _water_zones > 0
+
+
 func ram_pre_contact_velocity() -> Vector3:
 	return _ram.pre_contact_velocity
 
@@ -132,8 +144,16 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		drifting = false
 	else:
 		var speed_mult: float = drive_scale * (cfg.get_float("driving.boost_speed_mult") if boosting else 1.0)
-		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult)
+		var grip_mult: float = 1.0
+		if in_water():
+			speed_mult *= cfg.get_float("driving.water_speed_mult")
+			grip_mult = cfg.get_float("driving.water_grip_mult")
+		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult, grip_mult)
 		drifting = _drive.drifting
+	if in_water() and grounded > 0:
+		# Wading drag on the horizontal velocity (force, scaled by the wet share of the wheels).
+		var flat: Vector3 = Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
+		state.apply_central_force(-flat * cfg.get_float("driving.water_drag") * mass * grounded / 4.0)
 	_righting.update(state, cfg, state.step)
 	for event: Dictionary in _ram.detect(state, self, cfg, sim_clock.now_s()):
 		ram_detected.emit(event["other"], event["closing_speed"], event["dmg"])

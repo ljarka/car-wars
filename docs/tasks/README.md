@@ -72,6 +72,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-014 Interceptor, Bruiser, Viper & Specials](T-014-interceptor-bruiser-and-viper.md) | 3.1 | `game/vehicles/`, `game/sim/specials/` | queued (after T-013b) |
 | [T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon](T-015-arena-builder-props-and-desert-canyon.md) | 3.2 | `game/sim/props/`, `game/arenas/` | queued (after T-014) |
 | [T-016 Scrapyard Ring & Rooftop Helipad](T-016-scrapyard-and-rooftop-arenas.md) | 3.3 | `game/arenas/` | queued (after T-015) |
+| [T-016b Prairie Farm arena (barns, shallow water)](T-016b-prairie-farm-arena.md) | 3.3b | `game/arenas/` | queued (after T-016) |
 | [T-017a Best-of-3 `MatchController`, round rules & battle scene](T-017a-match-controller-and-battle-scene.md) | 3.4a | `game/sim/match/` | queued (after T-016) |
 | [T-017b Battle HUD & Pause menu](T-017b-battle-hud-and-pause.md) | 3.4b | `game/ui/` | queued (after T-017a) |
 | [T-018 Waypoint AI bot (Easy / Normal / Hard)](T-018-ai-bot.md) | 3.5 | `game/sim/bot/` | queued (after T-017b) |

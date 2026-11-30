@@ -42,7 +42,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | `game/core/` | Pure `RefCounted`: `TuningConfig`, clocks, `PlayerInput`, `CarState`, gesture/gyro/touch/aim math, `FlightRecorder`, sim event schema, `SnapshotState`, net codec (4 files), profile | planned (T-004a–T-022) |
 | `game/sim/` | `Authority` (+ snapshot replication hooks), `HapticsDirector`, audio, `SlowMoDirector`; sub-folders with their own `AGENTS.md`: `chassis/`, `weapons/`, `specials/`, `pickups/`, `props/`, `vfx/`, `match/`, `bot/` | planned (T-004b–T-025) |
 | `game/vehicles/` | `VehicleRegistry` + prototype car + 4 isolated cars (**Crusher**, **Interceptor**, **Bruiser**, **Viper**) | planned (T-007, T-013–T-014) |
-| `game/arenas/` | Prefabs, sandbox, `arena_builder.gd` + `layout.json`, `ArenaRegistry`, 3 arenas | planned (T-007, T-015–T-016) |
+| `game/arenas/` | Prefabs, sandbox, `arena_builder.gd` + `layout.json`, `ArenaRegistry`, 4 arenas | planned (T-007, T-015–T-016b) |
 | `game/input/` | Gravity-based tilt, touch zones (left swipes / right fire), tilt-off pads, keyboard, orientation lock | planned (T-005) |
 | `game/net/` | `MatchTransport` (`Nearby`, `LAN`, `Loopback`), connection FSM, host/guest sessions, prediction + authority-follow, interpolation, lobby | planned (T-008a–T-009, T-013b, T-022–T-024) |
 | `game/ui/` | `DBG` overlay, **`TUNE` panel**, HUD (`ui/hud/`), Pause, menus, Garage, 2P Lobby | planned (T-006b–T-023) |

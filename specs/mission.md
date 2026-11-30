@@ -36,7 +36,7 @@ internet required.
   shared Wi-Fi.
 - **Clutter-free tactile controls:** Landscape gyro steering + swipe up/down throttle & brake +
   double swipe up boost + right-side tap for Standard Weapon + golden button for Vehicle **Special**.
-- **All-in arcade roster from the start:** All 4 Vigilante-style armed vehicles and all 3
+- **All-in arcade roster from the start:** All 4 Vigilante-style armed vehicles and all 4
   interactive 3D arenas (explosive barrels, ramps, breakable guardrails) are unlocked out of the box.
 - **Agent-native 3D engine:** Godot 4 with strict statically typed GDScript, plain-text `.tscn`
   scenes, public-domain CC0 `.glb` & `.ogg` assets (Kenney), and headless CLI test execution.
@@ -71,7 +71,7 @@ internet required.
 - **No internet multiplayer, cloud backend, or user accounts.**
 - **No iOS or web release.** Android is the target player platform (macOS desktop runs natively via
   Godot for fast agent/dev iteration and LAN testing).
-- **No grind or locked content.** All 4 cars and 3 arenas are unlocked immediately; local storage
+- **No grind or locked content.** All 4 cars and 4 arenas are unlocked immediately; local storage
   only keeps nickname, settings, and match win/loss stats.
 - **No monetization, ads, or in-app purchases.**
 - **No 3–4+ player lobbies in MVP.** Focused on tight 1v1 Best-of-3 duels first.

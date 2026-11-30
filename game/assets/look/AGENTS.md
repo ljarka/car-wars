@@ -10,6 +10,9 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `arena_look.gd` (`ArenaLook`) — duplicates base env, applies palette, sets `look_*` shader
   globals, toggles sun shadow & glow on `vfx.low_quality`.
 - `world_surface.gdshader` + `surface_{ground,concrete,metal,rock,ramp,accent}.tres`.
+- `farm_palette.tres` — Prairie Farm (ADR 0017): late-afternoon sky, grass/dirt ground.
+- `water_surface.gdshader` + `water_surface.tres` — shallow pond (scrolling-noise ripples, fresnel
+  sky tint, UV.x edge fade; no depth/screen textures).
 - `blob_shadow.tscn` — decal shadow on render layer 1 (cars render on layer 2).
 
 ## Public API
