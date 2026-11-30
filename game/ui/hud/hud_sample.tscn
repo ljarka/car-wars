@@ -53,10 +53,14 @@ mouse_filter = 2
 theme = ExtResource("th_carwars")
 
 [node name="P1" type="VBoxContainer" parent="Root"]
-offset_left = 40.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
 offset_top = 24.0
-offset_right = 420.0
+offset_right = -110.0
 offset_bottom = 104.0
+grow_horizontal = 2
 mouse_filter = 2
 
 [node name="Name" type="Label" parent="Root/P1"]
@@ -71,14 +75,14 @@ value = 100.0
 show_percentage = false
 
 [node name="P2" type="VBoxContainer" parent="Root"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -840.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 110.0
 offset_top = 24.0
-offset_right = -460.0
+offset_right = 480.0
 offset_bottom = 104.0
-grow_horizontal = 0
+grow_horizontal = 2
 mouse_filter = 2
 
 [node name="Name" type="Label" parent="Root/P2"]
@@ -124,16 +128,13 @@ text = "● ○ ○"
 horizontal_alignment = 1
 
 [node name="Card" type="PanelContainer" parent="Root"]
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -640.0
+offset_left = 260.0
 offset_top = -150.0
-offset_right = -260.0
+offset_right = 640.0
 offset_bottom = -40.0
-grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("card_style")
@@ -145,16 +146,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Special" type="Panel" parent="Root"]
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
+offset_left = 40.0
 offset_top = -220.0
-offset_right = -40.0
+offset_right = 220.0
 offset_bottom = -40.0
-grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("special_style")

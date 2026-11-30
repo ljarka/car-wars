@@ -1,6 +1,7 @@
 ## Local player controls -> `PlayerInput` (ADR 0011, specs/game-design.md §2): tilt (GyroProcessor,
-## `controls.tilt_enabled`) + bottom-left throttle slider (ThrottleSlider), or with tilt OFF a
-## bottom-left stick (VirtualStick: x steers, y throttles); right-zone fire, Special button, keyboard
+## `controls.tilt_enabled`) + bottom-right throttle slider (ThrottleSlider), or with tilt OFF a
+## bottom-right stick (VirtualStick: x steers, y throttles); left-half fire, Special button
+## bottom-left, keyboard
 ## (`steer_left/right`, `throttle_up/down` = lever steps, `boost`, `fire`, `special`,
 ## `toggle_debug`, `toggle_tune`). Steering updates in `_process` on real time; the same
 ## `PlayerInput` struct feeds the car, bot and net. Local feedback (not gameplay): `knob_grab`,
@@ -51,7 +52,7 @@ func _ready() -> void:
 
 func current_input() -> PlayerInput:
 	_state.throttle = clampf(slider.value + stick.throttle(), -1.0, 1.0)
-	_state.fire_held = _fire_key or zones.active_in(TouchZones.Zone.RIGHT) > 0
+	_state.fire_held = _fire_key or zones.active_in(TouchZones.Zone.FIRE) > 0
 	return _state.copy()
 
 

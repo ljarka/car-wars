@@ -1,4 +1,4 @@
-## Vertical throttle slider in the bottom-left corner (specs/game-design.md §2.2, tilt ON): the knob
+## Vertical throttle slider in the bottom-right corner (specs/game-design.md §2.2, tilt ON): the knob
 ## rests in the middle (`value = 0`, brake & hold); up = drive (top = full speed), down = brake while
 ## rolling forward, reverse once stopped (the chassis decides with its speed). The knob stays where it
 ## is released (throttle lever) unless `controls.throttle_spring_return`. Touching the knob grabs it

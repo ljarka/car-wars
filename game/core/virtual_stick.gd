@@ -1,4 +1,4 @@
-## On-screen stick for tilt OFF (specs/game-design.md §2.1): a knob in a ring, bottom-left corner.
+## On-screen stick for tilt OFF (specs/game-design.md §2.1): a knob in a ring, bottom-right corner.
 ## x steers (-1 left .. +1 right), up = throttle forward, down = brake / reverse (same meaning as the
 ## throttle slider). The knob springs back to the centre on release. Grab, release and grab again
 ## within `controls.throttle_double_tap_ms` requests a Boost. Per-axis deadzone

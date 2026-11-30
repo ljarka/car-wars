@@ -21,6 +21,8 @@ next is **T-008c** (`LanMatchTransport` & 2P spike screen).
 - Boost bar removed: the throttle knob fills with gold (= Boost meter, one boost: max 40) and
   empties after the double tap. Knob drawn smaller and flat (`throttle_knob_visual_dp` 34 dp) with
   a pulsing halo when ready; the touch area stays `throttle_knob_dp` 60 dp.
+- Sides swapped: slider / stick bottom-right, fire on the left half, Special bottom-left.
+- HP bars mirrored left / right of the timer (Tekken style).
 - `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
   all live in `TUNE → controls/haptics`).
 

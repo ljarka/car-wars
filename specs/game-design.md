@@ -46,12 +46,12 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
 | Zone | Area | Accepts |
 |---|---|---|
 | **Top strip** | top `12%` of screen height | Pause / `DBG` / `TUNE` buttons only — no gestures |
-| **Left half** | `x < 0.5 * viewport_width` (below top strip) | Throttle slider in the bottom-left corner (tilt ON) or the stick (tilt OFF); the rest of the left half is inert |
-| **Right half** | `x >= 0.5 * viewport_width` (below top strip, excluding Special button rect) | Tap / hold = fire Standard Weapon |
-| **Special button** | bottom-right golden button (`≥ 96 dp`) | Tap = fire Special |
+| **Left half** | `x < 0.5 * viewport_width` (below top strip, excluding Special button rect) | Tap / hold = fire Standard Weapon |
+| **Special button** | bottom-left golden button (`≥ 96 dp`) | Tap = fire Special |
+| **Right half** | `x >= 0.5 * viewport_width` (below top strip) | Throttle slider in the bottom-right corner (tilt ON) or the stick (tilt OFF); the rest of the right half is inert |
 
 - Each touch (`index`) is **owned by the zone where it started** for its whole lifetime, so the left
-  thumb can hold the throttle knob while the right thumb holds fire. A finger sliding across the center never
+  thumb holds fire while the right thumb holds the throttle knob (owner swap, ADR 0018). A finger sliding across the center never
   switches zones.
 - The split position is tunable (`controls.touch_split_x`, default `0.5`).
 
@@ -85,7 +85,7 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
   needle at the current `steer` (no gear pill: the `R / STOP / DRIVE / BOOST` indicator was removed) (centre notch = straight, orange needle = turning). It is a
   read-out, not a control: no knob, no touch area.
 - **Tilt OFF mode (Settings, all devices):** the throttle slider is replaced by an on-screen
-  **stick** (knob in a ring, `controls.stick_dp`) in the bottom-left corner: x steers, up = throttle,
+  **stick** (knob in a ring, `controls.stick_dp`) in the bottom-right corner: x steers, up = throttle,
   down = brake / reverse; it springs back to the centre on release; grab-release-grab within
   `controls.throttle_double_tap_ms` requests a Boost. Also used on the Android emulator.
 - **Desktop fallback:** `A / D` steer, `W / S` = lever one step (`controls.throttle_key_step`) up /
@@ -94,7 +94,7 @@ remaining intuitive on hardware and 100% testable on desktop/emulator (ADR 0005,
 
 ### 2.2 Throttle, Brake, Reverse & Boost — Throttle Slider
 
-A vertical **throttle slider** sits in the bottom-left corner of the left zone (tilt ON). Its knob
+A vertical **throttle slider** sits in the bottom-right corner of the right half (tilt ON). Its knob
 is a throttle lever (`PlayerInput.throttle`, `-1..+1`) and **stays where it is released**
 (`controls.throttle_spring_return` makes it snap back to the centre instead):
 
@@ -366,8 +366,10 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
   60/120 Hz while the simulation itself is slowed.
 - **Situational Awareness (No Minimap):** off-screen enemy edge arrow (with distance) + flashing
   `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
-- **HUD Layout:** top HP bars + round pips + timer + Pause; bottom-left `R / STOP / DRIVE / BOOST`
-  pill + Boost meter; bottom-right Standard Weapon card + **Golden Special Button**. Laid out inside
+- **HUD Layout:** top: HP bars mirrored left / right of the timer (fighting-game style, each drains
+  toward its outer edge) + round pips + Pause; bottom-left **Golden Special Button** + Standard
+  Weapon card; bottom-right throttle slider whose knob is the Boost meter; thin tilt gauge
+  bottom-centre (ADR 0018). Laid out inside
   `DisplayServer.get_display_safe_area()` and composed of sub-scenes (sub-scenes target `.tscn` ≤ 250
   lines; root composition scenes may use the ADR 0008 allowlisted exception).
 - **Haptics (`HapticsDirector`, `game/sim/haptics_director.gd`):** layered Android `VibrationEffect`

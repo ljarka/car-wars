@@ -1,8 +1,8 @@
 # game/input
 
 ## Scope
-Local player controls (ADR 0005/0011, specs/game-design.md §2): tilt + bottom-left throttle slider,
-or with tilt off a bottom-left stick; touch zones, fire/Special, keyboard; produces `PlayerInput`
+Local player controls (ADR 0005/0011/0018, specs/game-design.md §2): tilt + bottom-right throttle
+slider, or with tilt off a bottom-right stick; fire on the left half, Special bottom-left; touch zones, fire/Special, keyboard; produces `PlayerInput`
 (`game/core/`). Pure maths lives in `game/core/` (`GyroProcessor`, `TouchZones`, `ThrottleSlider`,
 `VirtualStick`). Drawing: `ui/hud/drive_controls.gd` (`DriveControls`).
 

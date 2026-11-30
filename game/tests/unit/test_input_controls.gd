@@ -14,15 +14,16 @@ func before_each() -> void:
 func test_zone_ownership_two_touches() -> void:
 	var z: TouchZones = TouchZones.new(_cfg)
 	z.configure(Rect2(0, 0, 1920, 1080), 2.0, true)
-	assert_eq(z.begin(0, Vector2(300, 700)), TouchZones.Zone.LEFT, "left thumb")
-	assert_eq(z.begin(1, Vector2(1500, 500)), TouchZones.Zone.RIGHT, "right thumb")
-	assert_eq(z.zone_of(0), TouchZones.Zone.LEFT, "slide across the centre keeps the owner")
-	assert_eq(z.active_in(TouchZones.Zone.RIGHT), 1, "fire held")
+	assert_eq(z.begin(0, Vector2(1500, 500)), TouchZones.Zone.DRIVE, "right thumb (drive half)")
+	assert_eq(z.begin(1, Vector2(300, 500)), TouchZones.Zone.FIRE, "left thumb fires")
+	assert_eq(z.zone_of(0), TouchZones.Zone.DRIVE, "slide across the centre keeps the owner")
+	assert_eq(z.active_in(TouchZones.Zone.FIRE), 1, "fire held")
 	assert_eq(z.classify(Vector2(1000, 50)), TouchZones.Zone.TOP, "top strip")
 	assert_true(z.special_rect.size.x >= 96.0 * 2.0, "special >= 96 dp")
 	assert_eq(z.classify(z.special_rect.get_center()), TouchZones.Zone.SPECIAL, "special button")
-	assert_eq(z.end(1), TouchZones.Zone.RIGHT, "released")
-	assert_eq(z.active_in(TouchZones.Zone.RIGHT), 0, "fire released")
+	assert_true(z.special_rect.end.x < z.split_x, "special bottom-left")
+	assert_eq(z.end(1), TouchZones.Zone.FIRE, "released")
+	assert_eq(z.active_in(TouchZones.Zone.FIRE), 0, "fire released")
 
 
 func test_safe_area_offset_slider_and_stick() -> void:
@@ -30,15 +31,15 @@ func test_safe_area_offset_slider_and_stick() -> void:
 	z.configure(Rect2(100, 0, 1720, 1080), 1.0, false)
 	assert_eq(z.classify(Vector2(50, 600)), TouchZones.Zone.NONE, "camera cutout outside the safe area")
 	assert_near(z.split_x, 100.0 + 860.0, 1e-3, "split inside the safe area")
-	assert_true(z.special_rect.end.x <= 1820.0, "special inside the safe area")
+	assert_true(z.special_rect.position.x >= 100.0, "special inside the safe area")
 	assert_eq(z.classify(z.stick_center), TouchZones.Zone.STICK, "stick (tilt off)")
 	assert_eq(z.classify(z.slider_rect.get_center()), TouchZones.Zone.STICK, "no slider with tilt off")
-	assert_true(z.stick_center.x - z.stick_radius >= 100.0, "stick inside the safe area")
+	assert_true(z.stick_center.x + z.stick_radius <= 1820.0, "stick inside the safe area (right)")
 	z.configure(Rect2(100, 0, 1720, 1080), 1.0, true)
 	assert_eq(z.classify(z.slider_rect.get_center()), TouchZones.Zone.SLIDER, "slider (tilt on)")
-	assert_eq(z.classify(z.stick_center + Vector2(z.stick_radius * 0.9, 0)), TouchZones.Zone.LEFT,
-			"no stick with tilt on; rest of the left half is inert")
-	assert_true(z.slider_rect.end.y <= 1080.0 and z.slider_rect.position.x >= 100.0, "slider bottom-left")
+	assert_eq(z.classify(z.stick_center - Vector2(z.stick_radius * 0.9, 0)), TouchZones.Zone.DRIVE,
+			"no stick with tilt on; rest of the right half is inert")
+	assert_true(z.slider_rect.end.y <= 1080.0 and z.slider_rect.end.x <= 1820.0, "slider bottom-right")
 	z.configure(Rect2(0, 0, 1920, 300), 4.0, true)
 	assert_true(z.slider_rect.position.y >= z.top_y, "short screens shrink the slider below the top strip")
 
