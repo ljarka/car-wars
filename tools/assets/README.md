@@ -17,12 +17,19 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 | `wall` | Blender `generate.py` | `wall.glb` (matches `arenas/prefabs/wall.tscn`) |
 | `cars` | Blender `generate.py` | `prototype.glb`, `crusher.glb`, `interceptor.glb`, `bruiser.glb`, `viper.glb` (combat upgrades on Kenney Car Kit, ≤ 4500 tris each) |
 
+| `roster` | Blender `generate.py` | `prototype.glb` (original 1970s muscle car, from scratch; `body` with `paint`/`chrome`/`glass`/`taillight`… materials + 4 `wheel-*` nodes, ≤ 16000 tris) |
+| `arena_kit` | Blender `generate.py` | rock formations `mesa_wide`, `mesa_tall`, `butte`, `spire`, `ridge` (material `rock` → strata shader); `fence` (wall prefab), `tank` (pillar), `ramp_wood` (ramp); scenery `saguaro_a..c`, `pole_line`, `billboard`, `gas_station` |
+
 `_blender_common.py` holds shared helpers (flat shading, outward normals, budget check, GLB export).
 
 ## Rules
-- Low-poly, flat-shaded; **triangle budget: ≤ 2000 per prop, ≤ 6000 per set piece** (the
-  generator fails above its budget). Materials are placeholders — the game applies
-  `assets/look/` surface materials.
+- **Stylized modern** (ADR 0016 item 7, look round 2): bevelled, smooth-shaded with crisp
+  feature lines (`_mesh_kit.shade_sharp`), PBR-lite materials from `_mesh_kit.MATERIAL_SPECS`.
+  Budgets (generator fails above): car ≤ 16000, prop ≤ 8000, set piece / formation ≤ 14000.
+  Rock formations use material `rock`, mapped on import to `assets/look/surface_rock.tres`.
+  Older generators (`rock_mesa`, `ramp`, `wall`, `cars`) are round-1 and no longer in the sandbox.
+- `_mesh_kit.py` (loft, lathe, bevelled boxes, booleans, materials) and `_preview.py` (Eevee
+  previews: `CARWARS_PREVIEW=<dir>`; `CARWARS_ONLY=a,b` limits a run) are shared.
 - Collision stays primitive shapes in the prefab `.tscn` (never inline hulls).
 - Outputs are CC0 (own work), listed in `game/assets/LICENSE-ASSETS.md`.
 - Inspect every output with `./scripts/capture-scene.sh` before committing.

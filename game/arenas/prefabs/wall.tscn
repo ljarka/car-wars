@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/generated/wall/wall.glb" id="1_mesh"]
+[ext_resource type="PackedScene" path="res://assets/generated/arena_kit/fence.glb" id="1_mesh"]
 
 [sub_resource type="BoxShape3D" id="wall_shape"]
 size = Vector3(40, 3, 1)

@@ -1,26 +1,27 @@
-## Visual rig of `veh:prototype` (T-007a): places the Kenney model so its wheels touch the ground
+## Visual rig of `veh:prototype` (T-007a): places the car model so its wheels touch the ground
 ## at the chassis' static ride height (from `driving.*` / `vehicles.prototype.*`, live), spins the
 ## wheels from the forward speed, and holds the P1/P2 paint slot (`set_paint`). Visual only — no
-## physics. Model content constants (scale, wheel radius, node names) describe the Kenney `.glb`.
+## physics. Model content constants (wheel radius, node and material names) describe the roster
+## `.glb` (`tools/assets/roster/`, Kenney car-kit space: `body` + `wheel-*`, wheel radius 0.3).
 ## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (so the
-## `BlobShadow` decal, mask 1, never lands on the car itself), brake lights that glow while the car
+## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows while the car
 ## decelerates harder than `vfx.brake_light_decel_mps2` or reverses.
 ## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `braking`.
 extends Node3D
 
-## Kenney `sedan.glb` wheel radius in model units (wheel nodes sit at y = 0.3, radius 0.3).
+## Wheel radius in model units (wheel nodes sit at y = 0.3, radius 0.3).
 const MODEL_WHEEL_RADIUS: float = 0.3
 const WHEELS: PackedStringArray = ["wheel-front-left", "wheel-front-right", "wheel-back-left",
 	"wheel-back-right"]
 const BODY_NODE: String = "body"
-## P1 / P2 paint tints multiplied over the kit's colour atlas (content, like a texture).
-const PAINTS: Array[Color] = [Color(1.0, 0.78, 0.7), Color(0.7, 0.85, 1.0)]
+## P1 / P2 body paint (content, like a texture): replaces the albedo of the model's `paint`
+## material only, so chrome, glass, rubber and lights keep their own look.
+const PAINTS: Array[Color] = [Color(0.62, 0.13, 0.03), Color(0.05, 0.28, 0.42)]
+const PAINT_MATERIAL: String = "paint"
+const TAILLIGHT_MATERIAL: String = "taillight"
 const CAR_RENDER_LAYER: int = 2
 const RIM: float = 0.55
 const RIM_TINT: float = 0.35
-## Tail-light placement on the scaled, turned `sedan.glb` (Visual space, metres) and look.
-const BRAKE_LIGHT_SIZE: Vector3 = Vector3(0.34, 0.1, 0.05)
-const BRAKE_LIGHT_POS: Vector3 = Vector3(0.5, 0.66, 1.4)
 const BRAKE_COLOR: Color = Color(1.0, 0.08, 0.05)
 const BRAKE_ON_ENERGY: float = 4.0
 const BRAKE_OFF_ENERGY: float = 0.15
@@ -33,7 +34,7 @@ var _model: Node3D
 var _wheels: Array[Node3D] = []
 var _wheel_angle: float = 0.0
 var braking: bool = false
-var _brake_material: StandardMaterial3D = StandardMaterial3D.new()
+var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
 var _last_speed: float = 0.0
 
 
@@ -61,19 +62,11 @@ func ride_height() -> float:
 
 
 func set_paint(color: Color) -> void:
-	var body: MeshInstance3D = _model.find_child(BODY_NODE, true, false) as MeshInstance3D
-	if body == null or body.mesh == null:
-		return
-	for i: int in body.mesh.get_surface_count():
-		var source: BaseMaterial3D = body.mesh.surface_get_material(i) as BaseMaterial3D
-		if source == null:
-			continue
-		var tinted: BaseMaterial3D = source.duplicate() as BaseMaterial3D
-		tinted.albedo_color = source.albedo_color * color
-		tinted.rim_enabled = true
-		tinted.rim = RIM
-		tinted.rim_tint = RIM_TINT
-		body.set_surface_override_material(i, tinted)
+	_override_material(PAINT_MATERIAL, func(m: BaseMaterial3D) -> void:
+		m.albedo_color = color
+		m.rim_enabled = true
+		m.rim = RIM
+		m.rim_tint = RIM_TINT)
 
 
 func _set_layers(node: Node) -> void:
@@ -83,21 +76,30 @@ func _set_layers(node: Node) -> void:
 		_set_layers(child)
 
 
+## Brake lights glow through the model's own `taillight` material (one shared instance).
 func _build_brake_lights() -> void:
-	_brake_material.albedo_color = BRAKE_COLOR
-	_brake_material.emission_enabled = true
-	_brake_material.emission = BRAKE_COLOR
-	_brake_material.emission_energy_multiplier = BRAKE_OFF_ENERGY
-	for side: float in [-1.0, 1.0]:
-		var mesh: BoxMesh = BoxMesh.new()
-		mesh.size = BRAKE_LIGHT_SIZE
-		mesh.material = _brake_material
-		var light: MeshInstance3D = MeshInstance3D.new()
-		light.name = "BrakeLight%s" % ("L" if side < 0.0 else "R")
-		light.mesh = mesh
-		light.layers = CAR_RENDER_LAYER
-		light.position = Vector3(side * BRAKE_LIGHT_POS.x, BRAKE_LIGHT_POS.y, BRAKE_LIGHT_POS.z)
-		add_child(light)
+	_override_material(TAILLIGHT_MATERIAL, func(m: BaseMaterial3D) -> void:
+		m.emission_enabled = true
+		m.emission = BRAKE_COLOR
+		m.emission_energy_multiplier = BRAKE_OFF_ENERGY
+		_brake_material = m)
+
+
+## Duplicates every surface material named `material_name` on the body, lets `edit` change it
+## and installs it as a surface override (shared by all matching surfaces).
+func _override_material(material_name: String, edit: Callable) -> void:
+	var body: MeshInstance3D = _model.find_child(BODY_NODE, true, false) as MeshInstance3D
+	if body == null or body.mesh == null:
+		return
+	var shared: BaseMaterial3D = null
+	for i: int in body.mesh.get_surface_count():
+		var source: BaseMaterial3D = body.mesh.surface_get_material(i) as BaseMaterial3D
+		if source == null or source.resource_name != material_name:
+			continue
+		if shared == null:
+			shared = source.duplicate() as BaseMaterial3D
+			edit.call(shared)
+		body.set_surface_override_material(i, shared)
 
 
 func _physics_process(delta: float) -> void:

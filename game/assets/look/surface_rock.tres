@@ -8,3 +8,6 @@ shader = ExtResource("1_shader")
 shader_parameter/surface_slot = 2
 shader_parameter/detail = ExtResource("2_noise")
 shader_parameter/stripe_every_m = 0.0
+shader_parameter/strata_every_m = 0.9
+shader_parameter/strata_strength = 0.85
+shader_parameter/gradient_dark = 0.4

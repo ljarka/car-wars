@@ -64,7 +64,20 @@ UI consistency — all plain-text assets an agent can write once and reuse.
      generator path. A tool or model whose output licence is unclear is not used.
    - The agent inspects every generated asset with `capture-scene.sh` (turntable capture) before
      committing it.
-7. **Still not used:** a paid, single-style asset pack (everything shipped stays CC0 or our own).
+7. **Art direction — modern remake of 1970s desert car combat (owner feedback, look round 2,
+   2026-11-30).** The owner found round 1 "not professional" and asked for the feel of a classic
+   late-90s 70s-themed car-combat game remade with today's graphics (like a remake that keeps the
+   mood but looks new). Hence: American Southwest at golden hour (warm low sun, cream-to-blue sky,
+   stratified red-rock mesas, cracked hardpan), 1970s Americana dressing (corrugated fences,
+   rusty tanks, timber ramps, roadside gas station, billboards, telegraph poles, saguaros) and
+   original 1970s-inspired cars (muscle car first). **No copying** of any existing game's cars,
+   characters, levels or logos — genre and era only. Style rule changes from "low-poly,
+   flat-shaded" to **stylized modern**: bevelled edges, smooth shading with crisp feature lines,
+   PBR-lite materials (clear-coat paint, chrome, glass, rust, timber). Triangle budgets: car
+   ≤ 16 000 (body + 4 wheels), prop ≤ 8 000, set piece / formation ≤ 14 000 (still checked by the
+   generators). Roster cars come from `tools/assets/roster/`, arena pieces from
+   `tools/assets/arena_kit/`.
+8. **Still not used:** a paid, single-style asset pack (everything shipped stays CC0 or our own).
 
 ## Consequences
 
