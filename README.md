@@ -11,21 +11,20 @@ salvos, crush rivals inside the **Crusher** garbage truck's hydraulic compactor 
 slow motion**, and duel a friend wirelessly in the same room with 1 tap — no server, no internet,
 no router required.
 
-> **Status:** early development — Phase 0 (`T-001` ready).
+> **Status:** active development — playable 3D driving sandbox, 1-tap Nearby + LAN 2P wireless play,
+> 2P Face-Cam PiP, and live `TUNE` / `DBG` tooling.
 
 ## Screenshots
 
-*(Generated automatically from the game's 3D scenes & UI code via `./scripts/capture-screenshots.sh`
-starting in [T-021](docs/tasks/T-021-automated-readme-screenshots.md), so `README.md` always matches
-the current build — just like in [Picfort](https://github.com/ljarka/Picfort).)*
+*(Captured directly from the game's 3D scenes & UI via `./scripts/capture-scene.sh`.)*
 
-| Title & Modes | 3D Garage (*Crusher* Garbage Truck) | *Desert Canyon* — Sky Mortar & Rockets |
+| Desert Sandbox & HUD (Face-Cam, Boost & Special) | 3D Vehicle Roster | Explosion VFX |
 |---|---|---|
-| `docs/screenshots/01-title-menu.png` *(T-021)* | `docs/screenshots/02-garage-crusher.png` *(T-021)* | `docs/screenshots/03-desert-sky-mortar.png` *(T-021)* |
+| ![Desert Sandbox & HUD](docs/screenshots/01-sandbox-hud.png) | ![3D Vehicle Roster](docs/screenshots/02-vehicle-roster.png) | ![Explosion VFX](docs/screenshots/03-explosion-vfx.png) |
 
-| *Rooftop Helipad* — Compactor Slow-Mo | *Scrapyard Ring* — Bass Quake | Live `TUNE` & AI Debug (`COPY FOR AI`) |
+| Farm Arena (Barn & Shallow Water) | Boost & Drift Action | Live `TUNE` & AI Debug (`COPY FOR AI`) |
 |---|---|---|
-| `docs/screenshots/04-rooftop-compactor-slowmo.png` *(T-021)* | `docs/screenshots/05-scrapyard-bass-quake.png` *(T-021)* | `docs/screenshots/06-tuning-and-debug.png` *(T-021)* |
+| ![Farm Arena](docs/screenshots/04-farm-arena.png) | ![Boost & Drift Action](docs/screenshots/05-boost-drift.png) | ![Live TUNE & DBG](docs/screenshots/06-tuning-and-debug.png) |
 
 ## Install & Update (Obtainium)
 
@@ -58,7 +57,7 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 - **Tactile Landscape Controls & Dual Weapon Slots:**
   - **Tilt left / right** — steer, with a thin tilt gauge on the HUD (or an on-screen stick with tilt off)
   - **Throttle slider bottom corner opposite the front camera** — knob up = drive (top = full speed), centre = hold, down = brake, then reverse
-  - **Double tap the knob at the top** — Boost / Turbo
+  - **Golden Boost button above Special** — Boost / Turbo (fills with gold and pulses when ready; identical for tilt and stick)
   - **Tap / hold the camera-side half** — fire Standard Weapon (Slot 1, with gyro-friendly aim-assist)
   - **Golden Special button (camera-side bottom corner)** — fire Vehicle Special (Slot 2)
 - **Multi-Layered Android HD Haptics (`VibrationEffect` Waveforms):** Knob grab clicks, hard launch / brake rumble,
