@@ -121,6 +121,7 @@ func _process(delta: float) -> void:
 	if not _zone_area_override and now >= _next_rotation_poll_ms:
 		_next_rotation_poll_ms = now + ROTATION_POLL_MS
 		if int(rotation_source.call()) != _last_rotation:
+			gyro.reset()
 			_configure_from_display()
 
 

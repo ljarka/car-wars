@@ -5,10 +5,14 @@
 ## Pipeline: (rotate if not screen aligned) -> roll -> low-pass (`gyro_smoothing_hz`, real time)
 ## + optional gyro blend -> minus neutral -> deadzone / max tilt / curve -> invert.
 ## Public: `screen_aligned`, `update(gravity, gyro, real_dt, display_rotation) -> float` (steer),
-## `calibrate()`, raw values `raw_gravity`, `raw_roll_deg`, `filtered_roll_deg`, `neutral_deg`, `steer`,
-## static `roll_deg(gravity)`, `align(v, rotation)`, `shape(angle_deg, cfg) -> float`.
+## `calibrate()`, `reset()`, raw values `raw_gravity`, `raw_roll_deg`, `filtered_roll_deg`,
+## `neutral_deg`, `steer`, static `roll_deg(gravity)`, `align(v, rotation)`, `shape(angle_deg, cfg)`.
 class_name GyroProcessor
 extends RefCounted
+
+## Hysteresis threshold (m/s^2) to detect Godot Android's stale `cachedRotation` after a 180 deg
+## landscape <-> reverse-landscape flip (Android skips `onConfigurationChanged` on 180 deg turns).
+const FLIP_180_Y_THRESHOLD: float = 1.5
 
 var screen_aligned: bool = true
 var raw_gravity: Vector3 = Vector3.ZERO
@@ -18,6 +22,7 @@ var neutral_deg: float = 0.0
 var steer: float = 0.0
 var _config: TuningConfig
 var _has_sample: bool = false
+var _flipped_180: bool = false
 
 
 func _init(config: TuningConfig, aligned: bool = true) -> void:
@@ -32,6 +37,16 @@ func update(gravity: Vector3, gyro: Vector3, real_dt: float, display_rotation: i
 	var w: Vector3 = gyro if screen_aligned else align(gyro, display_rotation)
 	if g.length() < 0.1:  # no sensor (desktop) or free fall: keep the last value
 		return steer
+	if screen_aligned:
+		var was_flipped: bool = _flipped_180
+		if g.y > FLIP_180_Y_THRESHOLD:
+			_flipped_180 = true
+		elif g.y < -FLIP_180_Y_THRESHOLD:
+			_flipped_180 = false
+		if _flipped_180:
+			g = Vector3(-g.x, -g.y, g.z)
+		if _flipped_180 != was_flipped:
+			_has_sample = false
 	raw_roll_deg = roll_deg(g)
 	if not _has_sample:
 		filtered_roll_deg = raw_roll_deg
@@ -50,6 +65,14 @@ func update(gravity: Vector3, gyro: Vector3, real_dt: float, display_rotation: i
 ## Current filtered roll becomes neutral (every 3-2-1 countdown, Pause "re-center").
 func calibrate() -> void:
 	neutral_deg = filtered_roll_deg
+	steer = 0.0
+
+
+## Clears filter history and neutral offset (e.g. after a 180 deg display rotation).
+func reset() -> void:
+	_has_sample = false
+	filtered_roll_deg = 0.0
+	neutral_deg = 0.0
 	steer = 0.0
 
 

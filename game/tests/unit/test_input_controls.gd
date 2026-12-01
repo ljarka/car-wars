@@ -103,6 +103,27 @@ func test_gyro_calibration_and_smoothing() -> void:
 	assert_near(gp.filtered_roll_deg, 40.0, 0.01, "no sensor -> keeps last value")
 
 
+func test_gyro_compensates_stale_180_rotation_after_reverse_landscape() -> void:
+	var gp: GyroProcessor = GyroProcessor.new(_cfg, true)
+	var true_g: Vector3 = _screen_gravity(20.0)
+	gp.update(true_g, Vector3.ZERO, 0.016, 1)
+	var expected_steer: float = gp.steer
+	assert_true(expected_steer > 0.2, "normal ROTATION_90 steers right")
+
+	# After a 180 deg flip to ROTATION_270 without Android onConfigurationChanged, Godot returns (-x, -y, z).
+	var stale_g: Vector3 = Vector3(-true_g.x, -true_g.y, true_g.z)
+	gp.update(stale_g, Vector3.ZERO, 0.016, 3)
+	assert_near(gp.filtered_roll_deg, 20.0, 0.01, "stale 180 deg gravity unflipped back to +20 deg")
+	assert_near(gp.steer, expected_steer, 1e-4, "steering matches ROTATION_90 after 180 deg flip")
+
+	# Tilting left (-20 deg) under stale 180 deg gravity still steers left cleanly.
+	var true_left: Vector3 = _screen_gravity(-20.0)
+	var stale_left: Vector3 = Vector3(-true_left.x, -true_left.y, true_left.z)
+	for _i: int in 60:
+		gp.update(stale_left, Vector3.ZERO, 0.016, 3)
+	assert_near(gp.steer, -expected_steer, 0.01, "left tilt steers left under stale 180 deg gravity")
+
+
 func test_drive_side_opposite_the_camera() -> void:
 	var none: Array[Rect2] = []
 	assert_true(TouchZones.drive_side_for(none, 2400.0, 1), "ROTATION_90: camera left -> drive right")
