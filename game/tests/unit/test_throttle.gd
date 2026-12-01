@@ -159,22 +159,24 @@ func test_drift_bonus_pad_and_cap() -> void:
 	assert_eq(b.value, 40.0, "round reset")
 
 
-func test_slider_knob_pulses_only_in_boost_range() -> void:
+func test_boost_button_pulses_when_ready_and_triggers_boost() -> void:
 	var ctrl := PlayerInputController.new()
 	var hud := DriveControls.new()
 	var meter := BoostMeter.new(Tuning.config)
 	add_child(ctrl)
 	add_child(hud)
 	await get_tree().process_frame
+	ctrl.configure_zones(Rect2(0, 0, 1920, 1080), 1.0, true)
 	hud.bind(ctrl, func() -> BoostMeter: return meter)
-	ctrl.slider.value = 0.0
-	assert_false(hud.is_knob_pulsing(), "does not pulse at neutral throttle")
-	ctrl.slider.value = 0.8
-	assert_false(hud.is_knob_pulsing(), "does not pulse below throttle_boost_min")
-	ctrl.slider.value = 1.0
-	assert_true(hud.is_knob_pulsing(), "pulses at max throttle when boost is ready")
+	assert_true(hud.is_boost_pulsing(), "boost button pulses when meter is full")
+	var tap := InputEventScreenTouch.new()
+	tap.index = 0
+	tap.pressed = true
+	tap.position = ctrl.zones.boost_rect.get_center()
+	ctrl.handle_event(tap)
+	assert_eq(ctrl.current_input().boost_counter, 1, "tapping boost button requests boost")
 	meter.try_activate()
-	assert_false(hud.is_knob_pulsing(), "stops pulsing once boost is spent")
+	assert_false(hud.is_boost_pulsing(), "boost button stops pulsing once spent")
 	hud.queue_free()
 	ctrl.queue_free()
 	await get_tree().process_frame

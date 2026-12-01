@@ -21,6 +21,8 @@ func test_zone_ownership_two_touches() -> void:
 	assert_eq(z.classify(Vector2(1000, 50)), TouchZones.Zone.TOP, "top strip")
 	assert_true(z.special_rect.size.x >= 96.0 * 2.0, "special >= 96 dp")
 	assert_eq(z.classify(z.special_rect.get_center()), TouchZones.Zone.SPECIAL, "special button")
+	assert_eq(z.classify(z.boost_rect.get_center()), TouchZones.Zone.BOOST, "boost button above special")
+	assert_true(z.boost_rect.end.y <= z.special_rect.position.y, "boost sits above special")
 	assert_true(z.special_rect.end.x < z.split_x, "special bottom-left")
 	assert_eq(z.end(1), TouchZones.Zone.FIRE, "released")
 	assert_eq(z.active_in(TouchZones.Zone.FIRE), 0, "fire released")

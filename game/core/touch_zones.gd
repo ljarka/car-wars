@@ -7,18 +7,19 @@
 ## Public: `Zone`, `configure(safe_area, px_per_dp, tilt_enabled, drive_on_right := true)`, `classify(pos) -> Zone`,
 ## `drive_on_right`, static `drive_side_for(cutouts, window_width, rotation) -> bool`,
 ## `begin(index, pos) -> Zone`, `zone_of(index) -> Zone`, `end(index) -> Zone`,
-## `active_in(zone) -> int`, `special_rect`, `slider_rect` (hit + drawn track), `slider_knob_radius`,
+## `active_in(zone) -> int`, `special_rect`, `boost_rect`, `slider_rect` (hit + drawn track), `slider_knob_radius`,
 ## `stick_center`, `stick_radius`, `stick_knob_radius`, `split_x`, `px_per_dp`.
 class_name TouchZones
 extends RefCounted
 
-enum Zone { NONE, TOP, DRIVE, FIRE, SPECIAL, SLIDER, STICK }
+enum Zone { NONE, TOP, DRIVE, FIRE, SPECIAL, BOOST, SLIDER, STICK }
 
 var safe_area: Rect2 = Rect2()
 var px_per_dp: float = 1.0
 var split_x: float = 0.0
 var top_y: float = 0.0
 var special_rect: Rect2 = Rect2()
+var boost_rect: Rect2 = Rect2()
 var slider_rect: Rect2 = Rect2()
 var slider_knob_radius: float = 0.0
 var stick_center: Vector2 = Vector2.ZERO
@@ -46,6 +47,11 @@ func configure(area: Rect2, dp_scale: float, tilt_on: bool, drive_right: bool = 
 	var special: float = _config.get_float("controls.special_button_dp") * px_per_dp
 	var special_x: float = area.position.x + margin if drive_right else area.end.x - margin - special
 	special_rect = Rect2(Vector2(special_x, area.end.y - margin - special), Vector2(special, special))
+	var boost_size: float = special * 0.85
+	var boost_x: float = special_rect.get_center().x - boost_size * 0.5
+	var boost_bottom: float = minf(special_rect.position.y, area.end.y - 220.0) - margin * 0.75
+	boost_rect = Rect2(Vector2(boost_x, maxf(top_y + margin * 0.5, boost_bottom - boost_size)),
+			Vector2(boost_size, boost_size))
 	var usable_h: float = maxf(area.end.y - top_y - 2.0 * margin, 1.0)
 	var slider_w: float = _config.get_float("controls.throttle_slider_width_dp") * px_per_dp
 	var slider_h: float = minf(_config.get_float("controls.throttle_slider_height_dp") * px_per_dp, usable_h)
@@ -66,6 +72,8 @@ func classify(pos: Vector2) -> Zone:
 		return Zone.TOP
 	if special_rect.has_point(pos):
 		return Zone.SPECIAL
+	if boost_rect.has_point(pos):
+		return Zone.BOOST
 	if (pos.x < split_x) == drive_on_right:
 		return Zone.FIRE
 	if tilt_enabled and slider_rect.has_point(pos):

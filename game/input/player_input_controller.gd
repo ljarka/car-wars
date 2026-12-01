@@ -190,10 +190,10 @@ func _touch_down(index: int, pos: Vector2, now: float) -> void:
 		TouchZones.Zone.SLIDER:
 			_slider_events(slider.grab(index, pos, now))
 		TouchZones.Zone.STICK:
-			var boost: bool = stick.grab(index, pos, now)
+			stick.grab(index, pos, now)
 			_feedback(&"knob_grab", &"knob_grab")
-			if boost:
-				_request_boost()
+		TouchZones.Zone.BOOST:
+			_request_boost()
 		TouchZones.Zone.SPECIAL:
 			_state.special_counter += 1
 			gesture_recognized.emit(&"special")
@@ -202,8 +202,6 @@ func _touch_down(index: int, pos: Vector2, now: float) -> void:
 func _slider_events(events: int) -> void:
 	if events & ThrottleSlider.Event.GRAB:
 		_feedback(&"knob_grab", &"knob_grab")
-	if events & ThrottleSlider.Event.BOOST:
-		_request_boost()
 	if (events & ThrottleSlider.Event.DETENT) != 0 and (events & ThrottleSlider.Event.GRAB) == 0:
 		HapticsDirector.play(&"detent_tick")
 

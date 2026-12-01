@@ -1,12 +1,9 @@
 ## `hud:drive_controls` (specs/game-design.md §2.1/§2.2): draws the local driving controls at the
 ## exact viewport rects of the bound `PlayerInputController`'s touch zones. Tilt ON: the vertical
-## throttle slider (thin track, notches, gold boost cap, drive/brake fill, knob that grows while
-## held) + the tilt indicator, a thin non-interactive gauge line above the bottom edge with a needle
-## at the current steer. Tilt OFF: the stick (ring + knob). The knob is also the **Boost meter**: it
-## fills with gold from the bottom up to `driving.boost_cost` and pulses when a boost can be
-## triggered (ready and, on the throttle slider, at max throttle `at_top()`); a boost drains it.
-## Look: UI theme palette (ADR 0016). Drawing only: input is the controller's.
-## Public: `REF_ID`, `bind(controller, boost_meter: Callable -> BoostMeter)`, `is_knob_pulsing()`.
+## throttle slider + tilt gauge; Tilt OFF: the virtual stick. Both modes share the circular **Boost
+## button** above Special (`zones.boost_rect`): fills with gold from the bottom up to
+## `driving.boost_cost` and pulses when ready; a boost drains it. Drawing only.
+## Public: `REF_ID`, `bind(controller, boost_meter: Callable -> BoostMeter)`, `is_boost_pulsing()`.
 class_name DriveControls
 extends Control
 
@@ -60,10 +57,11 @@ func _draw() -> void:
 		_draw_tilt_gauge(_controller.gyro.steer)
 	else:
 		_draw_stick(_controller.stick)
+	_draw_boost_button(_controller.zones.boost_rect)
 
 
 ## Subtle track (owner: the knob is the control, the bar only hints the range): thin translucent
-## lane, faint gold boost cap, soft drive/brake fill, faint notches at bottom / centre / top.
+## lane, soft drive/brake fill, faint notches at bottom / centre / top.
 func _draw_slider(s: ThrottleSlider) -> void:
 	var track: Rect2 = s.track
 	var mid: Vector2 = track.get_center()
@@ -71,8 +69,6 @@ func _draw_slider(s: ThrottleSlider) -> void:
 	var lane: Rect2 = Rect2(mid.x - w * 0.5, track.position.y + s.knob_radius * 0.5, w,
 			track.size.y - s.knob_radius)
 	draw_rect(lane, Color(CREAM, 0.16))
-	var cap: float = (1.0 - Tuning.get_float("controls.throttle_boost_min")) * s.travel() + s.knob_radius * 0.5
-	draw_rect(Rect2(lane.position, Vector2(lane.size.x, cap)), Color(GOLD, 0.35))
 	var knob: Vector2 = s.knob_center()
 	if s.value != 0.0:
 		var top: float = minf(knob.y, mid.y)
@@ -83,7 +79,7 @@ func _draw_slider(s: ThrottleSlider) -> void:
 		var y: float = mid.y - k * s.travel()
 		draw_line(Vector2(mid.x - notch, y), Vector2(mid.x + notch, y), Color(CREAM, 0.35), LINE_PX * 0.67)
 	var visual: float = Tuning.get_float("controls.throttle_knob_visual_dp") * _controller.zones.px_per_dp * 0.5
-	_draw_knob(knob, minf(visual, s.knob_radius) * _knob_scale, s.at_top())
+	_draw_knob(knob, minf(visual, s.knob_radius) * _knob_scale)
 
 
 func _draw_stick(st: VirtualStick) -> void:
@@ -91,29 +87,45 @@ func _draw_stick(st: VirtualStick) -> void:
 	draw_arc(st.center, st.radius, 0.0, TAU, 64, Color(CREAM, 0.7), LINE_PX, true)
 	draw_line(st.center - Vector2(st.radius * 0.8, 0), st.center + Vector2(st.radius * 0.8, 0), GAUGE, LINE_PX * 0.5)
 	draw_line(st.center - Vector2(0, st.radius * 0.8), st.center + Vector2(0, st.radius * 0.8), GAUGE, LINE_PX * 0.5)
-	_draw_knob(st.knob_center(), st.knob_radius * _knob_scale, true)
+	_draw_knob(st.knob_center(), st.knob_radius * _knob_scale)
 
 
-func is_knob_pulsing() -> bool:
-	if _controller == null or not is_instance_valid(_controller) or _controller.slider == null:
-		return false
-	var in_zone: bool = _controller.slider.at_top() if _controller.tilt_active() else true
-	return _boost_charge() >= 1.0 and in_zone
+func is_boost_pulsing() -> bool:
+	return _boost_charge() >= 1.0
 
 
-## Flat knob (drawn smaller than its touch area): translucent cream disc, thin ring, filled with gold
-## from the bottom by the boost charge; pulses only when ready AND in the boost trigger range.
-func _draw_knob(center: Vector2, radius: float, in_boost_zone: bool) -> void:
+## Plain driving knob (slider or stick): translucent cream disc + crisp ring.
+func _draw_knob(center: Vector2, radius: float) -> void:
+	draw_circle(center, radius, Color(CREAM, 0.62))
+	draw_arc(center, radius, 0.0, TAU, ARC_POINTS * 2, Color(CREAM, 0.92), LINE_PX * 0.67, true)
+
+
+## Dedicated circular Boost button above Special: fills with gold from the bottom, pulses when ready.
+func _draw_boost_button(rect: Rect2) -> void:
+	if rect.size.x <= 1.0:
+		return
+	var center: Vector2 = rect.get_center()
+	var radius: float = rect.size.x * 0.5
 	var charge: float = _boost_charge()
-	if charge >= 1.0 and in_boost_zone:
-		var pulse: float = 0.5 + 0.5 * sin(RealClock.now_ms() / 1000.0 * TAU * PULSE_HZ)
-		draw_circle(center, radius * (1.25 + 0.25 * pulse), Color(GOLD, 0.15 + 0.25 * pulse))
-	draw_circle(center, radius, Color(CREAM, 0.55))
 	if charge >= 1.0:
-		draw_circle(center, radius, GOLD)
+		var pulse: float = 0.5 + 0.5 * sin(RealClock.now_ms() / 1000.0 * TAU * PULSE_HZ)
+		draw_circle(center, radius * (1.18 + 0.16 * pulse), Color(GOLD, 0.16 + 0.24 * pulse))
+	draw_circle(center, radius, Color(0.13, 0.08, 0.05, 0.82))
+	if charge >= 1.0:
+		draw_circle(center, radius, Color(GOLD, 0.92))
 	elif charge > 0.0:
-		draw_colored_polygon(_bottom_segment(center, radius, charge), Color(GOLD, 0.95))
-	draw_arc(center, radius, 0.0, TAU, ARC_POINTS * 2, Color(CREAM, 0.9), LINE_PX * 0.67, true)
+		draw_colored_polygon(_bottom_segment(center, radius, charge), Color(GOLD, 0.88))
+	draw_arc(center, radius, 0.0, TAU, ARC_POINTS * 2,
+			Color(CREAM, 0.95) if charge >= 1.0 else Color(CREAM, 0.55), LINE_PX * 1.4, true)
+	var font: Font = get_theme_default_font()
+	if font != null:
+		var fsize: int = clampi(int(roundf(radius * 0.34)), 16, 40)
+		var label: String = tr("HUD_GEAR_BOOST")
+		var tsize: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize)
+		var pos := Vector2(center.x - tsize.x * 0.5, center.y + tsize.y * 0.32)
+		draw_string(font, pos + Vector2(1.5, 1.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.1, 0.05, 0.02, 0.85))
+		draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize,
+				Color(0.12, 0.06, 0.02, 1.0) if charge >= 1.0 else Color(CREAM, 0.85))
 
 
 ## 0..1: boost meter over the cost of one boost (1 = a boost is available).
