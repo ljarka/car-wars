@@ -14,6 +14,7 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
   (30 Hz snapshots, event forwarding, `apply_external_impulse`) & Guest sessions (T-008b).
 - `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
+- `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).
 
 ## Public API
 - `MatchTransport`: signals `peer_connected`, `peer_disconnected`, `packet_received`;

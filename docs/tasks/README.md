@@ -84,7 +84,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-024 Nearby production polish + adaptive degradation](T-024-nearby-production-hardening.md) | 5.3 | `android-plugin/`, `game/net/` | queued (after T-023) |
 | [T-025 Audio, haptics & `v1.0.0` release](T-025-audio-haptics-and-mvp-release.md) | 6.1 (`→ v1.0.0`) | `game/sim/` | queued (after T-024) |
 | [T-026a Circular Face-Cam PiP HUD (Stage 1: local face-crop)](T-026a-face-cam-local-pip.md) | 6.2 (post-MVP / optional) | `android-plugin/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: phone cam check |
-| [T-026b Circular Face-Cam PiP HUD (Stage 2: 2P opponent stream)](T-026b-face-cam-2p-stream.md) | 6.3 (post-MVP / optional) | `game/net/`, `game/ui/hud/` | in progress (Antigravity, 2026-12-01) |
+| [T-026b Circular Face-Cam PiP HUD (Stage 2: 2P opponent stream)](T-026b-face-cam-2p-stream.md) | 6.3 (post-MVP / optional) | `game/net/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: 2P cam check |
 
 Statuses: `ready` (start now; at most one) · `queued (after T-xxx)` · `in progress` ·
 `blocked: reason` · `waiting for owner: what` · `done` (the commit is found with

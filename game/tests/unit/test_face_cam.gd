@@ -95,3 +95,52 @@ func test_horizon_leveling_keeps_selfie_upright_for_clockwise_tilt() -> void:
 	ctrl.queue_free()
 	await get_tree().process_frame
 
+
+func test_facecam_codec_round_trip_cap_and_wrap() -> void:
+	var payload := PackedByteArray([0xFF, 0xD8, 0x11, 0x22, 0xFF, 0xD9])
+	var wire: PackedByteArray = NetCodecFaceCam.encode(0x1234ABCD, 42, -23.5, payload)
+	assert_eq(wire.size(), NetCodecFaceCam.HEADER_BYTES + payload.size(), "exact wire size")
+	assert_eq(NetCodec.packet_type(wire), NetCodec.PacketType.FACE_CAM, "packet type 0x03")
+	var dec: Dictionary = NetCodecFaceCam.decode(wire)
+	assert_eq(int(dec["match_id_hash"]), 0x1234ABCD, "match_id_hash round-trip")
+	assert_eq(int(dec["frame_seq"]), 42, "frame_seq round-trip")
+	assert_near(float(dec["roll_deg"]), -23.5, 0.11, "roll_deg round-trip")
+	assert_eq(dec["jpeg"], payload, "jpeg bytes round-trip")
+
+	var oversize := PackedByteArray()
+	oversize.resize(NetCodecFaceCam.MAX_JPEG_BYTES + 1)
+	assert_true(NetCodecFaceCam.encode(1, 1, 0.0, oversize).is_empty(), "oversize rejected")
+	assert_true(NetCodecFaceCam.is_newer_seq(0, 65535), "u16 wraparound newer")
+	assert_false(NetCodecFaceCam.is_newer_seq(65535, 0), "u16 wraparound older")
+
+
+func test_facecam_stream_adaptive_fps_degrades_and_recovers() -> void:
+	var was_virt: bool = RealClock.is_virtual()
+	RealClock.set_virtual(true, 1000.0)
+	var pair: Array[MatchTransport] = LoopbackMatchTransport.create_pair(7)
+	pair[0].call("connect_pair")
+	var stream := FaceCamStream.new()
+	add_child(stream)
+	stream.setup(pair[0], "m1")
+	assert_eq(stream.current_fps, 15, "starts at 15 FPS")
+
+	# Sustained high RTT (160 ms) for 1.6 s -> drops 15 -> 8 FPS.
+	stream.update_link_health(160.0, true)
+	RealClock.advance_virtual(1600.0)
+	assert_eq(stream.update_link_health(160.0, true), 8, "steps down to 8 FPS")
+
+	# Continued pressure -> 4 FPS.
+	RealClock.advance_virtual(1600.0)
+	assert_eq(stream.update_link_health(180.0, true), 4, "steps down to 4 FPS")
+
+	# Stable low RTT (30 ms) for 4.2 s -> recovers 4 -> 8 FPS.
+	stream.update_link_health(30.0, true)
+	RealClock.advance_virtual(4200.0)
+	assert_eq(stream.update_link_health(30.0, true), 8, "recovers to 8 FPS")
+
+	stream.teardown()
+	stream.queue_free()
+	RealClock.set_virtual(was_virt, 0.0)
+	await get_tree().process_frame
+
+

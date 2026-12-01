@@ -6,8 +6,8 @@ Updated: 2026-12-01
 
 **Phase 0–1a complete, Phase 1b in progress.** Specs, 20 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-008a, T-008b, T-008c & T-026a done**; **T-007c handed over (`waiting for owner: look approval`)**;
-next is **T-026b** (2P Face-Cam stream) and **T-009** (Nearby Connections).
+T-008a, T-008b, T-008c, T-026a & T-026b done**; **T-007c handed over (`waiting for owner: look approval`)**;
+next is **T-009** (Nearby Connections 1-tap & RTT probe).
 
 ## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
 
@@ -19,9 +19,11 @@ next is **T-026b** (2P Face-Cam stream) and **T-009** (Nearby Connections).
     ring, warm retro grade + scanlines, hit flash on `hit_confirmed`, optional tilt horizon leveling,
     swipe left/right `SELF ↔ OFF`, collapsed `CAM` pill when off), `facecam.*` local tuning tab,
     4 GDScript unit tests + 5 Kotlin JUnit tests, sandbox capture verified.
-  - **[T-026b](tasks/T-026b-face-cam-2p-stream.md) (queued after T-023):** 2P opponent stream over
-    low-priority `0x03` packets, `SELF → OPPONENT → OFF`, asymmetric privacy toggle, graceful FPS
-    step-down on degraded links.
+  - **[T-026b](tasks/T-026b-face-cam-2p-stream.md) (done 2026-12-01, waiting for owner: 2-phone cam check):**
+    binary codec `0x03` (`NetCodecFaceCam`, `≤ 8 KB` JPEG + `roll_deg` so opponent face stays
+    upright too), `FaceCamStream` on droppable ENet channel 2 with adaptive FPS ladder
+    (`15 → 8 → 4 → 2`), asymmetric `facecam.share_in_2p` privacy, `SELF → OPPONENT → OFF` swipe
+    cycling in 2P LAN, `NO SIGNAL` timeout fallback, unit + loopback tests green.
 
 ## Throttle slider & tilt gauge (2026-11-30, owner request, ADR 0018)
 

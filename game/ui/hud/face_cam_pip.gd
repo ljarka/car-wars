@@ -25,6 +25,8 @@ var _opp_tex: ImageTexture = null
 var _mock_tex: ImageTexture = null
 var _has_self_frame: bool = false
 var _has_opp_frame: bool = false
+var _opp_roll_deg: float = 0.0
+var _opp_last_rx_ms: int = 0
 var _hit_flash: float = 0.0
 var _time_s: float = 0.0
 var _drag_active: bool = false
@@ -40,31 +42,28 @@ func _ready() -> void:
 		mode_state.mode = FaceCamMode.Mode.OFF
 	_apply_mode()
 
-
 func _exit_tree() -> void:
 	if AndroidBridge != null:
 		AndroidBridge.stop_face_cam()
 
-
 func bind_controller(controller: PlayerInputController) -> void:
 	_controller = controller
-
 
 func set_opponent_available(available: bool) -> void:
 	mode_state.set_opponent_available(available)
 	_apply_mode()
 
 
-func push_opponent_frame(jpeg_bytes: PackedByteArray) -> void:
+func push_opponent_frame(jpeg_bytes: PackedByteArray, roll_deg: float = 0.0) -> void:
 	if _decode_into_texture(jpeg_bytes, false):
 		_has_opp_frame = true
+		_opp_roll_deg = roll_deg
+		_opp_last_rx_ms = RealClock.now_ms()
 		if mode_state.mode == FaceCamMode.Mode.OPPONENT:
 			_refresh_texture()
 
-
 func trigger_hit_flash() -> void:
 	_hit_flash = 1.0
-
 
 func _process(delta: float) -> void:
 	_time_s += delta
@@ -74,21 +73,24 @@ func _process(delta: float) -> void:
 	if _hit_flash > 0.0:
 		_hit_flash = maxf(0.0, _hit_flash - delta * HIT_FLASH_DECAY)
 		_mat.set_shader_parameter("hit_flash", _hit_flash)
+	if _has_opp_frame and mode_state.mode == FaceCamMode.Mode.OPPONENT \
+			and RealClock.now_ms() - _opp_last_rx_ms > 3500:
+		_has_opp_frame = false
+		_refresh_texture()
 	var level_on: bool = bool(Tuning.get_value("facecam.level_horizon")) if Tuning != null else true
 	var roll: float = 0.0
 	if level_on and mode_state.mode == FaceCamMode.Mode.SELF:
-		roll = clampf(deg_to_rad(_current_roll_deg()), -MAX_LEVEL_RAD, MAX_LEVEL_RAD)
+		roll = clampf(deg_to_rad(current_roll_deg()), -MAX_LEVEL_RAD, MAX_LEVEL_RAD)
+	elif level_on and mode_state.mode == FaceCamMode.Mode.OPPONENT:
+		roll = clampf(deg_to_rad(_opp_roll_deg), -MAX_LEVEL_RAD, MAX_LEVEL_RAD)
 	_mat.set_shader_parameter("roll_rad", roll)
 
-
-func _current_roll_deg() -> float:
+func current_roll_deg() -> float:
 	if _controller != null and is_instance_valid(_controller) and _controller.gyro != null \
 			and _controller.gyro.raw_gravity.length() > 0.1:
 		return _controller.gyro.filtered_roll_deg
 	var g: Vector3 = Input.get_gravity()
-	if g.length() > 0.1:
-		return GyroProcessor.roll_deg(g)
-	return 0.0
+	return GyroProcessor.roll_deg(g) if g.length() > 0.1 else 0.0
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -212,7 +214,9 @@ func _apply_mode() -> void:
 	_sync_from_tuning()
 	_mat.set_shader_parameter("ring_color",
 		COLOR_P2 if mode_state.mode == FaceCamMode.Mode.OPPONENT else COLOR_P1)
-	if mode_state.mode == FaceCamMode.Mode.SELF:
+	var sharing_2p: bool = mode_state.opponent_available \
+		and (bool(Tuning.get_value("facecam.share_in_2p")) if Tuning != null else true)
+	if mode_state.mode == FaceCamMode.Mode.SELF or sharing_2p:
 		_ensure_local_camera_started()
 	elif AndroidBridge != null and AndroidBridge.is_face_cam_running():
 		AndroidBridge.stop_face_cam()
@@ -275,24 +279,21 @@ func _decode_into_texture(jpeg_bytes: PackedByteArray, is_self: bool) -> bool:
 		cur = ImageTexture.create_from_image(img)
 	else:
 		cur.update(img)
-	if is_self:
-		_self_tex = cur
-	else:
-		_opp_tex = cur
+	if is_self: _self_tex = cur
+	else: _opp_tex = cur
 	return true
 
 func _build_mock_portrait() -> ImageTexture:
 	var n: int = 64
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
 	for y in range(n):
+		var v: float = (float(y) + 0.5) / float(n) - 0.5
 		for x in range(n):
 			var u: float = (float(x) + 0.5) / float(n) - 0.5
-			var v: float = (float(y) + 0.5) / float(n) - 0.5
 			var col: Color = Color(0.28, 0.17, 0.11).lerp(Color(0.55, 0.34, 0.18), clampf(0.5 - v, 0.0, 1.0))
 			if Vector2(u * 0.72, (v - 0.42) * 1.1).length() < 0.28:
 				col = Color(0.18, 0.11, 0.08)
 			if Vector2(u, (v + 0.08) * 0.92).length() < 0.18:
-				col = Color(0.12, 0.08, 0.06) if (absf(v + 0.11) < 0.032 and absf(u) < 0.125) \
-					else Color(0.84, 0.64, 0.48)
+				col = Color(0.12, 0.08, 0.06) if (absf(v + 0.11) < 0.032 and absf(u) < 0.125) else Color(0.84, 0.64, 0.48)
 			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)

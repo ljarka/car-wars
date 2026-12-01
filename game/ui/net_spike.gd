@@ -19,6 +19,7 @@ var is_host: bool = false
 
 var _host_session: HostSession = null
 var _guest_session: GuestSession = null
+var _face_cam_stream: FaceCamStream = null
 var _slowmo_until_ms: int = 0
 var _last_log_ms: int = 0
 
@@ -183,38 +184,64 @@ func _launch_sandbox_2p() -> void:
 		add_child(_guest_session)
 		_guest_session.setup(transport, car0, car1, MATCH_ID, Authority)
 
+	_wire_face_cam_2p()
+
+
+func _wire_face_cam_2p() -> void:
+	_face_cam_stream = FaceCamStream.new()
+	add_child(_face_cam_stream)
+	var rtt_cb: Callable = func() -> float:
+		return _guest_session.rtt_ms if _guest_session != null else 0.0
+	_face_cam_stream.setup(transport, MATCH_ID, rtt_cb)
+	if sandbox != null and sandbox.hud != null:
+		var pip: FaceCamPip = sandbox.hud.get("face_cam") as FaceCamPip
+		if pip != null:
+			pip.set_opponent_available(true)
+			_face_cam_stream.opponent_frame_received.connect(pip.push_opponent_frame)
+	if AndroidBridge != null and not AndroidBridge.face_cam_frame.is_connected(_on_local_face_cam):
+		AndroidBridge.face_cam_frame.connect(_on_local_face_cam)
+	if Tuning != null and not Tuning.tuning_changed.is_connected(_on_tuning_changed):
+		Tuning.tuning_changed.connect(_on_tuning_changed)
+
+
+func _on_local_face_cam(jpeg_bytes: PackedByteArray) -> void:
+	if _face_cam_stream == null:
+		return
+	var roll: float = 0.0
+	if sandbox != null and sandbox.hud != null:
+		var pip: FaceCamPip = sandbox.hud.get("face_cam") as FaceCamPip
+		if pip != null:
+			roll = pip.current_roll_deg()
+	_face_cam_stream.push_local_frame(jpeg_bytes, roll)
+
+
+func _on_tuning_changed(key: String, value: Variant) -> void:
+	if key == "facecam.share_in_2p" and _face_cam_stream != null:
+		_face_cam_stream.share_enabled = bool(value)
+
 
 func _trigger_impulse() -> void:
-	if _host_session == null:
-		return
-	_host_session.apply_external_impulse(1, DEBUG_IMPULSE, Vector3(0.0, 4.0, 0.0))
-	_log_net("debug_impulse", {"slot": 1})
-
+	if _host_session != null:
+		_host_session.apply_external_impulse(1, DEBUG_IMPULSE, Vector3(0.0, 4.0, 0.0))
+		_log_net("debug_impulse", {"slot": 1})
 
 func _trigger_slowmo() -> void:
-	if not is_host:
-		return
-	Engine.time_scale = DEBUG_SLOWMO_SCALE
-	_slowmo_until_ms = RealClock.now_ms() + DEBUG_SLOWMO_MS
-	_log_net("debug_slowmo", {"scale": DEBUG_SLOWMO_SCALE, "ms": DEBUG_SLOWMO_MS})
-
+	if is_host:
+		Engine.time_scale = DEBUG_SLOWMO_SCALE
+		_slowmo_until_ms = RealClock.now_ms() + DEBUG_SLOWMO_MS
+		_log_net("debug_slowmo", {"scale": DEBUG_SLOWMO_SCALE, "ms": DEBUG_SLOWMO_MS})
 
 func _update_telemetry() -> void:
 	var st: String = ConnectionFsm.state_name(transport.fsm.state) if transport != null else "IDLE"
 	if is_host and _host_session != null:
-		var starved: int = _host_session.input_queue.starved_ticks
-		_telemetry.text = "HOST %s | snaps:%d | starv:%d" % [st, _host_session.snapshots_sent, starved]
+		_telemetry.text = "HOST %s | snaps:%d | starv:%d" % [st, _host_session.snapshots_sent, _host_session.input_queue.starved_ticks]
 	elif _guest_session != null:
-		_telemetry.text = "GUEST %s | RTT:%dms | corr:%.2fm | af:%d" % [
-			st, int(roundf(_guest_session.rtt_ms)),
-			_guest_session.prediction.last_error_m,
-			_guest_session.prediction.authority_follow_count,
-		]
+		_telemetry.text = "GUEST %s | RTT:%dms | corr:%.2fm | af:%d" % [st, int(roundf(_guest_session.rtt_ms)),
+			_guest_session.prediction.last_error_m, _guest_session.prediction.authority_follow_count]
 	var now: int = RealClock.now_ms()
 	if now - _last_log_ms >= 2000:
 		_last_log_ms = now
 		_log_net("telemetry", {"text": _telemetry.text})
-
 
 func _disconnect_to_setup() -> void:
 	_teardown_net()
@@ -225,42 +252,35 @@ func _disconnect_to_setup() -> void:
 	_setup_bg.visible = true
 	_setup_panel.visible = true
 
-
 func _teardown_net() -> void:
+	if AndroidBridge != null and AndroidBridge.face_cam_frame.is_connected(_on_local_face_cam):
+		AndroidBridge.face_cam_frame.disconnect(_on_local_face_cam)
+	if Tuning != null and Tuning.tuning_changed.is_connected(_on_tuning_changed):
+		Tuning.tuning_changed.disconnect(_on_tuning_changed)
+	if _face_cam_stream != null:
+		_face_cam_stream.teardown(); _face_cam_stream.queue_free(); _face_cam_stream = null
 	if _host_session != null:
-		_host_session.teardown()
-		_host_session.queue_free()
-		_host_session = null
+		_host_session.teardown(); _host_session.queue_free(); _host_session = null
 	if _guest_session != null:
-		_guest_session.teardown()
-		_guest_session.queue_free()
-		_guest_session = null
+		_guest_session.teardown(); _guest_session.queue_free(); _guest_session = null
 	if sandbox != null:
-		sandbox.queue_free()
-		sandbox = null
+		sandbox.queue_free(); sandbox = null
 	if transport != null:
-		transport.close()
-		transport = null
+		transport.close(); transport = null
 	Authority.is_authority = true
 	Authority.local_slot = 0
-
 
 func _go_solo() -> void:
 	_teardown_net()
 	get_tree().change_scene_to_file(SANDBOX_SCENE)
 
-
 func _load_last_ip() -> String:
-	if not FileAccess.file_exists(LAST_IP_PATH):
-		return ""
-	return FileAccess.get_file_as_string(LAST_IP_PATH).strip_edges()
-
+	return FileAccess.get_file_as_string(LAST_IP_PATH).strip_edges() if FileAccess.file_exists(LAST_IP_PATH) else ""
 
 func _save_last_ip(ip: String) -> void:
 	var f: FileAccess = FileAccess.open(LAST_IP_PATH, FileAccess.WRITE)
 	if f != null:
 		f.store_string(ip)
-
 
 func _log_net(event: String, data: Dictionary) -> void:
 	if FlightLog != null:

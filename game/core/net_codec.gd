@@ -16,6 +16,7 @@ enum PacketType {
 	UNKNOWN = 0x00,
 	INPUT = 0x01,
 	SNAPSHOT = 0x02,
+	FACE_CAM = 0x03,
 	RELIABLE_JSON = 0x10,
 }
 
