@@ -24,7 +24,7 @@ const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
 const IMPACT_MIN_DV_MPS: float = 2.2
 const IMPACT_COOLDOWN_S: float = 0.22
 ## Real-time audio look-ahead (s) to cancel Android's audio output buffer latency on impacts.
-const IMPACT_LEAD_REAL_S: float = 0.055
+const IMPACT_LEAD_REAL_S: float = 0.10
 const LAND_MIN_AIR_S: float = 0.12
 const LAND_MIN_FALL_MPS: float = 3.2
 ## Extra downward gravity while falling airborne so ramp drops feel weighty instead of floaty.
