@@ -16,8 +16,13 @@ extends Node
 signal sim_event(kind: StringName, data: Dictionary)
 ## Host side: the full envelope of every local `emit` (forwarded as a reliable `combat_event`).
 signal envelope_emitted(envelope: Dictionary)
-## Guest side: a received event with a foreign `match_id` or an old `event_seq` was dropped.
+## Guest side: a received event with a foreign `match_id`, an already delivered `event_seq`, or
+## one older than `REMOTE_SEQ_WINDOW` behind the newest was dropped.
 signal stale_event_dropped(envelope: Dictionary)
+
+## Guest presents own-car events immediately and world events at the interpolation playhead, so
+## remote events may legitimately arrive out of `event_seq` order (T-010): dedup within a window.
+const REMOTE_SEQ_WINDOW: int = 256
 
 var is_authority: bool = true
 var local_slot: int = 0
@@ -27,6 +32,7 @@ var event_seq: int = 0
 var tick_source: Callable = _physics_tick
 
 var _last_remote_seq: int = -1
+var _seen_remote_seqs: Dictionary = {}  # event_seq -> true, pruned to REMOTE_SEQ_WINDOW
 var _writers: Array[Callable] = []
 var _readers: Array[Callable] = []
 var _position_sources: Dictionary = {}
@@ -42,6 +48,7 @@ func begin_match(id: String) -> void:
 	match_id = id
 	event_seq = 0
 	_last_remote_seq = -1
+	_seen_remote_seqs.clear()
 
 
 ## Authority only. Normalizes `data`, validates it (debug builds), stamps an envelope and emits.
@@ -65,13 +72,19 @@ func deliver_remote(wire_envelope: Dictionary) -> bool:
 		push_warning("Authority: malformed sim event envelope dropped")
 		return false
 	var seq: int = envelope["event_seq"]
-	if envelope["match_id"] != match_id or seq <= _last_remote_seq:
+	if envelope["match_id"] != match_id or _seen_remote_seqs.has(seq) \
+			or seq <= _last_remote_seq - REMOTE_SEQ_WINDOW:
 		stale_event_dropped.emit(envelope)
 		return false
 	var kind: StringName = StringName(envelope["kind"])
 	if not _valid(kind, envelope["data"]):
 		return false
-	_last_remote_seq = seq
+	_seen_remote_seqs[seq] = true
+	if seq > _last_remote_seq:
+		_last_remote_seq = seq
+		for old: Variant in _seen_remote_seqs.keys():
+			if int(old) <= _last_remote_seq - REMOTE_SEQ_WINDOW:
+				_seen_remote_seqs.erase(old)
 	sim_event.emit(kind, envelope["data"])
 	return true
 

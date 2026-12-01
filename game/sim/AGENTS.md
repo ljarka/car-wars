@@ -11,14 +11,15 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
 - `haptics_director.gd` — autoload `HapticsDirector`.
 - `dummy_driver.gd` (`DummyDriver`: `IDLE` / `CIRCLE`, `bot.dummy_*`), `audio_director.gd`
   (`AudioDirector`, minimal engine loop + boost whoosh, `audio.*`; full mix T-025).
-- Sub-folders: `chassis/` (raycast car physics — read `chassis/AGENTS.md`); later `weapons/`,
-  `specials/`, `pickups/`, `props/`, `vfx/`, `match/`, `bot/`.
+- `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) — T-010 HP & dual slots.
+- Sub-folders: `chassis/`, `weapons/`, `pickups/` (read their `AGENTS.md`); later `specials/`,
+  `props/`, `vfx/`, `match/`, `bot/`.
 
 ## Public API
 - `Authority`: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`; signals
   `sim_event(kind, data)`, `envelope_emitted(envelope)`, `stale_event_dropped(envelope)`;
   `begin_match(id)`, `emit(kind, data) -> bool` (authority only, normalized + validated),
-  `deliver_remote(wire_envelope) -> bool` (Guest), `require(api) -> bool` — **every mutation API
+  `deliver_remote(wire_envelope) -> bool` (Guest; dedups `event_seq`, out-of-order OK within 256), `require(api) -> bool` — **every mutation API
   starts with `if not Authority.require(&"x"): return`**; `register/unregister_snapshot_writer/
   reader`, `collect_snapshot(state)`, `apply_snapshot(playout, newest)`, `set_position_source`,
   `set_history_provider`, `rewound_position(slot, ms)`, `reset()`. UI/input never call mutation

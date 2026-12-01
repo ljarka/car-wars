@@ -1,0 +1,109 @@
+## Arena pickup pad node (`pickups` layer 4, T-010, specs/game-design.md §6.2).
+## Kinds: `"crate"` (`?` Weapon Crate), `"repair"` (Repair Kit), `"boost"` (Boost Pad).
+## Authority resolves overlaps in `PickupManager`; Guest hides/shows the icon via `set_available`.
+## Public: `pad_index`, `kind`, `available`, `area`, `icon`, `configure(index, kind)`, `set_available(on)`.
+class_name PickupPad
+extends Node3D
+
+const LAYER_PICKUPS: int = 8   # physics layer 4 ("pickups")
+const MASK_VEHICLES: int = 2   # physics layer 2 ("vehicles")
+const TRIGGER_RADIUS_M: float = 2.4
+
+var pad_index: int = 0
+var kind: String = "crate"
+var available: bool = true
+var area: Area3D = null
+var icon: Node3D = null
+
+
+func configure(p_index: int, p_kind: String) -> void:
+	pad_index = p_index
+	kind = p_kind
+	name = "PickupPad_%d_%s" % [pad_index, kind]
+	if area == null:
+		_build_nodes()
+	set_available(true)
+
+
+func set_available(on: bool) -> void:
+	available = on
+	if icon != null:
+		icon.visible = on
+
+
+func _process(delta: float) -> void:
+	if icon != null and icon.visible and kind != "boost":
+		icon.rotate_y(delta * 1.8)
+
+
+func _build_nodes() -> void:
+	area = Area3D.new()
+	area.name = "Trigger"
+	area.collision_layer = LAYER_PICKUPS
+	area.collision_mask = MASK_VEHICLES
+	area.monitoring = true
+	area.monitorable = false
+	var shape := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = TRIGGER_RADIUS_M
+	cyl.height = 2.0
+	shape.shape = cyl
+	shape.position = Vector3(0.0, 1.0, 0.0)
+	area.add_child(shape)
+	add_child(area)
+
+	var base := MeshInstance3D.new()
+	base.name = "Base"
+	var bmesh := CylinderMesh.new()
+	bmesh.top_radius = 1.65
+	bmesh.bottom_radius = 1.8
+	bmesh.height = 0.08
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Color(0.18, 0.16, 0.14)
+	bmesh.material = bmat
+	base.mesh = bmesh
+	base.position = Vector3(0.0, 0.04, 0.0)
+	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(base)
+
+	icon = _build_icon()
+	add_child(icon)
+
+
+func _build_icon() -> Node3D:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = "Icon"
+	mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.emission_enabled = true
+	match kind:
+		"repair":
+			var box := BoxMesh.new()
+			box.size = Vector3(1.1, 0.85, 1.1)
+			mat.albedo_color = Color(0.16, 0.82, 0.34)
+			mat.emission = Color(0.12, 0.78, 0.28)
+			mat.emission_energy_multiplier = 1.6
+			box.material = mat
+			mesh_node.mesh = box
+			mesh_node.position = Vector3(0.0, 0.9, 0.0)
+		"boost":
+			var pad := CylinderMesh.new()
+			pad.top_radius = 1.4
+			pad.bottom_radius = 1.45
+			pad.height = 0.1
+			mat.albedo_color = Color(1.0, 0.75, 0.15)
+			mat.emission = Color(1.0, 0.68, 0.1)
+			mat.emission_energy_multiplier = 2.0
+			pad.material = mat
+			mesh_node.mesh = pad
+			mesh_node.position = Vector3(0.0, 0.1, 0.0)
+		_:
+			var cube := BoxMesh.new()
+			cube.size = Vector3(1.15, 1.15, 1.15)
+			mat.albedo_color = Color(0.12, 0.74, 0.92)
+			mat.emission = Color(0.1, 0.68, 0.92)
+			mat.emission_energy_multiplier = 1.6
+			cube.material = mat
+			mesh_node.mesh = cube
+			mesh_node.position = Vector3(0.0, 1.0, 0.0)
+	return mesh_node

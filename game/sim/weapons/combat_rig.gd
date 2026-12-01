@@ -1,0 +1,125 @@
+## Per-arena combat coordinator (ADR 0015, T-010): owns per-slot `DamageHull` and `WeaponLoadout`,
+## `ProjectilePool`, `ProjectileView`, and `PickupManager`. Runs identically on Solo, Host, and Guest
+## (on Guest only snapshot readers and cosmetic presentation run).
+## Public: `hulls`, `loadouts`, `pool`, `view`, `pickups`, `setup(cars, meters, pad_specs, seed)`,
+## `teardown()`, `step_slot(slot, input, prev_input, sim_delta)`, `cycle_weapon(slot)`, `reset_round()`.
+class_name CombatRig
+extends Node3D
+
+const SANDBOX_PADS: Array[Dictionary] = [
+	{"kind": "crate", "pos": Vector3(0.0, 0.0, 14.0)},
+	{"kind": "crate", "pos": Vector3(-26.0, 0.0, -28.0)},
+	{"kind": "repair", "pos": Vector3(24.0, 0.0, 14.0)},
+	{"kind": "boost", "pos": Vector3(0.0, 0.0, -14.0)},
+]
+
+var hulls: Array[DamageHull] = []
+var loadouts: Array[WeaponLoadout] = []
+var pool: ProjectilePool = null
+var view: ProjectileView = null
+var pickups: PickupManager = null
+
+var _cars: Array[ChassisPhysics] = []
+var _auth: Node = null
+
+
+func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
+		pad_specs: Array[Dictionary] = [], match_seed: int = 1337,
+		authority: Node = null) -> void:
+	teardown()
+	_auth = authority if authority != null else Authority
+	_cars = cars
+	for i: int in cars.size():
+		var h := DamageHull.new()
+		h.name = "Hull_%d" % i
+		add_child(h)
+		h.setup(cars[i], i, _auth)
+		hulls.append(h)
+		var l := WeaponLoadout.new()
+		l.name = "Loadout_%d" % i
+		add_child(l)
+		l.setup(cars[i], i, 1, _auth)
+		loadouts.append(l)
+	pool = ProjectilePool.new()
+	pool.name = "ProjectilePool"
+	add_child(pool)
+	pool.setup(cars, hulls, _auth)
+	view = ProjectileView.new()
+	view.name = "ProjectileView"
+	add_child(view)
+	view.setup(pool, _auth)
+	pickups = PickupManager.new()
+	pickups.name = "PickupManager"
+	add_child(pickups)
+	for spec: Dictionary in pad_specs:
+		pickups.add_pad(str(spec["kind"]), spec["pos"] as Vector3)
+	pickups.setup(cars, hulls, loadouts, meters, match_seed, _auth)
+
+
+func teardown() -> void:
+	for h: DamageHull in hulls:
+		if is_instance_valid(h):
+			h.teardown()
+			h.queue_free()
+	hulls.clear()
+	for l: WeaponLoadout in loadouts:
+		if is_instance_valid(l):
+			l.teardown()
+			l.queue_free()
+	loadouts.clear()
+	if pool != null and is_instance_valid(pool):
+		pool.teardown()
+		pool.queue_free()
+	pool = null
+	if view != null and is_instance_valid(view):
+		view.teardown()
+		view.queue_free()
+	view = null
+	if pickups != null and is_instance_valid(pickups):
+		pickups.teardown()
+		pickups.queue_free()
+	pickups = null
+	_cars.clear()
+
+
+func _exit_tree() -> void:
+	teardown()
+
+
+func step_slot(slot: int, input: PlayerInput, prev_input: PlayerInput, sim_delta: float) -> void:
+	if _auth == null or not _auth.is_authority or slot < 0 or slot >= loadouts.size():
+		return
+	var other_slot: int = 1 - slot if _cars.size() >= 2 else -1
+	var ctx: Dictionary = {
+		"slot": slot,
+		"car": _cars[slot],
+		"target_car": _cars[other_slot] if other_slot >= 0 else null,
+		"target_hull": hulls[other_slot] if other_slot >= 0 and other_slot < hulls.size() else null,
+		"pool": pool,
+		"authority": _auth,
+	}
+	loadouts[slot].step_fire(input.fire_held, sim_delta, ctx)
+	if prev_input != null:
+		var presses: int = (input.special_counter - prev_input.special_counter) & 0xFF
+		if presses > 0 and presses < 128:
+			loadouts[slot].consume_special(presses)
+
+
+## Sandbox `CYCLE WEAPON` action (TUNE drawer): equips the next Standard Weapon on `slot`.
+func cycle_weapon(slot: int) -> void:
+	if _auth == null or not _auth.is_authority or slot < 0 or slot >= loadouts.size():
+		return
+	loadouts[slot].equip_standard(WeaponRegistry.next_standard_id(loadouts[slot].standard_id))
+
+
+func reset_round() -> void:
+	if _auth == null or not _auth.is_authority:
+		return
+	for h: DamageHull in hulls:
+		h.reset_round()
+	for l: WeaponLoadout in loadouts:
+		l.reset_round()
+	if pool != null:
+		pool.reset_round()
+	if pickups != null:
+		pickups.reset_round()

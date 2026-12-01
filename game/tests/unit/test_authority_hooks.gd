@@ -87,10 +87,24 @@ func test_remote_delivery_drops_stale_events() -> void:
 	other["match_id"] = "m0"
 	other["event_seq"] = 5.0
 	assert_false(_authority.call("deliver_remote", other) as bool, "foreign match dropped")
+	# Guest delivers own-car events immediately and world events at the playhead (T-010):
+	# an older seq arriving after a newer one is still delivered exactly once.
+	var newer: Dictionary = wire.duplicate(true)
+	newer["event_seq"] = 4.0
+	var older: Dictionary = wire.duplicate(true)
+	older["event_seq"] = 3.0
+	assert_true(_authority.call("deliver_remote", newer) as bool, "newer seq delivered")
+	assert_true(_authority.call("deliver_remote", older) as bool, "delayed older seq delivered")
+	assert_false(_authority.call("deliver_remote", older) as bool, "older seq only once")
+	var ancient: Dictionary = wire.duplicate(true)
+	ancient["event_seq"] = 400.0
+	assert_true(_authority.call("deliver_remote", ancient) as bool, "far newer seq delivered")
+	older["event_seq"] = 2.0
+	assert_false(_authority.call("deliver_remote", older) as bool, "seq beyond the window dropped")
 	_authority.disconnect("sim_event", on_event)
 	_authority.disconnect("stale_event_dropped", on_stale)
-	assert_eq(kinds, [&"boost_denied"] as Array[StringName], "one delivery")
-	assert_eq(stale.size(), 2, "two stale drops reported")
+	assert_eq(kinds.size(), 4, "four deliveries")
+	assert_eq(stale.size(), 4, "four stale drops reported")
 
 
 func test_snapshot_writer_reader_order_and_counts() -> void:

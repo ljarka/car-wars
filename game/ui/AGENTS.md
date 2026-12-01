@@ -10,8 +10,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
 - `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
-- `hud/hud_sample.tscn` + `.gd` — themed HUD sample (sandbox); adds `hud/drive_controls.gd`
-  (`DriveControls`) and `hud/face_cam_pip.gd` + `.gdshader` (`FaceCamPip`, top-left circular PiP, ADR 0020).
+- `hud/hud_sample.tscn` + `.gd` — themed live HUD (HP bars + weapon card via `bind` / `bind_combat`);
+  adds `hud/drive_controls.gd` (`DriveControls`) and `hud/face_cam_pip.gd` (`FaceCamPip`, ADR 0020).
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live

@@ -96,3 +96,5 @@ NET_NO_HOSTS_YET,No hosts found yet — tap HOST on Phone 1,Nie znaleziono jeszc
 SANDBOX_STEER,Steering: %s,Sterowanie: %s
 SANDBOX_STEER_TILT,Tilt,Żyroskop
 SANDBOX_STEER_STICK,Stick,Drążek
+WPN_AUTOCANNON,AUTO-CANNON,DZIAŁKO
+WPN_MINE,MINE,MINA

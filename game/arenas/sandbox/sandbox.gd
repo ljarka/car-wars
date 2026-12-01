@@ -1,16 +1,8 @@
-## `arena:sandbox` (T-007a) — main scene until the menus exist: flat arena with walls, ramps and
-## pillars, the player's prototype car (chase cam, local input, DBG overlay, Pause) and a target
-## car driven by `DummyDriver`. Spawns come from `layout.json`. Owns one `BoostMeter` per slot
-## (Authority: Solo/Host) and announces `boost_activated` / `boost_denied`.
-## Tilt neutral is captured once the grip is plausible and held still (`_grip_settled`) and on
-## Pause -> Re-center; the screen is
-## locked to the current landscape side while driving and unlocked in Pause; Android back = Pause.
-## Public API (net, weapons, bot): `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `spawn_points`
-## (Array[Transform3D] by slot), `get_car(slot) -> ChassisPhysics`, `set_car_driver(slot, driver)`
-## (any object with `next_input(car, sim_delta) -> PlayerInput`; null = no input), `get_driver(slot)`,
-## `boost_meter(slot)`, `controller`, `camera`, `reset_cars()`, `set_paused(on)`. Registers the
-## TUNE sandbox-bar actions `refill_boost`, `dummy_mode`, `explode_barrel` while it exists and
-## shows the themed HUD sample (`ui/hud/hud_sample.tscn`). `explode_ahead() -> Explosion`.
+## `arena:sandbox` (T-007a/T-010) — flat arena with walls, ramps, pillars, pickup pads, player car
+## (chase cam, local input, DBG overlay, Pause, CombatRig, live HUD) and target car (`DummyDriver`).
+## Public API: `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `spawn_points`, `get_car(slot)`,
+## `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `controller`, `camera`,
+## `combat`, `hud`, `reset_cars()`, `set_paused(on)`, `explode_ahead()`.
 class_name Sandbox
 extends Node3D
 
@@ -31,6 +23,7 @@ enum NetMode { SOLO, HOST, GUEST }
 var spawn_points: Array[Transform3D] = []
 var controller: PlayerInputController
 var camera: ChaseCamera
+var combat: CombatRig = null
 var hud: Node = null
 var net_mode: NetMode = NetMode.SOLO
 
@@ -85,8 +78,14 @@ func _ready() -> void:
 	DebugOverlay.extra_snapshot = _debug_snapshot
 	_connect_pause()
 	Tuning.register_sandbox_action("refill_boost", "TUNE_ACT_REFILL_BOOST", _refill_boost)
+	Tuning.register_sandbox_action("cycle_weapon", "TUNE_ACT_CYCLE_WEAPON",
+			func() -> void: combat.cycle_weapon(PLAYER_SLOT))
 	Tuning.register_sandbox_action("dummy_mode", "TUNE_ACT_DUMMY", _cycle_target_mode)
 	Tuning.register_sandbox_action("explode_barrel", "TUNE_ACT_EXPLODE", explode_ahead)
+	combat = CombatRig.new()
+	combat.name = "CombatRig"
+	add_child(combat)
+	combat.setup(_cars, _meters, CombatRig.SANDBOX_PADS)
 	hud = (load(HUD_SAMPLE) as PackedScene).instantiate()
 	add_child(hud)
 	hud.call("bind", self)
@@ -100,6 +99,7 @@ func _exit_tree() -> void:
 	DisplayServer.screen_set_keep_on(false)
 	DebugOverlay.extra_snapshot = Callable()
 	Tuning.unregister_sandbox_action("refill_boost")
+	Tuning.unregister_sandbox_action("cycle_weapon")
 	Tuning.unregister_sandbox_action("dummy_mode")
 	Tuning.unregister_sandbox_action("explode_barrel")
 
@@ -128,6 +128,8 @@ func reset_cars() -> void:
 		_cars[slot].queue_correction(state, 1.0)
 		_cars[slot].boosting = false
 		_meters[slot].reset_round()
+	if combat != null and Authority.is_authority:
+		combat.reset_round()
 	controller.slider.reset()
 	controller.stick.reset()
 	camera.snap()
@@ -155,7 +157,10 @@ func _physics_process(delta: float) -> void:
 		var input: PlayerInput = PlayerInput.new()
 		if driver != null:
 			input = driver.call("next_input", car, delta)
+		var prev: PlayerInput = _last_inputs[slot]
 		_update_boost(slot, car, input, delta)
+		if combat != null:
+			combat.step_slot(slot, input, prev, delta)
 		car.set_input(input)
 
 
@@ -181,17 +186,12 @@ func _grip_settled() -> bool:
 	return now - _settle_since_ms >= Tuning.get_float("controls.auto_center_settle_ms")
 
 
-## Locks to the current landscape side while driving (ADR 0011); skipped where the display server
-## has no orientation control (desktop), which would only log a warning into `[ERR]`.
 func _lock_orientation(locked: bool) -> void:
 	OrientationLock.apply(locked)
 
-
-## Pause `Screen:` button: Auto -> camera left -> camera right (saved `controls.screen_orientation`).
 func _cycle_screen_orientation() -> void:
 	var next: int = (Tuning.get_int("controls.screen_orientation") + 1) % OrientationLock.Choice.size()
 	Tuning.set_value("controls.screen_orientation", next)
-
 
 func _on_tuning_changed(key: String, _value: Variant) -> void:
 	if key == "controls.screen_orientation":
@@ -199,7 +199,6 @@ func _on_tuning_changed(key: String, _value: Variant) -> void:
 		_lock_orientation(not get_tree().paused)
 	elif key == "controls.tilt_enabled":
 		_pause.set_tilt_enabled(Tuning.get_bool(key))
-
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():

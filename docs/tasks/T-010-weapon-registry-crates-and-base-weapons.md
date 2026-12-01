@@ -1,6 +1,8 @@
 # T-010 — HP Core, Dual Weapon Slots, `WeaponRegistry`, `?` Crates, Auto-Cannon, Mine & Mini HUD
 
-- **Status:** queued (after T-009 implementation; the owner probe may still be pending)
+- **Status:** done (Antigravity + Claude Code, 2026-12-01); waiting for owner: phone combat check.
+  Mini HUD lives in the existing themed `ui/hud/hud_sample.tscn` (`bind_combat`) instead of a
+  separate `mini_hud.tscn` — one look (ADR 0016), replaced by the Battle HUD in T-017b.
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§1.1, §2.3, §6), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/core/AGENTS.md`, `game/sim/AGENTS.md`, `game/sim/chassis/AGENTS.md`, `game/arenas/AGENTS.md` (sandbox API)
 - **Touch ONLY:** `game/core/aim_assist.gd`, `game/sim/damage_hull.gd`, `game/sim/weapon_loadout.gd`, `game/sim/weapons/` (`weapon_registry.gd`, `weapon_base.gd`, `autocannon.gd`, `proximity_mine.gd`, `projectile_pool.gd`, `projectile_view.gd`), `game/sim/pickups/`, `game/ui/hud/mini_hud.tscn` (+ `.gd`), `game/arenas/sandbox/` (pads, HUD), `game/tests/unit/test_aim_assist.gd`, `game/tests/sim/test_base_weapons.gd`, `game/tests/sim/test_loopback_weapons.gd`, shared files
 

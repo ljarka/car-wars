@@ -27,6 +27,10 @@ const KINDS: Dictionary = {
 		"match_over": T_BOOL},
 	## T-007a: a Boost started (the BoostMeter owner accepted the request).
 	&"boost_activated": {"player_slot": T_INT},
+	## T-010: combat weapon fire and arena pickup collection.
+	&"weapon_fired": {"player_slot": T_INT, "weapon_id": T_INT, "origin": T_VEC3, "dir": T_VEC3},
+	&"pickup_collected": {"player_slot": T_INT, "pad_index": T_INT, "kind": T_STRING,
+		"weapon_id": T_INT},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -37,6 +41,8 @@ const CATEGORY: Dictionary = {
 	&"round_start": "PHY",
 	&"round_over": "PHY",
 	&"boost_activated": "PHY",
+	&"weapon_fired": "WPN",
+	&"pickup_collected": "WPN",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

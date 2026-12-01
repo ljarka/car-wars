@@ -64,8 +64,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-008b Sessions, Guest prediction, authority-follow & interpolation](T-008b-sessions-prediction-and-interpolation.md) | 1b.2 | `game/net/` | done (Antigravity, 2026-11-30) |
 | [T-008c `LanMatchTransport` & 2P spike screen](T-008c-lan-transport-and-spike-screen.md) | 1b.3 | `game/net/`, `game/ui/` | done (Antigravity, 2026-12-01); owner: 2P LAN check |
 | [T-009 Minimal Nearby path, permission gate & RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.4 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | waiting for owner: 2-phone Nearby check |
-| [T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD](T-010-weapon-registry-crates-and-base-weapons.md) | 2.1 | `game/sim/`, `game/ui/hud/` | in progress (Antigravity, 2026-12-01) |
-| [T-011 Sky Mortar, Homing Missile & Rocket Salvo](T-011-sky-mortar-and-guided-rockets.md) | 2.2 | `game/sim/weapons/` | queued (after T-010) |
+| [T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD](T-010-weapon-registry-crates-and-base-weapons.md) | 2.1 | `game/sim/`, `game/ui/hud/` | done (Antigravity + Claude Code, 2026-12-01); owner: phone combat check |
+| [T-011 Sky Mortar, Homing Missile & Rocket Salvo](T-011-sky-mortar-and-guided-rockets.md) | 2.2 | `game/sim/weapons/` | ready |
 | [T-012 Debris explosions, damage VFX & `SlowMoDirector`](T-012-debris-explosions-and-burnout-slowmo.md) | 2.3 | `game/sim/` | queued (after T-011) |
 | [T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor](T-013-vehicle-registry-and-crusher-garbage-truck.md) | 2.4 (`→ v0.2.0`) | `game/vehicles/`, `game/sim/specials/` | queued (after T-012) |
 | [T-013b 2P combat vertical slice (second 2P gate)](T-013b-2p-combat-slice.md) | 2.5 (`→ v0.2.1`) | `game/net/`, `game/ui/` | queued (after T-013) |

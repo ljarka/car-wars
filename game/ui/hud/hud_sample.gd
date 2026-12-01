@@ -10,8 +10,10 @@ const REF_ID: String = "hud:sample"
 var _controls: DriveControls = null
 var face_cam: FaceCamPip = null
 var _controller: PlayerInputController = null
+var _combat: CombatRig = null
 var _fire_left: bool = true
 var _edge_pad: float = -1.0
+var _local_slot: int = 0
 
 
 func _ready() -> void:
@@ -26,14 +28,49 @@ func _ready() -> void:
 	$Root.add_child(face_cam)
 
 
-## Live values from a sandbox (`controller`, `boost_meter(0)` for the knob fill).
+## Live values from a sandbox (`controller`, `boost_meter(0)`, `combat` HP & weapon state).
 func bind(sandbox: Node) -> void:
+	_local_slot = Authority.local_slot
 	var meter: Callable = func() -> BoostMeter:
-		return sandbox.call("boost_meter", 0) if is_instance_valid(sandbox) else null
+		return sandbox.call("boost_meter", _local_slot) if is_instance_valid(sandbox) else null
 	_controller = sandbox.get("controller")
 	_controls.bind(_controller, meter)
 	if face_cam != null:
 		face_cam.bind_controller(_controller)
+	bind_combat(sandbox.get("combat") as CombatRig, _local_slot)
+
+
+func bind_combat(rig: CombatRig, local_slot: int = 0) -> void:
+	_local_slot = local_slot
+	_combat = rig
+	if _combat == null:
+		return
+	for h: DamageHull in _combat.hulls:
+		if not h.hp_changed.is_connected(_on_hp_changed):
+			h.hp_changed.connect(_on_hp_changed)
+		_on_hp_changed(h.slot, h.hp, h.max_hp)
+	for l: WeaponLoadout in _combat.loadouts:
+		if not l.loadout_changed.is_connected(_on_loadout_changed):
+			l.loadout_changed.connect(_on_loadout_changed)
+		_on_loadout_changed(l.slot, l.standard_id, l.standard_ammo, l.special_charges)
+
+
+func _on_hp_changed(slot: int, hp: int, max_hp: int) -> void:
+	var bar: ProgressBar = ($Root/P1/Hp if slot == _local_slot else $Root/P2/Hp) as ProgressBar
+	if bar != null:
+		bar.max_value = maxf(1.0, float(max_hp))
+		bar.value = float(hp)
+
+
+func _on_loadout_changed(slot: int, weapon_id: int, ammo: int, special: int) -> void:
+	if slot != _local_slot:
+		return
+	var lbl: Label = $Root/Card/Text as Label
+	if lbl != null:
+		lbl.text = tr("HUD_EMPTY") if weapon_id == WeaponRegistry.NONE \
+			else "%s · %d" % [tr(WeaponRegistry.label_key(weapon_id)), ammo]
+	($Root/Special/Label as Label).text = "%s\n×%d" % [tr("HUD_SPECIAL"), special]
+	($Root/Special as Control).modulate.a = 1.0 if special > 0 else 0.55
 
 
 func _process(_delta: float) -> void:

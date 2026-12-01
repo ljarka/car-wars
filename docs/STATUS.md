@@ -6,8 +6,26 @@ Updated: 2026-12-01
 
 **Phase 0–1a complete, Phase 1b ready for 2-phone check.** Specs, 20 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-008a, T-008b, T-008c, T-026a & T-026b done**; **T-009** Nearby 1-tap + LAN auto-discovery shipped
+T-008a, T-008b, T-008c, T-010, T-026a & T-026b done** (next: **T-011**); **T-009** Nearby 1-tap + LAN auto-discovery shipped
 (`waiting for owner: 2-phone Nearby check`); **T-007c** `waiting for owner: look approval`.
+
+## T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD (done 2026-12-01)
+
+- Started by Antigravity, finished by Claude Code. `DamageHull` (HP from `vehicles.<id>.max_hp`,
+  invulnerability on `SimClock`, `ram_detected`, Auto-Cannon `hit_confirmed` aggregated per
+  `100 ms`), `AimAssist` cones, `WeaponLoadout` (Slot 1 Standard / Slot 2 Special, pods on
+  `HoodMount` / `RoofMount`), `WeaponRegistry` (stable `u8` ids), `wpn:autocannon` (hitscan +
+  tracers), `wpn:mine` (`ProjectilePool`, arm / trigger / lifetime / max 3), `PickupManager`
+  (`?` Crate, Repair Kit, Boost Pad; Guest bitmask), `CombatRig`, 4 sandbox pads, `CYCLE WEAPON`.
+- Mini HUD = the themed `hud_sample.tscn` with live HP bars, weapon card + ammo and Special charges
+  (no separate `mini_hud.tscn`; T-017b replaces it).
+- **Net fix:** `Authority.deliver_remote` dropped every event with `event_seq` ≤ the newest one, so a
+  Guest lost world events (`weapon_fired`, `pickup_collected`) held for the interpolation playhead
+  whenever an own-car event (`hit_confirmed`) overtook them. Now dedups by seen seq within a
+  256-event window (unit test added).
+- **Still open (from T-007b):** `PlayerInputController` reads touches in `_input`, so a tap on
+  `DBG` / `PAUSE` in the fire zone fires one shot. Fix in `game/input/` (skip touches over visible UI).
+- `waiting for owner:` phone combat check (crate → fire Auto-Cannon / drop mines on the target).
 
 ## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
 

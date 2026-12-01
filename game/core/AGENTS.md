@@ -16,6 +16,7 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 - `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 - `net_codec.gd`, `net_codec_{input,snapshot,reliable,facecam}.gd`; `face_cam_mode.gd` (`FaceCamMode`).
+- `aim_assist.gd` (`AimAssist`) — ballistic (`±15°`, `45 m`, LOS) & homing (`±45°`) cones (T-010).
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,
@@ -55,4 +56,4 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 
 ## Tests
 - `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`,
-  `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd` (`SnapshotState`).
+  `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`.

@@ -21,7 +21,8 @@ every arena folder except `prefabs/`).
   driver is any object with `next_input(car, sim_delta) -> PlayerInput` (`LocalInputDriver`,
   `DummyDriver`, later bot / net); `null` = no input. `boost_meter(slot)` (sandbox owns one
   `BoostMeter` per slot, emits `boost_activated` / `boost_denied`), `controller`, `camera`,
-  `reset_cars()`, `set_paused(on)`. Android back toggles Pause; orientation locked while driving.
+  `combat` (`CombatRig` + 4 sandbox pads + `cycle_weapon` TUNE action), `hud`, `reset_cars()`,
+  `set_paused(on)`. Android back toggles Pause; orientation locked while driving.
 - Tilt neutral: auto-captured once the grip is plausible (|roll| <= `controls.gyro_max_tilt_deg`)
   and held within the deadzone for `controls.auto_center_settle_ms`; Pause -> Re-center.
 
