@@ -54,6 +54,11 @@ func _ready() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	if physics_material_override == null:
+		var mat := PhysicsMaterial.new()
+		mat.friction = 0.0
+		mat.bounce = 0.05
+		physics_material_override = mat
 	_ensure_collision_shape()
 	_apply_tuning()
 	Tuning.tuning_changed.connect(_on_tuning_changed)
@@ -153,7 +158,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if in_water():
 			speed_mult *= cfg.get_float("driving.water_speed_mult")
 			grip_mult = cfg.get_float("driving.water_grip_mult")
-		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult, grip_mult)
+		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult, grip_mult,
+				_suspension.ground_normal)
 		drifting = _drive.drifting
 	if in_water() and grounded > 0:
 		# Wading drag on the horizontal velocity (force, scaled by the wet share of the wheels).

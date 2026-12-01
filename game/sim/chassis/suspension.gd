@@ -8,6 +8,7 @@ class_name Suspension
 extends RefCounted
 
 const WORLD_MASK: int = 1
+const MIN_GROUND_NORMAL_Y: float = 0.5  # reject slopes steeper than 60 deg (walls, fences, pillars)
 const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 
 var grounded: int = 0
@@ -40,11 +41,14 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		corner_compression[i] = 0.0
 		if hit.is_empty():
 			continue
+		var hit_normal: Vector3 = hit["normal"]
+		if hit_normal.y < MIN_GROUND_NORMAL_Y:
+			continue
 		var compression: float = reach - from.distance_to(hit["position"])
 		if compression <= 0.0:
 			continue
 		grounded += 1
-		normal_sum += hit["normal"]
+		normal_sum += hit_normal
 		corner_compression[i] = compression
 		var offset: Vector3 = from - up * half_h - xform.origin
 		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(up)

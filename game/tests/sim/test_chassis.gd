@@ -153,3 +153,21 @@ func test_ram_detection_with_cooldown() -> void:
 	assert_true(float(a_hits[0]["closing"]) > 30.0, "head-on closing speed from pre-contact velocities")
 	assert_near(float(a_hits[0]["dmg"]), Tuning.get_float("driving.ram_damage_max"), 0.01, "capped damage")
 	assert_eq(a_hits.size(), 1, "cooldown: one hit per pair per contact burst")
+
+
+func test_car_cannot_climb_vertical_wall() -> void:
+	var wall: Node3D = (load("res://arenas/prefabs/wall.tscn") as PackedScene).instantiate() as Node3D
+	wall.position = Vector3(0, 0, -18)
+	_world.add_child(wall)
+	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0))
+	await _settle(car)
+	car.boosting = true
+	ChassisFixture.drive(car, DRIVE)
+	var max_y: float = 0.0
+	for _i: int in 180:
+		await get_tree().physics_frame
+		max_y = maxf(max_y, car.global_position.y)
+	print("wall hit: max_y=%.2f m end_z=%.2f m" % [max_y, car.global_position.z])
+	assert_true(max_y < 1.8, "car stays on the ground instead of climbing the wall (max_y=%.2f)" % max_y)
+	assert_true(car.global_position.z > -18.0, "car stays on the arena side of the wall")
+

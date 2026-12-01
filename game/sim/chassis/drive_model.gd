@@ -15,7 +15,7 @@ var forward_speed: float = 0.0
 
 func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
 		cfg: TuningConfig, prefix: String, grounded_ratio: float, speed_mult: float,
-		grip_mult: float = 1.0) -> void:
+		grip_mult: float = 1.0, ground_normal: Vector3 = Vector3.UP) -> void:
 	var basis: Basis = state.transform.basis
 	var forward: Vector3 = -basis.z
 	var right: Vector3 = basis.x
@@ -41,7 +41,9 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 		force = -cfg.get_float(prefix + "engine_force") * _taper(forward_speed + rev * -throttle, rev, cfg)
 	else:
 		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
-	state.apply_central_force(forward * force * grounded_ratio)
+	var drive_forward: Vector3 = forward.slide(ground_normal)
+	drive_forward = drive_forward.normalized() if drive_forward.length_squared() > 0.0001 else forward
+	state.apply_central_force(drive_forward * force * grounded_ratio)
 	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).
 	var grip: float = cfg.get_float("driving.drift_grip" if drifting else "driving.lateral_grip") * grip_mult
 	state.apply_central_force(-right * lateral_speed * grip * mass * grounded_ratio)
