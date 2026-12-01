@@ -11,6 +11,7 @@ var _controls: DriveControls = null
 var face_cam: FaceCamPip = null
 var _controller: PlayerInputController = null
 var _fire_left: bool = true
+var _edge_pad: float = -1.0
 
 
 func _ready() -> void:
@@ -38,13 +39,20 @@ func bind(sandbox: Node) -> void:
 func _process(_delta: float) -> void:
 	if _controller == null or not is_instance_valid(_controller) or _controller.zones == null:
 		return
-	if _controller.zones.drive_on_right != _fire_left:
+	var area: Rect2 = _controller.zones.safe_area
+	var vis: Rect2 = get_viewport().get_visible_rect()
+	var left_pad: float = maxf(48.0, area.position.x + 16.0)
+	var right_pad: float = maxf(48.0, (vis.end.x - area.end.x) + 16.0) if vis.size.x > 0.0 else 48.0
+	var pad: float = left_pad if _controller.zones.drive_on_right else right_pad
+	if _controller.zones.drive_on_right != _fire_left or absf(pad - _edge_pad) > 0.5:
 		_fire_left = _controller.zones.drive_on_right
-		_mirror($Root/Special as Control, 40.0, 220.0)
-		_mirror($Root/Card as Control, 260.0, 640.0)
+		_edge_pad = pad
+		_mirror($Root/Special as Control, pad, pad + 180.0)
+		_mirror($Root/Card as Control, pad + 220.0, pad + 600.0)
 	var sp: Rect2 = ($Root/Special as Control).get_global_rect()
 	if sp.size.x > 1.0:
 		var bsize: float = sp.size.x * 0.92
+		_controller.zones.special_rect = sp
 		_controller.zones.boost_rect = Rect2(
 				Vector2(sp.get_center().x - bsize * 0.5, sp.position.y - 28.0 - bsize),
 				Vector2(bsize, bsize))
