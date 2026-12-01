@@ -21,10 +21,13 @@ transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)
 [node name="CarVfx" parent="." instance=ExtResource("5_vfx")]
 
 [node name="HoodMount" type="Marker3D" parent="."]
-position = Vector3(0, 0.25, -0.9)
+position = Vector3(0, -0.045, -0.8)
 
 [node name="RoofMount" type="Marker3D" parent="."]
-position = Vector3(0, 0.55, 0.1)
+position = Vector3(0, 0.21, 0.18)
+
+[node name="TrunkMount" type="Marker3D" parent="."]
+position = Vector3(0, -0.11, 1.22)
 
 [node name="CompactorBay" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, -1.55)

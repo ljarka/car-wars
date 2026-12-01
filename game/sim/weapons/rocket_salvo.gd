@@ -7,6 +7,8 @@
 extends WeaponBase
 
 const WORLD_MASK: int = 1
+## Front of the middle tube row of `rocket_salvo.glb`, in `HoodMount` space.
+const MUZZLE: Vector3 = Vector3(0.0, 0.3, -0.29)
 const SIDE_OFFSET_M: float = 0.22
 
 
@@ -31,7 +33,7 @@ func try_fire(ctx: Dictionary) -> bool:
 	var target_slot: int = int(ctx.get("target_slot", -1))
 	var fwd3: Vector3 = -car.global_basis.z
 	var fwd: Vector3 = Vector3(fwd3.x, 0.0, fwd3.z).normalized()
-	var origin: Vector3 = mount_origin(car, "HoodMount") + fwd * 0.4
+	var origin: Vector3 = mount_origin(car, "HoodMount", MUZZLE)
 	var dir: Vector3 = fwd
 	var target: ChassisPhysics = pool.car(target_slot)
 	if target != null and pool.is_alive(target_slot):
@@ -70,7 +72,4 @@ func step_projectile(e: Dictionary, delta: float, pool: ProjectilePool) -> bool:
 
 
 func build_pod_mesh() -> Node3D:
-	var tubes: Array[Vector3] = [Vector3(-0.14, 0.04, -0.1), Vector3(0.0, 0.04, -0.1),
-		Vector3(0.14, 0.04, -0.1)]
-	return make_pod("RocketSalvoPod", Vector3(0.52, 0.16, 0.5), Color(0.55, 0.16, 0.12), tubes,
-			0.055, 0.6)
+	return load_pod("RocketSalvoPod", "rocket_salvo.glb")

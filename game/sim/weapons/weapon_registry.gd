@@ -46,7 +46,7 @@ const _LABELS: Dictionary = {
 
 const _MOUNTS: Dictionary = {
 	AUTOCANNON: "HoodMount",
-	MINE: "RoofMount",
+	MINE: "TrunkMount",
 	SKY_MORTAR: "RoofMount",
 	HOMING_MISSILE: "RoofMount",
 	ROCKET_SALVO: "HoodMount",

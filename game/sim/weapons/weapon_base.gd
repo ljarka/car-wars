@@ -1,11 +1,12 @@
 ## Abstract base for Standard Weapons (ADR 0008 plug-in registry, T-010/T-011).
 ## Public: `weapon_id`, `max_ammo() -> int`, `cooldown_s() -> float`, `try_fire(ctx) -> bool`,
 ## `step_projectile(entry, delta, pool) -> bool`, `build_pod_mesh() -> Node3D`; helpers for
-## subclasses: `mount_origin(car, mount)`, `guided_step(...)`.
+## subclasses: `mount_origin(car, mount, muzzle)`, `load_pod(name, glb)`, `guided_step(...)`.
 class_name WeaponBase
 extends RefCounted
 
 const CAR_RENDER_LAYER: int = 2
+const POD_DIR: String = "res://assets/generated/weapons/"
 
 var weapon_id: int = 0
 
@@ -35,11 +36,12 @@ func build_pod_mesh() -> Node3D:
 	return Node3D.new()
 
 
-## World position of `mount` on `car` (fallback: above the car's nose / roof).
-static func mount_origin(car: ChassisPhysics, mount: String) -> Vector3:
+## World position of `mount` on `car` (fallback: above the car's nose / roof). `muzzle` is the
+## pod's muzzle in mount space (model content of the generated pod), so shots leave the barrel.
+static func mount_origin(car: ChassisPhysics, mount: String, muzzle: Vector3 = Vector3.ZERO) -> Vector3:
 	var m: Node3D = car.get_node_or_null(mount) as Node3D
 	if m != null:
-		return m.global_position
+		return m.global_transform * muzzle
 	var nose: float = 1.3 if mount == "HoodMount" else 0.0
 	return car.global_position - car.global_basis.z * nose + Vector3.UP * 0.9
 
@@ -80,34 +82,19 @@ func guided_step(e: Dictionary, delta: float, pool: ProjectilePool, seeker_deg: 
 	return false
 
 
-## Pod helper: a box (+ optional tubes) mesh tree on the car render layer.
-static func make_pod(pod_name: String, size: Vector3, color: Color, tubes: Array[Vector3],
-		tube_radius: float, tube_len: float) -> Node3D:
-	var root := Node3D.new()
+## Pod helper: instances a generated weapon pod (`assets/generated/weapons/<file>.glb`, built by
+## `tools/assets/weapons`; base plate at y = 0 rests on the mount, barrels face -Z) on the car
+## render layer (the blob-shadow decal never lands on it).
+static func load_pod(pod_name: String, glb_file: String) -> Node3D:
+	var scene: PackedScene = load(POD_DIR + glb_file) as PackedScene
+	var root: Node3D = scene.instantiate() as Node3D if scene != null else Node3D.new()
 	root.name = pod_name
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.metallic = 0.6
-	mat.roughness = 0.4
-	var body := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = size
-	bmesh.material = mat
-	body.mesh = bmesh
-	body.layers = CAR_RENDER_LAYER
-	root.add_child(body)
-	var tmesh := CylinderMesh.new()
-	tmesh.top_radius = tube_radius
-	tmesh.bottom_radius = tube_radius
-	tmesh.height = tube_len
-	var tmat := StandardMaterial3D.new()
-	tmat.albedo_color = color.darkened(0.45)
-	tmesh.material = tmat
-	for offset: Vector3 in tubes:
-		var tube := MeshInstance3D.new()
-		tube.mesh = tmesh
-		tube.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-		tube.position = offset
-		tube.layers = CAR_RENDER_LAYER
-		root.add_child(tube)
+	_set_layers(root)
 	return root
+
+
+static func _set_layers(node: Node) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = CAR_RENDER_LAYER
+	for child: Node in node.get_children():
+		_set_layers(child)

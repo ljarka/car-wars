@@ -7,6 +7,8 @@ extends WeaponBase
 
 const WORLD_MASK: int = 1
 const HIT_MASK: int = 1 | 2 | 4  # world | vehicles | props
+## Muzzle brakes of the twin barrels of `autocannon.glb`, in `HoodMount` space.
+const MUZZLE: Vector3 = Vector3(0.0, 0.22, -0.95)
 
 
 func _init() -> void:
@@ -27,7 +29,7 @@ func try_fire(ctx: Dictionary) -> bool:
 		return false
 	var slot: int = int(ctx.get("slot", 0))
 	var mount: Node3D = car.get_node_or_null("HoodMount") as Node3D
-	var origin: Vector3 = mount.global_position if mount != null \
+	var origin: Vector3 = mount.global_transform * MUZZLE if mount != null \
 		else car.global_position - car.global_basis.z * 1.3 + Vector3.UP * 0.35
 	var fwd: Vector3 = (-car.global_basis.z).normalized()
 	var dir: Vector3 = fwd
@@ -59,29 +61,4 @@ func try_fire(ctx: Dictionary) -> bool:
 
 
 func build_pod_mesh() -> Node3D:
-	var root := Node3D.new()
-	root.name = "AutoCannonPod"
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.22, 0.24, 0.28)
-	mat.metallic = 0.7
-	mat.roughness = 0.35
-	var body := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.42, 0.16, 0.48)
-	bmesh.material = mat
-	body.mesh = bmesh
-	body.layers = CAR_RENDER_LAYER
-	root.add_child(body)
-	var barrel_mesh := CylinderMesh.new()
-	barrel_mesh.top_radius = 0.035
-	barrel_mesh.bottom_radius = 0.035
-	barrel_mesh.height = 0.55
-	barrel_mesh.material = mat
-	for sx: float in [-0.12, 0.12]:
-		var barrel := MeshInstance3D.new()
-		barrel.mesh = barrel_mesh
-		barrel.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-		barrel.position = Vector3(sx, 0.02, -0.42)
-		barrel.layers = CAR_RENDER_LAYER
-		root.add_child(barrel)
-	return root
+	return load_pod("AutoCannonPod", "autocannon.glb")

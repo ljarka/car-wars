@@ -8,6 +8,8 @@
 extends WeaponBase
 
 const WORLD_MASK: int = 1
+## Mouth of the forward-leaning tube of `sky_mortar.glb`, in `RoofMount` space.
+const MUZZLE: Vector3 = Vector3(0.0, 0.73, -0.12)
 const NO_TARGET_RANGE_M: float = 25.0
 
 
@@ -30,7 +32,7 @@ func try_fire(ctx: Dictionary) -> bool:
 		return false
 	var slot: int = int(ctx.get("slot", 0))
 	var target_slot: int = int(ctx.get("target_slot", -1))
-	var origin: Vector3 = mount_origin(car, "RoofMount")
+	var origin: Vector3 = mount_origin(car, "RoofMount", MUZZLE)
 	var flight: float = Tuning.get_float("weapons.sky_mortar_flight_s")
 	var target: ChassisPhysics = pool.car(target_slot)
 	var land: Vector3
@@ -75,11 +77,7 @@ func step_projectile(e: Dictionary, delta: float, pool: ProjectilePool) -> bool:
 
 
 func build_pod_mesh() -> Node3D:
-	var tubes: Array[Vector3] = [Vector3(0.0, 0.2, 0.0)]
-	var pod: Node3D = make_pod("SkyMortarPod", Vector3(0.56, 0.16, 0.56), Color(0.3, 0.33, 0.24),
-			tubes, 0.17, 0.32)
-	pod.get_child(1).rotation_degrees = Vector3(-12.0, 0.0, 0.0)  # near-vertical launch tube
-	return pod
+	return load_pod("SkyMortarPod", "sky_mortar.glb")
 
 
 func _explode(e: Dictionary, pool: ProjectilePool, pos: Vector3) -> void:

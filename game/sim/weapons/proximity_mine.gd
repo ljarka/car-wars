@@ -45,32 +45,4 @@ func try_fire(ctx: Dictionary) -> bool:
 
 
 func build_pod_mesh() -> Node3D:
-	var root := Node3D.new()
-	root.name = "MinePod"
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.25, 0.22, 0.2)
-	mat.metallic = 0.5
-	mat.roughness = 0.45
-	var rack := MeshInstance3D.new()
-	var rmesh := BoxMesh.new()
-	rmesh.size = Vector3(0.5, 0.14, 0.42)
-	rmesh.material = mat
-	rack.mesh = rmesh
-	rack.layers = CAR_RENDER_LAYER
-	root.add_child(rack)
-	var accent := StandardMaterial3D.new()
-	accent.albedo_color = Color(1.0, 0.35, 0.08)
-	accent.emission_enabled = true
-	accent.emission = Color(1.0, 0.3, 0.05)
-	accent.emission_energy_multiplier = 1.5
-	var disc := MeshInstance3D.new()
-	var dmesh := CylinderMesh.new()
-	dmesh.top_radius = 0.18
-	dmesh.bottom_radius = 0.2
-	dmesh.height = 0.08
-	dmesh.material = accent
-	disc.mesh = dmesh
-	disc.position = Vector3(0.0, 0.09, 0.0)
-	disc.layers = CAR_RENDER_LAYER
-	root.add_child(disc)
-	return root
+	return load_pod("MinePod", "mine_dropper.glb")

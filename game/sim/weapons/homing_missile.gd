@@ -8,6 +8,8 @@
 extends WeaponBase
 
 const WORLD_MASK: int = 1
+## Between the two missile noses of `homing_missile.glb`, in `RoofMount` space.
+const MUZZLE: Vector3 = Vector3(0.0, 0.34, -0.43)
 
 
 func _init() -> void:
@@ -31,7 +33,7 @@ func try_fire(ctx: Dictionary) -> bool:
 	var target_slot: int = int(ctx.get("target_slot", -1))
 	var fwd3: Vector3 = -car.global_basis.z
 	var fwd: Vector3 = Vector3(fwd3.x, 0.0, fwd3.z).normalized()
-	var origin: Vector3 = mount_origin(car, "RoofMount") + fwd * 0.6
+	var origin: Vector3 = mount_origin(car, "RoofMount", MUZZLE)
 	var range_m: float = Tuning.get_float("weapons.homing_lock_range_m")
 	var aim: Vector3 = origin + fwd * range_m
 	var locked: bool = false
@@ -64,5 +66,4 @@ func step_projectile(e: Dictionary, delta: float, pool: ProjectilePool) -> bool:
 
 
 func build_pod_mesh() -> Node3D:
-	var tubes: Array[Vector3] = [Vector3(-0.13, 0.0, -0.05), Vector3(0.13, 0.0, -0.05)]
-	return make_pod("HomingPod", Vector3(0.5, 0.2, 0.62), Color(0.62, 0.6, 0.56), tubes, 0.09, 0.66)
+	return load_pod("HomingPod", "homing_missile.glb")
