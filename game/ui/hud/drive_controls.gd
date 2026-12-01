@@ -3,9 +3,10 @@
 ## throttle slider (thin track, notches, gold boost cap, drive/brake fill, knob that grows while
 ## held) + the tilt indicator, a thin non-interactive gauge line above the bottom edge with a needle
 ## at the current steer. Tilt OFF: the stick (ring + knob). The knob is also the **Boost meter**: it
-## fills with gold from the bottom up to `driving.boost_cost` and pulses when a boost is ready; a
-## boost drains it. Look: UI theme palette (ADR 0016). Drawing only: input is the controller's.
-## Public: `REF_ID`, `bind(controller, boost_meter: Callable -> BoostMeter)`.
+## fills with gold from the bottom up to `driving.boost_cost` and pulses when a boost can be
+## triggered (ready and, on the throttle slider, at max throttle `at_top()`); a boost drains it.
+## Look: UI theme palette (ADR 0016). Drawing only: input is the controller's.
+## Public: `REF_ID`, `bind(controller, boost_meter: Callable -> BoostMeter)`, `is_knob_pulsing()`.
 class_name DriveControls
 extends Control
 
@@ -82,7 +83,7 @@ func _draw_slider(s: ThrottleSlider) -> void:
 		var y: float = mid.y - k * s.travel()
 		draw_line(Vector2(mid.x - notch, y), Vector2(mid.x + notch, y), Color(CREAM, 0.35), LINE_PX * 0.67)
 	var visual: float = Tuning.get_float("controls.throttle_knob_visual_dp") * _controller.zones.px_per_dp * 0.5
-	_draw_knob(knob, minf(visual, s.knob_radius) * _knob_scale)
+	_draw_knob(knob, minf(visual, s.knob_radius) * _knob_scale, s.at_top())
 
 
 func _draw_stick(st: VirtualStick) -> void:
@@ -90,14 +91,21 @@ func _draw_stick(st: VirtualStick) -> void:
 	draw_arc(st.center, st.radius, 0.0, TAU, 64, Color(CREAM, 0.7), LINE_PX, true)
 	draw_line(st.center - Vector2(st.radius * 0.8, 0), st.center + Vector2(st.radius * 0.8, 0), GAUGE, LINE_PX * 0.5)
 	draw_line(st.center - Vector2(0, st.radius * 0.8), st.center + Vector2(0, st.radius * 0.8), GAUGE, LINE_PX * 0.5)
-	_draw_knob(st.knob_center(), st.knob_radius * _knob_scale)
+	_draw_knob(st.knob_center(), st.knob_radius * _knob_scale, true)
+
+
+func is_knob_pulsing() -> bool:
+	if _controller == null or not is_instance_valid(_controller) or _controller.slider == null:
+		return false
+	var in_zone: bool = _controller.slider.at_top() if _controller.tilt_active() else true
+	return _boost_charge() >= 1.0 and in_zone
 
 
 ## Flat knob (drawn smaller than its touch area): translucent cream disc, thin ring, filled with gold
-## from the bottom by the boost charge; full = ready (pulsing halo).
-func _draw_knob(center: Vector2, radius: float) -> void:
+## from the bottom by the boost charge; pulses only when ready AND in the boost trigger range.
+func _draw_knob(center: Vector2, radius: float, in_boost_zone: bool) -> void:
 	var charge: float = _boost_charge()
-	if charge >= 1.0:
+	if charge >= 1.0 and in_boost_zone:
 		var pulse: float = 0.5 + 0.5 * sin(RealClock.now_ms() / 1000.0 * TAU * PULSE_HZ)
 		draw_circle(center, radius * (1.25 + 0.25 * pulse), Color(GOLD, 0.15 + 0.25 * pulse))
 	draw_circle(center, radius, Color(CREAM, 0.55))
