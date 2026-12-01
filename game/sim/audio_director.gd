@@ -20,10 +20,6 @@ const IMPACT_HEAVY: PackedStringArray = [
 	"res://assets/generated/sfx/car_impact_heavy_1.wav",
 	"res://assets/generated/sfx/car_impact_heavy_2.wav",
 ]
-const LANDING_THUD: PackedStringArray = [
-	"res://assets/generated/sfx/car_landing_0.wav",
-	"res://assets/generated/sfx/car_landing_1.wav",
-]
 const SILENT_DRIVER: String = "Dummy"
 const BOOST_FADE_OUT_S: float = 0.18
 const BOOST_SILENT_DB: float = -40.0
@@ -32,16 +28,13 @@ const IMPACT_MIN_DB: float = -10.0
 const IMPACT_MAX_DB: float = 0.0
 
 var impacts_played: int = 0
-var landings_played: int = 0
 
 var _car: ChassisPhysics
 var _slot: int = 0
 var _engine: AudioStreamPlayer = AudioStreamPlayer.new()
 var _boost: AudioStreamPlayer = AudioStreamPlayer.new()
-var _impact: AudioStreamPlayer = AudioStreamPlayer.new()
-var _impact_medium_streams: Array[AudioStream] = []
-var _impact_heavy_streams: Array[AudioStream] = []
-var _landing_streams: Array[AudioStream] = []
+var _impact_light_players: Array[AudioStreamPlayer] = []
+var _impact_heavy_players: Array[AudioStreamPlayer] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _audible: bool = AudioServer.get_driver_name() != SILENT_DRIVER
 var _boost_active: bool = false
@@ -54,15 +47,18 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_engine.stream = load(ENGINE_LOOP)  # looping is set in its .import (loop=true)
 	_boost.stream = load(BOOST_WHOOSH)
-	for path: String in IMPACT_MEDIUM:
-		_impact_medium_streams.append(load(path) as AudioStream)
-	for path: String in IMPACT_HEAVY:
-		_impact_heavy_streams.append(load(path) as AudioStream)
-	for path: String in LANDING_THUD:
-		_landing_streams.append(load(path) as AudioStream)
 	add_child(_engine)
 	add_child(_boost)
-	add_child(_impact)
+	for path: String in IMPACT_MEDIUM:
+		var p := AudioStreamPlayer.new()
+		p.stream = load(path) as AudioStream
+		add_child(p)
+		_impact_light_players.append(p)
+	for path: String in IMPACT_HEAVY:
+		var p := AudioStreamPlayer.new()
+		p.stream = load(path) as AudioStream
+		add_child(p)
+		_impact_heavy_players.append(p)
 	Authority.sim_event.connect(_on_sim_event)
 
 
@@ -70,7 +66,10 @@ func _exit_tree() -> void:
 	_disconnect_car()
 	_engine.stop()
 	_boost.stop()
-	_impact.stop()
+	for p: AudioStreamPlayer in _impact_light_players:
+		p.stop()
+	for p: AudioStreamPlayer in _impact_heavy_players:
+		p.stop()
 	AudioServer.playback_speed_scale = 1.0
 
 
@@ -79,11 +78,8 @@ func follow(car: ChassisPhysics, slot: int) -> void:
 	_disconnect_car()
 	_car = car
 	_slot = slot
-	if _car != null and is_instance_valid(_car):
-		if not _car.impact_detected.is_connected(_on_impact):
-			_car.impact_detected.connect(_on_impact)
-		if not _car.landed.is_connected(_on_landed):
-			_car.landed.connect(_on_landed)
+	if _car != null and is_instance_valid(_car) and not _car.impact_detected.is_connected(_on_impact):
+		_car.impact_detected.connect(_on_impact)
 	if _audible and not _engine.playing:
 		_engine.play()
 
@@ -108,7 +104,10 @@ func _process(delta: float) -> void:
 	_engine.pitch_scale = engine_pitch()
 	_engine.stream_paused = paused
 	_boost.stream_paused = paused
-	_impact.stream_paused = paused
+	for p: AudioStreamPlayer in _impact_light_players:
+		p.stream_paused = paused
+	for p: AudioStreamPlayer in _impact_heavy_players:
+		p.stream_paused = paused
 	if _boost_active and not paused:
 		_update_boost(delta)
 
@@ -144,33 +143,18 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 
 
 func _on_impact(speed_mps: float) -> void:
-	var pool: Array[AudioStream] = _impact_heavy_streams if speed_mps >= IMPACT_HEAVY_SPEED_MPS else _impact_medium_streams
+	var pool: Array[AudioStreamPlayer] = _impact_heavy_players if speed_mps >= IMPACT_HEAVY_SPEED_MPS else _impact_light_players
 	if pool.is_empty():
 		return
 	var strength: float = clampf((speed_mps - ChassisPhysics.IMPACT_MIN_DV_MPS) / 16.0, 0.0, 1.0)
-	_impact.stream = pool[_rng.randi_range(0, pool.size() - 1)]
-	_impact.volume_db = lerpf(IMPACT_MIN_DB, IMPACT_MAX_DB, strength)
-	_impact.pitch_scale = _rng.randf_range(0.92, 1.08)
+	var player: AudioStreamPlayer = pool[_rng.randi_range(0, pool.size() - 1)]
+	player.volume_db = lerpf(IMPACT_MIN_DB, IMPACT_MAX_DB, strength)
+	player.pitch_scale = _rng.randf_range(0.92, 1.08)
 	impacts_played += 1
 	if _audible:
-		_impact.play()
-
-
-func _on_landed(fall_speed_mps: float) -> void:
-	if _landing_streams.is_empty():
-		return
-	var strength: float = clampf((fall_speed_mps - ChassisPhysics.LAND_MIN_FALL_MPS) / 10.0, 0.0, 1.0)
-	_impact.stream = _landing_streams[_rng.randi_range(0, _landing_streams.size() - 1)]
-	_impact.volume_db = lerpf(-7.0, 2.0, strength)
-	_impact.pitch_scale = _rng.randf_range(0.92, 1.06)
-	landings_played += 1
-	if _audible:
-		_impact.play()
+		player.play()
 
 
 func _disconnect_car() -> void:
-	if _car != null and is_instance_valid(_car):
-		if _car.impact_detected.is_connected(_on_impact):
-			_car.impact_detected.disconnect(_on_impact)
-		if _car.landed.is_connected(_on_landed):
-			_car.landed.disconnect(_on_landed)
+	if _car != null and is_instance_valid(_car) and _car.impact_detected.is_connected(_on_impact):
+		_car.impact_detected.disconnect(_on_impact)

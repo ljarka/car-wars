@@ -25,6 +25,8 @@ const IMPACT_MIN_DV_MPS: float = 4.0
 const IMPACT_COOLDOWN_S: float = 0.22
 const LAND_MIN_AIR_S: float = 0.12
 const LAND_MIN_FALL_MPS: float = 3.2
+## Extra downward gravity while falling airborne so ramp drops feel weighty instead of floaty.
+const AIR_FALL_EXTRA_G: float = 6.5
 
 @export var vehicle_id: String = "prototype"
 
@@ -200,6 +202,8 @@ func _detect_impact(state: PhysicsDirectBodyState3D) -> void:
 
 func _detect_landing(grounded: int, state: PhysicsDirectBodyState3D) -> void:
 	if grounded == 0:
+		if state.linear_velocity.y < 0.0:
+			state.apply_central_force(Vector3.DOWN * mass * AIR_FALL_EXTRA_G)
 		_airborne_s += state.step
 		_peak_fall_mps = maxf(_peak_fall_mps, -state.linear_velocity.y)
 		return

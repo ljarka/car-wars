@@ -17,6 +17,11 @@ boot_splash/image="res://assets/boot_splash.png"
 boot_splash/fullsize=true
 boot_splash/use_filter=true
 
+[audio]
+
+driver/output_latency=5
+driver/output_latency.android=5
+
 [autoload]
 
 AndroidBridge="*res://platform/android_bridge.gd"

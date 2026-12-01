@@ -181,16 +181,12 @@ func test_car_cannot_climb_vertical_wall() -> void:
 	assert_false(audio.is_boost_active(), "boost audio fades out and stops when boost ends")
 
 
-func test_drop_landing_emits_landed_and_plays_thud() -> void:
+func test_drop_landing_emits_landed_without_audio() -> void:
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 4.0, 0))
-	var audio := AudioDirector.new()
-	_world.add_child(audio)
-	audio.follow(car, 0)
 	var landed_speeds: Array[float] = []
 	car.landed.connect(func(v: float) -> void: landed_speeds.append(v))
 	await await_physics_frames(90)
-	print("drop landing: speeds=%s audio_landings=%d" % [str(landed_speeds), audio.landings_played])
+	print("drop landing: speeds=%s" % str(landed_speeds))
 	assert_true(landed_speeds.size() >= 1, "dropping from 4 m emits landed signal")
-	assert_true(landed_speeds[0] > 5.0, "recorded realistic fall speed (%.1f m/s)" % landed_speeds[0])
-	assert_true(audio.landings_played >= 1, "AudioDirector plays landing thud")
+	assert_true(landed_speeds[0] > 6.0, "heavier air fall speed (%.1f m/s)" % landed_speeds[0])
 

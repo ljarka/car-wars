@@ -21,8 +21,6 @@ func _init() -> void:
 	for i: int in 3:
 		_save_wav(_synth_impact(false, BASE_SEED + i * 37), out, "car_impact_light_%d.wav" % i)
 		_save_wav(_synth_impact(true, BASE_SEED + 1000 + i * 53), out, "car_impact_heavy_%d.wav" % i)
-	for i: int in 2:
-		_save_wav(_synth_landing(BASE_SEED + 2000 + i * 71), out, "car_landing_%d.wav" % i)
 	quit(0)
 
 
@@ -95,47 +93,6 @@ func _synth_impact(heavy: bool, seed_val: int) -> PackedFloat32Array:
 		peak = maxf(peak, absf(sample))
 
 	var gain: float = 0.89 / peak
-	for i: int in n:
-		buf[i] *= gain
-	return buf
-
-
-func _synth_landing(seed_val: int) -> PackedFloat32Array:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_val
-	var dur: float = rng.randf_range(0.30, 0.36)
-	var n: int = int(dur * SAMPLE_RATE)
-	var buf := PackedFloat32Array()
-	buf.resize(n)
-	var f_start: float = rng.randf_range(95.0, 112.0)
-	var f_end: float = rng.randf_range(30.0, 38.0)
-	var phase: float = 0.0
-	var spring_f: float = rng.randf_range(165.0, 195.0)
-	var spring_phase: float = 0.0
-	var lp_grav: float = 0.0
-	var lp_sub: float = 0.0
-	var dt: float = 1.0 / float(SAMPLE_RATE)
-	var peak: float = 0.0001
-	for i: int in n:
-		var t: float = float(i) * dt
-		# Deep tyre + chassis bottom-out slam.
-		var f_now: float = f_end + (f_start - f_end) * exp(-t * 28.0)
-		phase += TAU * f_now * dt
-		var slam: float = sin(phase) * exp(-t * 9.5) * 1.4
-		# Damped suspension bump-stop thump.
-		spring_phase += TAU * spring_f * dt
-		var stop_thump: float = sin(spring_phase) * exp(-t * 22.0) * 0.45
-		# Short dirt/gravel splash under all four tyres.
-		var white: float = rng.randf_range(-1.0, 1.0)
-		lp_grav += (white - lp_grav) * 0.16
-		lp_sub += (white - lp_sub) * 0.025
-		var gravel: float = (lp_grav - lp_sub) * exp(-t * 11.0) * 0.75
-		var env_in: float = clampf(t / 0.001, 0.0, 1.0)
-		var env_out: float = clampf((dur - t) / 0.03, 0.0, 1.0)
-		var sample: float = tanh((slam + stop_thump + gravel) * 1.45) * env_in * env_out
-		buf[i] = sample
-		peak = maxf(peak, absf(sample))
-	var gain: float = 0.90 / peak
 	for i: int in n:
 		buf[i] *= gain
 	return buf

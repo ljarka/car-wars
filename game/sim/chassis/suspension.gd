@@ -20,8 +20,8 @@ var ground_normal: Vector3 = Vector3.UP
 func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfig,
 		prefix: String) -> int:
 	var half_h: float = 0.5 * cfg.get_float(prefix + "body_height_m")
-	var reach: float = half_h + cfg.get_float("driving.suspension_rest_m") \
-			+ cfg.get_float("driving.wheel_radius_m")
+	var rest_m: float = cfg.get_float("driving.suspension_rest_m")
+	var reach: float = half_h + rest_m + cfg.get_float("driving.wheel_radius_m")
 	var stiffness: float = cfg.get_float("driving.suspension_stiffness")
 	var damping: float = cfg.get_float("driving.suspension_damping")
 	var share: float = body.mass / float(CORNERS.size())
@@ -52,7 +52,13 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		corner_compression[i] = compression
 		var offset: Vector3 = from - up * half_h - xform.origin
 		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(up)
-		var magnitude: float = (stiffness * compression - damping * point_velocity) * share
+		var spring: float = stiffness * compression
+		if compression > rest_m:
+			# Progressive bump-stop when the chassis squashes past rest travel on hard landings.
+			spring += stiffness * 2.2 * (compression - rest_m)
+		var damp_scale: float = 1.35 if point_velocity > 0.0 \
+			else clampf(compression / maxf(rest_m, 0.05), 0.25, 1.0)
+		var magnitude: float = (spring - damping * damp_scale * point_velocity) * share
 		if magnitude > 0.0:
 			state.apply_force(up * magnitude, offset)
 	ground_normal = normal_sum.normalized() if grounded > 0 else Vector3.UP
