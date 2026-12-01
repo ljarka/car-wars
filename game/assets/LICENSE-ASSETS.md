@@ -5,7 +5,9 @@ ADR 0003). Only CC0 / public-domain sources or assets made for this project.
 
 | Path | Source | Version / date | License |
 |---|---|---|---|
-| `icon.svg` | Made for this project (hand-written SVG, T-002) | 2026-11-30 | CC0 1.0 |
+| `icon.svg` | Made for this project (hand-written circular wheel SVG) | 2026-12-01 | CC0 1.0 |
+| `icons/` | Made for this project (Android adaptive launcher icon PNGs rasterized from `icon.svg`) | 2026-12-01 | CC0 1.0 |
+| `boot_splash.png` | Made for this project (boot splash rasterized from `icon.svg` + Car Wars palette) | 2026-12-01 | CC0 1.0 |
 | `kenney_car-kit/` | Kenney — Car Kit, https://kenney.nl/assets/car-kit | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
 | `kenney_racing-kit/` | Kenney — Racing Kit (barriers, cones, fences, grandstands), https://kenney.nl/assets/racing-kit | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
 | `kenney_city-kit-industrial/` | Kenney — City Kit (Industrial) 2.0 (containers, tanks, buildings), https://kenney.nl/assets/city-kit-industrial | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |

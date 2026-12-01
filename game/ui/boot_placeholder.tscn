@@ -1,7 +1,40 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="th_carwars"]
 [ext_resource type="Script" path="res://ui/boot_placeholder.gd" id="1_boot"]
+[ext_resource type="Texture2D" path="res://assets/icon.svg" id="2_emblem"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.11, 0.13, 0.19, 0.92)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.62, 0.11, 0.85)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+content_margin_left = 48.0
+content_margin_top = 36.0
+content_margin_right = 48.0
+content_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+bg_color = Color(0.16, 0.19, 0.27, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.35, 0.21, 0.7)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
 
 [node name="BootPlaceholder" type="Control"]
 theme = ExtResource("th_carwars")
@@ -25,7 +58,28 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.09, 0.1, 0.14, 1)
+color = Color(0.08, 0.095, 0.135, 1)
+
+[node name="TopStripe" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 14.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(1, 0.62, 0.11, 1)
+
+[node name="BottomStripe" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(1, 0.35, 0.21, 1)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -38,21 +92,47 @@ grow_vertical = 2
 
 [node name="Box" type="VBoxContainer" parent="Center"]
 layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Emblem" type="TextureRect" parent="Center/Box"]
+custom_minimum_size = Vector2(220, 220)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("2_emblem")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="Center/Box"]
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
-theme_override_font_sizes/font_size = 120
+theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.09, 0.95)
+theme_override_colors/font_outline_color = Color(0.11, 0.13, 0.19, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 124
 horizontal_alignment = 1
+
+[node name="AccentBar" type="ColorRect" parent="Center/Box"]
+custom_minimum_size = Vector2(420, 6)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(1, 0.35, 0.21, 1)
 
 [node name="Subtitle" type="Label" parent="Center/Box"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.92, 0.94, 0.97, 1)
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBoxFlat_card")
 horizontal_alignment = 1
 
 [node name="Platform" type="Label" parent="Center/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.66, 0.75, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.75, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill")
 horizontal_alignment = 1

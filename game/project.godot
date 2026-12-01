@@ -11,6 +11,11 @@ config/features=PackedStringArray("4.6", "Mobile")
 config/quit_on_go_back=false
 run/flush_stdout_on_print=true
 config/icon="res://assets/icon.svg"
+boot_splash/bg_color=Color(0.08, 0.095, 0.135, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/boot_splash.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
 
 [autoload]
 

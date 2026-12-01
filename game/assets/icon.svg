@@ -1,10 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!-- Car Wars app icon (original, made for this project; CC0). -->
-  <rect x="8" y="8" width="240" height="240" rx="48" fill="#171a24"/>
-  <path d="M40 160 L56 118 Q62 104 78 102 L106 98 L124 74 Q130 66 142 66 L178 66 Q190 66 196 76 L210 102 Q224 106 226 122 L228 160 Z" fill="#ffb833"/>
-  <path d="M132 80 L176 80 Q184 80 188 88 L196 102 L120 102 Z" fill="#2a3346"/>
-  <rect x="34" y="154" width="196" height="20" rx="8" fill="#e8962a"/>
-  <circle cx="84" cy="176" r="24" fill="#0e1016"/><circle cx="84" cy="176" r="10" fill="#9aa3b5"/>
-  <circle cx="186" cy="176" r="24" fill="#0e1016"/><circle cx="186" cy="176" r="10" fill="#9aa3b5"/>
-  <path d="M196 54 L214 34 M206 60 L232 50 M188 46 L192 22" stroke="#ff5a36" stroke-width="8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
+  <!-- Car Wars circular combat wheel emblem (Picfort-style medallion, CC0). -->
+  <!-- Outer dark slate medallion border -->
+  <circle cx="128" cy="128" r="124" fill="#1C2230"/>
+  <!-- Crisp white separator ring -->
+  <circle cx="128" cy="128" r="112" fill="#FFFFFF"/>
+  <!-- Chunky combat tire body -->
+  <circle cx="128" cy="128" r="103" fill="#1E2430"/>
+  <!-- Outer tire tread notches (12 rugged lugs) -->
+  <g stroke="#2F384A" stroke-width="10" stroke-linecap="butt">
+    <line x1="128" y1="25" x2="128" y2="41"/>
+    <line x1="128" y1="215" x2="128" y2="231"/>
+    <line x1="25" y1="128" x2="41" y2="128"/>
+    <line x1="215" y1="128" x2="231" y2="128"/>
+    <line x1="55" y1="55" x2="67" y2="67"/>
+    <line x1="189" y1="189" x2="201" y2="201"/>
+    <line x1="201" y1="55" x2="189" y2="67"/>
+    <line x1="67" y1="189" x2="55" y2="201"/>
+    <line x1="93" y1="31" x2="98" y2="46"/>
+    <line x1="163" y1="225" x2="158" y2="210"/>
+    <line x1="31" y1="163" x2="46" y2="158"/>
+    <line x1="225" y1="93" x2="210" y2="98"/>
+    <line x1="163" y1="31" x2="158" y2="46"/>
+    <line x1="93" y1="225" x2="98" y2="210"/>
+    <line x1="31" y1="93" x2="46" y2="98"/>
+    <line x1="225" y1="163" x2="210" y2="158"/>
+  </g>
+  <!-- Tire sidewall accent ring (amber combat stripe) -->
+  <circle cx="128" cy="128" r="78" fill="none" stroke="#FF9F1C" stroke-width="6"/>
+  <!-- Inner wheel well / dark rotor cavity -->
+  <circle cx="128" cy="128" r="72" fill="#2A3346"/>
+  <!-- Glowing combat brake caliper arc (right-bottom) -->
+  <path d="M180,98 A60,60 0 0,1 180,158" fill="none" stroke="#FF5A36" stroke-width="14" stroke-linecap="round"/>
+  <!-- Metallic outer rim lip -->
+  <circle cx="128" cy="128" r="68" fill="none" stroke="#D5DCE8" stroke-width="7"/>
+  <!-- 5 heavy armored alloy spokes -->
+  <g fill="#E2E8F2" stroke="#1C2230" stroke-width="4" stroke-linejoin="round">
+    <polygon points="118,128 113,64 143,64 138,128"/>
+    <polygon points="118,128 113,64 143,64 138,128" transform="rotate(72 128 128)"/>
+    <polygon points="118,128 113,64 143,64 138,128" transform="rotate(144 128 128)"/>
+    <polygon points="118,128 113,64 143,64 138,128" transform="rotate(216 128 128)"/>
+    <polygon points="118,128 113,64 143,64 138,128" transform="rotate(288 128 128)"/>
+  </g>
+  <!-- Center armored hub -->
+  <circle cx="128" cy="128" r="28" fill="#1C2230"/>
+  <circle cx="128" cy="128" r="22" fill="#FF9F1C"/>
+  <!-- Center combat bolt -->
+  <polygon points="128,114 140,121 140,135 128,142 116,135 116,121" fill="#1C2230"/>
+  <circle cx="128" cy="128" r="5" fill="#F2EFE9"/>
 </svg>
