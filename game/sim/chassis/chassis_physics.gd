@@ -12,6 +12,7 @@ class_name ChassisPhysics
 extends RigidBody3D
 
 signal ram_detected(other: ChassisPhysics, closing_speed: float, dmg: float)
+signal impact_detected(speed_mps: float)
 
 ## AUTHORITATIVE: Solo/Host (input -> forces). PREDICTED: Guest's own car (same forces +
 ## corrections). PUPPET: frozen kinematic, transform set from outside (remote car / victim).
@@ -19,6 +20,8 @@ enum ControlMode { AUTHORITATIVE, PREDICTED, PUPPET }
 
 const LAYER_VEHICLES: int = 2
 const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
+const IMPACT_MIN_DV_MPS: float = 4.0
+const IMPACT_COOLDOWN_S: float = 0.22
 
 @export var vehicle_id: String = "prototype"
 
@@ -43,6 +46,7 @@ var _has_pending_impulse: bool = false
 var _puppet_state: CarState = CarState.new()
 ## Overlapping `WaterZone`s (static arena geometry: Host and Guest derive it identically).
 var _water_zones: int = 0
+var _last_impact_s: float = -10.0
 
 
 func _ready() -> void:
@@ -168,6 +172,24 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_righting.update(state, cfg, state.step)
 	for event: Dictionary in _ram.detect(state, self, cfg, sim_clock.now_s()):
 		ram_detected.emit(event["other"], event["closing_speed"], event["dmg"])
+	_detect_impact(state)
+
+
+func _detect_impact(state: PhysicsDirectBodyState3D) -> void:
+	var count: int = state.get_contact_count()
+	if count <= 0:
+		return
+	var now_s: float = sim_clock.now_s()
+	if now_s - _last_impact_s < IMPACT_COOLDOWN_S:
+		return
+	var dv: Vector3 = _ram.pre_contact_velocity - state.linear_velocity
+	var max_impact: float = 0.0
+	for i: int in count:
+		var n: Vector3 = state.get_contact_local_normal(i)
+		max_impact = maxf(max_impact, absf(dv.dot(n)))
+	if max_impact >= IMPACT_MIN_DV_MPS:
+		_last_impact_s = now_s
+		impact_detected.emit(max_impact)
 
 
 func _set_control_mode(mode: ControlMode) -> void:

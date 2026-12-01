@@ -37,8 +37,9 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
   interrupts a stronger running one), amplitudes x `haptics.master_strength` x category strength;
   `sink` Callable replaceable in tests. Listens to `Authority.sim_event` (ram/hit/boost/denied).
 - `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)` (sets `car.drive_scale`).
-- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`; `AudioServer.playback_speed_scale` =
-  `Engine.time_scale`; plays nothing on the headless `Dummy` driver (it never releases streams).
+- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`, `impacts_played`;
+  boost whoosh fades out with `car.boosting`/`boost_duration_s`; plays metallic impact SFX on
+  `car.impact_detected`; silent on headless `Dummy` driver.
 - Chassis: see `chassis/AGENTS.md`.
 
 ## Tests

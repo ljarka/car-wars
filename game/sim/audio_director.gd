@@ -1,42 +1,78 @@
-## Minimal audio (T-007a; full mix in T-025): a speed-modulated engine loop for the followed car
-## and a boost whoosh on its `boost_activated` sim event. `AudioServer.playback_speed_scale`
-## follows `Engine.time_scale` (slow-mo slows sound). Numbers: `audio.*` tuning (live).
+## Minimal audio (T-007a; full mix in T-025): a speed-modulated engine loop for the followed car,
+## a boost whoosh tied to `boost_duration_s` / `car.boosting` (fades out when boost ends), and
+## metallic impact SFX on obstacle / vehicle collisions (`car.impact_detected`).
+## `AudioServer.playback_speed_scale` follows `Engine.time_scale` (slow-mo slows sound).
 ## The headless `Dummy` audio driver never mixes (stopped streams are never released), so nothing
-## is started there; pitch/volume logic still runs.
-## Public: `follow(car, slot)`, `engine_pitch() -> float`.
+## is started there; pitch/volume/state logic still runs.
+## Public: `follow(car, slot)`, `engine_pitch() -> float`, `is_boost_active() -> bool`, `impacts_played`.
 class_name AudioDirector
 extends Node
 
 const ENGINE_LOOP: String = "res://assets/kenney_sci-fi-sounds/spaceEngineLow_000.ogg"
 const BOOST_WHOOSH: String = "res://assets/kenney_sci-fi-sounds/thrusterFire_000.ogg"
+const IMPACT_MEDIUM: PackedStringArray = [
+	"res://assets/kenney_impact-sounds/impactMetal_medium_000.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_medium_001.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_medium_002.ogg",
+]
+const IMPACT_HEAVY: PackedStringArray = [
+	"res://assets/kenney_impact-sounds/impactMetal_heavy_000.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_heavy_001.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_heavy_002.ogg",
+]
 const SILENT_DRIVER: String = "Dummy"
+const BOOST_FADE_OUT_S: float = 0.18
+const BOOST_SILENT_DB: float = -40.0
+const IMPACT_HEAVY_SPEED_MPS: float = 12.0
+const IMPACT_MIN_DB: float = -10.0
+const IMPACT_MAX_DB: float = 0.0
+
+var impacts_played: int = 0
 
 var _car: ChassisPhysics
 var _slot: int = 0
 var _engine: AudioStreamPlayer = AudioStreamPlayer.new()
 var _boost: AudioStreamPlayer = AudioStreamPlayer.new()
+var _impact: AudioStreamPlayer = AudioStreamPlayer.new()
+var _impact_medium_streams: Array[AudioStream] = []
+var _impact_heavy_streams: Array[AudioStream] = []
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _audible: bool = AudioServer.get_driver_name() != SILENT_DRIVER
+var _boost_active: bool = false
+var _boost_elapsed_s: float = 0.0
+var _boost_seen_flag: bool = false
+var _boost_fade_s: float = -1.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_engine.stream = load(ENGINE_LOOP)  # looping is set in its .import (loop=true)
 	_boost.stream = load(BOOST_WHOOSH)
+	for path: String in IMPACT_MEDIUM:
+		_impact_medium_streams.append(load(path) as AudioStream)
+	for path: String in IMPACT_HEAVY:
+		_impact_heavy_streams.append(load(path) as AudioStream)
 	add_child(_engine)
 	add_child(_boost)
+	add_child(_impact)
 	Authority.sim_event.connect(_on_sim_event)
 
 
 func _exit_tree() -> void:
+	_disconnect_car()
 	_engine.stop()
 	_boost.stop()
+	_impact.stop()
 	AudioServer.playback_speed_scale = 1.0
 
 
-## Engine sound follows `car`; boost whoosh plays for events of `slot`.
+## Engine and impact sounds follow `car`; boost whoosh plays for events of `slot`.
 func follow(car: ChassisPhysics, slot: int) -> void:
+	_disconnect_car()
 	_car = car
 	_slot = slot
+	if _car != null and is_instance_valid(_car) and not _car.impact_detected.is_connected(_on_impact):
+		_car.impact_detected.connect(_on_impact)
 	if _audible and not _engine.playing:
 		_engine.play()
 
@@ -50,15 +86,65 @@ func engine_pitch() -> float:
 		ratio)
 
 
-func _process(_delta: float) -> void:
+func is_boost_active() -> bool:
+	return _boost_active
+
+
+func _process(delta: float) -> void:
 	AudioServer.playback_speed_scale = Engine.time_scale
+	var paused: bool = get_tree().paused
 	_engine.volume_db = Tuning.get_float("audio.engine_volume_db")
 	_engine.pitch_scale = engine_pitch()
-	_engine.stream_paused = get_tree().paused
+	_engine.stream_paused = paused
+	_boost.stream_paused = paused
+	_impact.stream_paused = paused
+	if _boost_active and not paused:
+		_update_boost(delta)
+
+
+func _update_boost(delta: float) -> void:
+	_boost_elapsed_s += delta
+	var car_boosting: bool = _car != null and is_instance_valid(_car) and _car.boosting
+	if car_boosting:
+		_boost_seen_flag = true
+	var dur: float = Tuning.get_float("driving.boost_duration_s")
+	if _boost_fade_s < 0.0 and ((_boost_seen_flag and not car_boosting) or _boost_elapsed_s >= dur):
+		_boost_fade_s = 0.0
+	if _boost_fade_s >= 0.0:
+		_boost_fade_s += delta
+		var t: float = clampf(_boost_fade_s / BOOST_FADE_OUT_S, 0.0, 1.0)
+		_boost.volume_db = lerpf(Tuning.get_float("audio.boost_volume_db"), BOOST_SILENT_DB, t)
+		if t >= 1.0:
+			_boost.stop()
+			_boost_active = false
+			_boost_fade_s = -1.0
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
-	if _audible and kind == &"boost_activated" and data.has("player_slot") \
+	if kind == &"boost_activated" and data.has("player_slot") \
 			and data["player_slot"] is int and int(data["player_slot"]) == _slot:
+		_boost_active = true
+		_boost_elapsed_s = 0.0
+		_boost_seen_flag = _car != null and is_instance_valid(_car) and _car.boosting
+		_boost_fade_s = -1.0
 		_boost.volume_db = Tuning.get_float("audio.boost_volume_db")
-		_boost.play()
+		if _audible:
+			_boost.play()
+
+
+func _on_impact(speed_mps: float) -> void:
+	var pool: Array[AudioStream] = _impact_heavy_streams if speed_mps >= IMPACT_HEAVY_SPEED_MPS else _impact_medium_streams
+	if pool.is_empty():
+		return
+	var strength: float = clampf((speed_mps - ChassisPhysics.IMPACT_MIN_DV_MPS) / 16.0, 0.0, 1.0)
+	_impact.stream = pool[_rng.randi_range(0, pool.size() - 1)]
+	_impact.volume_db = lerpf(IMPACT_MIN_DB, IMPACT_MAX_DB, strength)
+	_impact.pitch_scale = _rng.randf_range(0.92, 1.08)
+	impacts_played += 1
+	if _audible:
+		_impact.play()
+
+
+func _disconnect_car() -> void:
+	if _car != null and is_instance_valid(_car) and _car.impact_detected.is_connected(_on_impact):
+		_car.impact_detected.disconnect(_on_impact)

@@ -30,6 +30,7 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
   `driving.water_speed_mult` / `water_grip_mult`, plus `driving.water_drag` on horizontal speed.
 - signal `ram_detected(other, closing_speed, dmg)` — dmg to *this* car (mass-ratio scaled,
   capped, per-pair cooldown); damage is applied via `Authority` (T-010).
+- signal `impact_detected(speed_mps)` — cosmetic contact delta-v >= 4 m/s (walls, pillars, cars).
 
 ## Tests
 - `tests/sim/test_chassis.gd` (accel, brake/hold, reverse cap, boost, steering, ramp, auto-right,

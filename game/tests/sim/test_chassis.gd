@@ -160,14 +160,23 @@ func test_car_cannot_climb_vertical_wall() -> void:
 	wall.position = Vector3(0, 0, -18)
 	_world.add_child(wall)
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0))
+	var audio := AudioDirector.new()
+	_world.add_child(audio)
+	audio.follow(car, 0)
 	await _settle(car)
 	car.boosting = true
+	Authority.emit(&"boost_activated", {"player_slot": 0})
+	assert_true(audio.is_boost_active(), "boost audio starts on boost_activated")
 	ChassisFixture.drive(car, DRIVE)
 	var max_y: float = 0.0
 	for _i: int in 180:
 		await get_tree().physics_frame
 		max_y = maxf(max_y, car.global_position.y)
-	print("wall hit: max_y=%.2f m end_z=%.2f m" % [max_y, car.global_position.z])
+	print("wall hit: max_y=%.2f m end_z=%.2f m impacts=%d" % [max_y, car.global_position.z, audio.impacts_played])
 	assert_true(max_y < 1.8, "car stays on the ground instead of climbing the wall (max_y=%.2f)" % max_y)
 	assert_true(car.global_position.z > -18.0, "car stays on the arena side of the wall")
+	assert_true(audio.impacts_played >= 1, "obstacle collision triggers impact audio")
+	car.boosting = false
+	await await_process_frames(20)
+	assert_false(audio.is_boost_active(), "boost audio fades out and stops when boost ends")
 
