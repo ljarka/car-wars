@@ -54,6 +54,8 @@ func test_arena_look_sets_palette_globals_and_low_preset() -> void:
 	assert_eq(look.sun.light_color, low_sun.sun_color, "sun colour")
 	assert_near(look.sun.rotation_degrees.x, -low_sun.sun_elevation_deg, 0.001, "sun elevation")
 	assert_true(look.sun.shadow_enabled, "shadows on by default")
+	assert_true(look.sun.directional_shadow_split_1 >= 0.25, "split 1 clears the chase car + shadow")
+	assert_true(look.sun.directional_shadow_blend_splits, "cascade split blending enabled")
 	assert_true(look.environment != load(ENV), "base environment is duplicated, not mutated")
 	Tuning.set_value("vfx.low_quality", true)
 	assert_false(look.sun.shadow_enabled, "Low preset: no sun shadows")

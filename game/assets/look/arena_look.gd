@@ -12,6 +12,10 @@ extends Node
 
 ## Sun shadow reach (covers an 80 m arena from the chase camera).
 const SHADOW_DISTANCE_M: float = 80.0
+## Split 0 reach (~24 m) keeps the car and its low-sun shadow inside the near cascade at any orbit.
+const SHADOW_SPLIT_1: float = 0.3
+const SHADOW_NORMAL_BIAS: float = 1.0
+const SHADOW_FADE_START: float = 0.85
 
 var environment: Environment
 var globals: Dictionary = {}
@@ -28,6 +32,10 @@ func _ready() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = SHADOW_DISTANCE_M
+	sun.directional_shadow_split_1 = SHADOW_SPLIT_1
+	sun.directional_shadow_blend_splits = true
+	sun.directional_shadow_fade_start = SHADOW_FADE_START
+	sun.shadow_normal_bias = SHADOW_NORMAL_BIAS
 	add_child(sun)
 	apply(palette)
 	Tuning.tuning_changed.connect(_on_tuning_changed)

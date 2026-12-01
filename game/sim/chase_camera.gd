@@ -11,6 +11,8 @@ class_name ChaseCamera
 extends Node3D
 
 const WORLD_MASK: int = 1
+const CAMERA_NEAR_M: float = 0.25
+const CAMERA_FAR_M: float = 600.0
 
 @export var target: Node3D = null
 
@@ -28,6 +30,8 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
 	camera.current = true
+	camera.near = CAMERA_NEAR_M
+	camera.far = CAMERA_FAR_M
 	camera.fov = Tuning.get_float("camera.base_fov_deg")
 	add_child(camera)
 
