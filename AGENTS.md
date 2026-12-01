@@ -111,3 +111,6 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
   `./scripts/capture-scene.sh` · `./scripts/capture-screenshots.sh` ·
   `./scripts/pull-bug-report.sh [--package …]` · `./scripts/two-phone-probe.sh`.
 - Android packages: `io.carwars.game` (release / Obtainium) · `io.carwars.game.debug` (debug / CI).
+- **Code intelligence (Serena MCP):** `.serena/project.yml` (`gdscript` + `kotlin`). Prefer Serena
+  symbol tools over full-file reads/grep (`kotlin` LSP works headless for `android-plugin/`;
+  `gdscript` LSP connects to a running Godot editor on TCP port `6008`).
