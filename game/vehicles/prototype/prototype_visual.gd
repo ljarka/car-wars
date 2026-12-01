@@ -5,10 +5,11 @@
 ## `.glb` (`tools/assets/roster/`, Kenney car-kit space: `body` + `wheel-*`, wheel radius 0.3).
 ## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (so the
 ## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows while the car
-## decelerates harder than `vfx.brake_light_decel_mps2` or reverses. Front wheels turn with the
+## decelerates harder than `vfx.brake_light_decel_mps2`, and white reverse lights glow while
+## reversing (`forward_speed < -0.5 m/s`). Front wheels turn with the
 ## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
 ## (remote / Guest view) estimate steer and speed from their placed transforms.
-## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `braking`.
+## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `braking`, `reversing`.
 extends Node3D
 
 ## Wheel radius in model units (wheel nodes sit at y = 0.3, radius 0.3).
@@ -27,6 +28,11 @@ const RIM_TINT: float = 0.35
 const BRAKE_COLOR: Color = Color(1.0, 0.08, 0.05)
 const BRAKE_ON_ENERGY: float = 4.0
 const BRAKE_OFF_ENERGY: float = 0.15
+const REVERSE_LIGHT_COLOR: Color = Color(1.0, 0.96, 0.86)
+const REVERSE_ON_ENERGY: float = 4.5
+const REVERSE_OFF_ENERGY: float = 0.04
+const REVERSE_LENS_SIZE: Vector3 = Vector3(0.076, 0.075, 0.02)
+const REVERSE_LENS_OFFSET: Vector3 = Vector3(0.052, 0.60, -1.361)
 const REVERSE_SPEED_MPS: float = 0.5
 ## Below this reachable yaw rate (rad/s) a PUPPET's steer is not re-estimated (too slow to tell).
 const PUPPET_MIN_YAW: float = 0.2
@@ -45,8 +51,11 @@ var _last_xf: Transform3D = Transform3D.IDENTITY
 var _has_last_xf: bool = false
 var _yaw_rate: float = 0.0
 var braking: bool = false
+var reversing: bool = false
 var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
+var _reverse_material: StandardMaterial3D = StandardMaterial3D.new()
 var _last_speed: float = 0.0
+var _puppet_speed: float = 0.0
 
 
 func _ready() -> void:
@@ -61,6 +70,7 @@ func _ready() -> void:
 	set_paint(PAINTS[clampi(paint_slot, 0, PAINTS.size() - 1)])
 	_set_layers(_model)
 	_build_brake_lights()
+	_build_reverse_lights()
 	_place()
 	Tuning.tuning_changed.connect(func(_k: String, _v: Variant) -> void: _place())
 
@@ -98,6 +108,28 @@ func _build_brake_lights() -> void:
 		_brake_material = m)
 
 
+## Twin white reverse-light lenses tucked inside the centre of the rear tail-light bar.
+func _build_reverse_lights() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.82, 0.82, 0.80)
+	mat.roughness = 0.2
+	mat.emission_enabled = true
+	mat.emission = REVERSE_LIGHT_COLOR
+	mat.emission_energy_multiplier = REVERSE_OFF_ENERGY
+	_reverse_material = mat
+	var box := BoxMesh.new()
+	box.size = REVERSE_LENS_SIZE
+	box.material = mat
+	for sx: float in [-1.0, 1.0]:
+		var lens := MeshInstance3D.new()
+		lens.name = "ReverseLightL" if sx < 0.0 else "ReverseLightR"
+		lens.mesh = box
+		lens.position = Vector3(sx * REVERSE_LENS_OFFSET.x, REVERSE_LENS_OFFSET.y, REVERSE_LENS_OFFSET.z)
+		lens.layers = CAR_RENDER_LAYER
+		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_model.add_child(lens)
+
+
 ## Duplicates every surface material named `material_name` on the body, lets `edit` change it
 ## and installs it as a surface override (shared by all matching surfaces).
 func _override_material(material_name: String, edit: Callable) -> void:
@@ -118,12 +150,14 @@ func _override_material(material_name: String, edit: Callable) -> void:
 func _physics_process(delta: float) -> void:
 	if _car == null or delta <= 0.0:
 		return
-	var speed: float = _car.forward_speed()
+	var puppet: bool = _car.control_mode == ChassisPhysics.ControlMode.PUPPET
+	var speed: float = _puppet_speed if puppet else _car.forward_speed()
 	var decel: float = (_last_speed - speed) / delta
-	braking = (speed > REVERSE_SPEED_MPS and decel > Tuning.get_float("vfx.brake_light_decel_mps2")) \
-		or speed < -REVERSE_SPEED_MPS
+	reversing = speed < -REVERSE_SPEED_MPS
+	braking = speed > REVERSE_SPEED_MPS and decel > Tuning.get_float("vfx.brake_light_decel_mps2")
 	_last_speed = speed
 	_brake_material.emission_energy_multiplier = BRAKE_ON_ENERGY if braking else BRAKE_OFF_ENERGY
+	_reverse_material.emission_energy_multiplier = REVERSE_ON_ENERGY if reversing else REVERSE_OFF_ENERGY
 
 
 func _place() -> void:
@@ -160,6 +194,7 @@ func _measure_puppet(delta: float) -> float:
 			if last_fwd.length_squared() > 0.0 and flat_fwd.length_squared() > 0.0 else 0.0
 	_last_xf = xf
 	_has_last_xf = true
+	_puppet_speed = speed
 	return speed
 
 

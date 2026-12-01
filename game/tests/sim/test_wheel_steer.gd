@@ -67,3 +67,18 @@ func test_puppet_turning_right_shows_right_steer() -> void:
 	var front: float = _wheel_yaw_right(car, "wheel-front-left")
 	print("puppet right turn: front %.3f" % front)
 	assert_true(front > 0.1, "remote car turning right shows right-turned front wheels")
+
+
+func test_reverse_lights_turn_on_only_while_reversing() -> void:
+	var car: ChassisPhysics = _spawn()
+	var visual: Node = car.get_node("Visual")
+	await await_physics_frames(30)
+	assert_false(visual.get("reversing") as bool, "reverse lights off at rest")
+	assert_false(visual.get("braking") as bool, "brake lights off at rest")
+	ChassisFixture.drive(car, -1.0, 0.0)
+	await await_physics_frames(45)
+	assert_true(visual.get("reversing") as bool, "reverse lights on while reversing")
+	assert_false(visual.get("braking") as bool, "brake lights stay off while reversing")
+	ChassisFixture.drive(car, 1.0, 0.0)
+	await await_physics_frames(60)
+	assert_false(visual.get("reversing") as bool, "reverse lights off when driving forward")
