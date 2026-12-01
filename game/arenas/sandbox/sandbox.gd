@@ -72,6 +72,14 @@ func _ready() -> void:
 	_audio = AudioDirector.new()
 	add_child(_audio)
 	_audio.follow(_cars[PLAYER_SLOT], PLAYER_SLOT)
+	for car: ChassisPhysics in _cars:
+		car.landed.connect(func(v: float) -> void:
+			if car == camera.target:
+				camera.add_trauma(clampf((v - 3.2) / 11.0, 0.22, 0.72))
+				HapticsDirector.play(&"landing_thud"))
+		car.impact_detected.connect(func(v: float) -> void:
+			if car == camera.target:
+				camera.add_trauma(clampf((v - 4.0) / 18.0, 0.14, 0.55)))
 	Authority.local_slot = PLAYER_SLOT
 	DebugOverlay.attach_input(controller)
 	DebugOverlay.extra_snapshot = _debug_snapshot

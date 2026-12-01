@@ -13,6 +13,7 @@ extends RigidBody3D
 
 signal ram_detected(other: ChassisPhysics, closing_speed: float, dmg: float)
 signal impact_detected(speed_mps: float)
+signal landed(fall_speed_mps: float)
 
 ## AUTHORITATIVE: Solo/Host (input -> forces). PREDICTED: Guest's own car (same forces +
 ## corrections). PUPPET: frozen kinematic, transform set from outside (remote car / victim).
@@ -22,6 +23,8 @@ const LAYER_VEHICLES: int = 2
 const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
 const IMPACT_MIN_DV_MPS: float = 4.0
 const IMPACT_COOLDOWN_S: float = 0.22
+const LAND_MIN_AIR_S: float = 0.12
+const LAND_MIN_FALL_MPS: float = 3.2
 
 @export var vehicle_id: String = "prototype"
 
@@ -47,6 +50,8 @@ var _puppet_state: CarState = CarState.new()
 ## Overlapping `WaterZone`s (static arena geometry: Host and Guest derive it identically).
 var _water_zones: int = 0
 var _last_impact_s: float = -10.0
+var _airborne_s: float = 0.0
+var _peak_fall_mps: float = 0.0
 
 
 func _ready() -> void:
@@ -154,6 +159,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var cfg: TuningConfig = Tuning.config
 	var prefix: String = "vehicles.%s." % vehicle_id
 	var grounded: int = _suspension.update(state, self, cfg, prefix)
+	_detect_landing(grounded, state)
 	if frozen_by_special:
 		drifting = false
 	else:
@@ -190,6 +196,17 @@ func _detect_impact(state: PhysicsDirectBodyState3D) -> void:
 	if max_impact >= IMPACT_MIN_DV_MPS:
 		_last_impact_s = now_s
 		impact_detected.emit(max_impact)
+
+
+func _detect_landing(grounded: int, state: PhysicsDirectBodyState3D) -> void:
+	if grounded == 0:
+		_airborne_s += state.step
+		_peak_fall_mps = maxf(_peak_fall_mps, -state.linear_velocity.y)
+		return
+	if _airborne_s >= LAND_MIN_AIR_S and _peak_fall_mps >= LAND_MIN_FALL_MPS:
+		landed.emit(_peak_fall_mps)
+	_airborne_s = 0.0
+	_peak_fall_mps = 0.0
 
 
 func _set_control_mode(mode: ControlMode) -> void:

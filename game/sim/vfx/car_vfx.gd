@@ -39,6 +39,7 @@ var skid_marks: SkidMarks
 var _car: ChassisPhysics
 var _visual: Node
 var _wet: bool = false
+var _landing_dust_s: float = 0.0
 @onready var _dust: Array[GPUParticles3D] = [$DustL, $DustR]
 @onready var _exhaust: GPUParticles3D = $Exhaust
 @onready var _boost_light: OmniLight3D = $BoostLight
@@ -46,6 +47,8 @@ var _wet: bool = false
 
 func _ready() -> void:
 	_car = get_parent() as ChassisPhysics
+	if _car != null:
+		_car.landed.connect(func(_v: float) -> void: _landing_dust_s = 0.28)
 	_visual = _car.get_node_or_null("Visual") if _car != null else null
 	skid_marks = $SkidMarks
 	var dust: ParticleProcessMaterial = ParticlePresets.build(DUST)
@@ -58,9 +61,11 @@ func _ready() -> void:
 			_apply_quality())
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _car == null:
 		return
+	if _landing_dust_s > 0.0:
+		_landing_dust_s = maxf(0.0, _landing_dust_s - delta)
 	var speed: float = absf(_car.forward_speed())
 	var grounded: bool = _car.grounded_corners() >= MIN_GROUNDED_CORNERS
 	var wet: bool = _car.in_water()
@@ -70,7 +75,7 @@ func _physics_process(_delta: float) -> void:
 		ParticlePresets.apply(_dust[0].process_material as ParticleProcessMaterial,
 				SPRAY if wet else DUST)
 	var min_speed: float = Tuning.get_float("vfx.dust_min_speed_mps") * (0.3 if wet else 1.0)
-	var kicking: bool = grounded and (speed > min_speed or _car.drifting)
+	var kicking: bool = grounded and (speed > min_speed or _car.drifting or _landing_dust_s > 0.0)
 	for d: GPUParticles3D in _dust:
 		d.emitting = kicking
 	_exhaust.emitting = _car.boosting
