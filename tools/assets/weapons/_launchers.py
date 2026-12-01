@@ -1,11 +1,11 @@
-"""Roof Sky Mortar (heavy tube on a trunnion turntable + shell rack), roof Homing Missile
+"""Trunk Sky Mortar (upright heavy tube on a trunnion turntable + shell rack), roof Homing Missile
 launcher (twin missiles on a rail beam) and hood Rocket Salvo pod (2x3 tubes with rocket tips)."""
 import math
 
 import _mesh_kit as mk
 from _parts import bolts, hazard_band, missile_y, plate, ring_y
 
-MORTAR_TILT = math.radians(-14.0)  # muzzle leans forward (+Y)
+MORTAR_TILT = math.radians(-4.0)  # near-vertical, muzzle leans slightly forward (+Y)
 
 
 def _pose(parts, tilt_x, lift_z):
@@ -109,9 +109,13 @@ def rocket_salvo(m):
                                    axis="Y", segments=16))
             tip = [(0.034, 0.0), (0.03, 0.02), (0.016, 0.04), (0.0, 0.05)]
             pod.append(mk.lathe(f"{n}_tip", tip, 12, m, "warhead", axis="Y", center=(x, 0.21, z)))
-    for i in range(4):  # rear exhaust grille
-        pod.append(mk.box(f"vent{i}", (0.0, -0.212, -0.06 + i * 0.04), (0.32, 0.006, 0.016), m,
-                          "trim_black", 0.0))
+    for row, z in enumerate((-0.045, 0.045)):  # rear: exhaust nozzles behind each tube
+        for col, x in enumerate((-0.12, 0.0, 0.12)):
+            pod.append(ring_y(f"n{row}{col}", -0.215, 0.044, 0.03, 0.03, m, "steel", x, z, 14))
+            pod.append(mk.cylinder(f"n{row}{col}_soot", (x, -0.206, z), 0.031, 0.01, m,
+                                   "trim_black", axis="Y", segments=14))
+    pod.append(mk.box("rear_band", (0.0, -0.212, 0.088), (0.4, 0.006, 0.02), m, "paint_yellow",
+                      0.0))
     pod.append(mk.tube("handle", (-0.1, -0.08, 0.11), (0.1, -0.08, 0.11), 0.01, m, "chrome", 8))
     pod.append(mk.cylinder("antenna", (0.15, -0.15, 0.17), 0.005, 0.14, m, "trim_black",
                            axis="Z", segments=6))

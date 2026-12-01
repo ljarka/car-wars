@@ -1,55 +1,97 @@
-"""Hood Auto-Cannon (twin gatling on a turret ring) and trunk Mine Dropper (open magazine with
-three live mines, rear chute). Each builder returns a list of parts (see _parts.py space)."""
+"""Left-fender Auto-Cannon (rotary gatling, spinning barrel node), front-right Machine Gun and
+trunk Mine Dropper (open magazine with three live mines, rear chute, beacons). Builders return a
+list of parts, or (parts, spin_parts, spin_axis) for a pod with a rotating node (_parts.py space)."""
 import math
 
 import _mesh_kit as mk
 from _parts import bolts, hazard_band, plate, ring_y
 
 
+GATLING_AXIS = (-0.12, 0.0, 0.17)  # spin axis (parallel to +Y) of the rotating barrel cluster
+
+
 def autocannon(m):
-    p = [
-        plate("foot", (0.0, -0.02, -0.06), (0.26, 0.32, 0.12), m, "gunmetal"),
-        plate("base", (0.0, -0.02, 0.018), (0.30, 0.36, 0.036), m),
-        mk.cylinder("ring", (0.0, 0.0, 0.055), 0.12, 0.04, m, "trim_black", axis="Z", segments=24),
-        mk.cylinder("ring_lip", (0.0, 0.0, 0.08), 0.13, 0.012, m, "steel", axis="Z", segments=24),
-    ]
-    p += bolts("bolt", [(sx * 0.12, sy * 0.15) for sx in (-1, 1) for sy in (-1, 1)], m, z=0.036)
-    for sx in (-1, 1):  # trunnion yoke cheeks + pins
-        p.append(mk.box(f"cheek{sx}", (sx * 0.105, 0.0, 0.14), (0.026, 0.15, 0.13), m, "olive",
-                        0.01))
-        p.append(mk.cylinder(f"pin{sx}", (sx * 0.125, 0.0, 0.16), 0.03, 0.02, m, "chrome",
-                             axis="X", segments=12))
-    # Receiver with a ribbed top cover and a rear grip block.
-    p.append(mk.box("receiver", (0.0, -0.01, 0.17), (0.17, 0.34, 0.12), m, "gunmetal", 0.018))
-    for i in range(5):
-        p.append(mk.box(f"rib{i}", (0.0, -0.13 + i * 0.055, 0.236), (0.15, 0.018, 0.016), m,
-                        "steel", 0.004))
-    p.append(mk.box("grip", (0.0, -0.2, 0.15), (0.11, 0.06, 0.09), m, "trim_black", 0.012))
-    # Twin barrels: ventilated shroud, bare barrel, slotted muzzle brake.
+    """Left-fender rotary gatling: returns (static parts, spinning barrel cluster, spin axis)."""
+    ax, _, az = GATLING_AXIS
+    p = [plate("foot", (0.0, -0.04, -0.06), (0.16, 0.26, 0.12), m, "gunmetal"),
+         plate("base", (0.0, -0.04, 0.016), (0.2, 0.3, 0.032), m),
+         mk.box("post", (0.0, -0.06, 0.08), (0.08, 0.1, 0.1), m, "gunmetal", 0.012),
+         mk.box("arm", (ax / 2, -0.06, 0.15), (abs(ax) + 0.08, 0.08, 0.05), m, "olive", 0.01)]
+    p += bolts("bolt", [(sx * 0.07, -0.04 + sy * 0.12) for sx in (-1, 1) for sy in (-1, 1)], m,
+               z=0.032)
+    # Motor housing behind the barrels, drive motor on top, ammo box on the inboard side.
+    housing = [(0.0, -0.26), (0.05, -0.26), (0.065, -0.24), (0.07, -0.2), (0.07, 0.0),
+               (0.062, 0.02), (0.0, 0.02)]
+    p.append(mk.lathe("housing", housing, 20, m, "gunmetal", axis="Y", center=(ax, 0.0, az)))
+    p.append(mk.cylinder("housing_band", (ax, -0.08, az), 0.074, 0.025, m, "paint_yellow",
+                         axis="Y", segments=20))
+    p.append(mk.box("motor", (ax, -0.16, az + 0.085), (0.07, 0.12, 0.06), m, "trim_black", 0.012))
+    for i in range(3):
+        p.append(mk.box(f"fin{i}", (ax, -0.2 + i * 0.04, az + 0.12), (0.075, 0.012, 0.012), m,
+                        "steel", 0.002))
+    p.append(mk.box("ammo", (0.03, -0.14, 0.17), (0.09, 0.16, 0.1), m, "olive", 0.012))
+    p.append(mk.box("ammo_band", (0.03, -0.14, 0.17), (0.094, 0.025, 0.104), m, "paint_yellow",
+                    0.0))
+    p.append(mk.tube("chute", (0.0, -0.09, 0.19), (ax + 0.05, -0.04, az + 0.03), 0.02, m,
+                     "trim_black"))
+    # Spinning cluster: 6 barrels around the axis, clamp discs, bores, rear hub.
+    spin = [mk.cylinder("hub", (ax, 0.04, az), 0.05, 0.05, m, "steel", axis="Y", segments=18)]
+    for k in range(6):
+        a = math.radians(k * 60.0)
+        bx, bz = ax + 0.042 * math.cos(a), az + 0.042 * math.sin(a)
+        spin.append(mk.cylinder(f"barrel{k}", (bx, 0.3, bz), 0.016, 0.52, m, "gunmetal",
+                                axis="Y", segments=10))
+        spin.append(mk.cylinder(f"bore{k}", (bx, 0.562, bz), 0.01, 0.006, m, "trim_black",
+                                axis="Y", segments=8))
+    for i, y in enumerate((0.2, 0.42)):
+        spin.append(mk.cylinder(f"clamp{i}", (ax, y, az), 0.066, 0.03, m, "steel", axis="Y",
+                                segments=18))
+    spin.append(ring_y("muzzle", 0.535, 0.068, 0.058, 0.04, m, "chrome", ax, az, 18))
+    spin.append(mk.box("stripe", (ax, 0.42, az + 0.066), (0.02, 0.032, 0.006), m, "paint_yellow",
+                       0.0))  # makes the spin readable
+    return p, spin, GATLING_AXIS
+
+
+def machine_gun(m):
+    """Front-right pintle heavy machine gun with an armour shield, belt and ammo can."""
+    p = [plate("foot", (0.0, -0.04, -0.06), (0.16, 0.24, 0.12), m, "gunmetal"),
+         plate("base", (0.0, -0.04, 0.016), (0.2, 0.28, 0.032), m),
+         mk.cylinder("pintle", (0.0, -0.04, 0.08), 0.026, 0.1, m, "steel", axis="Z", segments=12),
+         mk.box("cradle", (0.0, -0.04, 0.135), (0.1, 0.12, 0.03), m, "olive", 0.006)]
+    p += bolts("bolt", [(sx * 0.07, -0.04 + sy * 0.11) for sx in (-1, 1) for sy in (-1, 1)], m,
+               z=0.032)
+    z = 0.19
+    p.append(mk.box("receiver", (0.0, -0.04, z), (0.08, 0.28, 0.08), m, "gunmetal", 0.01))
+    p.append(mk.box("cover", (0.0, -0.02, z + 0.046), (0.07, 0.16, 0.014), m, "steel", 0.003))
+    for sx in (-1, 1):  # spade grips + rear plate
+        p.append(mk.tube(f"grip{sx}", (sx * 0.03, -0.18, z), (sx * 0.03, -0.24, z - 0.02), 0.011,
+                         m, "trim_black", 8))
+    p.append(mk.box("backplate", (0.0, -0.185, z), (0.09, 0.012, 0.07), m, "gunmetal", 0.003))
+    jacket = [(0.0, 0.1), (0.028, 0.1)]
+    for k in range(5):
+        y = 0.11 + k * 0.04
+        jacket += [(0.028, y), (0.023, y + 0.008), (0.023, y + 0.03), (0.028, y + 0.038)]
+    jacket += [(0.028, 0.31), (0.0, 0.31)]
+    p.append(mk.lathe("jacket", jacket, 14, m, "gunmetal", axis="Y", center=(0.0, 0.0, z)))
+    p.append(mk.cylinder("barrel", (0.0, 0.43, z), 0.013, 0.24, m, "steel", axis="Y", segments=10))
+    hider = [(0.0, 0.54), (0.022, 0.54), (0.026, 0.6), (0.016, 0.6), (0.0, 0.59)]
+    p.append(mk.lathe("hider", hider, 12, m, "trim_black", axis="Y", center=(0.0, 0.0, z)))
+    p.append(mk.box("front_sight", (0.0, 0.5, z + 0.025), (0.006, 0.012, 0.03), m, "trim_black",
+                    0.0))
+    # Armour shield with a gun slot, hazard-striped top edge.
     for sx in (-1, 1):
-        x = sx * 0.045
-        shroud = [(0.0, 0.15), (0.036, 0.15)]
-        for k in range(7):
-            y = 0.17 + k * 0.055
-            shroud += [(0.036, y), (0.031, y + 0.012), (0.031, y + 0.04), (0.036, y + 0.052)]
-        shroud += [(0.036, 0.55), (0.0, 0.55)]
-        p.append(mk.lathe(f"shroud{sx}", shroud, 14, m, "gunmetal", axis="Y", center=(x, 0, 0.17)))
-        p.append(mk.cylinder(f"barrel{sx}", (x, 0.6, 0.17), 0.02, 0.12, m, "steel", axis="Y",
-                             segments=12))
-        p.append(ring_y(f"brake{sx}", 0.695, 0.03, 0.013, 0.07, m, "gunmetal", x, 0.17, 14))
-        for sz in (-1, 1):
-            p.append(mk.box(f"slot{sx}{sz}", (x, 0.695, 0.17 + sz * 0.031), (0.05, 0.022, 0.006),
-                            m, "trim_black", 0.0))
-    p.append(mk.box("clamp", (0.0, 0.52, 0.17), (0.15, 0.03, 0.05), m, "steel", 0.006))
-    # Ammo box on the left with a feed chute into the receiver.
-    p.append(mk.box("ammo", (-0.17, -0.05, 0.14), (0.1, 0.17, 0.11), m, "olive", 0.012))
-    p.append(mk.box("ammo_lid", (-0.17, -0.05, 0.198), (0.104, 0.174, 0.012), m, "steel", 0.003))
-    p.append(mk.box("ammo_band", (-0.17, -0.05, 0.14), (0.104, 0.025, 0.112), m,
-                    "paint_yellow", 0.0))
-    p.append(mk.tube("chute", (-0.14, 0.0, 0.185), (-0.07, 0.02, 0.2), 0.022, m, "trim_black"))
-    # Reflex sight.
-    p.append(mk.box("sight", (0.0, 0.02, 0.26), (0.04, 0.07, 0.04), m, "trim_black", 0.006))
-    p.append(mk.box("sight_glass", (0.0, 0.055, 0.268), (0.034, 0.004, 0.026), m, "glass", 0.0))
+        p.append(mk.box(f"shield{sx}", (sx * 0.065, 0.08, z + 0.01), (0.09, 0.014, 0.16), m,
+                        "olive", 0.004, rot=(0.0, 0.0, math.radians(sx * -12))))
+    p.append(mk.box("shield_low", (0.0, 0.08, z - 0.055), (0.05, 0.014, 0.03), m, "olive", 0.003))
+    p += [mk.box(f"haz{i}", (-0.09 + i * 0.03, 0.072, z + 0.08), (0.03, 0.004, 0.018), m,
+                 "paint_yellow" if i % 2 == 0 else "trim_black", 0.0) for i in range(7)]
+    # Ammo can on the outboard (+X) side, brass belt into the receiver.
+    p.append(mk.box("can", (0.1, -0.06, 0.12), (0.07, 0.15, 0.1), m, "olive", 0.01))
+    p.append(mk.box("can_lid", (0.1, -0.06, 0.174), (0.074, 0.154, 0.01), m, "steel", 0.002))
+    for i in range(5):
+        t = i / 4.0
+        p.append(mk.cylinder(f"round{i}", (0.09 - 0.05 * t, -0.04, 0.18 + 0.03 * math.sin(t * 3.1)),
+                             0.008, 0.05, m, "brass", axis="Y", segments=6))
     return p
 
 
@@ -98,6 +140,11 @@ def mine_dropper(m):
     p.append(mk.cylinder("hinge", (0.0, -0.122, 0.048), 0.014, 0.26, m, "chrome", axis="X",
                          segments=10))
     p += hazard_band("haz", -0.27, 0.27, -0.118, 0.075, 0.13, m, n=9)
+    for sx in (-1, 1):  # tall amber beacons so the dropper reads from the chase camera
+        p.append(mk.cylinder(f"beacon_post{sx}", (sx * 0.27, 0.15, 0.17), 0.012, 0.14, m, "steel",
+                             axis="Z", segments=8))
+        p.append(mk.lathe(f"beacon{sx}", [(0.0, 0.0), (0.03, 0.0), (0.028, 0.04), (0.0, 0.055)], 12,
+                          m, "amber", axis="Z", center=(sx * 0.27, 0.15, 0.24)))
     for sx in (-1, 1):  # rear warning lamps
         p.append(mk.cylinder(f"lamp{sx}", (sx * 0.24, -0.15, 0.05), 0.022, 0.03, m, "taillight",
                              axis="Y", segments=12))

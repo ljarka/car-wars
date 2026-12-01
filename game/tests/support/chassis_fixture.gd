@@ -104,3 +104,18 @@ static func _mesh(mesh: PrimitiveMesh, size: Vector3, offset: Vector3, color: Co
 	mi.mesh = mesh
 	mi.position = offset
 	return mi
+
+
+## Adds the five weapon mount markers (`WeaponRegistry.mount_name`) a real car scene has.
+static func add_weapon_mounts(car: Node3D) -> void:
+	var spots: Dictionary = {
+		"HoodMount": Vector3(0.0, 0.75, -1.0), "RoofMount": Vector3(0.0, 0.75, 0.0),
+		"TrunkMount": Vector3(0.0, 0.6, 1.2), "LeftMount": Vector3(-0.6, 0.6, -0.9),
+		"RightMount": Vector3(0.6, 0.6, -0.9),
+	}
+	for mname: String in spots:
+		if car.get_node_or_null(mname) == null:
+			var m := Marker3D.new()
+			m.name = mname
+			m.position = spots[mname] as Vector3
+			car.add_child(m)

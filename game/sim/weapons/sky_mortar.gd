@@ -1,4 +1,4 @@
-## `wpn:sky_mortar` (specs/game-design.md §6.1, T-011): a shell from the roof rises to
+## `wpn:sky_mortar` (specs/game-design.md §6.1, T-011): a shell from the trunk rises to
 ## `sky_mortar_apex_m` and falls on the opponent's **predicted** position (lead from velocity) plus
 ## uniform scatter in a `sky_mortar_scatter_m` disc (`ProjectilePool.rng`, match seed). The landing
 ## point travels in `weapon_fired.target_pos`, so Host and Guest both draw the warning ring
@@ -8,8 +8,8 @@
 extends WeaponBase
 
 const WORLD_MASK: int = 1
-## Mouth of the forward-leaning tube of `sky_mortar.glb`, in `RoofMount` space.
-const MUZZLE: Vector3 = Vector3(0.0, 0.73, -0.12)
+## Mouth of the upright tube of `sky_mortar.glb`, in `TrunkMount` space.
+const MUZZLE: Vector3 = Vector3(0.0, 0.75, -0.035)
 const NO_TARGET_RANGE_M: float = 25.0
 
 
@@ -32,7 +32,7 @@ func try_fire(ctx: Dictionary) -> bool:
 		return false
 	var slot: int = int(ctx.get("slot", 0))
 	var target_slot: int = int(ctx.get("target_slot", -1))
-	var origin: Vector3 = mount_origin(car, "RoofMount", MUZZLE)
+	var origin: Vector3 = mount_origin(car, "TrunkMount", MUZZLE)
 	var flight: float = Tuning.get_float("weapons.sky_mortar_flight_s")
 	var target: ChassisPhysics = pool.car(target_slot)
 	var land: Vector3

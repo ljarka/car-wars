@@ -266,10 +266,11 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 
 | Weapon | ID | Ammo | Cooldown | Behavior | Damage |
 |---|---|---|---|---|---|
-| **Sky Mortar** | `wpn:sky_mortar` | 3 shells | `1.10 s` | Shell rises to a `28 m` apex with a whistle, then falls on the opponent's **predicted** position (lead from current velocity) plus uniform random scatter in a `0–3.5 m` disc. A pulsing ground ring appears `0.55 s` before impact so a Boost or hard turn can dodge. Design target: ~70% hit rate vs. a non-dodging target (verified by a headless statistical test, not a hard-coded probability) | `30` + upward blast |
+| **Sky Mortar** | `wpn:sky_mortar` | 3 shells | `1.10 s` | Upright tube on the trunk. Shell rises to a `28 m` apex with a whistle, then falls on the opponent's **predicted** position (lead from current velocity) plus uniform random scatter in a `0–3.5 m` disc. A pulsing ground ring appears `0.55 s` before impact so a Boost or hard turn can dodge. Design target: ~70% hit rate vs. a non-dodging target (verified by a headless statistical test, not a hard-coded probability) | `30` + upward blast |
 | **Homing Missile** | `wpn:homing_missile` | 3 missiles | `0.80 s` | Seeker locks in a `±45°` forward cone, turns at `homing_turn_rate_deg`, thick smoke trail, triggers `INCOMING!` on target. A Boost plus sharp turn can outrun it | `24` + knockback |
 | **Rocket Salvo** | `wpn:rocket_salvo` | 2 salvos × 3 rockets | `0.95 s` | Fast 3-rocket pack, slight spread, gentle micro-homing (`±18°`) | `12 × 3` (`36` max) |
-| **Auto-Cannon** | `wpn:autocannon` | 40 rounds | `0.12 s` | Twin gatling, **hitscan** (ray per shot, `±15°` aim-assist, `45 m` range) with cosmetic tracers, shreds barrels | `3` / hit |
+| **Auto-Cannon** | `wpn:autocannon` | 40 rounds | `0.12 s` | Rotary gatling on the left fender (barrels spin while firing), **hitscan** (ray per shot, `±15°` aim-assist, `45 m` range) with cosmetic tracers, shreds barrels | `3` / hit |
+| **Machine Gun** | `wpn:machine_gun` | 50 rounds | `0.09 s` | Pintle heavy machine gun on the front-right fender, **hitscan** like the Auto-Cannon (same aim-assist and range) — lighter rounds, faster fire | `2` / hit |
 | **Proximity Mine** | `wpn:mine` | 3 mines | `0.60 s` | Drops behind the car; `0.6 s` arm delay, `3.8 m` trigger radius, `25 s` lifetime, max 3 active per player (oldest removed) | `30` + skyward launch |
 
 **Balance target:** a light car (`90 HP`) should survive one fully landed Standard Weapon pickup

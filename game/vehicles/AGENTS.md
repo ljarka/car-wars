@@ -8,9 +8,10 @@
 - `prototype/prototype_car.tscn` (`veh:prototype`): `ChassisPhysics` root (`vehicle_id =
   prototype`, collider built from `vehicles.prototype.*`), `Visual` (`prototype_visual.gd`) with
   `assets/generated/cars/prototype.glb` (combat-upgraded Kenney `sedan.glb`, x1.1, turned 180°),
-  markers `HoodMount` (hood scoop top), `RoofMount` (roof), `TrunkMount` (trunk lid), `CompactorBay`.
+  markers `HoodMount` (hood scoop top), `RoofMount` (roof), `TrunkMount` (trunk lid), `LeftMount` /
+  `RightMount` (front fenders), `CompactorBay`.
   Weapon mounts sit ON the visible body surface (model space x1.1 minus `Visual.ride_height()`);
-  every new car must place all three on its own body, or pods float.
+  every new car must place all five on its own body, or pods float.
 - `prototype/prototype_visual.gd` — ride height from tuning, wheel spin, front-wheel steer
   (`vfx.wheel_steer_max_deg` / `vfx.wheel_steer_response`; PUPPET cars estimate it from their
   yaw rate), P1/P2 paint slot.

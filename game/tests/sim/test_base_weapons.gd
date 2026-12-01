@@ -1,4 +1,5 @@
 ## T-010 base combat tests: `DamageHull`, `WeaponLoadout`, `PickupManager`, `AutoCannonWeapon`,
+## the Machine Gun (+ gatling `PodSpinner`),
 ## and `ProximityMineWeapon` (arm delay, trigger radius, max-3 cap, Repair Kit full-HP guard).
 extends TestCase
 
@@ -23,12 +24,7 @@ func before_each() -> void:
 		ChassisFixture.spawn_car(_world, Vector3(0.0, 1.0, -8.0), 180.0),
 	]
 	for car: ChassisPhysics in _cars:
-		for mname: String in ["HoodMount", "RoofMount"]:
-			if car.get_node_or_null(mname) == null:
-				var m := Marker3D.new()
-				m.name = mname
-				m.position = Vector3(0.0, 0.75, -1.0 if mname == "HoodMount" else 0.0)
-				car.add_child(m)
+		ChassisFixture.add_weapon_mounts(car)
 	_meters = [BoostMeter.new(Tuning.config), BoostMeter.new(Tuning.config)]
 	_rig = CombatRig.new()
 	_world.add_child(_rig)
@@ -91,7 +87,8 @@ func test_loadout_dual_slots_and_pods() -> void:
 	lo.equip_standard(WeaponRegistry.AUTOCANNON)
 	assert_eq(lo.standard_id, WeaponRegistry.AUTOCANNON)
 	assert_eq(lo.standard_ammo, Tuning.get_int("weapons.autocannon_ammo"))
-	assert_true(lo.pod_node() != null, "attaches Auto-Cannon pod on HoodMount")
+	assert_true(lo.pod_node() != null, "attaches Auto-Cannon pod on LeftMount")
+	assert_true(lo.pod_node().get_node_or_null("Spinner") is PodSpinner, "gatling pod spins")
 	lo.standard_ammo = 5
 	lo.equip_standard(WeaponRegistry.AUTOCANNON)
 	assert_eq(lo.standard_ammo, Tuning.get_int("weapons.autocannon_ammo"), "same weapon refills")
@@ -145,6 +142,28 @@ func test_autocannon_hitscan_and_aggregation() -> void:
 	assert_eq(_count_events(&"hit_confirmed"), 1, "2 hits in 100 ms -> 1 hit_confirmed")
 	var ev: Dictionary = _events[0]["data"] as Dictionary
 	assert_eq(int(ev["dmg"]), 6, "aggregated hit_confirmed sums dmg")
+
+
+func test_machine_gun_hitscan_and_spinner() -> void:
+	await await_physics_frames(15)
+	_rig.loadouts[0].equip_standard(WeaponRegistry.MACHINE_GUN)
+	assert_eq(_rig.loadouts[0].standard_ammo, Tuning.get_int("weapons.machine_gun_ammo"))
+	assert_eq(_rig.loadouts[0].pod_node().get_parent().name, &"RightMount", "MG on RightMount")
+	var start_hp: int = _rig.hulls[1].hp
+	var inp := PlayerInput.new()
+	inp.fire_held = true
+	for _i: int in 7:  # ~117 ms at a 0.09 s cooldown -> exactly 2 shots
+		_rig.step_slot(0, inp, null, 1.0 / 60.0)
+		await await_physics_frames(1)
+	assert_eq(_count_events(&"weapon_fired"), 2, "emitted 2 Machine Gun shots")
+	assert_eq(_rig.hulls[1].hp, start_hp - 2 * Tuning.get_int("weapons.machine_gun_damage"),
+			"Machine Gun hitscan hit the target car twice")
+	# The gatling barrel cluster spins up on its own weapon_fired events only.
+	_rig.loadouts[0].equip_standard(WeaponRegistry.AUTOCANNON)
+	var spinner: PodSpinner = _rig.loadouts[0].pod_node().get_node("Spinner") as PodSpinner
+	assert_eq(spinner.spin_rps, 0.0, "idle gatling does not spin")
+	_rig.step_slot(0, inp, null, 1.0 / 60.0)
+	assert_true(spinner.spin_rps > 0.0, "gatling spins after a shot")
 
 
 func test_mine_arm_trigger_and_cap() -> void:

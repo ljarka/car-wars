@@ -1,7 +1,8 @@
 ## Plug-in registry of Standard Weapons and projectile wire types (ADR 0008, T-010).
 ## Stable `u8` IDs are never reused once assigned (specs/networking.md §4.2).
 ## Public (static): weapon ID constants, projectile type constants, `standard_ids()`,
-## `next_standard_id(cur)`, `weapon_ref(id)`, `label_key(id)`, `mount_name(id)`, `create(id)`,
+## `next_standard_id(cur)`, `weapon_ref(id)`, `label_key(id)`, `mount_name(id)`, `is_hitscan(id)`,
+## `create(id)`,
 ## `weapon_for_projectile(type)`, `projectile_priority(type)` (snapshot cap order, networking §3).
 class_name WeaponRegistry
 extends RefCounted
@@ -12,6 +13,7 @@ const MINE: int = 2
 const SKY_MORTAR: int = 3
 const HOMING_MISSILE: int = 4
 const ROCKET_SALVO: int = 5
+const MACHINE_GUN: int = 6
 
 const PROJ_NONE: int = 0
 const PROJ_MINE: int = 1
@@ -33,6 +35,7 @@ const _REFS: Dictionary = {
 	SKY_MORTAR: "wpn:sky_mortar",
 	HOMING_MISSILE: "wpn:homing_missile",
 	ROCKET_SALVO: "wpn:rocket_salvo",
+	MACHINE_GUN: "wpn:machine_gun",
 }
 
 const _LABELS: Dictionary = {
@@ -42,19 +45,24 @@ const _LABELS: Dictionary = {
 	SKY_MORTAR: "WPN_SKY_MORTAR",
 	HOMING_MISSILE: "WPN_HOMING_MISSILE",
 	ROCKET_SALVO: "WPN_ROCKET_SALVO",
+	MACHINE_GUN: "WPN_MACHINE_GUN",
 }
 
+## Car marker each pod bolts onto (every car defines all five on its own body surface).
 const _MOUNTS: Dictionary = {
-	AUTOCANNON: "HoodMount",
+	AUTOCANNON: "LeftMount",
 	MINE: "TrunkMount",
-	SKY_MORTAR: "RoofMount",
+	SKY_MORTAR: "TrunkMount",
 	HOMING_MISSILE: "RoofMount",
 	ROCKET_SALVO: "HoodMount",
+	MACHINE_GUN: "RightMount",
 }
+## Hitscan weapons (no pooled projectile; `ProjectileView` draws a tracer per `weapon_fired`).
+const _HITSCAN: Array[int] = [AUTOCANNON, MACHINE_GUN]
 
 
 static func standard_ids() -> PackedInt32Array:
-	return PackedInt32Array([AUTOCANNON, MINE, SKY_MORTAR, HOMING_MISSILE, ROCKET_SALVO])
+	return PackedInt32Array([AUTOCANNON, MINE, SKY_MORTAR, HOMING_MISSILE, ROCKET_SALVO, MACHINE_GUN])
 
 
 static func next_standard_id(current_id: int) -> int:
@@ -77,12 +85,17 @@ static func mount_name(id: int) -> String:
 	return str(_MOUNTS.get(id, "HoodMount"))
 
 
+static func is_hitscan(id: int) -> bool:
+	return _HITSCAN.has(id)
+
+
 const _SCRIPTS: Dictionary = {
 	AUTOCANNON: "res://sim/weapons/autocannon.gd",
 	MINE: "res://sim/weapons/proximity_mine.gd",
 	SKY_MORTAR: "res://sim/weapons/sky_mortar.gd",
 	HOMING_MISSILE: "res://sim/weapons/homing_missile.gd",
 	ROCKET_SALVO: "res://sim/weapons/rocket_salvo.gd",
+	MACHINE_GUN: "res://sim/weapons/machine_gun.gd",
 }
 
 

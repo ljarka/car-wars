@@ -25,12 +25,7 @@ func before_each() -> void:
 		ChassisFixture.spawn_car(_world, Vector3(0.0, 1.0, -8.0), 180.0),
 	]
 	for car: ChassisPhysics in _cars:
-		for mname: String in ["HoodMount", "RoofMount"]:
-			if car.get_node_or_null(mname) == null:
-				var m := Marker3D.new()
-				m.name = mname
-				m.position = Vector3(0.0, 0.75, -1.0 if mname == "HoodMount" else 0.0)
-				car.add_child(m)
+		ChassisFixture.add_weapon_mounts(car)
 	_rig = CombatRig.new()
 	_world.add_child(_rig)
 	_rig.setup(_cars, [BoostMeter.new(Tuning.config), BoostMeter.new(Tuning.config)], [], 11)

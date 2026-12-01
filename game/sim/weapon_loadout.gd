@@ -1,6 +1,6 @@
 ## Dual-slot vehicle weapon loadout (specs/game-design.md §1.1 & §6.1, ADR 0015, T-010).
 ## Independent Slot 1 (Standard Weapon from `?` crates) and Slot 2 (Vehicle Special charges).
-## Attaches cosmetic weapon pod meshes to `HoodMount` / `RoofMount` on both Host and Guest.
+## Attaches cosmetic weapon pod meshes to `WeaponRegistry.mount_name` markers on Host and Guest.
 ## Public: `slot`, `standard_id`, `standard_ammo`, `special_charges`, `special_max_charges`,
 ## `setup(car, slot)`, `teardown()`, `equip_standard(id)`, `add_charges(n)`, `reset_round()`,
 ## `step_fire(fire_held, sim_delta, ctx) -> bool`, `consume_special(presses) -> bool`,
@@ -163,6 +163,9 @@ func _sync_pod_mesh() -> void:
 		return
 	_pod_node = wpn.build_pod_mesh()
 	mount.add_child(_pod_node)
+	var spinner: PodSpinner = _pod_node.get_node_or_null("Spinner") as PodSpinner
+	if spinner != null:
+		spinner.setup(_auth, slot, standard_id)
 
 
 func _clear_pod_mesh() -> void:

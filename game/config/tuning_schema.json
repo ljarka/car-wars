@@ -1271,6 +1271,33 @@
     "label_en": "Auto-Cannon hit aggregation",
     "label_pl": "Okno agregacji trafień działka"
   },
+  "weapons.machine_gun_ammo": {
+    "type": "int",
+    "min": 10,
+    "max": 100,
+    "step": 5,
+    "unit": "",
+    "label_en": "Machine Gun ammo",
+    "label_pl": "Amunicja karabinu"
+  },
+  "weapons.machine_gun_cooldown_s": {
+    "type": "float",
+    "min": 0.04,
+    "max": 0.5,
+    "step": 0.01,
+    "unit": "s",
+    "label_en": "Machine Gun fire interval",
+    "label_pl": "Odstęp strzałów karabinu"
+  },
+  "weapons.machine_gun_damage": {
+    "type": "int",
+    "min": 1,
+    "max": 15,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Machine Gun damage per shot",
+    "label_pl": "Obrażenia karabinu na strzał"
+  },
   "weapons.mine_ammo": {
     "type": "int",
     "min": 1,

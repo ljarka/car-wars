@@ -4,7 +4,10 @@ Output: `<weapon>.glb`, one `pod` mesh each. Space: Blender Z-up, the weapon fac
 as Godot -Z = car forward), z = 0 is the car surface — the base plate rests on the
 `HoodMount` / `RoofMount` / `TrunkMount` marker, so nothing floats.
 
-Pods: `autocannon`, `mine_dropper` (`_guns.py`), `sky_mortar`, `homing_missile`, `rocket_salvo`
+A pod may also export a `spin` mesh node (pivot on its spin axis, which runs along -Z in Godot):
+the Auto-Cannon barrel cluster, spun by `game/sim/weapons/pod_spinner.gd`.
+
+Pods: `autocannon`, `machine_gun`, `mine_dropper` (`_guns.py`), `sky_mortar`, `homing_missile`, `rocket_salvo`
 (`_launchers.py`).
 
 Run via: ./scripts/build-assets.sh weapons   (CARWARS_PREVIEW=<dir> renders, CARWARS_ONLY=a,b)
@@ -16,10 +19,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+from mathutils import Matrix, Vector
 
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
-from _guns import autocannon, mine_dropper
+from _guns import autocannon, machine_gun, mine_dropper
 from _launchers import homing_missile, rocket_salvo, sky_mortar
 
 POD_TRI_BUDGET = 6000
@@ -27,7 +31,8 @@ POD_TRI_BUDGET = 6000
 # pod id: (builder, scale). Scale > 1 exaggerates the hardware so it reads on a phone from the
 # chase camera; the muzzle constants in game/sim/weapons/*.gd (`MUZZLE`) include it.
 PODS = {
-    "autocannon": (autocannon, 1.3),
+    "autocannon": (autocannon, 1.2),
+    "machine_gun": (machine_gun, 1.5),
     "mine_dropper": (mine_dropper, 1.15),
     "sky_mortar": (sky_mortar, 1.15),
     "homing_missile": (homing_missile, 1.3),
@@ -44,22 +49,33 @@ def _drop_unused_materials(obj):
             bpy.ops.object.material_slot_remove()
 
 
+def _finish(parts, name, scale, pivot):
+    """Joins parts into one mesh object scaled by `scale`, with its origin at `pivot`."""
+    mk.bake_transforms(parts)
+    obj = mk.join(parts, name)
+    pv = Vector(pivot)
+    obj.data.transform(Matrix.Scale(scale, 4) @ Matrix.Translation(-pv))
+    obj.location = pv * scale
+    mk.shade_sharp(obj, 40.0)
+    _drop_unused_materials(obj)
+    return obj
+
+
 def build_pod(pod_id, out):
     reset_scene()
     mats = mk.make_materials()
     builder, scale = PODS[pod_id]
-    parts = builder(mats)
-    mk.bake_transforms(parts)
-    pod = mk.join(parts, "pod")
-    pod.scale = (scale, scale, scale)
-    mk.bake_transforms([pod])
-    mk.shade_sharp(pod, 40.0)
-    _drop_unused_materials(pod)
-    tris = mk.triangle_count(pod)
+    built = builder(mats)
+    parts, spin_parts, axis = built if isinstance(built, tuple) else (built, [], (0, 0, 0))
+    objs = [_finish(parts, "pod", scale, (0.0, 0.0, 0.0))]
+    if spin_parts:
+        objs.append(_finish(spin_parts, "spin", scale, axis))
+    tris = sum(mk.triangle_count(o) for o in objs)
     if tris > POD_TRI_BUDGET:
         raise SystemExit(f"{pod_id}: {tris} triangles > budget {POD_TRI_BUDGET}")
     bpy.ops.object.select_all(action="DESELECT")
-    pod.select_set(True)
+    for o in objs:
+        o.select_set(True)
     path = os.path.join(out, f"{pod_id}.glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
                               export_apply=True, export_yup=True, export_extras=False)

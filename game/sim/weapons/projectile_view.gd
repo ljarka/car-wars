@@ -2,8 +2,9 @@
 ## Host: mirrors `ProjectilePool.active_entries()`. Guest: snapshot reader on the interpolated
 ## playout state (same timeline as the delayed `projectile_exploded` blasts), spawning, moving,
 ## orienting (yaw/pitch) and freeing `Proj_<id>` nodes: mine disc, mortar shell, missile with a
-## textured smoke trail, rocket. Also brief cosmetic Auto-Cannon tracers on `weapon_fired`.
-## Public: `setup(pool, authority)`, `teardown()`, `visual_node(proj_id) -> Node3D`, `visual_count()`.
+## textured smoke trail, rocket. Also brief cosmetic hitscan (Auto-Cannon, Machine Gun) tracers on `weapon_fired`.
+## Public: `setup(pool, authority)`, `teardown()`, `visual_node(proj_id) -> Node3D`, `visual_count()`,
+## `tracer_count()`.
 class_name ProjectileView
 extends Node3D
 
@@ -129,10 +130,15 @@ func _sync_visuals(desired: Array[Dictionary]) -> void:
 			_nodes.erase(pid)
 
 
+## Live cosmetic hitscan tracers (tests / debug).
+func tracer_count() -> int:
+	return _tracers.size()
+
+
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if not _active or kind != &"weapon_fired":
 		return
-	if int(data.get("weapon_id", 0)) != WeaponRegistry.AUTOCANNON:
+	if not WeaponRegistry.is_hitscan(int(data.get("weapon_id", 0))):
 		return
 	var origin: Vector3 = data.get("origin", Vector3.ZERO) as Vector3
 	var dir: Vector3 = (data.get("dir", Vector3.FORWARD) as Vector3).normalized()
