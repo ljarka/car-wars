@@ -160,3 +160,44 @@ func test_player_input_one_shot_counters_wrap_in_u8_space() -> void:
 	var invalid_jump: PlayerInput = PlayerInput.new()
 	invalid_jump.boost_counter = 200
 	assert_eq(invalid_jump.boost_presses_since(before), 0, "implausible backward jump rejected")
+
+
+## STATUS follow-up from T-007b: a touch the GUI takes (a visible Button) must not fire, while the
+## same zone outside the button still fires. Goes through the real viewport (`push_input`).
+func test_touch_on_ui_button_does_not_fire() -> void:
+	var pic: PlayerInputController = PlayerInputController.new()
+	add_child(pic)
+	var vis: Rect2 = get_viewport().get_visible_rect()
+	pic.configure_zones(vis, 1.0, true)  # drive right -> left half fires
+	var layer: CanvasLayer = CanvasLayer.new()
+	add_child(layer)
+	var button: Button = Button.new()
+	button.position = Vector2(vis.size.x * 0.1, vis.size.y * 0.45)
+	button.size = Vector2(160.0, 80.0)
+	layer.add_child(button)
+	await await_process_frames(1)
+	var on_button: Vector2 = button.get_global_rect().get_center()
+	assert_eq(pic.zones.classify(on_button), TouchZones.Zone.FIRE, "button sits in the fire zone")
+	_touch(0, on_button, true)
+	assert_false(pic.current_input().fire_held, "touch on a Button does not fire")
+	_touch(0, on_button, false)
+	var beside: Vector2 = on_button + Vector2(0.0, 200.0)
+	assert_eq(pic.zones.classify(beside), TouchZones.Zone.FIRE, "free spot in the fire zone")
+	_touch(1, beside, true)
+	assert_true(pic.current_input().fire_held, "touch beside the button fires")
+	_touch(1, beside, false)
+	assert_false(pic.current_input().fire_held, "release stops firing")
+	button.hide()
+	_touch(2, on_button, true)
+	assert_true(pic.current_input().fire_held, "hidden button no longer blocks")
+	_touch(2, on_button, false)
+	layer.queue_free()
+	pic.queue_free()
+
+
+func _touch(index: int, pos: Vector2, pressed: bool) -> void:
+	var ev: InputEventScreenTouch = InputEventScreenTouch.new()
+	ev.index = index
+	ev.position = pos
+	ev.pressed = pressed
+	get_viewport().push_input(ev, true)  # viewport coords (headless window stretch differs)

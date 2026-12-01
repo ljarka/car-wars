@@ -22,6 +22,8 @@ mirror to keep driving opposite the front camera, `TouchZones.drive_side_for`); 
   stick double tap / `Shift` = `boost_counter += 1` (the BoostMeter owner decides, T-007a); `W`/`S`
   move the lever by `controls.throttle_key_step`. Test hooks: `gravity_source`, `gyro_source`,
   `rotation_source`, `handle_event()`, `configure_zones(area, px_per_dp)`.
+- Touches are read in `_unhandled_input`: a touch the GUI takes (any visible non-`IGNORE` Control —
+  buttons, DBG / TUNE / Pause panels, Face-Cam) never fires or steers. HUD art must stay `IGNORE`.
 - `OrientationLock`: `Choice {AUTO, CAMERA_LEFT, CAMERA_RIGHT}` (`controls.screen_orientation`),
   `apply(locked)`, `lock_current_landscape()` / `unlock()`, `fixed_orientation(choice)`,
   `orientation_for_rotation(rotation)`.

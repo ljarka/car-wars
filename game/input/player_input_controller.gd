@@ -125,8 +125,21 @@ func _process(delta: float) -> void:
 			_configure_from_display()
 
 
+## Keys and mouse arrive here; touches only via `_unhandled_input`, so a touch the GUI took (a
+## visible `Button`, the TUNE / DBG / Pause panels, Face-Cam — any non-`IGNORE` Control) never
+## fires, steers or counts as a gesture.
 func _input(event: InputEvent) -> void:
-	handle_event(event)
+	if not _is_touch(event):
+		handle_event(event)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _is_touch(event):
+		handle_event(event)
+
+
+static func _is_touch(event: InputEvent) -> bool:
+	return event is InputEventScreenTouch or event is InputEventScreenDrag
 
 
 func handle_event(event: InputEvent) -> void:

@@ -23,8 +23,9 @@ T-008a, T-008b, T-008c, T-010, T-026a & T-026b done** (next: **T-011**); **T-009
   Guest lost world events (`weapon_fired`, `pickup_collected`) held for the interpolation playhead
   whenever an own-car event (`hit_confirmed`) overtook them. Now dedups by seen seq within a
   256-event window (unit test added).
-- **Still open (from T-007b):** `PlayerInputController` reads touches in `_input`, so a tap on
-  `DBG` / `PAUSE` in the fire zone fires one shot. Fix in `game/input/` (skip touches over visible UI).
+- **Fixed (from T-007b):** `PlayerInputController` reads touches in `_unhandled_input`, so a touch
+  on a visible UI control (buttons, DBG / TUNE / Pause panels, Face-Cam) no longer fires or steers
+  (`test_touch_on_ui_button_does_not_fire`, through the real viewport).
 - `waiting for owner:` phone combat check (crate → fire Auto-Cannon / drop mines on the target).
 
 ## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
@@ -124,8 +125,7 @@ T-008a, T-008b, T-008c, T-010, T-026a & T-026b done** (next: **T-011**); **T-009
   → `COPY FOR AI` (`tuning_diff_keys=1`) checked end to end.
 - **Known issue (follow-up):** `PlayerInputController` reads touches in `_input`, so taps on UI
   buttons below the top strip also count as gameplay gestures (seen as `[INP] gesture special`).
-  Harmless until weapons exist; fix before T-010 (move to `_unhandled_input` or skip touches
-  over visible UI).
+  Fixed 2026-12-01 (moved to `_unhandled_input`, see T-010).
 
 ## T-007a Prototype car & sandbox (done 2026-11-30)
 
