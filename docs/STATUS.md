@@ -1,13 +1,22 @@
 # Car Wars — Status
 
-Updated: 2026-11-30
+Updated: 2026-12-01
 
 ## Current Phase
 
-**Phase 0–1a complete, Phase 1b in progress.** Specs, 16 ADRs and **33 context-bounded task
-briefs (`T-001`–`T-025`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
+**Phase 0–1a complete, Phase 1b in progress.** Specs, 20 ADRs and **35 context-bounded task
+briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
 T-008a & T-008b done** (2026-11-30); **T-007c handed over (`waiting for owner: look approval`)**;
 next is **T-008c** (`LanMatchTransport` & 2P spike screen).
+
+## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
+
+- Recorded [ADR 0020](decisions/0020-face-cam-pip-hud.md) and split implementation into two queued
+  briefs: **[T-026a](tasks/T-026a-face-cam-local-pip.md)** (Stage 1: local 15 FPS face-centered
+  circular PiP in top-left HUD, light retro styling, swipe left/right `SELF ↔ OFF`, lazy `CAMERA`
+  permission) and **[T-026b](tasks/T-026b-face-cam-2p-stream.md)** (Stage 2: 2P opponent stream
+  over low-priority `0x03` packets, `SELF → OPPONENT → OFF`, asymmetric privacy toggle, graceful
+  FPS step-down on degraded links).
 
 ## Throttle slider & tilt gauge (2026-11-30, owner request, ADR 0018)
 

@@ -129,3 +129,7 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 
 ### Phase 6 — Audio, Haptics & MVP Release (`→ v1.0.0`)
 - **T-025** — Audio director completion (all SFX, music, mix), haptics, quality auto-downgrade check, refreshed screenshots & 2-phone sign-off.
+
+### Optional / Post-MVP — Party Polish (ADR 0020)
+- **T-026a** — Circular Face-Cam PiP HUD (Stage 1): Kotlin CameraX front-camera face-centered crop at 15 FPS, retro-styled top-left circle, horizontal swipe (`SELF ↔ OFF`), lazy `CAMERA` permission (can be pulled earlier once HUD is in place).
+- **T-026b** — Circular Face-Cam PiP HUD (Stage 2): low-priority 2P opponent stream (`0x03`, LAN + Nearby), asymmetric privacy toggle, `SELF → OPPONENT → OFF` swipe cycle, adaptive FPS step-down on degraded links.
