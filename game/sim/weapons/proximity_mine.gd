@@ -7,7 +7,6 @@ extends WeaponBase
 
 const WORLD_MASK: int = 1
 const DROP_BEHIND_M: float = 2.2
-const CAR_RENDER_LAYER: int = 2
 
 
 func _init() -> void:
@@ -36,10 +35,11 @@ func try_fire(ctx: Dictionary) -> bool:
 	var hit: Dictionary = space.intersect_ray(ground_q)
 	if not hit.is_empty():
 		drop_pos = (hit["position"] as Vector3) + Vector3.UP * 0.14
-	pool.spawn_mine(slot, drop_pos)
+	var mine_id: int = pool.spawn_mine(slot, drop_pos)
 	var auth: Node = ctx.get("authority", Authority) as Node
 	auth.emit(&"weapon_fired", {
 		"player_slot": slot, "weapon_id": weapon_id, "origin": drop_pos, "dir": back,
+		"target_pos": drop_pos, "proj_id": mine_id,
 	})
 	return true
 

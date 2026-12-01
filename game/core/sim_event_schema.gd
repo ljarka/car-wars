@@ -28,9 +28,15 @@ const KINDS: Dictionary = {
 	## T-007a: a Boost started (the BoostMeter owner accepted the request).
 	&"boost_activated": {"player_slot": T_INT},
 	## T-010: combat weapon fire and arena pickup collection.
-	&"weapon_fired": {"player_slot": T_INT, "weapon_id": T_INT, "origin": T_VEC3, "dir": T_VEC3},
+	## `target_pos`: Sky Mortar landing point (drives the Guest's warning ring), else the aim point;
+	## `proj_id`: pooled projectile id (first of a salvo), `0` for hitscan.
+	&"weapon_fired": {"player_slot": T_INT, "weapon_id": T_INT, "origin": T_VEC3, "dir": T_VEC3,
+		"target_pos": T_VEC3, "proj_id": T_INT},
 	&"pickup_collected": {"player_slot": T_INT, "pad_index": T_INT, "kind": T_STRING,
 		"weapon_id": T_INT},
+	## T-011: a pooled projectile detonated (hit, ground, timeout). `owner_slot` (not `player_slot`)
+	## so a Guest presents it at the interpolation playhead, never before the shell arrives.
+	&"projectile_exploded": {"owner_slot": T_INT, "proj_id": T_INT, "type": T_INT, "pos": T_VEC3},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -43,6 +49,7 @@ const CATEGORY: Dictionary = {
 	&"boost_activated": "PHY",
 	&"weapon_fired": "WPN",
 	&"pickup_collected": "WPN",
+	&"projectile_exploded": "WPN",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

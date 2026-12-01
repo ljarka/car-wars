@@ -11,7 +11,8 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `connection_fsm.gd` (`ConnectionFsm`), `host_input_queue.gd` (`HostInputQueue`) — FSM + Host
   jitter queue (T-008a).
 - `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — authoritative Host
-  (30 Hz snapshots, event forwarding, `apply_external_impulse`) & Guest sessions (T-008b).
+  (30 Hz snapshots, event forwarding, `apply_external_impulse`; any chassis impulse sets the
+  `EXTERNAL_IMPULSE` flag) & Guest sessions (T-008b).
 - `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
 - `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).

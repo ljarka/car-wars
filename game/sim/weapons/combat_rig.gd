@@ -1,7 +1,8 @@
 ## Per-arena combat coordinator (ADR 0015, T-010): owns per-slot `DamageHull` and `WeaponLoadout`,
 ## `ProjectilePool`, `ProjectileView`, and `PickupManager`. Runs identically on Solo, Host, and Guest
 ## (on Guest only snapshot readers and cosmetic presentation run).
-## Public: `hulls`, `loadouts`, `pool`, `view`, `pickups`, `setup(cars, meters, pad_specs, seed)`,
+## Public: `hulls`, `loadouts`, `pool`, `view`, `fx` (`OrdnanceFx`: mortar rings, blasts), `pickups`,
+## `setup(cars, meters, pad_specs, seed)`,
 ## `teardown()`, `step_slot(slot, input, prev_input, sim_delta)`, `cycle_weapon(slot)`, `reset_round()`.
 class_name CombatRig
 extends Node3D
@@ -17,6 +18,7 @@ var hulls: Array[DamageHull] = []
 var loadouts: Array[WeaponLoadout] = []
 var pool: ProjectilePool = null
 var view: ProjectileView = null
+var fx: OrdnanceFx = null
 var pickups: PickupManager = null
 
 var _cars: Array[ChassisPhysics] = []
@@ -43,11 +45,15 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	pool = ProjectilePool.new()
 	pool.name = "ProjectilePool"
 	add_child(pool)
-	pool.setup(cars, hulls, _auth)
+	pool.setup(cars, hulls, _auth, match_seed)
 	view = ProjectileView.new()
 	view.name = "ProjectileView"
 	add_child(view)
 	view.setup(pool, _auth)
+	fx = OrdnanceFx.new()
+	fx.name = "OrdnanceFx"
+	add_child(fx)
+	fx.setup(_auth)
 	pickups = PickupManager.new()
 	pickups.name = "PickupManager"
 	add_child(pickups)
@@ -75,6 +81,10 @@ func teardown() -> void:
 		view.teardown()
 		view.queue_free()
 	view = null
+	if fx != null and is_instance_valid(fx):
+		fx.teardown()
+		fx.queue_free()
+	fx = null
 	if pickups != null and is_instance_valid(pickups):
 		pickups.teardown()
 		pickups.queue_free()
@@ -95,6 +105,7 @@ func step_slot(slot: int, input: PlayerInput, prev_input: PlayerInput, sim_delta
 		"car": _cars[slot],
 		"target_car": _cars[other_slot] if other_slot >= 0 else null,
 		"target_hull": hulls[other_slot] if other_slot >= 0 and other_slot < hulls.size() else null,
+		"target_slot": other_slot,
 		"pool": pool,
 		"authority": _auth,
 	}

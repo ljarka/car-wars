@@ -1343,6 +1343,267 @@
     "label_en": "Mine upward launch speed",
     "label_pl": "Siła wyrzutu miny w górę"
   },
+  "weapons.sky_mortar_ammo": {
+    "type": "int",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "unit": "",
+    "label_en": "Sky Mortar shells",
+    "label_pl": "Pociski moździerza"
+  },
+  "weapons.sky_mortar_cooldown_s": {
+    "type": "float",
+    "min": 0.2,
+    "max": 4.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Sky Mortar cooldown",
+    "label_pl": "Przeładowanie moździerza"
+  },
+  "weapons.sky_mortar_range_m": {
+    "type": "float",
+    "min": 20.0,
+    "max": 150.0,
+    "step": 5.0,
+    "unit": "m",
+    "label_en": "Sky Mortar targeting range",
+    "label_pl": "Zasięg namierzania moździerza"
+  },
+  "weapons.sky_mortar_apex_m": {
+    "type": "float",
+    "min": 8.0,
+    "max": 60.0,
+    "step": 1.0,
+    "unit": "m",
+    "label_en": "Sky Mortar apex height",
+    "label_pl": "Wysokość szczytu toru moździerza"
+  },
+  "weapons.sky_mortar_flight_s": {
+    "type": "float",
+    "min": 0.8,
+    "max": 4.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Sky Mortar flight time",
+    "label_pl": "Czas lotu pocisku moździerza"
+  },
+  "weapons.sky_mortar_scatter_m": {
+    "type": "float",
+    "min": 0.0,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "m",
+    "label_en": "Sky Mortar scatter radius",
+    "label_pl": "Promień rozrzutu moździerza"
+  },
+  "weapons.sky_mortar_warning_s": {
+    "type": "float",
+    "min": 0.1,
+    "max": 2.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Sky Mortar ground ring before impact",
+    "label_pl": "Pierścień ostrzegawczy przed trafieniem"
+  },
+  "weapons.sky_mortar_blast_radius_m": {
+    "type": "float",
+    "min": 0.5,
+    "max": 8.0,
+    "step": 0.1,
+    "unit": "m",
+    "label_en": "Sky Mortar blast radius",
+    "label_pl": "Promień wybuchu moździerza"
+  },
+  "weapons.sky_mortar_damage": {
+    "type": "int",
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Sky Mortar damage",
+    "label_pl": "Obrażenia moździerza"
+  },
+  "weapons.sky_mortar_blast_impulse": {
+    "type": "float",
+    "min": 0.0,
+    "max": 25.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Sky Mortar upward blast",
+    "label_pl": "Wyrzut w górę od moździerza"
+  },
+  "weapons.homing_ammo": {
+    "type": "int",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "unit": "",
+    "label_en": "Homing Missiles",
+    "label_pl": "Rakiety samonaprowadzające"
+  },
+  "weapons.homing_cooldown_s": {
+    "type": "float",
+    "min": 0.2,
+    "max": 4.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Homing Missile cooldown",
+    "label_pl": "Przeładowanie rakiety"
+  },
+  "weapons.homing_speed_mps": {
+    "type": "float",
+    "min": 10.0,
+    "max": 80.0,
+    "step": 1.0,
+    "unit": "m/s",
+    "label_en": "Homing Missile speed",
+    "label_pl": "Prędkość rakiety"
+  },
+  "weapons.homing_turn_rate_deg": {
+    "type": "float",
+    "min": 10.0,
+    "max": 360.0,
+    "step": 5.0,
+    "unit": "°/s",
+    "label_en": "Homing Missile turn rate",
+    "label_pl": "Prędkość skrętu rakiety"
+  },
+  "weapons.homing_lock_range_m": {
+    "type": "float",
+    "min": 10.0,
+    "max": 150.0,
+    "step": 5.0,
+    "unit": "m",
+    "label_en": "Homing Missile lock range",
+    "label_pl": "Zasięg namierzania rakiety"
+  },
+  "weapons.homing_lifetime_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "s",
+    "label_en": "Homing Missile lifetime",
+    "label_pl": "Czas życia rakiety"
+  },
+  "weapons.homing_damage": {
+    "type": "int",
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Homing Missile damage",
+    "label_pl": "Obrażenia rakiety"
+  },
+  "weapons.homing_knockback_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 25.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Homing Missile knockback",
+    "label_pl": "Odrzut od rakiety"
+  },
+  "weapons.rocket_salvo_ammo": {
+    "type": "int",
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "unit": "",
+    "label_en": "Rocket Salvos",
+    "label_pl": "Salwy rakiet"
+  },
+  "weapons.rocket_salvo_cooldown_s": {
+    "type": "float",
+    "min": 0.2,
+    "max": 4.0,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Rocket Salvo cooldown",
+    "label_pl": "Przeładowanie salwy"
+  },
+  "weapons.rocket_salvo_count": {
+    "type": "int",
+    "min": 1,
+    "max": 6,
+    "step": 1,
+    "unit": "",
+    "label_en": "Rockets per salvo",
+    "label_pl": "Rakiet w salwie"
+  },
+  "weapons.rocket_salvo_spread_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "°",
+    "label_en": "Rocket Salvo spread",
+    "label_pl": "Rozrzut salwy"
+  },
+  "weapons.rocket_salvo_speed_mps": {
+    "type": "float",
+    "min": 10.0,
+    "max": 100.0,
+    "step": 1.0,
+    "unit": "m/s",
+    "label_en": "Rocket speed",
+    "label_pl": "Prędkość rakiet salwy"
+  },
+  "weapons.rocket_salvo_homing_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 45.0,
+    "step": 1.0,
+    "unit": "°",
+    "label_en": "Rocket micro-homing cone",
+    "label_pl": "Stożek naprowadzania salwy"
+  },
+  "weapons.rocket_salvo_turn_rate_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 180.0,
+    "step": 5.0,
+    "unit": "°/s",
+    "label_en": "Rocket micro-homing turn rate",
+    "label_pl": "Skręt rakiet salwy"
+  },
+  "weapons.rocket_salvo_lifetime_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 6.0,
+    "step": 0.1,
+    "unit": "s",
+    "label_en": "Rocket lifetime",
+    "label_pl": "Czas życia rakiet salwy"
+  },
+  "weapons.rocket_salvo_damage": {
+    "type": "int",
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Rocket damage (each)",
+    "label_pl": "Obrażenia rakiety salwy"
+  },
+  "weapons.rocket_salvo_knockback_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 15.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Rocket knockback",
+    "label_pl": "Odrzut od rakiety salwy"
+  },
+  "weapons.projectile_fuse_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 4.0,
+    "step": 0.1,
+    "unit": "m",
+    "label_en": "Missile/rocket proximity fuse",
+    "label_pl": "Zapalnik zbliżeniowy rakiet"
+  },
   "match.crate_respawn_s": {
     "type": "float",
     "min": 2.0,

@@ -7,7 +7,6 @@ extends WeaponBase
 
 const WORLD_MASK: int = 1
 const HIT_MASK: int = 1 | 2 | 4  # world | vehicles | props
-const CAR_RENDER_LAYER: int = 2
 
 
 func _init() -> void:
@@ -47,6 +46,7 @@ func try_fire(ctx: Dictionary) -> bool:
 	var auth: Node = ctx.get("authority", Authority) as Node
 	auth.emit(&"weapon_fired", {
 		"player_slot": slot, "weapon_id": weapon_id, "origin": origin, "dir": dir,
+		"target_pos": origin + dir * range_m, "proj_id": 0,
 	})
 	if not hit.is_empty():
 		var collider: Object = hit.get("collider")

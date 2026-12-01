@@ -6,8 +6,31 @@ Updated: 2026-12-01
 
 **Phase 0–1a complete, Phase 1b ready for 2-phone check.** Specs, 20 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-008a, T-008b, T-008c, T-010, T-026a & T-026b done** (next: **T-011**); **T-009** Nearby 1-tap + LAN auto-discovery shipped
+T-008a, T-008b, T-008c, T-010, T-011, T-026a & T-026b done** (next: **T-012**); **T-009** Nearby 1-tap + LAN auto-discovery shipped
 (`waiting for owner: 2-phone Nearby check`); **T-007c** `waiting for owner: look approval`.
+
+## T-011 Sky Mortar, Homing Missile & Rocket Salvo (done 2026-12-01)
+
+- All 5 Standard Weapons now come from `?` crates (and `TUNE → CYCLE WEAPON`); every number in
+  `TUNE → Weapons` (`weapons.sky_mortar_*`, `homing_*`, `rocket_salvo_*`, `projectile_fuse_m`).
+- **Sky Mortar:** `MortarMath` lead from horizontal velocity + area-uniform scatter (match RNG);
+  shell arcs to `28 m` in `1.9 s`; pulsing ring + disc on `weapon_fired.target_pos`
+  `0.55 s` before impact; `30` dmg + upward blast in `2.9 m`. Statistical unit test (2 000 seeded
+  shells): non-dodging 20 m/s target ~69 %, Boost + full turn at the ring ~0 %.
+- **Homing Missile:** locks at launch in `±45°` / `60 m` with LOS, turns `110°/s`; leaving the cone
+  drops the lock for good; sets `MISSILE_LOCKED_WARNING` (HUD `INCOMING!` comes with T-017b).
+  **Rocket Salvo:** 3 aim-assisted rockets, `±18°` micro-homing, `12` each.
+- Projectiles are swept queries (world ray + proximity fuse) flown by each weapon's
+  `step_projectile`; new event `projectile_exploded` (blasts on the Guest's playhead); Guest renders
+  projectiles from the interpolated playout. Mines now explode visibly too.
+- **Net fix:** weapon impulses went straight to the chassis, so the Host never set
+  `EXTERNAL_IMPULSE` (the T-010 mine launch included). The chassis now emits
+  `external_impulse_applied` and `HostSession` flags it — loopback Homing knockback re-converges
+  in 300 ms (0.05 m).
+- Engine quirk (4.6.3): a runtime `GPUParticles3D.process_material` assigned before the node is in
+  the tree leaks a particle shader at exit — assign after `add_child` (noted in `vfx/AGENTS.md`).
+- Captures `.captures/t011-mortar*.png`; emulator: mortar fired, shell + blast visible, 0 errors.
+- `waiting for owner:` phone feel check (mortar dodge window, missile turn rate vs Boost).
 
 ## T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD (done 2026-12-01)
 

@@ -14,6 +14,9 @@ extends RigidBody3D
 signal ram_detected(other: ChassisPhysics, closing_speed: float, dmg: float)
 signal impact_detected(speed_mps: float)
 signal landed(fall_speed_mps: float)
+## Any `apply_external_impulse` (weapon knockback, blast, launch): the Host flags
+## `EXTERNAL_IMPULSE` for the Guest's authority-follow (T-011).
+signal external_impulse_applied(impulse: Vector3)
 
 ## AUTHORITATIVE: Solo/Host (input -> forces). PREDICTED: Guest's own car (same forces +
 ## corrections). PUPPET: frozen kinematic, transform set from outside (remote car / victim).
@@ -99,6 +102,7 @@ func apply_external_impulse(impulse: Vector3, torque_impulse: Vector3 = Vector3.
 	_pending_impulse += impulse
 	_pending_torque_impulse += torque_impulse
 	_has_pending_impulse = true
+	external_impulse_applied.emit(impulse)
 
 
 ## PUPPET only: frozen kinematic body placed from outside (interpolated remote car, victim).

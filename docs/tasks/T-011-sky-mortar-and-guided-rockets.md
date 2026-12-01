@@ -1,6 +1,6 @@
 # T-011 — Guided Ordnance: **Sky Mortar**, **Homing Missile** & **Rocket Salvo**
 
-- **Status:** in progress (Claude Code, 2026-12-01)
+- **Status:** done (Claude Code, 2026-12-01); waiting for owner: phone combat check
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2.3 & §6.1), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/sim/AGENTS.md` (weapons Public API), `game/net/AGENTS.md`
 - **Touch ONLY:** `game/sim/weapons/sky_mortar.gd`, `game/sim/weapons/homing_missile.gd`, `game/sim/weapons/rocket_salvo.gd`, `game/sim/weapons/weapon_registry.gd`, `game/sim/vfx/mortar_warning_ring.tscn`, `game/tests/unit/test_mortar_math.gd`, `game/tests/sim/test_guided_weapons.gd`, `game/tests/sim/test_loopback_guided.gd`, shared files
 

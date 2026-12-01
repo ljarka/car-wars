@@ -1,0 +1,37 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://sim/vfx/mortar_warning_ring.gd" id="1_ring"]
+
+[sub_resource type="StandardMaterial3D" id="ring_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.32, 0.08, 0.85)
+emission_enabled = true
+emission = Color(1, 0.3, 0.05, 1)
+emission_energy_multiplier = 2.0
+no_depth_test = false
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("ring_mat")
+inner_radius = 0.8
+outer_radius = 1.0
+rings = 48
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="disc_mesh"]
+material = SubResource("ring_mat")
+top_radius = 0.98
+bottom_radius = 0.98
+height = 0.02
+radial_segments = 40
+
+[node name="MortarWarningRing" type="Node3D"]
+script = ExtResource("1_ring")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+mesh = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Disc" type="MeshInstance3D" parent="."]
+mesh = SubResource("disc_mesh")
+cast_shadow = 0

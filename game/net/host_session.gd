@@ -68,6 +68,9 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 			_ram_callbacks.append(ram_cb)
 			if not _cars[i].ram_detected.is_connected(ram_cb):
 				_cars[i].ram_detected.connect(ram_cb)
+			var imp_cb: Callable = Callable(self, "_on_car_impulse").bind(i)
+			if not _cars[i].external_impulse_applied.is_connected(imp_cb):
+				_cars[i].external_impulse_applied.connect(imp_cb)
 		else:
 			_ram_callbacks.append(Callable())
 
@@ -102,6 +105,9 @@ func teardown() -> void:
 		var ram_cb: Callable = _ram_callbacks[i]
 		if ram_cb.is_valid() and _cars[i].ram_detected.is_connected(ram_cb):
 			_cars[i].ram_detected.disconnect(ram_cb)
+		var imp_cb: Callable = Callable(self, "_on_car_impulse").bind(i)
+		if _cars[i].external_impulse_applied.is_connected(imp_cb):
+			_cars[i].external_impulse_applied.disconnect(imp_cb)
 	_ram_callbacks.clear()
 
 
@@ -224,6 +230,11 @@ func _on_envelope_emitted(envelope: Dictionary) -> void:
 	var bytes: PackedByteArray = NetCodecReliable.encode_combat_event(envelope)
 	if not bytes.is_empty():
 		_transport.send_reliable(bytes)
+
+
+func _on_car_impulse(_impulse: Vector3, slot: int) -> void:
+	if slot >= 0 and slot < _impulse_ticks.size():
+		_impulse_ticks[slot] = maxi(_impulse_ticks[slot], Tuning.get_int("net.impulse_flag_ticks"))
 
 
 func _on_car_ram(_other: ChassisPhysics, _closing: float, _dmg: float, slot: int) -> void:

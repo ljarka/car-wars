@@ -1,33 +1,41 @@
-## Visual projectile & tracer renderer for both Host and Guest (ADR 0015, T-010).
-## On Host: mirrors `ProjectilePool.active_entries()`. On Guest: registers a snapshot reader and
-## spawns/moves/frees visual `Mine_<id>` nodes from `SnapshotState.projectiles`. Also renders brief
-## cosmetic Auto-Cannon tracer beams on `Authority.sim_event(&"weapon_fired")`.
-## Public: `setup(pool)`, `teardown()`, `visual_node(proj_id) -> Node3D`, `visual_count() -> int`.
+## Visual projectile & tracer renderer for Host and Guest (ADR 0015, T-010/T-011).
+## Host: mirrors `ProjectilePool.active_entries()`. Guest: snapshot reader on the interpolated
+## playout state (same timeline as the delayed `projectile_exploded` blasts), spawning, moving,
+## orienting (yaw/pitch) and freeing `Proj_<id>` nodes: mine disc, mortar shell, missile with a
+## textured smoke trail, rocket. Also brief cosmetic Auto-Cannon tracers on `weapon_fired`.
+## Public: `setup(pool, authority)`, `teardown()`, `visual_node(proj_id) -> Node3D`, `visual_count()`.
 class_name ProjectileView
 extends Node3D
 
 const TRACER_LIFE_S: float = 0.065
 const TRACER_LEN_M: float = 28.0
+const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
+const TRAIL_TINT: Color = Color(0.85, 0.84, 0.8)
+const TRAIL: Dictionary = {
+	"direction": Vector3(0, 1, 0), "spread": 180.0, "initial_velocity_min": 0.2,
+	"initial_velocity_max": 0.8, "gravity": Vector3(0, 0.6, 0), "scale_min": 0.5, "scale_max": 1.1,
+	"angle_min": -180.0, "angle_max": 180.0, "anim_speed_min": 1.0, "anim_speed_max": 1.0,
+	"ramp": [[0.0, Color(TRAIL_TINT, 0.0)], [0.1, Color(TRAIL_TINT, 0.8)],
+		[1.0, Color(0.5, 0.48, 0.45, 0.0)]],
+}
 
 var _pool: ProjectilePool = null
 var _nodes: Dictionary = {}  # proj_id: int -> Node3D
 var _tracers: Array[Dictionary] = []
-var _mine_mesh: CylinderMesh = null
+var _meshes: Dictionary = {}  # proj type -> Mesh
 var _tracer_mat: StandardMaterial3D = null
+var _trail_mat: ParticleProcessMaterial = null
+var _trail_quad: QuadMesh = null
 var _active: bool = false
 var _auth: Node = null
 var _reader_cb: Callable = Callable()
-
-
-func _ready() -> void:
-	_build_shared_assets()
 
 
 func setup(pool: ProjectilePool = null, authority: Node = null) -> void:
 	teardown()
 	_auth = authority if authority != null else Authority
 	_pool = pool
-	if _mine_mesh == null:
+	if _meshes.is_empty():
 		_build_shared_assets()
 	_reader_cb = Callable(self, "_read_snapshot")
 	_auth.register_snapshot_reader(_reader_cb)
@@ -45,15 +53,13 @@ func teardown() -> void:
 			_auth.unregister_snapshot_reader(_reader_cb)
 		if _auth.sim_event.is_connected(_on_sim_event):
 			_auth.sim_event.disconnect(_on_sim_event)
-	for id: Variant in _nodes:
-		var n: Node3D = _nodes[id] as Node3D
-		if n != null and is_instance_valid(n):
-			n.queue_free()
+	for n: Variant in _nodes.values():
+		if is_instance_valid(n):
+			(n as Node).queue_free()
 	_nodes.clear()
 	for t: Dictionary in _tracers:
-		var tn: Node3D = t["node"] as Node3D
-		if tn != null and is_instance_valid(tn):
-			tn.queue_free()
+		if is_instance_valid(t["node"]):
+			(t["node"] as Node).queue_free()
 	_tracers.clear()
 	_pool = null
 	_auth = null
@@ -77,25 +83,26 @@ func _process(delta: float) -> void:
 	if _auth != null and _auth.is_authority and _pool != null:
 		var desired: Array[Dictionary] = []
 		for e: Dictionary in _pool.active_entries():
-			desired.append({"id": int(e["id"]), "type": int(e["type"]), "pos": e["position"] as Vector3})
+			desired.append({"id": int(e["id"]), "type": int(e["type"]), "pos": e["position"],
+				"yaw": float(e["yaw"]), "pitch": float(e["pitch"])})
 		_sync_visuals(desired)
 	var i: int = _tracers.size() - 1
 	while i >= 0:
 		_tracers[i]["left"] = float(_tracers[i]["left"]) - delta
 		if float(_tracers[i]["left"]) <= 0.0:
-			var tn: Node3D = _tracers[i]["node"] as Node3D
-			if tn != null and is_instance_valid(tn):
-				tn.queue_free()
+			if is_instance_valid(_tracers[i]["node"]):
+				(_tracers[i]["node"] as Node).queue_free()
 			_tracers.remove_at(i)
 		i -= 1
 
 
-func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
-	if not _active or newest == null or (_auth != null and _auth.is_authority):
+func _read_snapshot(playout: SnapshotState, _newest: SnapshotState) -> void:
+	if not _active or playout == null or (_auth != null and _auth.is_authority):
 		return
 	var desired: Array[Dictionary] = []
-	for p: SnapshotState.Projectile in newest.projectiles:
-		desired.append({"id": p.id, "type": p.type, "pos": p.position})
+	for p: SnapshotState.Projectile in playout.projectiles:
+		desired.append({"id": p.id, "type": p.type, "pos": p.position, "yaw": p.yaw,
+			"pitch": p.pitch})
 	_sync_visuals(desired)
 
 
@@ -106,19 +113,20 @@ func _sync_visuals(desired: Array[Dictionary]) -> void:
 		keep[pid] = true
 		var node: Node3D = _nodes.get(pid, null) as Node3D
 		if node == null or not is_instance_valid(node):
-			node = _make_mine_node(pid)
+			node = _make_node(pid, int(item["type"]))
 			add_child(node)
+			var trail: GPUParticles3D = node.get_node_or_null("Trail") as GPUParticles3D
+			if trail != null:
+				trail.process_material = _trail_mat  # set in-tree (4.6.3 particle-shader leak)
 			_nodes[pid] = node
 		node.global_position = item["pos"] as Vector3
-	var stale: Array[int] = []
-	for pid: Variant in _nodes:
+		if int(item["type"]) != WeaponRegistry.PROJ_MINE:
+			node.global_rotation = Vector3(float(item["pitch"]), float(item["yaw"]), 0.0)
+	for pid: Variant in _nodes.keys():
 		if not keep.has(pid):
-			stale.append(int(pid))
-	for pid: int in stale:
-		var old: Node3D = _nodes[pid] as Node3D
-		if old != null and is_instance_valid(old):
-			old.queue_free()
-		_nodes.erase(pid)
+			if is_instance_valid(_nodes[pid]):
+				(_nodes[pid] as Node).queue_free()
+			_nodes.erase(pid)
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
@@ -143,28 +151,78 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	_tracers.append({"node": beam, "left": TRACER_LIFE_S})
 
 
-func _make_mine_node(pid: int) -> Node3D:
+func _make_node(pid: int, type: int) -> Node3D:
 	var root := MeshInstance3D.new()
-	root.name = "Mine_%d" % pid
-	root.mesh = _mine_mesh
+	root.name = "Proj_%d" % pid
+	root.mesh = _meshes.get(type, _meshes[WeaponRegistry.PROJ_MINE]) as Mesh
 	root.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if type == WeaponRegistry.PROJ_MISSILE or type == WeaponRegistry.PROJ_ROCKET:
+		var trail := GPUParticles3D.new()
+		trail.name = "Trail"
+		trail.amount = 28 if type == WeaponRegistry.PROJ_MISSILE else 12
+		trail.lifetime = 0.7 if type == WeaponRegistry.PROJ_MISSILE else 0.35
+		trail.local_coords = false
+		trail.draw_pass_1 = _trail_quad
+		trail.position = Vector3(0.0, 0.0, 0.45)
+		root.add_child(trail)
 	return root
 
 
 func _build_shared_assets() -> void:
-	var mine_mat := StandardMaterial3D.new()
-	mine_mat.albedo_color = Color(0.95, 0.22, 0.08)
-	mine_mat.emission_enabled = true
-	mine_mat.emission = Color(1.0, 0.28, 0.06)
-	mine_mat.emission_energy_multiplier = 2.4
-	_mine_mesh = CylinderMesh.new()
-	_mine_mesh.top_radius = 0.45
-	_mine_mesh.bottom_radius = 0.55
-	_mine_mesh.height = 0.24
-	_mine_mesh.material = mine_mat
+	_meshes[WeaponRegistry.PROJ_MINE] = _mesh_cyl(0.45, 0.55, 0.24, Color(0.95, 0.22, 0.08), 2.4,
+			false)
+	_meshes[WeaponRegistry.PROJ_SHELL] = _mesh_cyl(0.16, 0.16, 0.55, Color(1.0, 0.55, 0.15), 1.6,
+			true)
+	_meshes[WeaponRegistry.PROJ_MISSILE] = _mesh_cyl(0.11, 0.11, 0.9, Color(0.9, 0.88, 0.82), 0.6,
+			true)
+	_meshes[WeaponRegistry.PROJ_ROCKET] = _mesh_cyl(0.06, 0.06, 0.5, Color(1.0, 0.4, 0.15), 1.2, true)
 	_tracer_mat = StandardMaterial3D.new()
 	_tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_tracer_mat.albedo_color = Color(1.0, 0.85, 0.35)
 	_tracer_mat.emission_enabled = true
 	_tracer_mat.emission = Color(1.0, 0.78, 0.22)
 	_tracer_mat.emission_energy_multiplier = 3.0
+	_trail_mat = ParticlePresets.build(TRAIL)
+	var smoke := StandardMaterial3D.new()
+	smoke.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smoke.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smoke.vertex_color_use_as_albedo = true
+	smoke.albedo_texture = load(SMOKE_TEX) as Texture2D
+	smoke.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	smoke.particles_anim_h_frames = 4
+	smoke.particles_anim_v_frames = 4
+	smoke.particles_anim_loop = false
+	_trail_quad = QuadMesh.new()
+	_trail_quad.material = smoke
+	_trail_quad.size = Vector2(0.7, 0.7)
+
+
+## Emissive cylinder; `along_z` lays it on the flight axis (-Z forward).
+static func _mesh_cyl(top: float, bottom: float, height: float, color: Color, glow: float,
+		along_z: bool) -> Mesh:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = glow
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = top
+	cyl.bottom_radius = bottom
+	cyl.height = height
+	cyl.material = mat
+	if not along_z:
+		return cyl
+	var arr: Array = cyl.get_mesh_arrays()
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var rot: Basis = Basis(Vector3.RIGHT, -PI * 0.5)
+	for i: int in verts.size():
+		verts[i] = rot * verts[i]
+		norms[i] = rot * norms[i]
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TANGENT] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	out.surface_set_material(0, mat)
+	return out

@@ -1,6 +1,6 @@
 # T-012 — Debris Explosions, Progressive Hull Damage & `SlowMoDirector`
 
-- **Status:** queued (after T-011)
+- **Status:** ready
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§3, §4.2, §4.3), [ADR 0002](../decisions/0002-arcade-raycast-rigidbody-physics.md) (item 3), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/damage_vfx.gd`, `game/sim/wreck.gd`, `game/sim/audio_director.gd` (impact/explosion SFX), `game/sim/slow_mo_director.gd`, `game/sim/vfx/`, `game/sim/vfx_prewarm.gd`, `game/tests/sim/test_slow_mo_and_damage.gd`, `game/tests/sim/test_loopback_slowmo_damage.gd`, shared files
 
