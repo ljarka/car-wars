@@ -11,14 +11,14 @@ extends Node
 const ENGINE_LOOP: String = "res://assets/kenney_sci-fi-sounds/spaceEngineLow_000.ogg"
 const BOOST_WHOOSH: String = "res://assets/kenney_sci-fi-sounds/thrusterFire_000.ogg"
 const IMPACT_MEDIUM: PackedStringArray = [
-	"res://assets/kenney_impact-sounds/impactMetal_medium_000.ogg",
-	"res://assets/kenney_impact-sounds/impactMetal_medium_001.ogg",
-	"res://assets/kenney_impact-sounds/impactMetal_medium_002.ogg",
+	"res://assets/generated/sfx/car_impact_light_0.wav",
+	"res://assets/generated/sfx/car_impact_light_1.wav",
+	"res://assets/generated/sfx/car_impact_light_2.wav",
 ]
 const IMPACT_HEAVY: PackedStringArray = [
-	"res://assets/kenney_impact-sounds/impactMetal_heavy_000.ogg",
-	"res://assets/kenney_impact-sounds/impactMetal_heavy_001.ogg",
-	"res://assets/kenney_impact-sounds/impactMetal_heavy_002.ogg",
+	"res://assets/generated/sfx/car_impact_heavy_0.wav",
+	"res://assets/generated/sfx/car_impact_heavy_1.wav",
+	"res://assets/generated/sfx/car_impact_heavy_2.wav",
 ]
 const SILENT_DRIVER: String = "Dummy"
 const BOOST_FADE_OUT_S: float = 0.18
