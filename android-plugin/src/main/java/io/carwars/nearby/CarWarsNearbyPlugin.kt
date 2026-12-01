@@ -1,8 +1,12 @@
 package io.carwars.nearby
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.VibrationEffect
@@ -16,21 +20,29 @@ import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Godot v2 Android plugin `CarWarsNearby` (ADR 0014, ADR 0020). Reached from GDScript only
- * through the `AndroidBridge` autoload: haptics, external files dir, multicast lock, display
- * rotation, and optional front-camera Face-Cam capture (Camera2 + hardware face crop).
- * Callbacks from background threads must be posted with `runOnRenderThread { emitSignal(...) }`.
+ * Godot v2 Android plugin `CarWarsNearby` (ADR 0014, ADR 0020, T-009). Reached from GDScript only
+ * through `AndroidBridge`: haptics, files dir, multicast lock, display rotation, Face-Cam Camera2
+ * capture, and Google Nearby Connections 1-tap P2P multiplayer.
  */
 class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     private var multicastLock: WifiManager.MulticastLock? = null
     private var faceCam: FaceCamController? = null
+    private var nearby: NearbyController? = null
 
     override fun getPluginName(): String = PLUGIN_NAME
 
     override fun getPluginSignals(): Set<SignalInfo> = setOf(
         SignalInfo(SIGNAL_CAMERA_PERMISSION, java.lang.Boolean::class.java),
         SignalInfo(SIGNAL_FACE_CAM_FRAME, ByteArray::class.java),
+        SignalInfo(SIGNAL_PERMISSIONS_RESULT, java.lang.Boolean::class.java),
+        SignalInfo(SIGNAL_HOST_FOUND, String::class.java, String::class.java),
+        SignalInfo(SIGNAL_HOST_LOST, String::class.java),
+        SignalInfo(SIGNAL_PEER_CONNECTED, String::class.java, String::class.java),
+        SignalInfo(SIGNAL_PEER_DISCONNECTED, String::class.java),
+        SignalInfo(SIGNAL_PACKET_RECEIVED, ByteArray::class.java),
+        SignalInfo(SIGNAL_BANDWIDTH_CHANGED, java.lang.Integer::class.java),
+        SignalInfo(SIGNAL_CONNECTION_ERROR, String::class.java),
     )
 
     @UsedByGodot
@@ -140,17 +152,73 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
         faceCam?.updateConfig(fps, jpegQuality, smoothing)
     }
 
+    @UsedByGodot
+    fun hasWirelessPermissions(): Boolean {
+        val act = activity ?: return false
+        return NearbyPermissions.requiredPermissions(Build.VERSION.SDK_INT).all {
+            act.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    @UsedByGodot
+    fun requestWirelessPermissions() {
+        val act = activity ?: return
+        if (hasWirelessPermissions()) {
+            runOnRenderThread { emitSignal(SIGNAL_PERMISSIONS_RESULT, true) }
+            return
+        }
+        val perms = NearbyPermissions.requiredPermissions(Build.VERSION.SDK_INT)
+        act.runOnUiThread { act.requestPermissions(perms, REQ_WIRELESS_PERMISSIONS) }
+    }
+
+    @UsedByGodot
+    fun isLocationEnabled(): Boolean {
+        if (!NearbyPermissions.needsLocationService(Build.VERSION.SDK_INT)) return true
+        val lm = activity?.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) lm.isLocationEnabled else true
+    }
+
+    @UsedByGodot
+    fun isBluetoothEnabled(): Boolean {
+        val bm = activity?.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager ?: return false
+        return bm.adapter?.isEnabled == true
+    }
+
+    @UsedByGodot
+    fun isWifiEnabled(): Boolean {
+        val wm = activity?.applicationContext?.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            ?: return false
+        return wm.isWifiEnabled
+    }
+
+    @UsedByGodot
+    fun requestEnableBluetooth() {
+        val act = activity ?: return
+        act.runOnUiThread {
+            runCatching { act.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+        }
+    }
+
+    @UsedByGodot fun startAdvertising(playerName: String) { ensureNearby()?.startAdvertising(playerName) }
+    @UsedByGodot fun stopAdvertising() { nearby?.stopAdvertising() }
+    @UsedByGodot fun startDiscovery() { ensureNearby()?.startDiscovery() }
+    @UsedByGodot fun stopDiscovery() { nearby?.stopDiscovery() }
+    @UsedByGodot fun connectToHost(endpointId: String, playerName: String) { ensureNearby()?.connectToHost(endpointId, playerName) }
+    @UsedByGodot fun sendPacket(bytes: ByteArray, reliableOnly: Boolean): Boolean = nearby?.sendPacket(bytes, reliableOnly) == true
+    @UsedByGodot fun getInFlightPayloads(): Int = nearby?.getInFlightPayloads() ?: 0
+    @UsedByGodot fun disconnect() { nearby?.disconnect() }
+
     override fun onMainRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>?,
         grantResults: IntArray?,
     ) {
         super.onMainRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_CAMERA_PERMISSION) {
-            val granted = grantResults != null &&
-                grantResults.isNotEmpty() &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED
-            runOnRenderThread { emitSignal(SIGNAL_CAMERA_PERMISSION, granted) }
+        val granted = grantResults != null && grantResults.isNotEmpty() &&
+            grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+        when (requestCode) {
+            REQ_CAMERA_PERMISSION -> runOnRenderThread { emitSignal(SIGNAL_CAMERA_PERMISSION, granted) }
+            REQ_WIRELESS_PERMISSIONS -> runOnRenderThread { emitSignal(SIGNAL_PERMISSIONS_RESULT, granted) }
         }
     }
 
@@ -160,10 +228,31 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     override fun onMainDestroy() {
-        faceCam?.stop()
-        faceCam = null
+        faceCam?.stop(); faceCam = null
+        nearby?.disconnect(); nearby = null
         releaseMulticastLock()
         super.onMainDestroy()
+    }
+
+    private fun ensureNearby(): NearbyController? {
+        nearby?.let { return it }
+        val ctx = activity ?: return null
+        return NearbyController(ctx, object : NearbyController.Listener {
+            override fun onHostFound(endpointId: String, hostName: String) =
+                runOnRenderThread { emitSignal(SIGNAL_HOST_FOUND, endpointId, hostName) }
+            override fun onHostLost(endpointId: String) =
+                runOnRenderThread { emitSignal(SIGNAL_HOST_LOST, endpointId) }
+            override fun onPeerConnected(endpointId: String, peerName: String) =
+                runOnRenderThread { emitSignal(SIGNAL_PEER_CONNECTED, endpointId, peerName) }
+            override fun onPeerDisconnected(endpointId: String) =
+                runOnRenderThread { emitSignal(SIGNAL_PEER_DISCONNECTED, endpointId) }
+            override fun onPacketReceived(bytes: ByteArray) =
+                runOnRenderThread { emitSignal(SIGNAL_PACKET_RECEIVED, bytes) }
+            override fun onBandwidthChanged(quality: Int) =
+                runOnRenderThread { emitSignal(SIGNAL_BANDWIDTH_CHANGED, quality) }
+            override fun onConnectionError(reason: String) =
+                runOnRenderThread { emitSignal(SIGNAL_CONNECTION_ERROR, reason) }
+        }).also { nearby = it }
     }
 
     private fun ensureFaceCam(): FaceCamController? {
@@ -189,10 +278,19 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     companion object {
         const val PLUGIN_NAME = "CarWarsNearby"
-        const val PLUGIN_VERSION = "0.2.0"
+        const val PLUGIN_VERSION = "0.3.0"
         private const val TAG = "CarWarsNearby"
         private const val REQ_CAMERA_PERMISSION = 4201
+        private const val REQ_WIRELESS_PERMISSIONS = 4202
         private const val SIGNAL_CAMERA_PERMISSION = "camera_permission_result"
         private const val SIGNAL_FACE_CAM_FRAME = "face_cam_frame"
+        private const val SIGNAL_PERMISSIONS_RESULT = "permissions_result"
+        private const val SIGNAL_HOST_FOUND = "host_found"
+        private const val SIGNAL_HOST_LOST = "host_lost"
+        private const val SIGNAL_PEER_CONNECTED = "peer_connected"
+        private const val SIGNAL_PEER_DISCONNECTED = "peer_disconnected"
+        private const val SIGNAL_PACKET_RECEIVED = "packet_received"
+        private const val SIGNAL_BANDWIDTH_CHANGED = "bandwidth_changed"
+        private const val SIGNAL_CONNECTION_ERROR = "connection_error"
     }
 }

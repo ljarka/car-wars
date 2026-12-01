@@ -68,7 +68,7 @@ FACECAM_NO_SIGNAL,NO SIGNAL,BRAK SYGNAŁU
 FACECAM_PERM_NEEDED,TAP CAM,WŁĄCZ KAM.
 PAUSE_FACECAM_ON,Face-Cam: ON,Kamera: WŁ
 PAUSE_FACECAM_OFF,Face-Cam: OFF,Kamera: WYŁ
-SANDBOX_LAN_2P,2P Wi-Fi (LAN),2P Wi-Fi (LAN)
+SANDBOX_LAN_2P,2P Wireless,2P Bezprzewodowe
 NET_LAN_TITLE,2P WI-FI (LAN),2P WI-FI (LAN)
 NET_YOUR_IP,Your IP: %s,Twoje IP: %s
 NET_HOST_P1,HOST (P1 — Red),HOSTUJ (P1 — Czerwony)
@@ -84,3 +84,12 @@ NET_DISCONNECTED,Disconnected (%s),Rozłączono (%s)
 NET_BTN_IMPULSE,IMPULSE,IMPULS
 NET_BTN_SLOWMO,SLOW-MO,SLOW-MO
 NET_BTN_LEAVE,LEAVE,WYJDŹ
+NET_WIRELESS_TITLE,2P WIRELESS (1-TAP),2P BEZPRZEWODOWE (1-TAP)
+NET_FIND_HOSTS,FIND HOST (P2),SZUKAJ HOSTA (P2)
+NET_JOIN_IP_BTN,JOIN IP,POŁĄCZ IP
+NET_READY_HINT,Tap HOST on Phone 1 and FIND HOST on Phone 2 (Wi-Fi IP: %s),Kliknij HOSTUJ na Tel. 1 i SZUKAJ HOSTA na Tel. 2 (IP: %s)
+NET_PERM_REQUESTING,Allow Bluetooth / Nearby permissions…,Zezwól na uprawnienia Bluetooth / Nearby…
+NET_PERM_DENIED_LAN_ONLY,Nearby permission denied — using Wi-Fi only,Brak zgody Nearby — używam tylko Wi-Fi
+NET_HOSTING_WAIT,Hosting (%s) — tap FIND HOST on Phone 2 (IP: %s),Hostuję (%s) — kliknij SZUKAJ HOSTA na Tel. 2 (IP: %s)
+NET_SCANNING_HOSTS,Searching (%s)… tap a host below to join,Szukam (%s)… kliknij hosta poniżej aby dołączyć
+NET_NO_HOSTS_YET,No hosts found yet — tap HOST on Phone 1,Nie znaleziono jeszcze hosta — kliknij HOSTUJ na Tel. 1

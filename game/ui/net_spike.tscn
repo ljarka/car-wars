@@ -14,10 +14,10 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_left = 36.0
-content_margin_top = 28.0
-content_margin_right = 36.0
-content_margin_bottom = 28.0
+content_margin_left = 34.0
+content_margin_top = 24.0
+content_margin_right = 34.0
+content_margin_bottom = 24.0
 
 [node name="NetSpike" type="Node"]
 process_mode = 3
@@ -44,45 +44,24 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -380.0
-offset_top = -310.0
-offset_right = 380.0
-offset_bottom = 310.0
+offset_left = -410.0
+offset_top = -360.0
+offset_right = 410.0
+offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("card_bg")
 
 [node name="Box" type="VBoxContainer" parent="UiLayer/SetupPanel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="UiLayer/SetupPanel/Box"]
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 46
 horizontal_alignment = 1
-
-[node name="LocalIp" type="Label" parent="UiLayer/SetupPanel/Box"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-
-[node name="HostBtn" type="Button" parent="UiLayer/SetupPanel/Box"]
-custom_minimum_size = Vector2(0, 78)
-layout_mode = 2
-theme_override_font_sizes/font_size = 34
-
-[node name="IpEdit" type="LineEdit" parent="UiLayer/SetupPanel/Box"]
-custom_minimum_size = Vector2(0, 68)
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-alignment = 1
-
-[node name="JoinBtn" type="Button" parent="UiLayer/SetupPanel/Box"]
-custom_minimum_size = Vector2(0, 78)
-layout_mode = 2
-theme_override_font_sizes/font_size = 34
 
 [node name="Status" type="Label" parent="UiLayer/SetupPanel/Box"]
 layout_mode = 2
@@ -90,10 +69,48 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BackBtn" type="Button" parent="UiLayer/SetupPanel/Box"]
-custom_minimum_size = Vector2(0, 68)
+[node name="Actions" type="HBoxContainer" parent="UiLayer/SetupPanel/Box"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_constants/separation = 14
+
+[node name="HostBtn" type="Button" parent="UiLayer/SetupPanel/Box/Actions"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+
+[node name="ScanBtn" type="Button" parent="UiLayer/SetupPanel/Box/Actions"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+
+[node name="HostsList" type="VBoxContainer" parent="UiLayer/SetupPanel/Box"]
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="ManualRow" type="HBoxContainer" parent="UiLayer/SetupPanel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IpEdit" type="LineEdit" parent="UiLayer/SetupPanel/Box/ManualRow"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+alignment = 1
+
+[node name="JoinBtn" type="Button" parent="UiLayer/SetupPanel/Box/ManualRow"]
+custom_minimum_size = Vector2(180, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="BackBtn" type="Button" parent="UiLayer/SetupPanel/Box"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
 
 [node name="HudBar" type="HBoxContainer" parent="UiLayer"]
 visible = false
@@ -101,9 +118,9 @@ theme = ExtResource("th_carwars")
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -360.0
+offset_left = -380.0
 offset_top = 114.0
-offset_right = 360.0
+offset_right = 380.0
 offset_bottom = 172.0
 grow_horizontal = 2
 alignment = 1

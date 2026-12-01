@@ -13,6 +13,14 @@ extends Node
 
 signal camera_permission_result(granted: bool)
 signal face_cam_frame(jpeg_bytes: PackedByteArray)
+signal permissions_result(granted: bool)
+signal host_found(endpoint_id: String, host_name: String)
+signal host_lost(endpoint_id: String)
+signal peer_connected(endpoint_id: String, peer_name: String)
+signal peer_disconnected(endpoint_id: String)
+signal packet_received(bytes: PackedByteArray)
+signal bandwidth_changed(quality: int)
+signal connection_error(reason: String)
 
 const SINGLETON_NAME: String = "CarWarsNearby"
 
@@ -24,11 +32,21 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if Engine.has_singleton(SINGLETON_NAME):
 		_plugin = Engine.get_singleton(SINGLETON_NAME)
-		if _plugin.has_signal("camera_permission_result"):
-			_plugin.connect("camera_permission_result", _on_camera_permission_result,
-				CONNECT_DEFERRED)
-		if _plugin.has_signal("face_cam_frame"):
-			_plugin.connect("face_cam_frame", _on_face_cam_frame, CONNECT_DEFERRED)
+		_connect_plugin_signal("camera_permission_result", _on_camera_permission_result)
+		_connect_plugin_signal("face_cam_frame", _on_face_cam_frame)
+		_connect_plugin_signal("permissions_result", func(g: bool) -> void: permissions_result.emit(g))
+		_connect_plugin_signal("host_found", func(id: String, n: String) -> void: host_found.emit(id, n))
+		_connect_plugin_signal("host_lost", func(id: String) -> void: host_lost.emit(id))
+		_connect_plugin_signal("peer_connected", func(id: String, n: String) -> void: peer_connected.emit(id, n))
+		_connect_plugin_signal("peer_disconnected", func(id: String) -> void: peer_disconnected.emit(id))
+		_connect_plugin_signal("packet_received", func(b: PackedByteArray) -> void: packet_received.emit(b))
+		_connect_plugin_signal("bandwidth_changed", func(q: int) -> void: bandwidth_changed.emit(q))
+		_connect_plugin_signal("connection_error", func(r: String) -> void: connection_error.emit(r))
+
+
+func _connect_plugin_signal(sig_name: String, cb: Callable) -> void:
+	if _plugin != null and _plugin.has_signal(sig_name):
+		_plugin.connect(sig_name, cb, CONNECT_DEFERRED)
 
 
 func is_available() -> bool:
@@ -111,6 +129,70 @@ func update_face_cam_config(fps: int, jpeg_quality: int, smoothing: float) -> vo
 
 func is_face_cam_running() -> bool:
 	return _face_cam_running
+
+
+func has_wireless_permissions() -> bool:
+	return bool(_plugin.call("hasWirelessPermissions")) if _plugin != null else false
+
+
+func request_wireless_permissions() -> void:
+	if _plugin != null:
+		_plugin.call("requestWirelessPermissions")
+
+
+func is_location_enabled() -> bool:
+	return bool(_plugin.call("isLocationEnabled")) if _plugin != null else true
+
+
+func is_bluetooth_enabled() -> bool:
+	return bool(_plugin.call("isBluetoothEnabled")) if _plugin != null else false
+
+
+func is_wifi_enabled() -> bool:
+	return bool(_plugin.call("isWifiEnabled")) if _plugin != null else false
+
+
+func request_enable_bluetooth() -> void:
+	if _plugin != null:
+		_plugin.call("requestEnableBluetooth")
+
+
+func start_advertising(player_name: String) -> void:
+	if _plugin != null:
+		_plugin.call("startAdvertising", player_name)
+
+
+func stop_advertising() -> void:
+	if _plugin != null:
+		_plugin.call("stopAdvertising")
+
+
+func start_discovery() -> void:
+	if _plugin != null:
+		_plugin.call("startDiscovery")
+
+
+func stop_discovery() -> void:
+	if _plugin != null:
+		_plugin.call("stopDiscovery")
+
+
+func connect_to_host(endpoint_id: String, player_name: String) -> void:
+	if _plugin != null:
+		_plugin.call("connectToHost", endpoint_id, player_name)
+
+
+func send_nearby_packet(bytes: PackedByteArray, reliable_only: bool) -> bool:
+	return bool(_plugin.call("sendPacket", bytes, reliable_only)) if _plugin != null else false
+
+
+func get_in_flight_payloads() -> int:
+	return int(_plugin.call("getInFlightPayloads")) if _plugin != null else 0
+
+
+func disconnect_nearby() -> void:
+	if _plugin != null:
+		_plugin.call("disconnect")
 
 
 func _on_camera_permission_result(granted: bool) -> void:

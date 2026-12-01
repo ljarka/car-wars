@@ -12,7 +12,8 @@ manifest (specs/networking.md §6). Built into `carwars-nearby-{debug,release}.a
 - `src/main/java/io/carwars/nearby/Waveform.kt` — pure waveform validation.
 - `src/main/java/io/carwars/nearby/FaceCropMath.kt` — pure smoothed face-centered square crop math.
 - `src/main/java/io/carwars/nearby/FaceCamController.kt` — Camera2 front-cam + hardware face detect → 128×128 JPEG.
-- `src/test/.../WaveformTest.kt`, `FaceCropMathTest.kt` — JUnit 5.
+- `src/main/java/io/carwars/nearby/NearbyPermissions.kt`, `NearbyController.kt` — Nearby `P2P_POINT_TO_POINT` + in-flight backpressure (T-009).
+- `src/test/.../WaveformTest.kt`, `FaceCropMathTest.kt`, `NearbyPermissionsTest.kt` — JUnit 5.
 - `build.gradle`, `settings.gradle`, `gradle.properties` (all versions), Gradle wrapper copied
   from the build template.
 

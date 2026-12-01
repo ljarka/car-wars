@@ -19,7 +19,10 @@ desktop/headless and returns a neutral value (ADR 0014 item 5).
 - Face-Cam (ADR 0020): `has_camera_permission()`, `request_camera_permission()`,
   `has_front_camera()`, `start_face_cam(fps, jpeg_quality, smoothing)`, `stop_face_cam()`,
   `update_face_cam_config(fps, jpeg_quality, smoothing)`, `is_face_cam_running()`.
-- Signals (connected `CONNECT_DEFERRED`): `camera_permission_result(granted)`, `face_cam_frame(jpeg_bytes)`.
+- Nearby (T-009): `has_wireless_permissions`, `request_wireless_permissions`, `is_location/bluetooth/wifi_enabled`,
+  `start/stop_advertising`, `start/stop_discovery`, `connect_to_host`, `send_nearby_packet`, `get_in_flight_payloads`, `disconnect_nearby`.
+- Signals (`CONNECT_DEFERRED`): `camera_permission_result`, `face_cam_frame`, `permissions_result`,
+  `host_found/lost`, `peer_connected/disconnected`, `packet_received`, `bandwidth_changed`, `connection_error`.
 
 ## Tests
 - `tests/unit/test_android_bridge.gd` — autoload exists, desktop no-op path.

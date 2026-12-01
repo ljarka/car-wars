@@ -4,10 +4,10 @@ Updated: 2026-12-01
 
 ## Current Phase
 
-**Phase 0–1a complete, Phase 1b in progress.** Specs, 20 ADRs and **35 context-bounded task
+**Phase 0–1a complete, Phase 1b ready for 2-phone check.** Specs, 20 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-008a, T-008b, T-008c, T-026a & T-026b done**; **T-007c handed over (`waiting for owner: look approval`)**;
-next is **T-009** (Nearby Connections 1-tap & RTT probe).
+T-008a, T-008b, T-008c, T-026a & T-026b done**; **T-009** Nearby 1-tap + LAN auto-discovery shipped
+(`waiting for owner: 2-phone Nearby check`); **T-007c** `waiting for owner: look approval`.
 
 ## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
 

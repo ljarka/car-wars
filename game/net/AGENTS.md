@@ -6,8 +6,8 @@ prediction, authority-follow, interpolation, lobby (ADR 0004, ADR 0012). Multipl
 only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 
 ## Files
-- `match_transport.gd` (`MatchTransport`), `loopback_match_transport.gd` (`LoopbackMatchTransport`),
-  `lan_match_transport.gd` (`LanMatchTransport`, ENet 3 channels: reliable/fast/media, T-008c).
+- `match_transport.gd`, `loopback_match_transport.gd`, `lan_match_transport.gd`, `nearby_match_transport.gd`,
+  `lan_discovery.gd` (`LanDiscovery` UDP 47777), `host_finder.gd` (`HostFinder` 1-tap dedupe).
 - `connection_fsm.gd` (`ConnectionFsm`), `host_input_queue.gd` (`HostInputQueue`) — FSM + Host
   jitter queue (T-008a).
 - `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — authoritative Host

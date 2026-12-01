@@ -152,17 +152,20 @@ func transport_name() -> String:
 	return "lan"
 
 
-## Best local LAN IPv4 address for display on the Host screen (empty if offline).
+## Best local LAN IPv4 address for display on the Host screen (prefers Wi-Fi 192.168.* over 10.*).
 static func local_ipv4() -> String:
+	var priv_10: String = ""
 	var fallback: String = ""
 	for addr: String in IP.get_local_addresses():
 		if addr.contains(":") or addr.begins_with("127.") or addr.begins_with("169.254."):
 			continue
-		if addr.begins_with("192.168.") or addr.begins_with("10."):
+		if addr.begins_with("192.168."):
 			return addr
-		if fallback == "":
+		if addr.begins_with("10.") and priv_10 == "":
+			priv_10 = addr
+		elif fallback == "":
 			fallback = addr
-	return fallback
+	return priv_10 if priv_10 != "" else fallback
 
 
 func _handle_connect(peer: ENetPacketPeer) -> void:
