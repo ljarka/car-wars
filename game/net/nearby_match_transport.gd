@@ -1,6 +1,6 @@
 ## Google Play Services Nearby Connections implementation of `MatchTransport` (ADR 0004, T-009).
 ## Talks only to `AndroidBridge`. Drives `ConnectionFsm` including `PERMISSION_GATE`, enforces
-## backpressure drops on fast packets, and drops Face-Cam media unless `in_flight == 0`.
+## backpressure drops on fast packets, and drops Face-Cam media when `in_flight >= MEDIA_MAX_IN_FLIGHT`.
 ## Public: `fsm`, `bandwidth_quality`, `backpressure_drops`, `start_advertising(name, instance_id)`,
 ## `start_scanning()`, `connect_to_host(endpoint_id, local_name)`, `send_reliable`, `send_fast`,
 ## `send_media`, `poll`, `close`, `is_connected_peer`, `transport_name`,
@@ -13,6 +13,8 @@ signal host_found(endpoint_id: String, host_name: String, instance_id: String)
 signal host_lost(endpoint_id: String)
 signal bandwidth_changed(quality: int)
 signal connection_error(reason: String)
+
+const MEDIA_MAX_IN_FLIGHT: int = 2
 
 var fsm: ConnectionFsm
 var bandwidth_quality: int = 0
@@ -76,11 +78,11 @@ func send_fast(bytes: PackedByteArray) -> bool:
 	return ok
 
 
-## Droppable Face-Cam media: only send when Nearby queue is completely clear (`in_flight == 0`).
+## Droppable Face-Cam media: send while Nearby queue has headroom for gameplay packets (`in_flight < 2`).
 func send_media(bytes: PackedByteArray) -> bool:
 	if not _connected or AndroidBridge == null:
 		return false
-	if AndroidBridge.get_in_flight_payloads() > 0:
+	if AndroidBridge.get_in_flight_payloads() >= MEDIA_MAX_IN_FLIGHT:
 		return false
 	return AndroidBridge.send_nearby_packet(bytes, false)
 

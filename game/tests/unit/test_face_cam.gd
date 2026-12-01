@@ -144,3 +144,45 @@ func test_facecam_stream_adaptive_fps_degrades_and_recovers() -> void:
 	await get_tree().process_frame
 
 
+class _BackpressureTransport:
+	extends MatchTransport
+
+	var allow_media: bool = false
+	var sent_count: int = 0
+
+	func is_connected_peer() -> bool:
+		return true
+
+	func send_media(_bytes: PackedByteArray) -> bool:
+		if not allow_media:
+			return false
+		sent_count += 1
+		return true
+
+
+func test_facecam_stream_does_not_burn_interval_on_backpressure_drop() -> void:
+	var was_virt: bool = RealClock.is_virtual()
+	RealClock.set_virtual(true, 1000.0)
+	var transport := _BackpressureTransport.new()
+	var stream := FaceCamStream.new()
+	add_child(stream)
+	stream.setup(transport, "m1")
+
+	var jpg := PackedByteArray([0xFF, 0xD8, 0x11, 0xFF, 0xD9])
+	assert_false(stream.push_local_frame(jpg, 0.0), "rejected under backpressure")
+	assert_eq(stream.frames_dropped, 1, "drop counted")
+
+	# Transport clears 10 ms later (well under 66 ms / 500 ms interval): retry must succeed immediately.
+	RealClock.advance_virtual(10.0)
+	transport.allow_media = true
+	assert_true(stream.push_local_frame(jpg, 0.0), "immediate retry succeeds once queue clears")
+	assert_eq(stream.frames_sent, 1, "sent counted")
+	assert_eq(transport.sent_count, 1, "transport received retry frame")
+
+	stream.teardown()
+	stream.queue_free()
+	RealClock.set_virtual(was_virt, 0.0)
+	await get_tree().process_frame
+
+
+

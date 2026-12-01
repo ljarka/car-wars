@@ -88,8 +88,6 @@ func push_local_frame(jpeg_bytes: PackedByteArray, roll_deg: float = 0.0) -> boo
 	if pkt.is_empty():
 		frames_dropped += 1
 		return false
-	_send_seq = (_send_seq + 1) & 0xFFFF
-	_last_send_ms = now
 	var ok: bool = false
 	if _transport.has_method("send_media"):
 		ok = bool(_transport.call("send_media", pkt))
@@ -97,6 +95,8 @@ func push_local_frame(jpeg_bytes: PackedByteArray, roll_deg: float = 0.0) -> boo
 		ok = _transport.send_fast(pkt)
 	update_link_health(rtt, ok)
 	if ok:
+		_send_seq = (_send_seq + 1) & 0xFFFF
+		_last_send_ms = now
 		frames_sent += 1
 	else:
 		frames_dropped += 1
