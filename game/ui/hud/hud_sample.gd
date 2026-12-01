@@ -42,6 +42,12 @@ func _process(_delta: float) -> void:
 		_fire_left = _controller.zones.drive_on_right
 		_mirror($Root/Special as Control, 40.0, 220.0)
 		_mirror($Root/Card as Control, 260.0, 640.0)
+	var sp: Rect2 = ($Root/Special as Control).get_global_rect()
+	if sp.size.x > 1.0:
+		var bsize: float = sp.size.x * 0.92
+		_controller.zones.boost_rect = Rect2(
+				Vector2(sp.get_center().x - bsize * 0.5, sp.position.y - 28.0 - bsize),
+				Vector2(bsize, bsize))
 
 
 ## Places `node` `from`..`to` px from the fire-side screen edge (bottom anchors kept).
