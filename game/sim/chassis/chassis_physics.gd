@@ -23,6 +23,8 @@ const LAYER_VEHICLES: int = 2
 const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
 const IMPACT_MIN_DV_MPS: float = 2.2
 const IMPACT_COOLDOWN_S: float = 0.22
+## Real-time audio look-ahead (s) to cancel Android's audio output buffer latency on impacts.
+const IMPACT_LEAD_REAL_S: float = 0.055
 const LAND_MIN_AIR_S: float = 0.12
 const LAND_MIN_FALL_MPS: float = 3.2
 ## Extra downward gravity while falling airborne so ramp drops feel weighty instead of floaty.
@@ -184,11 +186,29 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _detect_impact(state: PhysicsDirectBodyState3D) -> void:
-	var count: int = state.get_contact_count()
-	if count <= 0:
-		return
 	var now_s: float = sim_clock.now_s()
 	if now_s - _last_impact_s < IMPACT_COOLDOWN_S:
+		return
+	# Predictive look-ahead (~55 ms real time) so the SFX lands on the exact visual impact frame.
+	var vel: Vector3 = state.linear_velocity
+	var speed: float = vel.length()
+	if speed >= IMPACT_MIN_DV_MPS:
+		var dir: Vector3 = vel / speed
+		var half_l: float = Tuning.get_float("vehicles.%s.half_length_m" % vehicle_id)
+		var lead: float = speed * IMPACT_LEAD_REAL_S * maxf(Engine.time_scale, 0.1)
+		var from: Vector3 = state.transform.origin
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (half_l + lead),
+				MASK_WORLD_VEHICLES_BARRIERS, [get_rid()])
+		var hit: Dictionary = state.get_space_state().intersect_ray(q)
+		if not hit.is_empty():
+			var hn: Vector3 = hit["normal"]
+			var closing: float = -vel.dot(hn)
+			if hn.y < Suspension.MIN_GROUND_NORMAL_Y and closing >= IMPACT_MIN_DV_MPS:
+				_last_impact_s = now_s
+				impact_detected.emit(closing)
+				return
+	var count: int = state.get_contact_count()
+	if count <= 0:
 		return
 	var dv: Vector3 = _ram.pre_contact_velocity - state.linear_velocity
 	var max_impact: float = 0.0
