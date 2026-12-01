@@ -11,6 +11,7 @@ signal pause_requested
 signal debug_requested
 signal tune_requested
 signal resume_requested
+signal tilt_requested
 signal recenter_requested
 signal target_mode_requested
 signal reset_requested
@@ -24,6 +25,7 @@ const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT"
 @onready var _panel: PanelContainer = $Panel
 @onready var _title: Label = $Panel/Box/Title
 @onready var _resume: Button = $Panel/Box/Resume
+@onready var _tilt: Button = $Panel/Box/Tilt
 @onready var _recenter: Button = $Panel/Box/Recenter
 @onready var _target: Button = $Panel/Box/Target
 @onready var _reset: Button = $Panel/Box/Reset
@@ -46,6 +48,7 @@ func _ready() -> void:
 	_pause_button.pressed.connect(pause_requested.emit)
 	_debug_button.pressed.connect(debug_requested.emit)
 	_resume.pressed.connect(resume_requested.emit)
+	_tilt.pressed.connect(tilt_requested.emit)
 	_recenter.pressed.connect(recenter_requested.emit)
 	_target.pressed.connect(target_mode_requested.emit)
 	_reset.pressed.connect(reset_requested.emit)
@@ -65,3 +68,8 @@ func set_target_label(mode_name: String) -> void:
 ## `OrientationLock.Choice` value -> button label.
 func set_screen_choice(choice: int) -> void:
 	_screen.text = tr("SANDBOX_SCREEN") % tr(SCREEN_KEYS[clampi(choice, 0, SCREEN_KEYS.size() - 1)])
+
+
+func set_tilt_enabled(enabled: bool) -> void:
+	_tilt.text = tr("SANDBOX_STEER") % tr("SANDBOX_STEER_TILT" if enabled else "SANDBOX_STEER_STICK")
+	_recenter.disabled = not enabled

@@ -93,3 +93,6 @@ NET_PERM_DENIED_LAN_ONLY,Nearby permission denied — using Wi-Fi only,Brak zgod
 NET_HOSTING_WAIT,Hosting (%s) — tap FIND HOST on Phone 2 (IP: %s),Hostuję (%s) — kliknij SZUKAJ HOSTA na Tel. 2 (IP: %s)
 NET_SCANNING_HOSTS,Searching (%s)… tap a host below to join,Szukam (%s)… kliknij hosta poniżej aby dołączyć
 NET_NO_HOSTS_YET,No hosts found yet — tap HOST on Phone 1,Nie znaleziono jeszcze hosta — kliknij HOSTUJ na Tel. 1
+SANDBOX_STEER,Steering: %s,Sterowanie: %s
+SANDBOX_STEER_TILT,Tilt,Żyroskop
+SANDBOX_STEER_STICK,Stick,Drążek

@@ -68,6 +68,15 @@ func test_pause_screen_button_cycles_the_saved_orientation() -> void:
 	Tuning.set_value("controls.screen_orientation", before)
 
 
+func test_pause_tilt_button_toggles_gyro_steering() -> void:
+	var pause: SandboxPause = _sandbox.get_node("Pause")
+	var before: bool = Tuning.get_bool("controls.tilt_enabled")
+	pause.tilt_requested.emit()
+	assert_eq(Tuning.get_bool("controls.tilt_enabled"), not before, "toggles controls.tilt_enabled")
+	assert_eq(_sandbox.controller.tilt_active(), not before, "controller reflects toggle")
+	Tuning.set_value("controls.tilt_enabled", before)
+
+
 func test_player_drives_10s_without_anomaly() -> void:
 	var events: Array[StringName] = []
 	var on_event: Callable = func(kind: StringName, _d: Dictionary) -> void: events.append(kind)

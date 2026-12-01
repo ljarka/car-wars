@@ -189,6 +189,8 @@ func _on_tuning_changed(key: String, _value: Variant) -> void:
 	if key == "controls.screen_orientation":
 		_pause.set_screen_choice(Tuning.get_int(key))
 		_lock_orientation(not get_tree().paused)
+	elif key == "controls.tilt_enabled":
+		_pause.set_tilt_enabled(Tuning.get_bool(key))
 
 
 func _notification(what: int) -> void:
@@ -238,6 +240,9 @@ func _connect_pause() -> void:
 		reset_cars()
 		set_paused(false))
 	_pause.target_mode_requested.connect(_cycle_target_mode)
+	_pause.tilt_requested.connect(func() -> void:
+		Tuning.set_value("controls.tilt_enabled", not Tuning.get_bool("controls.tilt_enabled")))
+	_pause.set_tilt_enabled(Tuning.get_bool("controls.tilt_enabled"))
 	_pause.screen_requested.connect(_cycle_screen_orientation)
 	_pause.set_screen_choice(Tuning.get_int("controls.screen_orientation"))
 	Tuning.tuning_changed.connect(_on_tuning_changed)
