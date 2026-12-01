@@ -6,8 +6,8 @@ Updated: 2026-12-01
 
 **Phase 0–1a complete, Phase 1b in progress.** Specs, 20 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-008a & T-008b done** (2026-11-30); **T-007c handed over (`waiting for owner: look approval`)**;
-next is **T-008c** (`LanMatchTransport` & 2P spike screen).
+T-008a, T-008b, T-008c & T-026a done**; **T-007c handed over (`waiting for owner: look approval`)**;
+next is **T-026b** (2P Face-Cam stream) and **T-009** (Nearby Connections).
 
 ## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
 

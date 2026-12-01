@@ -15,6 +15,7 @@ signal recenter_requested
 signal target_mode_requested
 signal reset_requested
 signal screen_requested
+signal lan_requested
 
 const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT", "SANDBOX_SCREEN_RIGHT"]
 
@@ -28,6 +29,7 @@ const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT"
 @onready var _reset: Button = $Panel/Box/Reset
 @onready var _screen: Button = $Panel/Box/Screen
 @onready var _tune: Button = $Panel/Box/Tune
+@onready var _lan: Button = $Panel/Box/Lan2p
 
 
 func _ready() -> void:
@@ -38,7 +40,9 @@ func _ready() -> void:
 	_recenter.text = tr("SANDBOX_RECENTER")
 	_reset.text = tr("SANDBOX_RESET")
 	_tune.text = tr("SANDBOX_TUNE")
+	_lan.text = tr("SANDBOX_LAN_2P")
 	_tune.pressed.connect(tune_requested.emit)
+	_lan.pressed.connect(lan_requested.emit)
 	_pause_button.pressed.connect(pause_requested.emit)
 	_debug_button.pressed.connect(debug_requested.emit)
 	_resume.pressed.connect(resume_requested.emit)

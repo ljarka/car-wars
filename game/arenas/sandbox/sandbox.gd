@@ -24,10 +24,15 @@ const MIN_GRAVITY: float = 0.1
 const HUD_SAMPLE: String = "res://ui/hud/hud_sample.tscn"
 ## Sandbox-bar explosion demo: this far ahead of the player car, on the ground.
 const EXPLOSION_AHEAD_M: float = 11.0
+const NET_SPIKE_SCENE: String = "res://ui/net_spike.tscn"
+
+enum NetMode { SOLO, HOST, GUEST }
 
 var spawn_points: Array[Transform3D] = []
 var controller: PlayerInputController
 var camera: ChaseCamera
+var hud: Node = null
+var net_mode: NetMode = NetMode.SOLO
 
 var _cars: Array[ChassisPhysics] = []
 var _drivers: Array[Object] = []
@@ -74,7 +79,7 @@ func _ready() -> void:
 	Tuning.register_sandbox_action("refill_boost", "TUNE_ACT_REFILL_BOOST", _refill_boost)
 	Tuning.register_sandbox_action("dummy_mode", "TUNE_ACT_DUMMY", _cycle_target_mode)
 	Tuning.register_sandbox_action("explode_barrel", "TUNE_ACT_EXPLODE", explode_ahead)
-	var hud: Node = (load(HUD_SAMPLE) as PackedScene).instantiate()
+	hud = (load(HUD_SAMPLE) as PackedScene).instantiate()
 	add_child(hud)
 	hud.call("bind", self)
 	_lock_orientation(true)
@@ -126,8 +131,17 @@ func set_paused(on: bool) -> void:
 	_lock_orientation(not on)
 
 
+func follow_audio_slot(slot: int) -> void:
+	if _audio != null and slot >= 0 and slot < _cars.size():
+		_audio.follow(_cars[slot], slot)
+
+
 func _physics_process(delta: float) -> void:
+	if net_mode == NetMode.GUEST:
+		return
 	for slot: int in _cars.size():
+		if net_mode == NetMode.HOST and slot != PLAYER_SLOT:
+			continue
 		var driver: Object = _drivers[slot]
 		var car: ChassisPhysics = _cars[slot]
 		var input: PlayerInput = PlayerInput.new()
@@ -214,6 +228,9 @@ func _connect_pause() -> void:
 	_pause.resume_requested.connect(func() -> void: set_paused(false))
 	_pause.debug_requested.connect(DebugOverlay.toggle)
 	_pause.tune_requested.connect(TuningPanel.open)
+	_pause.lan_requested.connect(func() -> void:
+		set_paused(false)
+		get_tree().change_scene_to_file(NET_SPIKE_SCENE))
 	_pause.recenter_requested.connect(func() -> void:
 		controller.calibrate()
 		set_paused(false))

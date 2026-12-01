@@ -14,6 +14,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   (`DriveControls`) and `hud/face_cam_pip.gd` + `.gdshader` (`FaceCamPip`, top-left circular PiP, ADR 0020).
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
+- `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live
+  telemetry, Host `IMPULSE`/`SLOW-MO` debug buttons. Opened from Sandbox Pause -> `2P Wi-Fi (LAN)`.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

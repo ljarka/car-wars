@@ -1,6 +1,6 @@
 # T-008c — `LanMatchTransport` (ENet, Join by IP) & 2P Spike Screen
 
-- **Status:** in progress (Antigravity, 2026-12-01)
+- **Status:** done (Antigravity, 2026-12-01); waiting for owner: 2-phone LAN driving checklist
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§1, §1.2), [ADR 0006](../decisions/0006-headless-verify-and-subsystem-boundaries.md) (real-socket tier), `game/net/AGENTS.md`, `game/ui/AGENTS.md`, `game/arenas/AGENTS.md` (sandbox API)
 - **Touch ONLY:** `game/net/lan_match_transport.gd`, `game/ui/net_spike.tscn` (+ `.gd`, debug only), `game/tests/net_real/test_lan_enet.gd`, `docs/playbooks/2p-driving-spike.md`, shared files
 

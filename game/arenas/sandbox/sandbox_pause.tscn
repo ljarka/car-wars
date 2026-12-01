@@ -96,6 +96,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 36
 
 [node name="Tune" type="Button" parent="Panel/Box"]
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 34
+
+[node name="Lan2p" type="Button" parent="Panel/Box"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
