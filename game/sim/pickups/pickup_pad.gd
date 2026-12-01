@@ -1,5 +1,7 @@
 ## Arena pickup pad node (`pickups` layer 4, T-010, specs/game-design.md §6.2).
-## Kinds: `"crate"` (`?` Weapon Crate), `"repair"` (Repair Kit), `"boost"` (Boost Pad).
+## Kinds: `"crate"` (`?` Weapon Crate), `"repair"` (Repair Kit), `"boost"` (Boost Pad). Crates are
+## planked wooden / army-green models with stencilled markings (`assets/generated/crates/`;
+## `special_crate.glb` waits for the Golden Special Crate, T-013).
 ## Authority resolves overlaps in `PickupManager`; Guest hides/shows the icon via `set_available`.
 ## Public: `pad_index`, `kind`, `available`, `area`, `icon`, `configure(index, kind)`, `set_available(on)`.
 class_name PickupPad
@@ -8,6 +10,15 @@ extends Node3D
 const LAYER_PICKUPS: int = 8   # physics layer 4 ("pickups")
 const MASK_VEHICLES: int = 2   # physics layer 2 ("vehicles")
 const TRIGGER_RADIUS_M: float = 2.4
+## Pickup kind -> generated crate model (content, not gameplay).
+const CRATE_MODELS: Dictionary = {
+	"crate": "res://assets/generated/crates/weapon_crate.glb",
+	"repair": "res://assets/generated/crates/repair_crate.glb",
+	"special": "res://assets/generated/crates/special_crate.glb",
+}
+const CRATE_HOVER_M: float = 1.2
+const CRATE_TILT_DEG: float = 12.0
+const CRATE_SCALE: float = 1.25
 
 var pad_index: int = 0
 var kind: String = "crate"
@@ -71,39 +82,36 @@ func _build_nodes() -> void:
 
 
 func _build_icon() -> Node3D:
+	if CRATE_MODELS.has(kind):
+		return _build_crate(str(CRATE_MODELS[kind]))
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = "Icon"
 	mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := StandardMaterial3D.new()
 	mat.emission_enabled = true
-	match kind:
-		"repair":
-			var box := BoxMesh.new()
-			box.size = Vector3(1.1, 0.85, 1.1)
-			mat.albedo_color = Color(0.16, 0.82, 0.34)
-			mat.emission = Color(0.12, 0.78, 0.28)
-			mat.emission_energy_multiplier = 1.6
-			box.material = mat
-			mesh_node.mesh = box
-			mesh_node.position = Vector3(0.0, 0.9, 0.0)
-		"boost":
-			var pad := CylinderMesh.new()
-			pad.top_radius = 1.4
-			pad.bottom_radius = 1.45
-			pad.height = 0.1
-			mat.albedo_color = Color(1.0, 0.75, 0.15)
-			mat.emission = Color(1.0, 0.68, 0.1)
-			mat.emission_energy_multiplier = 2.0
-			pad.material = mat
-			mesh_node.mesh = pad
-			mesh_node.position = Vector3(0.0, 0.1, 0.0)
-		_:
-			var cube := BoxMesh.new()
-			cube.size = Vector3(1.15, 1.15, 1.15)
-			mat.albedo_color = Color(0.12, 0.74, 0.92)
-			mat.emission = Color(0.1, 0.68, 0.92)
-			mat.emission_energy_multiplier = 1.6
-			cube.material = mat
-			mesh_node.mesh = cube
-			mesh_node.position = Vector3(0.0, 1.0, 0.0)
+	var pad := CylinderMesh.new()  # Boost Pad: glowing floor disc
+	pad.top_radius = 1.4
+	pad.bottom_radius = 1.45
+	pad.height = 0.1
+	mat.albedo_color = Color(1.0, 0.75, 0.15)
+	mat.emission = Color(1.0, 0.68, 0.1)
+	mat.emission_energy_multiplier = 2.0
+	pad.material = mat
+	mesh_node.mesh = pad
+	mesh_node.position = Vector3(0.0, 0.1, 0.0)
 	return mesh_node
+
+
+## Generated planked crate (`tools/assets/crates`, 1 m, centred) hovering above the pad, with a
+## slight tilt so two faces and the top read at once (spins around Y in `_process`).
+func _build_crate(path: String) -> Node3D:
+	var icon_root := Node3D.new()
+	icon_root.name = "Icon"
+	icon_root.position = Vector3(0.0, CRATE_HOVER_M, 0.0)
+	var scene: PackedScene = load(path) as PackedScene
+	if scene != null:
+		var model: Node3D = scene.instantiate() as Node3D
+		model.rotation_degrees = Vector3(CRATE_TILT_DEG, 0.0, CRATE_TILT_DEG)
+		model.scale = Vector3.ONE * CRATE_SCALE
+		icon_root.add_child(model)
+	return icon_root

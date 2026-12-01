@@ -286,9 +286,9 @@ pooled swept queries (ray/shape cast from previous to current position each tick
 
 | Pickup | Visual | Respawn (sim) | Effect |
 |---|---|---|---|
-| **`?` Weapon Crate** | Spinning cyan/orange `?` cube | `8 s` | Random Standard Weapon (uniform, seeded by the match seed on the Host) |
-| **Golden Special Crate** | Large gold prism + light beam at the arena hotspot | first spawn `20 s` into the round, then `18 s` after pickup | Sets Special charges to the vehicle's maximum |
-| **Repair Kit** | Green cross crate | `14 s` | `+40 HP` (capped at max HP) |
+| **`?` Weapon Crate** | Spinning wooden planked crate with white stencilled `?` and `WEAPONS` | `8 s` | Random Standard Weapon (uniform, seeded by the match seed on the Host) |
+| **Golden Special Crate** | Army-green crate with gold star, `SPECIAL` stencil and gold corners + light beam at the arena hotspot | first spawn `20 s` into the round, then `18 s` after pickup | Sets Special charges to the vehicle's maximum |
+| **Repair Kit** | Army-green crate with white cross and `REPAIR` stencil | `14 s` | `+40 HP` (capped at max HP) |
 | **Boost Pad** | Glowing ground chevrons | always active, `3 s` per-car cooldown | full Boost meter + speed kick |
 
 **Pickup rules:**
