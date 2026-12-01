@@ -21,7 +21,7 @@ enum ControlMode { AUTHORITATIVE, PREDICTED, PUPPET }
 
 const LAYER_VEHICLES: int = 2
 const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
-const IMPACT_MIN_DV_MPS: float = 4.0
+const IMPACT_MIN_DV_MPS: float = 2.2
 const IMPACT_COOLDOWN_S: float = 0.22
 const LAND_MIN_AIR_S: float = 0.12
 const LAND_MIN_FALL_MPS: float = 3.2
@@ -194,7 +194,8 @@ func _detect_impact(state: PhysicsDirectBodyState3D) -> void:
 	var max_impact: float = 0.0
 	for i: int in count:
 		var n: Vector3 = state.get_contact_local_normal(i)
-		max_impact = maxf(max_impact, absf(dv.dot(n)))
+		var closing: float = -_ram.pre_contact_velocity.dot(n)
+		max_impact = maxf(max_impact, maxf(absf(dv.dot(n)), closing))
 	if max_impact >= IMPACT_MIN_DV_MPS:
 		_last_impact_s = now_s
 		impact_detected.emit(max_impact)
