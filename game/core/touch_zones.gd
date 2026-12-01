@@ -47,10 +47,10 @@ func configure(area: Rect2, dp_scale: float, tilt_on: bool, drive_right: bool = 
 	var special: float = _config.get_float("controls.special_button_dp") * px_per_dp
 	var special_x: float = area.position.x + margin if drive_right else area.end.x - margin - special
 	special_rect = Rect2(Vector2(special_x, area.end.y - margin - special), Vector2(special, special))
-	var boost_size: float = special * 0.85
-	var boost_x: float = special_rect.get_center().x - boost_size * 0.5
-	var boost_bottom: float = minf(special_rect.position.y, area.end.y - 220.0) - margin * 0.75
-	boost_rect = Rect2(Vector2(boost_x, maxf(top_y + margin * 0.5, boost_bottom - boost_size)),
+	var boost_size: float = clampf(special * 0.72, 110.0, 156.0)
+	var boost_cx: float = area.position.x + 130.0 if drive_right else area.end.x - 130.0
+	var boost_bottom: float = minf(special_rect.position.y, area.end.y - 220.0) - 24.0
+	boost_rect = Rect2(Vector2(boost_cx - boost_size * 0.5, maxf(top_y + 12.0, boost_bottom - boost_size)),
 			Vector2(boost_size, boost_size))
 	var usable_h: float = maxf(area.end.y - top_y - 2.0 * margin, 1.0)
 	var slider_w: float = _config.get_float("controls.throttle_slider_width_dp") * px_per_dp
