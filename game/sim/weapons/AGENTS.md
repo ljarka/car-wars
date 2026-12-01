@@ -15,6 +15,7 @@ coordinator (`CombatRig`). Specs: game-design §2.3, §6.1; networking §3 (proj
 - `weapon_registry.gd` (`WeaponRegistry`) — stable `u8` weapon & projectile ids, factory, labels.
 - `autocannon.gd` (`wpn:autocannon`, hitscan gatling), `proximity_mine.gd` (`wpn:mine`) — T-010;
   `machine_gun.gd` (`wpn:machine_gun`, hitscan) — weapon look pass. Both use `hitscan_fire`.
+- Dropped mines render `assets/generated/weapons/landmine.glb` (olive, red fuze dot) in `ProjectileView`.
 - `pod_spinner.gd` (`PodSpinner`) — spins a pod's `spin` node on its own `weapon_fired` events.
 - `sky_mortar.gd` (`wpn:sky_mortar`, lead + scatter via `MortarMath`, ring via `target_pos`),
   `homing_missile.gd` (`wpn:homing_missile`, sticky `±45°` lock), `rocket_salvo.gd`
@@ -46,4 +47,5 @@ coordinator (`CombatRig`). Specs: game-design §2.3, §6.1; networking §3 (proj
 - `tests/sim/test_base_weapons.gd`, `tests/sim/test_loopback_weapons.gd` (T-010);
   `tests/unit/test_mortar_math.gd`, `tests/sim/test_guided_weapons.gd`,
   `tests/sim/test_loopback_guided.gd` (T-011); `test_loopback_weapon_pods.gd` (MG + gatling, Guest). Capture: `res://tests/capture/mortar_capture.tscn`,
-  `res://tests/capture/weapon_pods_capture.tscn` (all pods on cars; `CW_POD_VIEW=side|close|front`).
+  `res://tests/capture/weapon_pods_capture.tscn` (all pods on cars; `CW_POD_VIEW=side|close|front`),
+  `pod_drive_capture.tscn` (sandbox: equip + drive / drop mines; env vars in the file header).

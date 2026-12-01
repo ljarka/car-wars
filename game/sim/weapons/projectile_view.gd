@@ -20,7 +20,13 @@ const TRAIL: Dictionary = {
 		[1.0, Color(0.5, 0.48, 0.45, 0.0)]],
 }
 
+## Dropped Proximity Mine model (`tools/assets/weapons`, `landmine`); the pool keeps mines
+## `MINE_REST_Y` above the ground (`ProximityMineWeapon`), the model's base sits on the ground.
+const MINE_MODEL: String = "res://assets/generated/weapons/landmine.glb"
+const MINE_REST_Y: float = 0.14
+
 var _pool: ProjectilePool = null
+var _mine_scene: PackedScene = null
 var _nodes: Dictionary = {}  # proj_id: int -> Node3D
 var _tracers: Array[Dictionary] = []
 var _meshes: Dictionary = {}  # proj type -> Mesh
@@ -160,8 +166,14 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 func _make_node(pid: int, type: int) -> Node3D:
 	var root := MeshInstance3D.new()
 	root.name = "Proj_%d" % pid
-	root.mesh = _meshes.get(type, _meshes[WeaponRegistry.PROJ_MINE]) as Mesh
 	root.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if type == WeaponRegistry.PROJ_MINE:
+		if _mine_scene != null:  # classic olive landmine with a red fuze dot, base on the ground
+			var mine: Node3D = _mine_scene.instantiate() as Node3D
+			mine.position = Vector3(0.0, -MINE_REST_Y, 0.0)
+			root.add_child(mine)
+		return root
+	root.mesh = _meshes.get(type, _meshes[WeaponRegistry.PROJ_SHELL]) as Mesh
 	if type == WeaponRegistry.PROJ_MISSILE or type == WeaponRegistry.PROJ_ROCKET:
 		var trail := GPUParticles3D.new()
 		trail.name = "Trail"
@@ -175,8 +187,7 @@ func _make_node(pid: int, type: int) -> Node3D:
 
 
 func _build_shared_assets() -> void:
-	_meshes[WeaponRegistry.PROJ_MINE] = _mesh_cyl(0.45, 0.55, 0.24, Color(0.95, 0.22, 0.08), 2.4,
-			false)
+	_mine_scene = load(MINE_MODEL) as PackedScene
 	_meshes[WeaponRegistry.PROJ_SHELL] = _mesh_cyl(0.16, 0.16, 0.55, Color(1.0, 0.55, 0.15), 1.6,
 			true)
 	_meshes[WeaponRegistry.PROJ_MISSILE] = _mesh_cyl(0.11, 0.11, 0.9, Color(0.9, 0.88, 0.82), 0.6,

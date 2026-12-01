@@ -96,19 +96,26 @@ def machine_gun(m):
 
 
 def _mine(name, x, y, z, m):
-    prof = [(0.0, 0.0), (0.085, 0.0), (0.1, 0.012), (0.1, 0.028), (0.085, 0.042), (0.05, 0.055),
-            (0.0, 0.058)]
-    p = [mk.lathe(f"{name}_shell", prof, 20, m, "olive", axis="Z", center=(x, y, z))]
-    p.append(mk.cylinder(f"{name}_band", (x, y, z + 0.02), 0.102, 0.012, m, "paint_yellow",
-                         axis="Z", segments=20))
-    p.append(mk.cylinder(f"{name}_cap", (x, y, z + 0.064), 0.024, 0.016, m, "amber", axis="Z",
-                         segments=12))
-    for k in range(3):  # tripwire prongs
-        a = math.radians(30 + k * 120)
-        p.append(mk.tube(f"{name}_prong{k}", (x + 0.03 * math.cos(a), y + 0.03 * math.sin(a), z + 0.05),
-                         (x + 0.06 * math.cos(a), y + 0.06 * math.sin(a), z + 0.085), 0.005, m,
-                         "chrome", 6))
+    """Classic anti-tank landmine (radius 0.1): olive-green domed disc, ribbed rim, carry
+    handle and a red pressure-fuze dot in the middle."""
+    prof = [(0.0, 0.0), (0.088, 0.0), (0.1, 0.01), (0.1, 0.03), (0.09, 0.038), (0.06, 0.05),
+            (0.03, 0.055), (0.0, 0.056)]
+    p = [mk.lathe(f"{name}_shell", prof, 24, m, "mine_green", axis="Z", center=(x, y, z))]
+    for i, zz in enumerate((0.014, 0.026)):  # ribbed rim
+        p.append(mk.cylinder(f"{name}_rib{i}", (x, y, z + zz), 0.103, 0.005, m, "trim_black",
+                             axis="Z", segments=24))
+    p.append(mk.cylinder(f"{name}_fuze", (x, y, z + 0.057), 0.028, 0.008, m, "mine_green",
+                         axis="Z", segments=16))
+    p.append(mk.cylinder(f"{name}_dot", (x, y, z + 0.062), 0.017, 0.006, m, "mine_red",
+                         axis="Z", segments=16))
+    p.append(mk.tube(f"{name}_handle", (x + 0.07, y - 0.03, z + 0.036), (x + 0.07, y + 0.03, z + 0.036),
+                     0.006, m, "steel", 6))
     return p
+
+
+def landmine(m):
+    """A single dropped mine (scaled up in `generate.py`), base at z = 0."""
+    return _mine("mine", 0.0, 0.0, 0.0, m)
 
 
 def mine_dropper(m):
@@ -140,11 +147,11 @@ def mine_dropper(m):
     p.append(mk.cylinder("hinge", (0.0, -0.122, 0.048), 0.014, 0.26, m, "chrome", axis="X",
                          segments=10))
     p += hazard_band("haz", -0.27, 0.27, -0.118, 0.075, 0.13, m, n=9)
-    for sx in (-1, 1):  # tall amber beacons so the dropper reads from the chase camera
+    for sx in (-1, 1):  # tall red warning lamps so the dropper reads from the chase camera
         p.append(mk.cylinder(f"beacon_post{sx}", (sx * 0.27, 0.15, 0.17), 0.012, 0.14, m, "steel",
                              axis="Z", segments=8))
         p.append(mk.lathe(f"beacon{sx}", [(0.0, 0.0), (0.03, 0.0), (0.028, 0.04), (0.0, 0.055)], 12,
-                          m, "amber", axis="Z", center=(sx * 0.27, 0.15, 0.24)))
+                          m, "mine_red", axis="Z", center=(sx * 0.27, 0.15, 0.24)))
     for sx in (-1, 1):  # rear warning lamps
         p.append(mk.cylinder(f"lamp{sx}", (sx * 0.24, -0.15, 0.05), 0.022, 0.03, m, "taillight",
                              axis="Y", segments=12))

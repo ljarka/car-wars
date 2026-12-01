@@ -23,7 +23,7 @@ from mathutils import Matrix, Vector
 
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
-from _guns import autocannon, machine_gun, mine_dropper
+from _guns import autocannon, landmine, machine_gun, mine_dropper
 from _launchers import homing_missile, rocket_salvo, sky_mortar
 
 POD_TRI_BUDGET = 6000
@@ -37,6 +37,7 @@ PODS = {
     "sky_mortar": (sky_mortar, 1.15),
     "homing_missile": (homing_missile, 1.3),
     "rocket_salvo": (rocket_salvo, 1.35),
+    "landmine": (landmine, 3.0),  # dropped Proximity Mine (radius 0.3 m), drawn by ProjectileView
 }
 
 
