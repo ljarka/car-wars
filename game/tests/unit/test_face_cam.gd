@@ -75,3 +75,23 @@ func test_widget_swipe_and_collapse() -> void:
 
 	pip.queue_free()
 	await get_tree().process_frame
+
+
+func test_horizon_leveling_keeps_selfie_upright_for_clockwise_tilt() -> void:
+	var pip := FaceCamPip.new()
+	var ctrl := PlayerInputController.new()
+	add_child(ctrl)
+	add_child(pip)
+	await get_tree().process_frame
+	pip.bind_controller(ctrl)
+	# Clockwise tilt (+30 deg): selfie head leans counter-clockwise in texture, so shader needs +roll_rad.
+	ctrl.gyro.raw_gravity = Vector3(4.905, -8.496, 0.0)
+	ctrl.gyro.filtered_roll_deg = 30.0
+	pip._process(0.016)
+	var mat: ShaderMaterial = (pip.get_node("Circle") as TextureRect).material as ShaderMaterial
+	var roll_rad: float = float(mat.get_shader_parameter("roll_rad"))
+	assert_near(roll_rad, deg_to_rad(30.0), 0.01, "positive roll_rad cancels clockwise tilt")
+	pip.queue_free()
+	ctrl.queue_free()
+	await get_tree().process_frame
+

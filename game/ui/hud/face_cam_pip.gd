@@ -10,7 +10,7 @@ const SHADER: Shader = preload("res://ui/hud/face_cam_pip.gdshader")
 const SWIPE_MIN_PX: float = 24.0
 const COLOR_P1: Color = Color(0.95, 0.45, 0.10, 1.0)
 const COLOR_P2: Color = Color(0.10, 0.62, 0.78, 1.0)
-const MAX_LEVEL_RAD: float = deg_to_rad(35.0)
+const MAX_LEVEL_RAD: float = deg_to_rad(90.0)
 const HIT_FLASH_DECAY: float = 3.2
 
 var mode_state: FaceCamMode = FaceCamMode.new()
@@ -76,10 +76,19 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter("hit_flash", _hit_flash)
 	var level_on: bool = bool(Tuning.get_value("facecam.level_horizon")) if Tuning != null else true
 	var roll: float = 0.0
-	if level_on and mode_state.mode == FaceCamMode.Mode.SELF and _controller != null \
-			and is_instance_valid(_controller) and _controller.gyro != null:
-		roll = clampf(-deg_to_rad(_controller.gyro.filtered_roll_deg), -MAX_LEVEL_RAD, MAX_LEVEL_RAD)
+	if level_on and mode_state.mode == FaceCamMode.Mode.SELF:
+		roll = clampf(deg_to_rad(_current_roll_deg()), -MAX_LEVEL_RAD, MAX_LEVEL_RAD)
 	_mat.set_shader_parameter("roll_rad", roll)
+
+
+func _current_roll_deg() -> float:
+	if _controller != null and is_instance_valid(_controller) and _controller.gyro != null \
+			and _controller.gyro.raw_gravity.length() > 0.1:
+		return _controller.gyro.filtered_roll_deg
+	var g: Vector3 = Input.get_gravity()
+	if g.length() > 0.1:
+		return GyroProcessor.roll_deg(g)
+	return 0.0
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -145,7 +154,7 @@ func _build_ui() -> void:
 	add_child(_badge)
 	_badge_label = Label.new()
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_badge_label.add_theme_font_size_override("font_size", 15)
+	_badge_label.add_theme_font_size_override("font_size", 18)
 	_badge_label.add_theme_color_override("font_color", Color(0.99, 0.93, 0.82, 1.0))
 	_badge.add_child(_badge_label)
 	_collapsed_btn = Button.new()
@@ -178,17 +187,17 @@ func _on_tuning_changed(key: String, value: Variant) -> void:
 	_apply_mode()
 
 func _sync_from_tuning() -> void:
-	var size_dp: float = float(Tuning.get_value("facecam.size_dp")) if Tuning != null else 82.0
-	var px: float = clampf(size_dp * 1.85, 112.0, 240.0)
+	var size_dp: float = float(Tuning.get_value("facecam.size_dp")) if Tuning != null else 118.0
+	var px: float = clampf(size_dp * 2.1, 130.0, 340.0)
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
 	position = Vector2(maxf(28.0, float(safe.position.x) + 12.0), maxf(24.0, float(safe.position.y) + 8.0))
 	var active: bool = mode_state.is_active()
-	custom_minimum_size = Vector2(px, px + 14.0) if active else Vector2(84.0, 44.0)
+	custom_minimum_size = Vector2(px, px + 18.0) if active else Vector2(96.0, 48.0)
 	size = custom_minimum_size
 	_circle.size = Vector2(px, px)
-	_badge.position = Vector2(px * 0.12, px - 14.0)
-	_badge.size = Vector2(px * 0.76, 26.0)
-	_collapsed_btn.size = Vector2(84.0, 44.0)
+	_badge.position = Vector2(px * 0.14, px - 16.0)
+	_badge.size = Vector2(px * 0.72, 30.0)
+	_collapsed_btn.size = Vector2(96.0, 48.0)
 	var retro: float = float(Tuning.get_value("facecam.retro_fx_strength")) if Tuning != null else 0.45
 	_mat.set_shader_parameter("retro_strength", retro)
 	if AndroidBridge != null and AndroidBridge.is_face_cam_running():
@@ -240,24 +249,20 @@ func _set_feed(tex: Texture2D, feed_flag: float, key: String) -> void:
 	_mat.set_shader_parameter("has_feed", feed_flag)
 	_badge_label.text = tr(key)
 
-
 func _on_local_frame(jpeg_bytes: PackedByteArray) -> void:
 	if _decode_into_texture(jpeg_bytes, true):
 		_has_self_frame = true
 		if mode_state.mode == FaceCamMode.Mode.SELF:
 			_refresh_texture()
 
-
 func _on_camera_permission_result(granted: bool) -> void:
 	if granted and mode_state.mode == FaceCamMode.Mode.SELF:
 		_ensure_local_camera_started()
 	_refresh_texture()
 
-
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if kind == &"hit_confirmed" and int(data.get("target", -1)) == mode_state.player_slot():
 		trigger_hit_flash()
-
 
 func _decode_into_texture(jpeg_bytes: PackedByteArray, is_self: bool) -> bool:
 	if jpeg_bytes.is_empty():
@@ -275,7 +280,6 @@ func _decode_into_texture(jpeg_bytes: PackedByteArray, is_self: bool) -> bool:
 	else:
 		_opp_tex = cur
 	return true
-
 
 func _build_mock_portrait() -> ImageTexture:
 	var n: int = 64

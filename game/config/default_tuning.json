@@ -132,7 +132,7 @@
   "facecam.share_in_2p": true,
   "facecam.target_fps": 15,
   "facecam.jpeg_quality": 60,
-  "facecam.size_dp": 82.0,
+  "facecam.size_dp": 118.0,
   "facecam.crop_smoothing": 0.25,
   "facecam.level_horizon": true,
   "facecam.retro_fx_strength": 0.45

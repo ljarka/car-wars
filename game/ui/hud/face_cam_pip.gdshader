@@ -27,10 +27,10 @@ void fragment() {
 		discard;
 	}
 
-	// Optional tilt horizon leveling with slight zoom so corners stay filled.
+	// Keep face upright regardless of phone tilt (a rotated inscribed circle stays inside [0, 1]).
 	float c = cos(roll_rad);
 	float s = sin(roll_rad);
-	vec2 rot_uv = mat2(vec2(c, -s), vec2(s, c)) * (centered * 0.88) + vec2(0.5);
+	vec2 rot_uv = mat2(vec2(c, -s), vec2(s, c)) * centered + vec2(0.5);
 	vec3 cam = texture(TEXTURE, clamp(rot_uv, vec2(0.0), vec2(1.0))).rgb;
 
 	// Subtle 1970s warm desert grade + CRT scanlines + radial vignette.
