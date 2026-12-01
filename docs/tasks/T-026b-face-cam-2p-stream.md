@@ -1,6 +1,6 @@
 # T-026b — Circular Face-Cam PiP HUD (Stage 2: 2P Opponent Stream & Adaptive FPS)
 
-- **Status:** queued (after T-026a, T-023)
+- **Status:** in progress (Antigravity, 2026-12-01)
 - **Read first (context budget):** [ADR 0020](../decisions/0020-face-cam-pip-hud.md), [specs/networking.md](../../specs/networking.md) (§4.2, §5.1), `game/net/AGENTS.md`, `game/core/AGENTS.md`, `game/ui/hud/AGENTS.md`
 - **Touch ONLY:** `game/core/net_codec_facecam.gd`, `game/net/face_cam_stream.gd`, `game/net/nearby_match_transport.gd`, `game/net/lan_match_transport.gd`, `game/ui/hud/face_cam_pip.gd` (+ shared files: `net_codec.gd`, `strings.csv`, `game/tests/`)
 
