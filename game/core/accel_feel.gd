@@ -10,8 +10,12 @@ extends RefCounted
 
 enum Kind { NONE, HARD_LAUNCH, HARD_BRAKE }
 
-## Hysteresis of the one-shot detectors (not a gameplay number).
+## Hysteresis and cooldown of the one-shot detectors (not gameplay numbers).
 const REARM_FRACTION: float = 0.5
+const COOLDOWN_S: float = 1.6
+const LAUNCH_MIN_THROTTLE: float = 0.75
+const LAUNCH_MAX_SPEED_MPS: float = 12.0
+const BRAKE_MIN_THROTTLE: float = -0.5
 
 var accel_mps2: float = 0.0
 var _config: TuningConfig
@@ -19,6 +23,7 @@ var _last_speed: float = 0.0
 var _has_sample: bool = false
 var _launch_armed: bool = true
 var _brake_armed: bool = true
+var _cooldown_left_s: float = 0.0
 
 
 func _init(config: TuningConfig) -> void:
@@ -30,11 +35,14 @@ func reset() -> void:
 	_has_sample = false
 	_launch_armed = true
 	_brake_armed = true
+	_cooldown_left_s = 0.0
 
 
 func update(forward_speed: float, throttle: float, sim_delta: float) -> Kind:
 	if sim_delta <= 0.0:
 		return Kind.NONE
+	if _cooldown_left_s > 0.0:
+		_cooldown_left_s = maxf(0.0, _cooldown_left_s - sim_delta)
 	if not _has_sample:
 		_has_sample = true
 		_last_speed = forward_speed
@@ -49,11 +57,16 @@ func update(forward_speed: float, throttle: float, sim_delta: float) -> Kind:
 		_launch_armed = true
 	if -accel_mps2 < brake * REARM_FRACTION:
 		_brake_armed = true
-	if _launch_armed and throttle > 0.0 and accel_mps2 >= launch:
+	if _cooldown_left_s > 0.0:
+		return Kind.NONE
+	if _launch_armed and throttle >= LAUNCH_MIN_THROTTLE and forward_speed <= LAUNCH_MAX_SPEED_MPS \
+			and accel_mps2 >= launch:
 		_launch_armed = false
+		_cooldown_left_s = COOLDOWN_S
 		return Kind.HARD_LAUNCH
-	if _brake_armed and throttle < 0.0 and -accel_mps2 >= brake \
+	if _brake_armed and throttle <= BRAKE_MIN_THROTTLE and -accel_mps2 >= brake \
 			and forward_speed > _config.get_float("haptics.hard_brake_min_mps"):
 		_brake_armed = false
+		_cooldown_left_s = COOLDOWN_S
 		return Kind.HARD_BRAKE
 	return Kind.NONE
