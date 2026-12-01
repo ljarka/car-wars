@@ -258,6 +258,7 @@ func _apply_tuning() -> void:
 
 func _on_tuning_changed(_key: String, _value: Variant) -> void:
 	_apply_tuning()
+	sleeping = false  # a resting body must re-settle on new suspension values (the model moves now)
 
 
 ## Prefabs may bring their own collider; otherwise a body box from `vehicles.<id>.*` dims.

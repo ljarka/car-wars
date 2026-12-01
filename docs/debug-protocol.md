@@ -88,3 +88,19 @@ This pulls the newest `report_*.md` and `report_*.png` from
 `/sdcard/Android/data/<package>/files/bug_reports/` into local `.bug-reports/latest/` (gitignored)
 so the agent can inspect both the exact event trace and the screenshot captured at the moment of
 the issue. It fails with a clear message when no device or no report is found.
+
+## 6. "Fine on desktop, wrong on the phone" — check the phone's tuning first
+
+Desktop captures (`capture-scene.sh`) always run with the **default** tuning and a fixed 60 FPS.
+The phone app keeps the owner's `TUNE` overrides in `user://tuning_overrides.json` (release and
+debug apps have separate data; the release one is not readable via adb). Before suspecting the
+build, the renderer or physics interpolation, compare the phone's `TUNE` values (or `COPY DIFF
+JSON`) with `game/config/default_tuning.json`, and reproduce with the same override on desktop.
+
+Case 2026-12-02: weapon pods "floated above the car" only on the owner's phone. Cause: a raised
+suspension (`driving.suspension_*`) — `prototype_visual.gd` hangs the model `ride_height()` below
+the body, while the mount markers were fixed to the body at positions authored for the default
+ride height. Fix: the markers now follow the model (`_capture_markers`), and `ChassisPhysics`
+wakes a sleeping body on every tuning change (a resting car otherwise "floats" after a reset).
+Regression test: `tests/sim/test_mount_ride_height.gd`. Rule: anything attached to the car body
+that must sit on the visible model has to account for the tuned ride height.

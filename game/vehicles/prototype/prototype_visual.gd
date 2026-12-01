@@ -9,7 +9,9 @@
 ## reversing (`forward_speed < -0.5 m/s`). Front wheels turn with the
 ## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
 ## (remote / Guest view) estimate steer and speed from their placed transforms.
-## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `braking`, `reversing`.
+## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
+## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `default_ride_height()`,
+## `braking`, `reversing`.
 extends Node3D
 
 ## Wheel radius in model units (wheel nodes sit at y = 0.3, radius 0.3).
@@ -56,6 +58,8 @@ var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
 var _reverse_material: StandardMaterial3D = StandardMaterial3D.new()
 var _last_speed: float = 0.0
 var _puppet_speed: float = 0.0
+## Marker3D -> its position relative to the model's ground (see `_capture_markers`).
+var _marker_rest: Dictionary = {}
 
 
 func _ready() -> void:
@@ -71,6 +75,7 @@ func _ready() -> void:
 	_set_layers(_model)
 	_build_brake_lights()
 	_build_reverse_lights()
+	_capture_markers()
 	_place()
 	Tuning.tuning_changed.connect(func(_k: String, _v: Variant) -> void: _place())
 
@@ -78,10 +83,20 @@ func _ready() -> void:
 ## Distance from the chassis origin down to the ground at rest (spring holds the weight:
 ## compression = g / stiffness, see `Suspension`).
 func ride_height() -> float:
+	return _ride_height(func(key: String) -> float: return Tuning.get_float(key))
+
+
+## The same formula on the default (untuned) values: the ride height the markers were authored for.
+func default_ride_height() -> float:
+	return _ride_height(func(key: String) -> float: return float(Tuning.config.default_value(key)))
+
+
+func _ride_height(value: Callable) -> float:
 	var vid: String = "vehicles.%s." % (_car.vehicle_id if _car != null else "prototype")
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-	return 0.5 * Tuning.get_float(vid + "body_height_m") + Tuning.get_float("driving.suspension_rest_m") \
-		+ Tuning.get_float("driving.wheel_radius_m") - gravity / Tuning.get_float("driving.suspension_stiffness")
+	return 0.5 * float(value.call(vid + "body_height_m")) + float(value.call("driving.suspension_rest_m")) \
+		+ float(value.call("driving.wheel_radius_m")) \
+		- gravity / float(value.call("driving.suspension_stiffness"))
 
 
 func set_paint(color: Color) -> void:
@@ -161,7 +176,23 @@ func _physics_process(delta: float) -> void:
 
 
 func _place() -> void:
-	position = Vector3(0.0, -ride_height(), 0.0)
+	var ride: float = ride_height()
+	position = Vector3(0.0, -ride, 0.0)
+	for marker: Marker3D in _marker_rest:
+		if is_instance_valid(marker):
+			marker.position = (_marker_rest[marker] as Vector3) - Vector3(0.0, ride, 0.0)
+
+
+## Car-root `Marker3D`s (weapon mounts, `CompactorBay`) are authored in the car scene for the
+## default ride height, but the model hangs `ride_height()` below the body: keep them on the model
+## surface when suspension tuning raises or lowers the car (else weapon pods float or sink).
+func _capture_markers() -> void:
+	if _car == null:
+		return
+	var authored_ride: float = default_ride_height()
+	for child: Node in _car.get_children():
+		if child is Marker3D:
+			_marker_rest[child] = (child as Marker3D).position + Vector3(0.0, authored_ride, 0.0)
 
 
 func _process(delta: float) -> void:
