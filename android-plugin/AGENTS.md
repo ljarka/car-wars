@@ -7,10 +7,12 @@ manifest (specs/networking.md §6). Built into `carwars-nearby-{debug,release}.a
 `scripts/verify.sh` to `game/addons/carwars_nearby/bin/` (gitignored).
 
 ## Files
-- `src/main/AndroidManifest.xml` — all Nearby/BT/Location/Wi-Fi permissions + v2 meta-data.
+- `src/main/AndroidManifest.xml` — Nearby/BT/Location/Wi-Fi + `CAMERA` permissions + v2 meta-data.
 - `src/main/java/io/carwars/nearby/CarWarsNearbyPlugin.kt` — the `GodotPlugin`.
 - `src/main/java/io/carwars/nearby/Waveform.kt` — pure waveform validation.
-- `src/test/.../WaveformTest.kt` — JUnit 5.
+- `src/main/java/io/carwars/nearby/FaceCropMath.kt` — pure smoothed face-centered square crop math.
+- `src/main/java/io/carwars/nearby/FaceCamController.kt` — Camera2 front-cam + hardware face detect → 128×128 JPEG.
+- `src/test/.../WaveformTest.kt`, `FaceCropMathTest.kt` — JUnit 5.
 - `build.gradle`, `settings.gradle`, `gradle.properties` (all versions), Gradle wrapper copied
   from the build template.
 
@@ -18,7 +20,9 @@ manifest (specs/networking.md §6). Built into `carwars-nearby-{debug,release}.a
 Godot singleton `CarWarsNearby` (use only via `AndroidBridge`): `getPluginVersion()`,
 `hasVibrator()`, `vibrateWaveform(int[] timingsMs, int[] amplitudes, int repeat)`,
 `cancelVibration()`, `getExternalFilesDir()`, `acquireMulticastLock()`, `releaseMulticastLock()`,
-`getDisplayRotation()`. Callbacks from Play Services threads: `runOnRenderThread { emitSignal() }`.
+`getDisplayRotation()`, `hasCameraPermission()`, `requestCameraPermission()`, `hasFrontCamera()`,
+`startFaceCam(fps, jpegQuality, smoothing)`, `stopFaceCam()`, `updateFaceCamConfig(...)`.
+Signals: `camera_permission_result(bool)`, `face_cam_frame(ByteArray)` (emitted via `runOnRenderThread`).
 
 ## Versions (from the Godot 4.6.3 build template `config.gradle`; verify.sh fails on drift)
 - AGP `8.6.1`, Gradle `8.11.1`, Kotlin `2.1.21`, compileSdk/targetSdk `36`, buildTools `36.1.0`,

@@ -1,6 +1,6 @@
 # T-026a — Circular Face-Cam PiP HUD (Stage 1: Local Camera & Face Crop)
 
-- **Status:** in progress (Antigravity, 2026-12-01)
+- **Status:** done (Antigravity, 2026-12-01); waiting for owner: on-device front-camera & face-crop check
 - **Read first (context budget):** [ADR 0020](../decisions/0020-face-cam-pip-hud.md), `android-plugin/AGENTS.md`, `game/platform/AGENTS.md`, `game/ui/hud/AGENTS.md` (or `game/ui/AGENTS.md`)
 - **Touch ONLY:** `android-plugin/`, `game/platform/android_bridge.gd`, `game/ui/hud/face_cam_pip.*`, `game/core/face_cam_mode.gd`, `scripts/check-manifest.sh` (+ shared files: tuning JSONs, `strings.csv`, `game/tests/`)
 

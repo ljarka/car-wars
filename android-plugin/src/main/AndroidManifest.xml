@@ -27,6 +27,10 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Optional Face-Cam PiP (ADR 0020): requested lazily only when enabled. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
     <application>
         <meta-data
             android:name="org.godotengine.plugin.v2.CarWarsNearby"

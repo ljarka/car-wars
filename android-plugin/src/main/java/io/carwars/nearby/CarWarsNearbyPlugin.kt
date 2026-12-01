@@ -1,6 +1,8 @@
 package io.carwars.nearby
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.VibrationEffect
@@ -10,19 +12,26 @@ import android.util.Log
 import android.view.Surface
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
+import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Godot v2 Android plugin `CarWarsNearby` (ADR 0014). Reached from GDScript only through the
- * `AndroidBridge` autoload. T-002 stub: haptics, external files dir, multicast lock, display
- * rotation. Nearby Connections arrive in T-009 (dependency already declared by the export plugin).
- * Callbacks from Play Services threads must be posted with `runOnRenderThread { emitSignal(...) }`.
+ * Godot v2 Android plugin `CarWarsNearby` (ADR 0014, ADR 0020). Reached from GDScript only
+ * through the `AndroidBridge` autoload: haptics, external files dir, multicast lock, display
+ * rotation, and optional front-camera Face-Cam capture (Camera2 + hardware face crop).
+ * Callbacks from background threads must be posted with `runOnRenderThread { emitSignal(...) }`.
  */
 class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var faceCam: FaceCamController? = null
 
     override fun getPluginName(): String = PLUGIN_NAME
+
+    override fun getPluginSignals(): Set<SignalInfo> = setOf(
+        SignalInfo(SIGNAL_CAMERA_PERMISSION, java.lang.Boolean::class.java),
+        SignalInfo(SIGNAL_FACE_CAM_FRAME, ByteArray::class.java),
+    )
 
     @UsedByGodot
     fun getPluginVersion(): String = PLUGIN_VERSION
@@ -94,9 +103,78 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
         }
     }
 
+    @UsedByGodot
+    fun hasCameraPermission(): Boolean {
+        val act = activity ?: return false
+        return act.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    }
+
+    @UsedByGodot
+    fun requestCameraPermission() {
+        val act = activity ?: return
+        if (hasCameraPermission()) {
+            runOnRenderThread { emitSignal(SIGNAL_CAMERA_PERMISSION, true) }
+            return
+        }
+        act.runOnUiThread {
+            act.requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA_PERMISSION)
+        }
+    }
+
+    @UsedByGodot
+    fun hasFrontCamera(): Boolean = ensureFaceCam()?.hasFrontCamera() == true
+
+    @UsedByGodot
+    fun startFaceCam(fps: Int, jpegQuality: Int, smoothing: Float): Boolean {
+        if (!hasCameraPermission()) return false
+        return ensureFaceCam()?.start(fps, jpegQuality, smoothing) == true
+    }
+
+    @UsedByGodot
+    fun stopFaceCam() {
+        faceCam?.stop()
+    }
+
+    @UsedByGodot
+    fun updateFaceCamConfig(fps: Int, jpegQuality: Int, smoothing: Float) {
+        faceCam?.updateConfig(fps, jpegQuality, smoothing)
+    }
+
+    override fun onMainRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>?,
+        grantResults: IntArray?,
+    ) {
+        super.onMainRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_CAMERA_PERMISSION) {
+            val granted = grantResults != null &&
+                grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            runOnRenderThread { emitSignal(SIGNAL_CAMERA_PERMISSION, granted) }
+        }
+    }
+
+    override fun onMainPause() {
+        faceCam?.stop()
+        super.onMainPause()
+    }
+
     override fun onMainDestroy() {
+        faceCam?.stop()
+        faceCam = null
         releaseMulticastLock()
         super.onMainDestroy()
+    }
+
+    private fun ensureFaceCam(): FaceCamController? {
+        val existing = faceCam
+        if (existing != null) return existing
+        val ctx = activity?.applicationContext ?: return null
+        return FaceCamController(
+            context = ctx,
+            displayRotationProvider = { getDisplayRotation() },
+            onFrame = { bytes -> runOnRenderThread { emitSignal(SIGNAL_FACE_CAM_FRAME, bytes) } },
+        ).also { faceCam = it }
     }
 
     private fun vibrator(): Vibrator? {
@@ -111,7 +189,10 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     companion object {
         const val PLUGIN_NAME = "CarWarsNearby"
-        const val PLUGIN_VERSION = "0.1.0"
+        const val PLUGIN_VERSION = "0.2.0"
         private const val TAG = "CarWarsNearby"
+        private const val REQ_CAMERA_PERMISSION = 4201
+        private const val SIGNAL_CAMERA_PERMISSION = "camera_permission_result"
+        private const val SIGNAL_FACE_CAM_FRAME = "face_cam_frame"
     }
 }

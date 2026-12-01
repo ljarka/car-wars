@@ -16,7 +16,10 @@ desktop/headless and returns a neutral value (ADR 0014 item 5).
 - `external_files_dir() -> String` (app-specific external dir; `user://` path on desktop)
 - `acquire_multicast_lock() -> bool`, `release_multicast_lock()` (LAN discovery, T-023)
 - `display_rotation() -> int` — real `Surface.ROTATION_*` 0–3, `-1` unavailable (ADR 0011)
-- Plugin signals (Nearby, T-009) are connected with `CONNECT_DEFERRED`.
+- Face-Cam (ADR 0020): `has_camera_permission()`, `request_camera_permission()`,
+  `has_front_camera()`, `start_face_cam(fps, jpeg_quality, smoothing)`, `stop_face_cam()`,
+  `update_face_cam_config(fps, jpeg_quality, smoothing)`, `is_face_cam_running()`.
+- Signals (connected `CONNECT_DEFERRED`): `camera_permission_result(granted)`, `face_cam_frame(jpeg_bytes)`.
 
 ## Tests
 - `tests/unit/test_android_bridge.gd` — autoload exists, desktop no-op path.

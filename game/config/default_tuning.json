@@ -127,5 +127,13 @@
   "net.slowmo_resync_ms": 250,
   "net.prediction_snap_m": 4.0,
   "net.prediction_vel_snap_mps": 4.0,
-  "net.impulse_flag_ticks": 12
+  "net.impulse_flag_ticks": 12,
+  "facecam.enabled": true,
+  "facecam.share_in_2p": true,
+  "facecam.target_fps": 15,
+  "facecam.jpeg_quality": 60,
+  "facecam.size_dp": 82.0,
+  "facecam.crop_smoothing": 0.25,
+  "facecam.level_horizon": true,
+  "facecam.retro_fx_strength": 0.45
 }

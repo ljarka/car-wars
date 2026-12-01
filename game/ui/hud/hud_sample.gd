@@ -8,6 +8,7 @@ extends CanvasLayer
 const REF_ID: String = "hud:sample"
 
 var _controls: DriveControls = null
+var _face_cam: FaceCamPip = null
 var _controller: PlayerInputController = null
 var _fire_left: bool = true
 
@@ -19,6 +20,9 @@ func _ready() -> void:
 	($Root/Special/Label as Label).text = tr("HUD_SPECIAL")
 	_controls = DriveControls.new()
 	$Root.add_child(_controls)
+	_face_cam = FaceCamPip.new()
+	_face_cam.name = "FaceCamPip"
+	$Root.add_child(_face_cam)
 
 
 ## Live values from a sandbox (`controller`, `boost_meter(0)` for the knob fill).
@@ -27,6 +31,8 @@ func bind(sandbox: Node) -> void:
 		return sandbox.call("boost_meter", 0) if is_instance_valid(sandbox) else null
 	_controller = sandbox.get("controller")
 	_controls.bind(_controller, meter)
+	if _face_cam != null:
+		_face_cam.bind_controller(_controller)
 
 
 func _process(_delta: float) -> void:

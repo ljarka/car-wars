@@ -1144,5 +1144,68 @@
     "unit": "ticks",
     "label_en": "External impulse flag duration",
     "label_pl": "Czas trwania flagi impulsu"
+  },
+  "facecam.enabled": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Face-Cam PiP enabled",
+    "label_pl": "Podgląd kamery (kółko)"
+  },
+  "facecam.share_in_2p": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Share my camera in 2P",
+    "label_pl": "Udostępniaj kamerę w 2P"
+  },
+  "facecam.target_fps": {
+    "type": "int",
+    "min": 2,
+    "max": 30,
+    "step": 1,
+    "unit": "fps",
+    "label_en": "Face-Cam frame rate",
+    "label_pl": "Klatki kamery (FPS)"
+  },
+  "facecam.jpeg_quality": {
+    "type": "int",
+    "min": 25,
+    "max": 95,
+    "step": 5,
+    "unit": "%",
+    "label_en": "Face-Cam JPEG quality",
+    "label_pl": "Jakość JPEG kamery"
+  },
+  "facecam.size_dp": {
+    "type": "float",
+    "min": 56.0,
+    "max": 140.0,
+    "step": 2.0,
+    "unit": "dp",
+    "label_en": "Face-Cam circle size",
+    "label_pl": "Rozmiar kółka kamery"
+  },
+  "facecam.crop_smoothing": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Face tracking smoothing",
+    "label_pl": "Wygładzanie śledzenia twarzy"
+  },
+  "facecam.level_horizon": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Keep face level while tilting",
+    "label_pl": "Poziomuj twarz przy przechyle"
+  },
+  "facecam.retro_fx_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Retro camera filter",
+    "label_pl": "Stylizacja retro kamery"
   }
 }

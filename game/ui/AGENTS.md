@@ -11,7 +11,7 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 - `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
 - `hud/hud_sample.tscn` + `.gd` — themed HUD sample (sandbox); adds `hud/drive_controls.gd`
-  (`DriveControls`: throttle slider / stick + thin tilt gauge, drawn at the controller's zones).
+  (`DriveControls`) and `hud/face_cam_pip.gd` + `.gdshader` (`FaceCamPip`, top-left circular PiP, ADR 0020).
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 

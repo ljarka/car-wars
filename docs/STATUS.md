@@ -11,12 +11,17 @@ next is **T-008c** (`LanMatchTransport` & 2P spike screen).
 
 ## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
 
-- Recorded [ADR 0020](decisions/0020-face-cam-pip-hud.md) and split implementation into two queued
-  briefs: **[T-026a](tasks/T-026a-face-cam-local-pip.md)** (Stage 1: local 15 FPS face-centered
-  circular PiP in top-left HUD, light retro styling, swipe left/right `SELF ↔ OFF`, lazy `CAMERA`
-  permission) and **[T-026b](tasks/T-026b-face-cam-2p-stream.md)** (Stage 2: 2P opponent stream
-  over low-priority `0x03` packets, `SELF → OPPONENT → OFF`, asymmetric privacy toggle, graceful
-  FPS step-down on degraded links).
+- Recorded [ADR 0020](decisions/0020-face-cam-pip-hud.md) and split implementation into two briefs:
+  - **[T-026a](tasks/T-026a-face-cam-local-pip.md) (done 2026-12-01, waiting for owner: phone camera check):**
+    Android Camera2 front-cam capture + hardware face-detect (`FaceCamController.kt`, `FaceCropMath.kt`,
+    zero extra dependencies, `128×128` JPEG @ 15 FPS, lazy `CAMERA` permission), `AndroidBridge`
+    bindings, `FaceCamMode` FSM, top-left circular retro-styled `FaceCamPip` widget in HUD (orange P1
+    ring, warm retro grade + scanlines, hit flash on `hit_confirmed`, optional tilt horizon leveling,
+    swipe left/right `SELF ↔ OFF`, collapsed `CAM` pill when off), `facecam.*` local tuning tab,
+    4 GDScript unit tests + 5 Kotlin JUnit tests, sandbox capture verified.
+  - **[T-026b](tasks/T-026b-face-cam-2p-stream.md) (queued after T-023):** 2P opponent stream over
+    low-priority `0x03` packets, `SELF → OPPONENT → OFF`, asymmetric privacy toggle, graceful FPS
+    step-down on degraded links.
 
 ## Throttle slider & tilt gauge (2026-11-30, owner request, ADR 0018)
 
