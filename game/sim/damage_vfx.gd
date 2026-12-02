@@ -204,6 +204,11 @@ static func build_emitters(parent: Node) -> Array[GPUParticles3D]:
 	]
 
 
+## A looping spark spray (Crusher jaws, T-013).
+static func build_sparks(parent: Node) -> GPUParticles3D:
+	return _emitter(parent, "Sparks", "", 0.08, 24, 0.5, SPARKS, true)
+
+
 static func _emitter(parent: Node, node_name: String, tex_path: String, quad_m: float, amount: int,
 		lifetime: float, spec: Dictionary, additive: bool) -> GPUParticles3D:
 	var p := GPUParticles3D.new()

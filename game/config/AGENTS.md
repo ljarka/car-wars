@@ -34,7 +34,9 @@ tilt_indicator_dp); `haptics.*` (master, gesture tick, throttle rumble, slider n
 thresholds, boost kick, weapon recoil, impacts, `ko_rumble_strength`); T-012: `slowmo.*` (ko/impact
 scale + ms, cooldown, min_damage, burst_window_ms, ease_out_ms), `driving.wreck_pop_mps` /
 `wreck_spin`, `camera.slowmo_focus_weight`, `vfx.*` (smoke/fire HP ratios, hit flash, debris
-lifetime/launch, KO explosion scale + trauma, slow-mo vignette).
+lifetime/launch, KO explosion scale + trauma, slow-mo vignette). T-013: `vehicles.crusher.*`,
+`weapons.compactor_*` (reach, cone, phases, damage/ticks, whiff, drive scale, eject, timeout, tilt,
+lag cap, fall height, `simple`), `match.special_*`, `haptics.compactor_crunch_strength`.
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

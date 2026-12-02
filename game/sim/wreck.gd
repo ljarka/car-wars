@@ -16,8 +16,6 @@ const WHEEL_NAMES: PackedStringArray = ["wheel-front-left", "wheel-front-right",
 	"wheel-back-right"]
 const SCRAP_MAX: int = 5
 const SCRAP_MIN: int = 3
-## P1 / P2 paint (content; matches `prototype_visual.gd` PAINTS).
-const PAINTS: Array[Color] = [Color(0.62, 0.13, 0.03), Color(0.05, 0.28, 0.42)]
 const CHAR_COLOR: Color = Color(0.03, 0.025, 0.02, 0.82)
 const SCRAP_SIZES: Array[Vector3] = [Vector3(0.9, 0.06, 0.6), Vector3(0.55, 0.05, 0.4),
 	Vector3(0.7, 0.3, 0.08), Vector3(0.35, 0.18, 0.35), Vector3(1.1, 0.05, 0.25)]
@@ -56,7 +54,7 @@ func setup(car: ChassisPhysics, slot: int, explosions: ExplosionPool, authority:
 	for i: int in WHEEL_NAMES.size():
 		_wheel_bodies.append(_make_body("Wheel_%d" % i, _wheel_mesh(), WHEEL_MASS_KG,
 				CylinderShape3D.new()))
-	var paint: Color = PAINTS[clampi(slot, 0, PAINTS.size() - 1)]
+	var paint: Color = PaintTrim.color(slot)
 	for i: int in SCRAP_MAX:
 		var box := BoxMesh.new()
 		box.size = SCRAP_SIZES[i]

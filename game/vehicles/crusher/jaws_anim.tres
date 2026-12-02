@@ -1,0 +1,95 @@
+[gd_resource type="AnimationLibrary" load_steps=6 format=3]
+
+[sub_resource type="Animation" id="open"]
+resource_name = "open"
+length = 0.1
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hinge:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(3.0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="close"]
+resource_name = "close"
+length = 0.35
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hinge:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.35),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(3.0, 0, 0), Vector3(-0.12, 0, 0), Vector3(-0.08, 0, 0)]
+}
+
+[sub_resource type="Animation" id="snap"]
+resource_name = "snap"
+length = 0.4
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hinge:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(3.0, 0, 0), Vector3(-0.08, 0, 0), Vector3(3.0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="grind"]
+resource_name = "grind"
+length = 0.325
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hinge:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.325),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.08, 0, 0), Vector3(-0.18, 0, 0), Vector3(-0.08, 0, 0)]
+}
+
+[sub_resource type="Animation" id="release"]
+resource_name = "release"
+length = 0.4
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hinge:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.08, 0, 0), Vector3(3.0, 0, 0)]
+}
+
+[resource]
+_data = {
+&"open": SubResource("open"),
+&"close": SubResource("close"),
+&"snap": SubResource("snap"),
+&"grind": SubResource("grind"),
+&"release": SubResource("release")
+}

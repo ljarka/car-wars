@@ -8,7 +8,8 @@
 ## Reacts to `Authority.sim_event` (ADR 0015): any `hit_confirmed` with `source == "ram"` -> `ram_thud`
 ## (both cars feel a ram), other hits on `local_slot` -> `landing_thud`; own `boost_activated` ->
 ## `boost_kick`, own `boost_denied` / `special_denied` -> `denied_blip`. `SlowMoDirector` plays
-## `ko_rumble` (KO Takedown) / `ram_thud` (Heavy Impact) on every `slow_mo_trigger`.
+## `ko_rumble` (KO Takedown) / `ram_thud` (Heavy Impact) on every `slow_mo_trigger`; a `compactor_grab`
+## `crush` involving `local_slot` -> `compactor_crunch` (4 waves, T-013).
 extends Node
 
 const EFFECTS: Dictionary = {
@@ -35,6 +36,10 @@ const EFFECTS: Dictionary = {
 	## T-012 KO Takedown (`SlowMoDirector`): boom, then a fading low rumble.
 	&"ko_rumble": {"timings": [0, 140, 50, 220, 60, 320], "amps": [0, 255, 40, 190, 30, 110],
 		"priority": 5, "strength": "haptics.ko_rumble_strength"},
+	## T-013 Compactor crush: 4 rhythmic crunch waves over the 1.3 s crush.
+	&"compactor_crunch": {"timings": [0, 110, 215, 110, 215, 110, 215, 110],
+		"amps": [0, 255, 0, 235, 0, 215, 0, 200], "priority": 5,
+		"strength": "haptics.compactor_crunch_strength"},
 }
 
 var sink: Callable = _default_sink
@@ -59,6 +64,10 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 			if data.has("player_slot") and data["player_slot"] is int \
 					and int(data["player_slot"]) == Authority.local_slot:
 				play(&"boost_kick")
+		&"compactor_grab":
+			if str(data.get("phase", "")) == "crush" and (int(data.get("crusher_slot", -1)) == Authority.local_slot
+					or int(data.get("victim_slot", -1)) == Authority.local_slot):
+				play(&"compactor_crunch")
 		&"boost_denied", &"special_denied":
 			if data.has("player_slot") and data["player_slot"] is int \
 					and int(data["player_slot"]) == Authority.local_slot:

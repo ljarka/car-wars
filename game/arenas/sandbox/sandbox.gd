@@ -1,5 +1,6 @@
 ## `arena:sandbox` (T-007a/T-010) — flat arena with walls, ramps, pillars, pickup pads, player car
 ## (chase cam, local input, DBG overlay, Pause, CombatRig, live HUD) and target car (`DummyDriver`).
+## Cars come from `VehicleRegistry` via `SandboxVehicles` (T-013: player may drive the Crusher).
 ## Public API: `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `spawn_points`, `get_car(slot)`,
 ## `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `controller`, `camera`,
 ## `combat`, `hud`, `reset_cars()`, `set_paused(on)`, `explode_ahead()`.
@@ -42,11 +43,9 @@ var _target_driver: DummyDriver = DummyDriver.new(DummyDriver.Mode.CIRCLE)
 
 func _ready() -> void:
 	_load_spawns()
-	var car_scene: PackedScene = load(PrototypeCarInfo.SCENE)
 	for slot: int in spawn_points.size():
-		var car: ChassisPhysics = car_scene.instantiate()
+		var car: ChassisPhysics = VehicleRegistry.instantiate(SandboxVehicles.vehicle_id(slot), slot)
 		car.name = "Car%s" % LABELS[slot]
-		(car.get_node("Visual") as Node).set("paint_slot", slot)
 		car.transform = spawn_points[slot]
 		add_child(car)
 		_cars.append(car)
@@ -87,6 +86,8 @@ func _ready() -> void:
 	combat.name = "CombatRig"
 	add_child(combat)
 	combat.setup(_cars, _meters, CombatRig.SANDBOX_PADS)
+	combat.set_spawn_points(spawn_points)
+	SandboxVehicles.attach(self)
 	hud = (load(HUD_SAMPLE) as PackedScene).instantiate()
 	add_child(hud)
 	hud.call("bind", self)
@@ -104,6 +105,7 @@ func _exit_tree() -> void:
 	Tuning.unregister_sandbox_action("dummy_mode")
 	Tuning.unregister_sandbox_action("explode_barrel")
 	Tuning.unregister_sandbox_action("hit_target")
+	SandboxVehicles.detach()
 
 
 func get_car(slot: int) -> ChassisPhysics:
@@ -258,8 +260,7 @@ func _connect_pause() -> void:
 	_pause.set_target_label(DummyDriver.Mode.keys()[_target_driver.mode])
 
 
-## Sandbox bar `EXPLODE BARREL` (look-dev demo, T-007c): layered explosion ahead of the player
-## car + camera trauma. Presentation only (real barrels arrive with T-015).
+## `EXPLODE BARREL` (T-007c demo): explosion ahead of the player + trauma (real barrels: T-015).
 func explode_ahead() -> Explosion:
 	var car: ChassisPhysics = _cars[PLAYER_SLOT]
 	var ahead: Vector3 = car.global_position - car.global_basis.z * EXPLOSION_AHEAD_M
@@ -271,7 +272,6 @@ func explode_ahead() -> Explosion:
 	return boom
 
 
-## Sandbox bar `REFILL BOOST` (TUNE panel): player's meter to full.
 func _refill_boost() -> void:
 	if Authority.require(&"refill_boost"):
 		_meters[PLAYER_SLOT].value = Tuning.get_float("driving.boost_meter_max")
@@ -289,7 +289,7 @@ func _debug_snapshot() -> Dictionary:
 		var car: ChassisPhysics = _cars[slot]
 		var p: Vector3 = car.global_position
 		var v: Vector3 = car.linear_velocity
-		players.append({"label": LABELS[slot], "veh": PrototypeCarInfo.REF_ID,
+		players.append({"label": LABELS[slot], "veh": VehicleRegistry.ref_id(car.vehicle_id),
 			"details": "`pos=(%.1f, %.1f, %.1f)` `vel=(%.1f, %.1f, %.1f)` `speed=%.1f` `boost=%d` `tilt=%.0f°`"
 			% [p.x, p.y, p.z, v.x, v.y, v.z, car.forward_speed(), roundi(_meters[slot].value), car.tilt_deg()]})
 	return {"screen": "ui:sandbox", "arena": REF_ID, "players": players}

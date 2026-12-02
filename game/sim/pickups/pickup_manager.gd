@@ -1,5 +1,6 @@
 ## Authoritative arena pickup controller + Guest bitmask reader (ADR 0015, T-010).
-## Resolves `?` Crate, Repair Kit, and Boost Pad overlaps only on the authority using a seeded RNG,
+## Resolves `?` Crate, Repair Kit, Boost Pad and Golden Special Crate (`GoldenSpecialCrate`, T-013:
+## first spawn delay, refills Slot 2) overlaps only on the authority using a seeded RNG,
 ## writes `SnapshotState.active_pickups_mask`, and hides/shows pad visuals on the Guest.
 ## Public: `pads`, `setup(cars, hulls, loadouts, meters, seed)`, `teardown()`, `add_pad(kind, pos)`,
 ## `consume_pickup(pad_index, slot) -> bool`, `reset_round()`.
@@ -32,9 +33,7 @@ func setup(cars: Array[ChassisPhysics], hulls: Array[DamageHull], loadouts: Arra
 	_rng.seed = match_seed
 	_boost_cd.clear()
 	_respawn_left_s.resize(pads.size())
-	for i: int in pads.size():
-		_respawn_left_s[i] = 0.0
-		pads[i].set_available(true)
+	_reset_pads()
 	_writer_cb = Callable(self, "_write_snapshot")
 	_reader_cb = Callable(self, "_read_snapshot")
 	_auth.register_snapshot_writer(_writer_cb)
@@ -73,9 +72,15 @@ func reset_round() -> void:
 	if _auth == null or not _auth.require(&"consume_pickup"):
 		return
 	_boost_cd.clear()
+	_reset_pads()
+
+
+## Round start: every pad up, except Golden Special Crates (first spawn delay).
+func _reset_pads() -> void:
 	for i: int in pads.size():
-		_respawn_left_s[i] = 0.0
-		pads[i].set_available(true)
+		var golden: bool = pads[i].kind == GoldenSpecialCrate.KIND
+		_respawn_left_s[i] = GoldenSpecialCrate.first_spawn_s() if golden else 0.0
+		pads[i].set_available(not golden or _respawn_left_s[i] <= 0.0)
 
 
 func consume_pickup(pad_index: int, slot: int) -> bool:
@@ -115,6 +120,11 @@ func consume_pickup(pad_index: int, slot: int) -> bool:
 			if car != null and is_instance_valid(car):
 				var kick: float = Tuning.get_float("match.boost_pad_kick_mps")
 				car.apply_external_impulse((-car.global_basis.z).normalized() * car.mass * kick)
+		GoldenSpecialCrate.KIND:
+			if slot >= _loadouts.size() or not GoldenSpecialCrate.apply(_loadouts[slot]):
+				return false
+			pad.set_available(false)
+			_respawn_left_s[pad_index] = GoldenSpecialCrate.respawn_s()
 		_:
 			return false
 	_auth.emit(&"pickup_collected", {

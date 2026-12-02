@@ -4,7 +4,8 @@
 ## Public: `slot`, `hp`, `max_hp`, `invulnerable`, `setup(car, slot)`, `teardown()`,
 ## `apply_damage(amount, source, hit_pos)`, `queue_aggregated_damage(amount, source, hit_pos)`,
 ## `heal(amount)`, `set_hp(value)`, `set_invulnerable(duration_s)`, `is_alive()`, `reset_round()`,
-## signal `hp_changed(slot, hp, max_hp)`.
+## signal `hp_changed(slot, hp, max_hp)`. `exclusive_source` (T-013): when set, only damage with that
+## `source` lands (a car held in the Compactor is immune to everything else).
 class_name DamageHull
 extends Node
 
@@ -14,6 +15,7 @@ var slot: int = 0
 var hp: int = 100
 var max_hp: int = 100
 var invulnerable: bool = false
+var exclusive_source: String = ""
 
 var _car: ChassisPhysics = null
 var _invuln_left_s: float = 0.0
@@ -79,6 +81,7 @@ func reset_round() -> void:
 	max_hp = Tuning.get_int("vehicles.%s.max_hp" % vid)
 	hp = max_hp
 	invulnerable = false
+	exclusive_source = ""
 	_invuln_left_s = 0.0
 	_agg_dmg = 0
 	_agg_timer_s = 0.0
@@ -105,7 +108,7 @@ func set_invulnerable(duration_s: float) -> void:
 func apply_damage(amount: int, source: String, hit_pos: Vector3 = Vector3.ZERO) -> int:
 	if _auth == null or not _auth.require(&"apply_damage"):
 		return 0
-	if amount <= 0 or invulnerable or hp <= 0:
+	if amount <= 0 or invulnerable or hp <= 0 or _excluded(source):
 		return 0
 	var lost: int = mini(hp, amount)
 	hp -= lost
@@ -122,7 +125,7 @@ func apply_damage(amount: int, source: String, hit_pos: Vector3 = Vector3.ZERO) 
 func queue_aggregated_damage(amount: int, source: String, hit_pos: Vector3) -> int:
 	if _auth == null or not _auth.require(&"apply_damage"):
 		return 0
-	if amount <= 0 or invulnerable or hp <= 0:
+	if amount <= 0 or invulnerable or hp <= 0 or _excluded(source):
 		return 0
 	var lost: int = mini(hp, amount)
 	hp -= lost
@@ -133,6 +136,10 @@ func queue_aggregated_damage(amount: int, source: String, hit_pos: Vector3) -> i
 	if hp <= 0:
 		_flush_aggregated()
 	return lost
+
+
+func _excluded(source: String) -> bool:
+	return exclusive_source != "" and source != exclusive_source
 
 
 func heal(amount: int) -> int:

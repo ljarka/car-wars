@@ -41,6 +41,10 @@ const KINDS: Dictionary = {
 	## only on Guest (camera, vignette, SFX, haptics); `time_scale_percent` in snapshots is the truth.
 	&"slow_mo_trigger": {"time_scale": T_FLOAT, "duration_real_ms": T_INT, "focus_pos": T_VEC3,
 		"reason": T_STRING},
+	## T-013 Hydraulic Compactor: `phase` grab|crush|tick|eject|cancel|whiff|release (presentation);
+	## `eject_vel` is the launch velocity on `eject` (else zero).
+	&"compactor_grab": {"crusher_slot": T_INT, "victim_slot": T_INT, "phase": T_STRING,
+		"eject_vel": T_VEC3},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -55,6 +59,7 @@ const CATEGORY: Dictionary = {
 	&"pickup_collected": "WPN",
 	&"projectile_exploded": "WPN",
 	&"slow_mo_trigger": "VFX",
+	&"compactor_grab": "WPN",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

@@ -52,7 +52,8 @@ tune parameters directly on the phone and hand the exact delta JSON to an AI age
     Auto-Cannon / Mine (T-010/T-011), **`REFILL SPECIAL`** (T-013),
     **`DUMMY: IDLE / CIRCLE`** for the sandbox target car (T-007b),
     **`TOGGLE BOT AI (IDLE / ACTIVE)`** (T-018), **`EXPLODE BARREL`** (T-007c), **`HIT TARGET −25`**
-    (T-012: smoke → fire → KO Takedown with slow-mo; `Reset cars` brings the target back).
+    (T-012: smoke → fire → KO Takedown with slow-mo; `Reset cars` brings the target back),
+    **`CAR: PROTOTYPE / CRUSHER`** (T-013: reloads the sandbox with the player in the next roster car).
 
 ## 3. Sharing Changes with AI Agents (`COPY DIFF JSON` / `PASTE JSON`)
 

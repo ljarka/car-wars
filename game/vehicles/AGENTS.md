@@ -18,11 +18,23 @@
   yaw rate), P1/P2 paint slot.
 - `prototype/vehicle_info.gd` (`PrototypeCarInfo`: `REF_ID`, `SCENE`, `TUNING_PREFIX`).
 
+- `vehicle_registry.gd` (`VehicleRegistry`, T-013) — id → scene, `veh:` id, tuning prefix, Special
+  id + charges; `paint_trim.gd` (`PaintTrim`) — P1 / P2 paint colours.
+- `crusher/crusher_car.tscn` (`veh:crusher`, `vehicles.crusher.*`): roster `crusher.glb` with the
+  shared `prototype_visual.gd` (same node / material names), `Visual/CrusherJaws`
+  (`crusher_jaws.gd`: hinged jaw plate, `jaws_anim.tres` open/close/snap/grind/release, amber
+  strobes, crush sparks; driven by `compactor_grab`), the five mounts and `CompactorBay`
+  (`0, 0.7, -3.5`, in front of the jaws). `crusher/vehicle_info.gd` (`CrusherCarInfo`).
+
 ## Public API
+- `VehicleRegistry.instantiate(id, paint_slot) -> ChassisPhysics` (preferred), `ids()`, `has(id)`,
+  `ref_id(id)`, `tuning_prefix(id)`, `special_id(id)`, `special_charges(id)`, `name_key(id)`;
+  `PaintTrim.color(slot)`. Crusher jaws: `CrusherJaws.bind(authority, slot)` (by `CompactorSpecial`).
 - Instance `PrototypeCarInfo.SCENE`; set `Visual.paint_slot` (0 = P1, 1 = P2) before adding it;
   `Visual.set_paint(color)`, `Visual.ride_height()`. Driving API: `game/sim/chassis/AGENTS.md`.
 
 ## Tests
+- `tests/sim/test_crusher_compactor.gd` (registry, mounts); look `tests/capture/crusher_still.tscn`.
 - `tests/sim/test_sandbox.gd`, `tests/sim/test_wheel_steer.gd`; look: `./scripts/capture-scene.sh
   res://tests/capture/prototype_car_capture.tscn car.png --frames 90` (sits on its wheels),
   `res://tests/capture/wheel_steer_capture.tscn` (left / right steer, low front view).

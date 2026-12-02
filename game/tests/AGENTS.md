@@ -13,7 +13,10 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
 - `unit/` pure fast tests · `sim/` physics/scene tests (`--fixed-fps 60`) · `net_real/` real
   sockets, wall clock, each test ≤ 10 s · `smoke/` windowed renderer checks.
 - `fixtures/*.gd.txt` / `*.tscn.txt` — deliberately broken inputs (invisible to import/export).
-- `support/chassis_fixture.gd` (`ChassisFixture`) — ground/ramp/prototype car builders for tests.
+- `support/chassis_fixture.gd` (`ChassisFixture`) — ground/ramp/car builders for tests
+  (`spawn_car(..., vehicle_id)`; a bare `crusher` gets a `CompactorBay`).
+- `support/loopback_harness.gd` (`LoopbackHarness`) — in-process Host + Guest worlds; set
+  `vehicle_ids` before `setup()` (T-013). The runner cancels slow-mo between tests (T-012).
 - `capture/chassis_ramp_capture.tscn` — car on a ramp through the ChaseCamera (T-004b look).
 - `capture/capture_scene.tscn` + `.gd` — used by `scripts/capture-scene.sh`;
   `capture/smoke_lit_cube.tscn` — reference lit scene for the capture/windowed smoke.

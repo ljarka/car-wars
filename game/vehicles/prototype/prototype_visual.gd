@@ -19,9 +19,8 @@ const MODEL_WHEEL_RADIUS: float = 0.3
 const WHEELS: PackedStringArray = ["wheel-front-left", "wheel-front-right", "wheel-back-left",
 	"wheel-back-right"]
 const BODY_NODE: String = "body"
-## P1 / P2 body paint (content, like a texture): replaces the albedo of the model's `paint`
-## material only, so chrome, glass, rubber and lights keep their own look.
-const PAINTS: Array[Color] = [Color(0.62, 0.13, 0.03), Color(0.05, 0.28, 0.42)]
+## P1 / P2 body paint (`PaintTrim`) replaces the albedo of the model's `paint` material only, so
+## chrome, glass, rubber and lights keep their own look. Shared by every roster car (T-013: Crusher).
 const PAINT_MATERIAL: String = "paint"
 const TAILLIGHT_MATERIAL: String = "taillight"
 const CAR_RENDER_LAYER: int = 2
@@ -71,7 +70,7 @@ func _ready() -> void:
 			_wheels.append(wheel)
 			_wheel_rest.append(wheel.basis)
 			_wheel_front.append(wheel_name.begins_with("wheel-front"))
-	set_paint(PAINTS[clampi(paint_slot, 0, PAINTS.size() - 1)])
+	set_paint(PaintTrim.color(paint_slot))
 	_set_layers(_model)
 	_build_brake_lights()
 	_build_reverse_lights()

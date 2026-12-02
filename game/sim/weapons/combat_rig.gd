@@ -2,7 +2,8 @@
 ## `ProjectilePool`, `ProjectileView`, and `PickupManager`. Runs identically on Solo, Host, and Guest
 ## (on Guest only snapshot readers and cosmetic presentation run).
 ## T-012: one `DamageVfx` per car (smoke / fire / Total Wreck), a shared `ExplosionPool` and a
-## one-shot `VfxPrewarm` at setup.
+## one-shot `VfxPrewarm` at setup. T-013: per-car Special from `VehicleRegistry` (`specials`, e.g.
+## `CompactorSpecial`; a miss keeps the charge), `set_spawn_points(points)` for fall-off releases.
 ## Public: `hulls`, `loadouts`, `pool`, `view`, `fx` (`OrdnanceFx`: mortar rings, blasts), `pickups`,
 ## `damage_vfx`, `explosions`,
 ## `setup(cars, meters, pad_specs, seed)`,
@@ -15,6 +16,7 @@ const SANDBOX_PADS: Array[Dictionary] = [
 	{"kind": "crate", "pos": Vector3(-26.0, 0.0, -28.0)},
 	{"kind": "repair", "pos": Vector3(24.0, 0.0, 14.0)},
 	{"kind": "boost", "pos": Vector3(0.0, 0.0, -14.0)},
+	{"kind": "special", "pos": Vector3(26.0, 0.0, -28.0)},
 ]
 
 var hulls: Array[DamageHull] = []
@@ -24,6 +26,9 @@ var view: ProjectileView = null
 var fx: OrdnanceFx = null
 var pickups: PickupManager = null
 var damage_vfx: Array[DamageVfx] = []
+## Per slot: the car's Special node (`CompactorSpecial`) or null.
+var specials: Array[Node] = []
+var spawn_points: Array[Transform3D] = []
 var explosions: ExplosionPool = null
 
 var _cars: Array[ChassisPhysics] = []
@@ -45,7 +50,7 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 		var l := WeaponLoadout.new()
 		l.name = "Loadout_%d" % i
 		add_child(l)
-		l.setup(cars[i], i, 1, _auth)
+		l.setup(cars[i], i, VehicleRegistry.special_charges(cars[i].vehicle_id), _auth)
 		loadouts.append(l)
 	pool = ProjectilePool.new()
 	pool.name = "ProjectilePool"
@@ -74,6 +79,8 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 		cars[i].add_child(dv)
 		dv.setup(cars[i], hulls[i], i, explosions, _auth)
 		damage_vfx.append(dv)
+	for i: int in cars.size():
+		specials.append(_make_special(i))
 	var warm := VfxPrewarm.new()
 	warm.name = "VfxPrewarm"
 	add_child(warm)
@@ -83,6 +90,11 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 func teardown() -> void:
 	if not hulls.is_empty():
 		SlowMoDirector.cancel(&"arena_freed")  # freeing the arena mid slow-mo restores 1.0
+	for sp: Node in specials:
+		if sp != null and is_instance_valid(sp):
+			sp.call("teardown")
+			sp.queue_free()
+	specials.clear()
 	for dv: DamageVfx in damage_vfx:
 		if is_instance_valid(dv):
 			dv.teardown()
@@ -141,7 +153,7 @@ func step_slot(slot: int, input: PlayerInput, prev_input: PlayerInput, sim_delta
 	if prev_input != null:
 		var presses: int = (input.special_counter - prev_input.special_counter) & 0xFF
 		if presses > 0 and presses < 128:
-			loadouts[slot].consume_special(presses)
+			_trigger_special(slot, presses)
 
 
 ## Sandbox `CYCLE WEAPON` action (TUNE drawer): equips the next Standard Weapon on `slot`.
@@ -154,6 +166,9 @@ func cycle_weapon(slot: int) -> void:
 func reset_round() -> void:
 	if _auth == null or not _auth.is_authority:
 		return
+	for sp: Node in specials:
+		if sp != null:
+			sp.call("cancel", "round_reset")
 	for h: DamageHull in hulls:
 		h.reset_round()
 	for l: WeaponLoadout in loadouts:
@@ -162,3 +177,38 @@ func reset_round() -> void:
 		pool.reset_round()
 	if pickups != null:
 		pickups.reset_round()
+
+
+func set_spawn_points(points: Array[Transform3D]) -> void:
+	spawn_points = points
+
+
+## Slot 2: no charge -> `special_denied`; a Special that misses (Compactor whiff) keeps the charge.
+func _trigger_special(slot: int, presses: int) -> void:
+	var sp: Node = specials[slot] if slot < specials.size() else null
+	if sp == null or loadouts[slot].special_charges <= 0:
+		loadouts[slot].consume_special(presses)
+	elif bool(sp.call("try_activate")):
+		loadouts[slot].consume_special(1)
+
+
+func _make_special(slot: int) -> Node:
+	if VehicleRegistry.special_id(_cars[slot].vehicle_id) != CompactorSpecial.REF_ID:
+		return null
+	var sp := CompactorSpecial.new()
+	sp.name = "Compactor_%d" % slot
+	add_child(sp)
+	sp.setup(_cars[slot], slot, _cars, hulls, _auth)
+	sp.grab.spawn_provider = _nearest_spawn
+	return sp
+
+
+func _nearest_spawn(slot: int, near: Vector3) -> Transform3D:
+	var best: Transform3D = _cars[slot].global_transform
+	var best_d: float = INF
+	for xf: Transform3D in spawn_points:
+		var d: float = xf.origin.distance_to(near)
+		if d < best_d:
+			best_d = d
+			best = xf
+	return best

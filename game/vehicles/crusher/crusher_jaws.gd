@@ -1,0 +1,73 @@
+## Crusher presentation (T-013): the hydraulic jaw over the `CompactorBay` (animations in
+## `jaws_anim.tres`: `open`, `close`, `snap`, `grind`, `release`), hazard strobes on the cab roof (slow blink,
+## fast while the Compactor is busy) and crush sparks. Driven only by `compactor_grab` events for its
+## own slot, so Host and Guest look the same. Visual only.
+## Public: `bind(authority, slot)`, `phase` (last presented phase), `busy`.
+extends Node3D
+
+const STROBE_SLOW_HZ: float = 1.2
+const STROBE_FAST_HZ: float = 5.0
+const STROBE_ON_ENERGY: float = 3.5
+## Sparks where the jaw meets the victim (Visual space, over the `CompactorBay`).
+const SPARKS_POS: Vector3 = Vector3(0.0, 2.1, -3.4)
+
+var phase: String = ""
+var busy: bool = false
+
+var _auth: Node = null
+var _slot: int = -1
+var _blink_t: float = 0.0
+var _sparks: GPUParticles3D = null
+
+@onready var _anim: AnimationPlayer = $JawAnim
+@onready var _strobes: Array[OmniLight3D] = [$StrobeL, $StrobeR]
+@onready var _lenses: Array[MeshInstance3D] = [$StrobeL/Lens, $StrobeR/Lens]
+
+
+func _ready() -> void:
+	_anim.play(&"jaws/open")
+	_sparks = DamageVfx.build_sparks(self)
+	_sparks.position = SPARKS_POS
+
+
+func bind(authority: Node, slot: int) -> void:
+	if _auth != null and is_instance_valid(_auth) and _auth.sim_event.is_connected(_on_sim_event):
+		_auth.sim_event.disconnect(_on_sim_event)
+	_auth = authority
+	_slot = slot
+	if _auth != null:
+		_auth.sim_event.connect(_on_sim_event)
+
+
+func _exit_tree() -> void:
+	bind(null, -1)
+
+
+func _process(delta: float) -> void:
+	_blink_t += delta * (STROBE_FAST_HZ if busy else STROBE_SLOW_HZ)
+	var on: bool = fmod(_blink_t, 1.0) < 0.5
+	for i: int in _strobes.size():
+		var lit: bool = on if i == 0 else not on
+		_strobes[i].light_energy = STROBE_ON_ENERGY if lit else 0.0
+		(_lenses[i].material_override as StandardMaterial3D).emission_energy_multiplier = 4.0 if lit else 0.2
+
+
+func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	if kind != &"compactor_grab" or int(data.get("crusher_slot", -1)) != _slot:
+		return
+	phase = str(data.get("phase", ""))
+	match phase:
+		"whiff":
+			_anim.play(&"jaws/snap")
+			_anim.queue(&"jaws/open")
+		"grab":
+			busy = true
+			_anim.play(&"jaws/close")
+		"crush":
+			_anim.play(&"jaws/grind")
+			_sparks.emitting = true
+		"eject", "cancel", "release":
+			busy = false
+			_sparks.emitting = false
+			_anim.play(&"jaws/release")
+			_anim.queue(&"jaws/open")

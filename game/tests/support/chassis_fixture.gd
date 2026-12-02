@@ -1,7 +1,7 @@
 ## Test/capture world builders for the chassis (T-004b): flat ground, ramps and a prototype car
 ## with throw-away primitive visuals. Not used by the game (prefabs arrive in T-007a).
 ## Public (static): `build_ground(parent, size)`, `build_ramp(parent, origin, length, height,
-## width) -> StaticBody3D`, `spawn_car(parent, position, yaw_deg) -> ChassisPhysics`,
+## width) -> StaticBody3D`, `spawn_car(parent, position, yaw_deg, vehicle_id = "prototype")`,
 ## `drive(car, throttle, steer)`, `add_light_and_env(parent)`.
 class_name ChassisFixture
 extends RefCounted
@@ -32,9 +32,11 @@ static func build_ramp(parent: Node, origin: Vector3, length: float, height: flo
 	return body
 
 
-static func spawn_car(parent: Node, at: Vector3, yaw_deg: float = 0.0) -> ChassisPhysics:
+static func spawn_car(parent: Node, at: Vector3, yaw_deg: float = 0.0,
+		vehicle_id: String = "prototype") -> ChassisPhysics:
 	var car: ChassisPhysics = ChassisPhysics.new()
-	car.name = "PrototypeCar"
+	car.vehicle_id = vehicle_id
+	car.name = "PrototypeCar" if vehicle_id == "prototype" else vehicle_id.capitalize()
 	car.position = at
 	car.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
 	parent.add_child(car)
@@ -53,6 +55,11 @@ static func spawn_car(parent: Node, at: Vector3, yaw_deg: float = 0.0) -> Chassi
 				wheel_y, corner.y * dims.z * 0.5), Color(0.08, 0.08, 0.09))
 		mi.rotation = Vector3(0.0, 0.0, PI * 0.5)
 		car.add_child(mi)
+	if vehicle_id == "crusher":  # bare Crusher: the Compactor needs its bay (T-013)
+		var bay := Marker3D.new()
+		bay.name = "CompactorBay"
+		bay.position = Vector3(0.0, 0.7, -3.5)
+		car.add_child(bay)
 	return car
 
 

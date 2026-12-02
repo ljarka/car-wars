@@ -6,8 +6,41 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-026a & T-026b done** (next: **T-013**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-026a & T-026b done** (next: **T-013b**;
+**ready to tag `v0.2.0`**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor (done 2026-12-02, ready to tag `v0.2.0`)
+
+- `VehicleRegistry` (id → scene, `veh:` id, tuning prefix, Special id + charges) and `PaintTrim`;
+  `CombatRig` gives each car its Slot 2 max charges and Special from the registry.
+- **`veh:crusher`**: roster `crusher.glb` on the shared `prototype_visual.gd`, `vehicles.crusher.*`
+  (23 m/s, 165 HP, 2 200 kg), hinged jaw plate (`jaws_anim.tres`; rests folded over the container
+  so it never blocks the chase view), amber hazard strobes, crush sparks, five mounts + `CompactorBay`.
+- **`spc:compactor`** (`CompactorSpecial` + `CompactorGrab`, all on sim time): capture in the
+  `9 m` / `±30°` front cone with LOS (2P: also the target's rewound position, capped `200 ms`);
+  whiff = `0.4 s` snap + `1.5 s` cooldown, **charge kept**; grab (`PUPPET`, two-way collision
+  exception, `tween_method` onto the live bay in `TWEEN_PROCESS_PHYSICS`, Crusher at `50 %`) →
+  crush (`60 dmg` in 4 ticks, only Compactor damage lands, Heavy Impact slow-mo on the first,
+  4-wave `compactor_crunch` haptic) → eject (shape query behind-above + 4 fallbacks, zero
+  velocities, `reset_physics_interpolation()`, `18 m` throw, `1 s` invulnerable, exception off after
+  `0.5 s`). Fail-safes: Crusher KO / flip `> 75°` / round reset / `4 s` timeout; victim KO mid-crush
+  is released at the bay first, then the Total Wreck; Crusher falling holds → victim to the
+  nearest spawn, no fall damage. `weapons.compactor_simple` = frozen-victim fallback.
+- **2P:** snapshot bit 5 (victim) / bit 8 (Crusher) only; the Guest eases a flagged car onto its
+  locally shown Crusher's bay (mirrors the collision exception), the own Crusher predicts the
+  drive scale, the own victim adopts the newest Host state on release, a remote victim eases from the
+  bay over `0.45 s`. Event `compactor_grab` = presentation only.
+- **Golden Special Crate** (`GoldenSpecialCrate`, pad kind `special`): first spawn `20 s`, respawn
+  `18 s`, Slot 2 to max (stays when full); sandbox pad at `(26, 0, -28)`, `TUNE → REFILL SPECIAL`.
+- Sandbox: `TUNE → CAR: PROTOTYPE / CRUSHER` (`SandboxVehicles`) reloads with the player in the
+  Crusher. `DamageHull.exclusive_source`; harness / fixture can spawn Crushers.
+- Tests: `test_crusher_compactor.gd` (8) + `test_loopback_compactor.gd` (2). Captures
+  `.captures/t013-{crusher,crush,sandbox}.png`. Emulator: Crusher driven, `REFILL SPECIAL` →
+  `SPECIAL` whiff with the charge kept, 0 script errors.
+- Note: the Host moves the victim from the front bay to the eject spot in one frame (spec'd
+  teleport + launch); on a Guest it is eased. `waiting for owner:` phone Crusher check (grab
+  feel, eject distance, jaw / strobe look) and the `v0.2.0` tag.
 
 ## T-012 Debris explosions, damage VFX & `SlowMoDirector` (done 2026-12-02)
 
@@ -395,4 +428,5 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 ## Next Up
 
 1. **Owner:** push tag `v0.1.0-alpha.1` (secrets are set) → signed APK on GitHub Releases / Obtainium; tilt check in both landscape sides.
-2. **[T-013](tasks/T-013-vehicle-registry-and-crusher-garbage-truck.md)** (`ready`) — `VehicleRegistry`, Golden Crate & Crusher Compactor (`→ v0.2.0`).
+2. **Owner:** tag `v0.2.0` (weapons + Crusher playtest).
+3. **[T-013b](tasks/T-013b-2p-combat-slice.md)** (`ready`) — 2P combat vertical slice (second 2P gate, `→ v0.2.1`).

@@ -13,6 +13,8 @@ every arena folder except `prefabs/`).
   Visuals from `assets/generated/arena_kit|farm_kit/`; shapes on layer `world`.
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
   `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel),
+  `sandbox_vehicles.gd` (`SandboxVehicles`, T-013: `TUNE → CAR` cycles the player's roster car +
+  reloads; wires `REFILL SPECIAL`),
   `local_input_driver.gd` (`LocalInputDriver`).
 
 ## Public API
@@ -21,7 +23,7 @@ every arena folder except `prefabs/`).
   driver is any object with `next_input(car, sim_delta) -> PlayerInput` (`LocalInputDriver`,
   `DummyDriver`, later bot / net); `null` = no input. `boost_meter(slot)` (sandbox owns one
   `BoostMeter` per slot, emits `boost_activated` / `boost_denied`), `controller`, `camera`,
-  `combat` (`CombatRig` + 4 sandbox pads + `cycle_weapon` TUNE action), `hud`, `reset_cars()`,
+  `combat` (`CombatRig` + 5 sandbox pads incl. Golden Crate + `cycle_weapon` TUNE action), `hud`, `reset_cars()`,
   `set_paused(on)`. Android back toggles Pause; orientation locked while driving.
 - Tilt neutral: auto-captured once the grip is plausible (|roll| <= `controls.gyro_max_tilt_deg`)
   and held within the deadzone for `controls.auto_center_settle_ms`; Pause -> Re-center.
