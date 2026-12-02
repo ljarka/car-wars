@@ -29,8 +29,11 @@ var _pitch_vel: float = 0.0
 var _dip_m: float = 0.0
 var _dip_vel: float = 0.0
 var _grind_t: float = 0.0
-var _sprung: Array[Dictionary] = []
+var _wheels: Array[Dictionary] = []
+var _mounts: Array[Dictionary] = []
+var _visual_rest_y: float = 0.0
 
+@onready var _visual: Node3D = get_parent() as Node3D
 @onready var _anim: AnimationPlayer = $JawAnim
 @onready var _arm_parts: Array[Node3D] = [$Hinge, $ArmL, $ArmR]
 @onready var _strobes: Array[OmniLight3D] = [$StrobeL, $StrobeR]
@@ -43,20 +46,30 @@ func _ready() -> void:
 	_sparks.position = SPARKS_POS
 	_apply_tread_plate()
 	_build_gantry()
-	_cache_sprung_body()
+	_cache_suspension_rig.call_deferred()
 	_sync_arm_visibility()
 
 
-## Caches the sprung body parts (excluding wheels) so suspension compression never lifts tyres.
-func _cache_sprung_body() -> void:
-	_sprung.clear()
-	var model: Node3D = get_parent().get_node_or_null("Model") as Node3D
-	if model == null:
+## Caches wheel rest heights + car weapon mounts so pitching `Visual` moves body, mirrors, jaws,
+## and all mounted weapons rigidly together while keeping all 4 tyres planted on the ground.
+func _cache_suspension_rig() -> void:
+	_wheels.clear()
+	_mounts.clear()
+	if _visual == null:
 		return
-	for ch: Node in model.get_children():
-		if ch is Node3D and not ch.name.begins_with("wheel"):
-			var n: Node3D = ch as Node3D
-			_sprung.append({"node": n, "y": n.position.y, "rx": n.rotation_degrees.x})
+	_visual_rest_y = _visual.position.y
+	var model: Node3D = _visual.get_node_or_null("Model") as Node3D
+	if model != null:
+		for ch: Node in model.get_children():
+			if ch is Node3D and ch.name.begins_with("wheel"):
+				var w: Node3D = ch as Node3D
+				_wheels.append({"node": w, "y": w.position.y, "z_vis": -1.1 * w.position.z})
+	var car: Node = _visual.get_parent()
+	if car != null:
+		for mname: String in ["HoodMount", "RoofMount", "TrunkMount", "LeftMount", "RightMount"]:
+			var m: Node3D = car.get_node_or_null(mname) as Node3D
+			if m != null:
+				_mounts.append({"node": m, "pos": m.position})
 
 
 ## Applies a procedural diamond-plate (anti-slip steel) albedo + normal texture to the jaw's
@@ -172,7 +185,7 @@ func _process(delta: float) -> void:
 		if _hide_after_s <= 0.0:
 			_hide_after_s = -1.0
 			_sync_arm_visibility()
-	# Damped suspension spring on the sprung body only (wheels stay planted on the ground).
+	# Damped suspension spring on `Visual` + weapon mounts; wheels counter-shift to stay on ground.
 	if absf(_pitch_deg) > 0.01 or absf(_pitch_vel) > 0.01 or absf(_dip_m) > 0.001 \
 			or absf(_dip_vel) > 0.001 or phase == "crush":
 		_pitch_vel += (-125.0 * _pitch_deg - 11.0 * _pitch_vel) * delta
@@ -183,22 +196,11 @@ func _process(delta: float) -> void:
 		if phase == "crush":
 			_grind_t += delta * 36.0
 			rumble = sin(_grind_t) * 0.55
-		var p: float = _pitch_deg + rumble
-		rotation_degrees.x = p
-		position.y = _dip_m
-		for s: Dictionary in _sprung:
-			var n: Node3D = s["node"] as Node3D
-			if n != null and is_instance_valid(n):
-				n.position.y = float(s["y"]) + _dip_m / 1.1
-				n.rotation_degrees.x = float(s["rx"]) - p  # Model is turned 180 deg in Y
-	elif rotation_degrees.x != 0.0 or position.y != 0.0:
-		rotation_degrees.x = 0.0
-		position.y = 0.0
-		for s: Dictionary in _sprung:
-			var n: Node3D = s["node"] as Node3D
-			if n != null and is_instance_valid(n):
-				n.position.y = float(s["y"])
-				n.rotation_degrees.x = float(s["rx"])
+		var p_deg: float = _pitch_deg + rumble
+		var p_rad: float = deg_to_rad(p_deg)
+		_apply_suspension(p_deg, p_rad, _dip_m)
+	elif _visual != null and is_instance_valid(_visual) and _visual.rotation_degrees.x != 0.0:
+		_apply_suspension(0.0, 0.0, 0.0)
 	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 2) else STROBE_SLOW_HZ)
 	for i: int in _strobes.size():
 		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
@@ -206,6 +208,26 @@ func _process(delta: float) -> void:
 		_strobes[i].light_energy = STROBE_ON_ENERGY * pulse
 		(_lenses[i].material_override as StandardMaterial3D).emission_energy_multiplier = \
 				lerpf(LENS_OFF_ENERGY, LENS_ON_ENERGY, pulse)
+
+
+func _apply_suspension(p_deg: float, p_rad: float, dip: float) -> void:
+	if _visual == null or not is_instance_valid(_visual):
+		return
+	_visual.rotation_degrees.x = p_deg
+	_visual.position.y = _visual_rest_y + dip
+	var sin_p: float = sin(p_rad)
+	for w: Dictionary in _wheels:
+		var wn: Node3D = w["node"] as Node3D
+		if wn != null and is_instance_valid(wn):
+			wn.position.y = float(w["y"]) + (-dip + float(w["z_vis"]) * sin_p) / 1.1
+	var pivot := Vector3(0.0, _visual_rest_y, 0.0)
+	var rot := Basis(Vector3.RIGHT, p_rad)
+	for m: Dictionary in _mounts:
+		var mn: Node3D = m["node"] as Node3D
+		if mn != null and is_instance_valid(mn):
+			var base_pos: Vector3 = m["pos"] as Vector3
+			mn.position = pivot + rot * (base_pos - pivot) + Vector3(0.0, dip, 0.0)
+			mn.rotation_degrees.x = p_deg
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
