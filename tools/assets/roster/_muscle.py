@@ -99,17 +99,18 @@ def muscle_details(spec, mats):
                         "taillight", 0.004))
         for y in (spec["front_axle_y"], spec["rear_axle_y"]):
             p.append(arch_flare(sx, y, spec, mats))
-    # Rear-window louvers (black slats following the fastback slope).
-    g = spec["greenhouse"]
-    y0, z0 = g["y_roof"][1], g["z_roof"] - 0.01
-    y1, z1 = g["y_base"][2], g["z_base"]
-    slope = math.atan2(z1 - z0, y1 - y0)
-    for i in range(7):
-        t = 0.12 + 0.11 * i
-        w = g["w_roof"] + (g["w_base"] * 0.94 - g["w_roof"]) * t
-        y, z = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t + 0.022
-        p.append(mk.box("louver", (0.0, y, z), (2 * w - 0.12, 0.055, 0.012), mats, "trim_black",
-                        0.0, rot=(slope + 0.35, 0.0, 0.0)))
+    # Rear-window louvers on Nova only; Interceptor keeps a clean glass fastback rear window.
+    if not spec.get("blower"):
+        g = spec["greenhouse"]
+        y0, z0 = g["y_roof"][1], g["z_roof"] - 0.01
+        y1, z1 = g["y_base"][2], g["z_base"]
+        slope = math.atan2(z1 - z0, y1 - y0)
+        for i in range(7):
+            t = 0.12 + 0.11 * i
+            w = g["w_roof"] + (g["w_base"] * 0.94 - g["w_roof"]) * t
+            y, z = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t + 0.022
+            p.append(mk.box("louver", (0.0, y, z), (2 * w - 0.12, 0.055, 0.012), mats, "trim_black",
+                            0.0, rot=(slope + 0.35, 0.0, 0.0)))
     # Single wide racing stripe on the hood bulge and roof (sits on the surfaces).
     p.append(mk.box("stripe_bulge", (0.0, -0.80 + df * 0.5, 0.7325), (0.20, 0.79 * ys, 0.006), mats,
                     "stripe", 0.0, rot=(0.03, 0.0, 0.0)))
