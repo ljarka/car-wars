@@ -2,6 +2,8 @@
 ## through `state.get_space_state()`, masking the `world` layer. Rays start at the body's centre
 ## height (never below the ground after a hard landing) and reach the mount + rest + wheel radius.
 ## Each grounded corner applies a spring + damper force at its mount (continuous, time-scale safe).
+## Bump stop: a corner closing faster than it can before reaching static sag + `driving.bump_travel_m`
+## loses `bump_stop_strength` of the excess per tick (inelastic, no rebound): landings stop at arches.
 ## Public: `update(state, body, cfg, vehicle_prefix) -> int` (grounded corners), `grounded`,
 ## `corner_compression` (PackedFloat32Array of the last tick, 0 = in the air).
 class_name Suspension
@@ -24,6 +26,13 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 	var reach: float = half_h + rest_m + cfg.get_float("driving.wheel_radius_m")
 	var stiffness: float = cfg.get_float("driving.suspension_stiffness")
 	var damping: float = cfg.get_float("driving.suspension_damping")
+	var stop_at: float = float(ProjectSettings.get_setting("physics/3d/default_gravity")) \
+		/ maxf(stiffness, 0.01) + cfg.get_float("driving.bump_travel_m")
+	# Time-scale safe (ADR 0002): horizon and decay are in sim time (one 60 Hz tick), not `state.step`.
+	var horizon: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var step: float = maxf(state.step, 0.00001)
+	var stop_rate: float = (1.0 - pow(1.0 - cfg.get_float("driving.bump_stop_strength"),
+		step / horizon)) / step
 	var share: float = body.mass / float(CORNERS.size())
 	var half_w: float = cfg.get_float(prefix + "half_width_m")
 	var half_l: float = cfg.get_float(prefix + "half_length_m")
@@ -59,6 +68,10 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		var damp_scale: float = 1.35 if point_velocity > 0.0 \
 			else clampf(compression / maxf(rest_m, 0.05), 0.25, 1.0)
 		var magnitude: float = (spring - damping * damp_scale * point_velocity) * share
+		# Fastest closing speed that still ends this tick at the stop (predictive, no overshoot).
+		var allowed: float = -maxf(stop_at - compression, 0.0) / horizon
+		if point_velocity < allowed:
+			magnitude += (allowed - point_velocity) * stop_rate * share
 		if magnitude > 0.0:
 			state.apply_force(up * magnitude, offset)
 	ground_normal = normal_sum.normalized() if grounded > 0 else Vector3.UP

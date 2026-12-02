@@ -10,8 +10,7 @@
 ## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
 ## (remote / Guest view) estimate steer and speed from their placed transforms.
 ## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
-## Wheels ride their corner's spring (`ChassisPhysics.corner_compression`): they drop in the air and
-## tuck into the arches on landings (`vfx.wheel_suspension_response`); other rigs add `set_wheel_bias`.
+## Wheels ride their corner's spring (`corner_compression`, `vfx.wheel_*`): droop in the air, tuck in.
 ## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `set_paint(color)`,
 ## `ride_height() -> float`, `default_ride_height()`, `set_wheel_bias(wheel, dy)`, `braking`, `reversing`.
 extends Node3D
@@ -257,10 +256,11 @@ func _process(delta: float) -> void:
 	# Steer +1 = right = negative yaw about the car's up axis (the model's 180° turn keeps Y).
 	var steer_basis: Basis = Basis(Vector3.UP, -_steer * deg_to_rad(Tuning.get_float("vfx.wheel_steer_max_deg")))
 	var spin_basis: Basis = Basis(Vector3.RIGHT, _wheel_angle)
-	# Spring travel relative to the static sag (g / stiffness): - = drooping, + = compressed.
+	# Travel vs the static sag (g / stiffness), - = droop; arch clearance caps it (tyre squashes past).
 	var sag: float = ProjectSettings.get_setting("physics/3d/default_gravity") \
 		/ Tuning.get_float("driving.suspension_stiffness")
-	var max_up: float = maxf(Tuning.get_float("driving.suspension_rest_m") - sag, 0.0)
+	var max_up: float = minf(Tuning.get_float("driving.bump_travel_m"),
+		maxf(Tuning.get_float("driving.suspension_rest_m") - sag, 0.0))
 	var follow: float = 1.0 - exp(-Tuning.get_float("vfx.wheel_suspension_response") * delta)
 	for i: int in _wheels.size():
 		var outer: Basis = steer_basis if _wheel_front[i] else Basis.IDENTITY
