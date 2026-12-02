@@ -162,7 +162,7 @@ func _mount_cannon() -> void:
 		return
 	_cannon = Node3D.new()
 	_cannon.name = "StarCannonPod"
-	_cannon.position = Vector3(0.0, 0.08, 0.12)
+	_cannon.position = Vector3(0.0, 0.0, 0.06)
 	mount.add_child(_cannon)
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color(0.18, 0.19, 0.21)
@@ -174,13 +174,13 @@ func _mount_cannon() -> void:
 	chrome.roughness = 0.22
 	var base := MeshInstance3D.new()
 	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.36, 0.22, 0.56)
+	bmesh.size = Vector3(0.36, 0.24, 0.56)
 	bmesh.material = steel
 	base.mesh = bmesh
-	base.position = Vector3(0.0, 0.11, 0.05)
+	base.position = Vector3(0.0, 0.04, 0.05)
 	_cannon.add_child(base)
 	_barrel = Node3D.new()
-	_barrel.position = Vector3(0.0, 0.14, 0.0)
+	_barrel.position = Vector3(0.0, 0.12, 0.0)
 	_cannon.add_child(_barrel)
 	var tube := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
