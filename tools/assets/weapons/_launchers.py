@@ -92,8 +92,17 @@ def homing_missile(m):
 def rocket_salvo(m):
     p = [plate("foot", (0.0, -0.04, -0.06), (0.24, 0.26, 0.12), m, "gunmetal"),
          plate("base", (0.0, -0.04, 0.016), (0.28, 0.3, 0.032), m),
-         mk.box("hinge_block", (0.0, -0.04, 0.07), (0.12, 0.12, 0.08), m, "gunmetal", 0.012),
-         mk.cylinder("hinge", (0.0, -0.04, 0.09), 0.03, 0.2, m, "chrome", axis="X", segments=12)]
+         # Armoured elevation riser pedestal + twin hydraulic struts so the 6-tube pod clears hood specials.
+         mk.box("riser_post", (0.0, -0.06, 0.125), (0.14, 0.14, 0.19), m, "gunmetal", 0.012),
+         mk.box("riser_brace", (0.0, -0.14, 0.095), (0.10, 0.07, 0.13), m, "steel", 0.008,
+                rot=(math.radians(22), 0.0, 0.0)),
+         mk.box("hinge_block", (0.0, -0.04, 0.21), (0.16, 0.14, 0.07), m, "gunmetal", 0.01),
+         mk.cylinder("hinge", (0.0, -0.04, 0.22), 0.03, 0.24, m, "chrome", axis="X", segments=12)]
+    for sx in (-1, 1):
+        p.append(mk.tube(f"lift_strut{sx}", (sx * 0.09, 0.06, 0.03), (sx * 0.11, 0.08, 0.22),
+                         0.016, m, "chrome", 10))
+        p.append(mk.tube(f"lift_sleeve{sx}", (sx * 0.09, 0.06, 0.03), (sx * 0.10, 0.07, 0.13),
+                         0.024, m, "trim_black", 10))
     p += bolts("bolt", [(sx * 0.11, -0.04 + sy * 0.12) for sx in (-1, 1) for sy in (-1, 1)], m,
                z=0.032)
     # Launcher box, tilted up 6 degrees, open tubes on the front face.
@@ -120,6 +129,6 @@ def rocket_salvo(m):
     pod.append(mk.tube("handle", (-0.1, -0.08, 0.11), (0.1, -0.08, 0.11), 0.01, m, "chrome", 8))
     pod.append(mk.cylinder("antenna", (0.15, -0.15, 0.17), 0.005, 0.14, m, "trim_black",
                            axis="Z", segments=6))
-    _pose(pod, math.radians(6.0), 0.2)
+    _pose(pod, math.radians(6.0), 0.32)
     p += pod
     return p
