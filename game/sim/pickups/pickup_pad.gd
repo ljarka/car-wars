@@ -87,13 +87,29 @@ func _build_nodes() -> void:
 func _build_icon() -> Node3D:
 	if CRATE_MODELS.has(kind):
 		return _build_crate(str(CRATE_MODELS[kind]))
+	var noise: Texture2D = load("res://assets/generated/textures/surface_noise.png") as Texture2D
+	var scorch: Texture2D = load("res://assets/generated/textures/scorch.png") as Texture2D
+	var skid: Texture2D = load("res://assets/generated/textures/skid.png") as Texture2D
 	var root := Node3D.new()
 	root.name = "Icon"
 	root.position = Vector3(0.0, 0.07, 0.0)
+
+	var grime := StandardMaterial3D.new()
+	grime.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	grime.albedo_color = Color(0.26, 0.13, 0.06, 0.62)
+	grime.albedo_texture = scorch
+	grime.uv1_triplanar = true
+	grime.uv1_scale = Vector3(0.55, 0.55, 0.55)
+	grime.roughness = 0.95
+
 	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.24, 0.25, 0.27)
-	steel.metallic = 0.80
-	steel.roughness = 0.42
+	steel.albedo_color = Color(0.34, 0.30, 0.27)
+	steel.albedo_texture = noise
+	steel.roughness_texture = noise
+	steel.uv1_triplanar = true
+	steel.uv1_scale = Vector3(0.95, 0.95, 0.95)
+	steel.metallic = 0.58
+	steel.roughness = 0.80
 	var plate := MeshInstance3D.new()
 	var pmesh := CylinderMesh.new()
 	pmesh.top_radius = 1.42
@@ -102,13 +118,16 @@ func _build_icon() -> Node3D:
 	pmesh.radial_segments = 12
 	pmesh.material = steel
 	plate.mesh = pmesh
+	plate.material_overlay = grime
 	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(plate)
 
 	var rim_mat := StandardMaterial3D.new()
-	rim_mat.albedo_color = Color(0.42, 0.43, 0.45)
-	rim_mat.metallic = 0.85
-	rim_mat.roughness = 0.35
+	rim_mat.albedo_color = Color(0.38, 0.31, 0.26)
+	rim_mat.albedo_texture = noise
+	rim_mat.uv1_triplanar = true
+	rim_mat.metallic = 0.62
+	rim_mat.roughness = 0.78
 	var rim := MeshInstance3D.new()
 	var tmesh := TorusMesh.new()
 	tmesh.inner_radius = 1.32
@@ -117,29 +136,68 @@ func _build_icon() -> Node3D:
 	tmesh.ring_segments = 8
 	tmesh.material = rim_mat
 	rim.mesh = tmesh
+	rim.material_overlay = grime
 	rim.scale = Vector3(1.0, 0.35, 1.0)
 	rim.position = Vector3(0.0, 0.032, 0.0)
 	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rim)
 
+	var bolt_mat := StandardMaterial3D.new()
+	bolt_mat.albedo_color = Color(0.36, 0.20, 0.11)
+	bolt_mat.metallic = 0.55
+	bolt_mat.roughness = 0.85
+	var bmesh := CylinderMesh.new()
+	bmesh.top_radius = 0.06
+	bmesh.bottom_radius = 0.065
+	bmesh.height = 0.035
+	bmesh.radial_segments = 6
+	bmesh.material = bolt_mat
+	for i: int in 8:
+		var ang: float = i * TAU / 8.0 + 0.2
+		var bolt := MeshInstance3D.new()
+		bolt.mesh = bmesh
+		bolt.position = Vector3(cos(ang) * 1.24, 0.044, sin(ang) * 1.24)
+		bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(bolt)
+
 	var arrow_mat := StandardMaterial3D.new()
-	arrow_mat.albedo_color = Color(0.76, 0.11, 0.08)
-	arrow_mat.roughness = 0.45
-	arrow_mat.metallic = 0.15
+	arrow_mat.albedo_color = Color(0.72, 0.15, 0.10)
+	arrow_mat.albedo_texture = noise
+	arrow_mat.uv1_triplanar = true
+	arrow_mat.uv1_scale = Vector3(1.8, 1.8, 1.8)
+	arrow_mat.roughness = 0.78
+	arrow_mat.metallic = 0.12
 	arrow_mat.emission_enabled = true
-	arrow_mat.emission = Color(0.82, 0.10, 0.06)
-	arrow_mat.emission_energy_multiplier = 0.55
+	arrow_mat.emission = Color(0.75, 0.12, 0.07)
+	arrow_mat.emission_energy_multiplier = 0.38
 	var bar := BoxMesh.new()
-	bar.size = Vector3(0.76, 0.025, 0.17)
+	bar.size = Vector3(0.76, 0.022, 0.17)
 	bar.material = arrow_mat
 	for z_off: float in [-0.56, 0.0, 0.56]:
 		for sx: float in [-1.0, 1.0]:
 			var wing := MeshInstance3D.new()
 			wing.mesh = bar
-			wing.position = Vector3(sx * 0.25, 0.042, z_off + 0.14)
+			wing.material_overlay = grime
+			wing.position = Vector3(sx * 0.25, 0.041, z_off + 0.14)
 			wing.rotation_degrees = Vector3(0.0, sx * -36.0, 0.0)
 			wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(wing)
+
+	var track_mat := StandardMaterial3D.new()
+	track_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	track_mat.albedo_color = Color(0.08, 0.07, 0.06, 0.52)
+	track_mat.albedo_texture = skid
+	track_mat.roughness = 0.95
+	var tplane := PlaneMesh.new()
+	tplane.size = Vector2(0.32, 2.35)
+	tplane.material = track_mat
+	for sx: float in [-0.54, 0.54]:
+		var track := MeshInstance3D.new()
+		track.mesh = tplane
+		track.position = Vector3(sx, 0.056, 0.0)
+		track.rotation_degrees = Vector3(0.0, 4.0, 0.0)
+		track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(track)
 	return root
 
 
