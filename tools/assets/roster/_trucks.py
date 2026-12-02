@@ -202,6 +202,22 @@ def crusher_details(spec, mats):
         for mz in (1.40, 1.18):
             p.append(mk.tube("mirror_arm", (sx * 0.68, -1.18, mz), (sx * 0.85, -1.15, mz), 0.016,
                              mats, "chrome", 6))
+        # Fine riot-police steel mesh guard over both side cab windows (7 horizontal x 7 vertical).
+        for k in range(7):
+            t = 0.06 + k * (0.88 / 6.0)
+            wx = sx * (0.754 - 0.030 * t)
+            wz = 0.86 + 0.64 * t
+            y0 = -1.29 + 0.09 * t
+            edge = k in (0, 6)
+            p.append(mk.box("sw_bar_h", (wx, (y0 - 0.68) * 0.5, wz),
+                            (0.010, abs(-0.68 - y0), 0.014 if edge else 0.006),
+                            mats, "steel" if edge else "trim_black"))
+        for i in range(7):
+            wy = -1.21 + i * (0.53 / 6.0)
+            edge = i in (0, 6)
+            p.append(mk.box("sw_bar_v", (sx * 0.739, wy, 1.18),
+                            (0.010, 0.014 if edge else 0.006, 0.58),
+                            mats, "steel" if edge else "trim_black", rot=(0.0, sx * -0.045, 0.0)))
     # Fine riot-police steel mesh guard over the front windshield (9 horizontal x 15 vertical).
     for k in range(9):
         t = 0.05 + k * (0.88 / 8.0)
