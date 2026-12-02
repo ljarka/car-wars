@@ -69,23 +69,24 @@ def homing_missile(m):
          mk.box("pedestal", (0.0, 0.0, 0.085), (0.1, 0.14, 0.1), m, "gunmetal", 0.012)]
     p += bolts("bolt", [(0.12 * math.cos(math.radians(a)), 0.12 * math.sin(math.radians(a)))
                         for a in range(45, 360, 90)], m, z=0.04, radius=0.012)
-    p.append(mk.box("beam", (0.0, 0.0, 0.15), (0.36, 0.46, 0.04), m, "olive", 0.01))
+    p.append(mk.box("beam", (0.0, 0.0, 0.15), (0.44, 0.46, 0.04), m, "olive", 0.01))
     p.append(mk.box("spine", (0.0, 0.0, 0.18), (0.06, 0.5, 0.03), m, "gunmetal", 0.006))
-    p += hazard_band("haz", -0.17, 0.17, -0.234, 0.135, 0.165, m, n=8)
-    for sx in (-1, 1):
-        x = sx * 0.12
+    p += hazard_band("haz", -0.21, 0.21, -0.234, 0.135, 0.165, m, n=8)
+    extras = {}
+    slots = [(-0.15, 0.26, "ammo_1"), (0.15, 0.26, "ammo_2"), (0.0, 0.31, "ammo_3")]
+    for x, mz, key in slots:
         for y in (-0.1, 0.12):  # hanger pylons
-            p.append(mk.box(f"pylon{sx}{y}", (x, y, 0.19), (0.02, 0.05, 0.05), m, "trim_black",
+            p.append(mk.box(f"pylon_{key}_{y}", (x, y, mz - 0.07), (0.02, 0.05, 0.05), m, "trim_black",
                             0.004))
-        p += missile_y(f"msl{sx}", x, 0.02, 0.26, 0.62, 0.05, m)
+        extras[key] = missile_y(f"msl_{key}", x, 0.02, mz, 0.62, 0.048, m)
     # Seeker / guidance radar dome on the front of the beam.
     dome = [(0.0, 0.0), (0.045, 0.0), (0.042, 0.02), (0.028, 0.038), (0.0, 0.046)]
-    p.append(mk.lathe("radar", dome, 16, m, "glass", axis="Y", center=(0.0, 0.235, 0.2)))
-    p.append(mk.cylinder("radar_base", (0.0, 0.225, 0.2), 0.047, 0.02, m, "chrome", axis="Y",
+    p.append(mk.lathe("radar", dome, 16, m, "glass", axis="Y", center=(0.0, 0.235, 0.19)))
+    p.append(mk.cylinder("radar_base", (0.0, 0.225, 0.19), 0.047, 0.02, m, "chrome", axis="Y",
                          segments=16))
-    p.append(mk.box("blast_shield", (0.0, -0.25, 0.2), (0.34, 0.012, 0.07), m, "steel", 0.003,
+    p.append(mk.box("blast_shield", (0.0, -0.25, 0.2), (0.42, 0.012, 0.07), m, "steel", 0.003,
                     rot=(math.radians(20), 0.0, 0.0)))
-    return p
+    return {"pod": p, "extras": extras}
 
 
 def rocket_salvo(m):

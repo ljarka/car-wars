@@ -164,6 +164,8 @@ func step_fire(fire_held: bool, sim_delta: float, ctx: Dictionary) -> bool:
 				inventory.remove_at(active_index)
 			active_index = (active_index % inventory.size()) if not inventory.is_empty() else -1
 			_apply_active(true)
+		else:
+			_sync_pod_mesh()
 	loadout_changed.emit(slot, standard_id, standard_ammo, special_charges)
 	return true
 

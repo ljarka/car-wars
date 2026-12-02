@@ -42,7 +42,7 @@ func sync(car: ChassisPhysics, inventory: Array[Dictionary], auth: Node, slot: i
 	for entry: Dictionary in inventory:
 		var wid: int = int(entry.get("id", WeaponRegistry.NONE))
 		if wid != WeaponRegistry.NONE and not WeaponRegistry.is_infinite(wid):
-			wanted[wid] = true
+			wanted[wid] = int(entry.get("ammo", 0))
 	for wid: int in _pods.keys():
 		if not wanted.has(wid):
 			var old: Node3D = _pods[wid] as Node3D
@@ -52,9 +52,12 @@ func sync(car: ChassisPhysics, inventory: Array[Dictionary], auth: Node, slot: i
 	if car == null or not is_instance_valid(car):
 		return
 	for wid: int in wanted.keys():
+		var ammo: int = int(wanted[wid])
 		if _pods.has(wid) and is_instance_valid(_pods[wid]):
+			var cur: Node3D = _pods[wid] as Node3D
 			if wid == WeaponRegistry.MINE:
-				(_pods[wid] as Node3D).position = Vector3(0.0, -0.10, 0.22) if wanted.has(WeaponRegistry.SKY_MORTAR) else Vector3.ZERO
+				cur.position = Vector3(0.0, -0.10, 0.22) if wanted.has(WeaponRegistry.SKY_MORTAR) else Vector3.ZERO
+			_sync_ammo_nodes(cur, ammo)
 			continue
 		var mount: Node3D = car.get_node_or_null(WeaponRegistry.mount_name(wid)) as Node3D
 		var wpn: WeaponBase = WeaponRegistry.create(wid) if mount != null else null
@@ -67,7 +70,15 @@ func sync(car: ChassisPhysics, inventory: Array[Dictionary], auth: Node, slot: i
 		var spinner: PodSpinner = pod.get_node_or_null("Spinner") as PodSpinner
 		if spinner != null:
 			spinner.setup(auth, slot, wid)
+		_sync_ammo_nodes(pod, ammo)
 		_pods[wid] = pod
+
+
+static func _sync_ammo_nodes(pod: Node3D, ammo: int) -> void:
+	for i: int in range(1, 4):
+		var m: Node3D = pod.find_child("ammo_%d" % i, true, false) as Node3D
+		if m != null:
+			m.visible = ammo >= i
 
 
 func clear() -> void:

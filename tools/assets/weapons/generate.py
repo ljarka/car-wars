@@ -67,10 +67,15 @@ def build_pod(pod_id, out):
     mats = mk.make_materials()
     builder, scale = PODS[pod_id]
     built = builder(mats)
-    parts, spin_parts, axis = built if isinstance(built, tuple) else (built, [], (0, 0, 0))
-    objs = [_finish(parts, "pod", scale, (0.0, 0.0, 0.0))]
-    if spin_parts:
-        objs.append(_finish(spin_parts, "spin", scale, axis))
+    if isinstance(built, dict):
+        objs = [_finish(built["pod"], "pod", scale, (0.0, 0.0, 0.0))]
+        for ename, eparts in built.get("extras", {}).items():
+            objs.append(_finish(eparts, ename, scale, (0.0, 0.0, 0.0)))
+    else:
+        parts, spin_parts, axis = built if isinstance(built, tuple) else (built, [], (0, 0, 0))
+        objs = [_finish(parts, "pod", scale, (0.0, 0.0, 0.0))]
+        if spin_parts:
+            objs.append(_finish(spin_parts, "spin", scale, axis))
     tris = sum(mk.triangle_count(o) for o in objs)
     if tris > POD_TRI_BUDGET:
         raise SystemExit(f"{pod_id}: {tris} triangles > budget {POD_TRI_BUDGET}")
