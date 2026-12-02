@@ -1,0 +1,184 @@
+## T-016: loads all 3 registered arenas (Desert Canyon, Scrapyard Ring, Rooftop Helipad), validates
+## the §7.1 contract (spawns, pads, unique prop_ids < 48, waypoint connectivity), drives every
+## directed waypoint edge on Scrapyard Ring and Rooftop Helipad, verifies Rooftop guardrail break +
+## fall-off + respawn, and runs a 10 s drive on each arena without physics anomalies.
+extends TestCase
+
+var _world: Node3D = null
+var _rig: CombatRig = null
+
+
+func before_each() -> void:
+	tick_budget = 60000
+	Authority.reset()
+	_world = Node3D.new()
+	add_child(_world)
+	Tuning.set_value("slowmo.impact_scale", 1.0)
+
+
+func after_each() -> void:
+	if _rig != null and is_instance_valid(_rig):
+		_rig.teardown()
+	_rig = null
+	_world.queue_free()
+	Tuning.set_value("slowmo.impact_scale", Tuning.config.default_value("slowmo.impact_scale"))
+	SlowMoDirector.cancel(&"test")
+	Authority.reset()
+
+
+func test_all_three_arenas_match_contract() -> void:
+	var ids: PackedStringArray = ArenaRegistry.ids()
+	assert_true(ids.has(ArenaRegistry.DESERT_CANYON), "desert_canyon registered")
+	assert_true(ids.has(ArenaRegistry.SCRAPYARD_RING), "scrapyard_ring registered")
+	assert_true(ids.has(ArenaRegistry.ROOFTOP_HELIPAD), "rooftop_helipad registered")
+	for id: String in [ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING, ArenaRegistry.ROOFTOP_HELIPAD]:
+		var layout: Dictionary = ArenaRegistry.load_layout(id)
+		var problems: PackedStringArray = LayoutSchema.validate(layout)
+		assert_true(problems.is_empty(), "%s valid: %s" % [id, "; ".join(problems)])
+		assert_eq(ArenaBuilder.spawn_points(layout).size(), 2, "%s has 2 spawns" % id)
+		var props: Array[Dictionary] = ArenaBuilder.prop_specs(layout)
+		assert_true(props.size() <= LayoutSchema.MAX_PROPS, "%s props <= 48" % id)
+		var seen: Dictionary = {}
+		for p: Dictionary in props:
+			var pid: int = int(p["id"])
+			assert_true(pid >= 0 and pid < LayoutSchema.MAX_PROPS and not seen.has(pid),
+					"%s prop_id %d unique < 48" % [id, pid])
+			seen[pid] = true
+		var path: WaypointPath = ArenaBuilder.waypoints(layout)
+		assert_true(path.nodes.size() >= LayoutSchema.MIN_WAYPOINTS, "%s >= 16 waypoints" % id)
+		assert_true(path.is_strongly_connected(), "%s waypoint graph strongly connected" % id)
+		var scene: Node3D = (load(ArenaRegistry.scene_path(id)) as PackedScene).instantiate() as Node3D
+		_world.add_child(scene)
+		await await_physics_frames(2)
+		assert_true(scene.get_node_or_null("Arena") != null, "%s built Arena node" % id)
+		scene.queue_free()
+		await await_physics_frames(2)
+
+
+func test_scrapyard_ring_every_waypoint_edge_drivable() -> void:
+	await _drive_every_edge(ArenaRegistry.SCRAPYARD_RING)
+
+
+func test_rooftop_helipad_every_waypoint_edge_drivable() -> void:
+	await _drive_every_edge(ArenaRegistry.ROOFTOP_HELIPAD)
+
+
+func test_rooftop_guardrail_break_fall_off_and_respawn() -> void:
+	var arena: RooftopHelipad = (load(ArenaRegistry.scene_path(ArenaRegistry.ROOFTOP_HELIPAD)) as PackedScene).instantiate() as RooftopHelipad
+	_world.add_child(arena)
+	var spawns: Array[Transform3D] = ArenaBuilder.spawn_points(arena.layout)
+	var car: ChassisPhysics = _car("prototype", 0, Vector3(0.0, 1.2, -40.0), 0.0)
+	_rig = CombatRig.new()
+	_world.add_child(_rig)
+	_rig.setup([car], [BoostMeter.new(Tuning.config)], ArenaBuilder.pad_specs(arena.layout),
+			5, null, ArenaBuilder.prop_specs(arena.layout))
+	arena.setup_hazards([car], _rig.hulls, spawns)
+	await await_physics_frames(10)
+	var north_rail: BreakableGuardrail = _rig.props[3] as BreakableGuardrail  # id 3 at (0, 0, -57.8)
+	assert_true(north_rail != null and not north_rail.destroyed, "north center guardrail intact")
+	var fast: float = Tuning.get_float("weapons.guardrail_break_speed_mps") + 8.0
+	car.queue_correction(CarState.from_transform(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, -46.0)),
+			Vector3(0.0, 0.0, -fast), Vector3.ZERO), 1.0)
+	var hp0: int = _rig.hulls[0].hp
+	var inp := PlayerInput.new()
+	inp.throttle = 1.0
+	for _i: int in 300:
+		car.set_input(inp)
+		await await_physics_frames(1)
+		if arena.fall_off_zone.respawns >= 1:
+			break
+	assert_true(north_rail.destroyed, "fast car broke the rooftop guardrail")
+	assert_true(arena.fall_off_zone.respawns >= 1, "car fell off the roof and respawned")
+	assert_eq(_rig.hulls[0].hp, hp0 - Tuning.get_int("weapons.rooftop_fall_damage"), "fall damage applied")
+	assert_true(_rig.hulls[0].invulnerable, "respawn invulnerability active")
+	await await_physics_frames(3)
+	assert_true(car.global_position.distance_to(spawns[1].origin) < 2.5,
+			"respawned at nearest (north) spawn (dist %.2f)" % car.global_position.distance_to(spawns[1].origin))
+
+
+func test_ten_second_drive_on_all_three_arenas() -> void:
+	for id: String in [ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING, ArenaRegistry.ROOFTOP_HELIPAD]:
+		var holder := Node3D.new()
+		_world.add_child(holder)
+		var layout: Dictionary = ArenaRegistry.load_layout(id)
+		ArenaBuilder.build(holder, layout)
+		var spawns: Array[Transform3D] = ArenaBuilder.spawn_points(layout)
+		var path: WaypointPath = ArenaBuilder.waypoints(layout)
+		var car: ChassisPhysics = VehicleRegistry.instantiate("prototype", 0)
+		car.transform = spawns[0]
+		holder.add_child(car)
+		await await_physics_frames(10)
+		var follower := WaypointFollower.new(path)
+		var a_id: int = path.nearest_node(spawns[0].origin)
+		var w_id: int = path.nearest_node(Vector3(-36.0, 0.0, 0.0))
+		var b_id: int = path.nearest_node(spawns[1].origin)
+		var e_id: int = path.nearest_node(Vector3(36.0, 0.0, 0.0))
+		var route: PackedInt32Array = path.find_path(a_id, w_id)
+		route.append_array(path.find_path(w_id, b_id))
+		route.append_array(path.find_path(b_id, e_id))
+		route.append_array(path.find_path(e_id, a_id))
+		follower.set_route(route)
+		var max_speed: float = 0.0
+		var fell_through: bool = false
+		var flipped: bool = false
+		for _tick: int in 600:  # 10 s at 60 Hz
+			car.set_input(follower.next_input(car, 1.0 / 60.0))
+			await await_physics_frames(1)
+			max_speed = maxf(max_speed, car.linear_velocity.length())
+			if car.global_position.y < -3.0 or not car.global_position.is_finite():
+				fell_through = true
+				break
+			if car.global_transform.basis.y.y < 0.2:
+				flipped = true
+		assert_false(fell_through, "%s 10 s drive stayed on the arena" % id)
+		assert_false(flipped, "%s 10 s drive did not flip" % id)
+		assert_true(max_speed > 8.0 and max_speed < 60.0, "%s sane peak speed (%.1f m/s)" % [id, max_speed])
+		holder.queue_free()
+		await await_physics_frames(3)
+
+
+func _drive_every_edge(arena_id: String) -> void:
+	var holder := Node3D.new()
+	_world.add_child(holder)
+	var layout: Dictionary = ArenaRegistry.load_layout(arena_id)
+	ArenaBuilder.build(holder, layout)
+	var path: WaypointPath = ArenaBuilder.waypoints(layout)
+	var spawns: Array[Transform3D] = ArenaBuilder.spawn_points(layout)
+	var car: ChassisPhysics = VehicleRegistry.instantiate("prototype", 0)
+	car.transform = spawns[0]
+	holder.add_child(car)
+	await await_physics_frames(10)
+	var follower := WaypointFollower.new(path)
+	var failed: PackedStringArray = PackedStringArray()
+	var edges: Array[Dictionary] = path.edges()
+	for e: Dictionary in edges:
+		var a: Vector3 = path.nodes[e["a"]]
+		var b: Vector3 = path.nodes[e["b"]]
+		var dir: Vector3 = Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+		var xf := Transform3D(Basis.looking_at(dir, Vector3.UP), a + Vector3.UP * 1.0)
+		car.queue_correction(CarState.from_transform(xf, Vector3.ZERO, Vector3.ZERO), 1.0)
+		await await_physics_frames(3)
+		follower.set_route(PackedInt32Array([int(e["b"])]))
+		var limit: int = roundi((a.distance_to(b) / 5.0 + 5.0) * 60.0)
+		var ok: bool = false
+		for _i: int in limit:
+			car.set_input(follower.next_input(car, 1.0 / 60.0))
+			await await_physics_frames(1)
+			if follower.is_done():
+				ok = b.y < 1.0 or car.global_position.y > b.y - 0.6
+				break
+		car.set_input(PlayerInput.new())
+		if not ok:
+			failed.append("%d->%d (%s)" % [e["a"], e["b"], e["type"]])
+	assert_true(edges.size() >= 40, "%s directed edges driven: %d" % [arena_id, edges.size()])
+	assert_true(failed.is_empty(), "%s edges failed: %s" % [arena_id, ", ".join(failed)])
+	holder.queue_free()
+	await await_physics_frames(2)
+
+
+func _car(id: String, slot: int, at: Vector3, yaw: float) -> ChassisPhysics:
+	var car: ChassisPhysics = VehicleRegistry.instantiate(id, slot)
+	car.position = at
+	car.rotation_degrees = Vector3(0.0, yaw, 0.0)
+	_world.add_child(car)
+	return car

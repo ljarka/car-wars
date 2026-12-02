@@ -16,9 +16,15 @@ every arena folder except `prefabs/`).
 - `arena_builder.gd` (`ArenaBuilder`) — builds ground, terrain primitives (box / ramp wedge /
   cylinder on `world`), prefabs and visual-only scenery from a layout; reads spawns, pad and prop
   specs (for `CombatRig.setup(..., prop_specs)`), waypoints; `debug_draw` of the graph.
-- `arena_registry.gd` (`ArenaRegistry`) — id -> `arena:` id, layout, scene, name key.
-- `desert_canyon/` — `desert_canyon.tscn` (look only) + `.gd` (`DesertCanyon`, `arena:desert_canyon`,
-  `show_waypoints`) + `layout.json` (plateau + 2 ramps, 4 pillars, 16 barrels, 2 pumps, 20 waypoints).
+- `arena_registry.gd` (`ArenaRegistry`) — id -> `arena:` id, layout, scene, name key (`DESERT_CANYON`,
+  `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`).
+- `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`
+  (plateau + 2 ramps, 4 pillars, 16 barrels, 2 pumps, 20 waypoints).
+- `scrapyard_ring/` — `scrapyard_ring.tscn` + `.gd` (`ScrapyardRing`, `arena:scrapyard_ring`) + `layout.json`
+  (sunken pit + 4 ramps + 8 pit barrels, raised ring + 4 Boost Pads, shipping containers, 25 waypoints).
+- `rooftop_helipad/` — `rooftop_helipad.tscn` + `.gd` (`RooftopHelipad`, `arena:rooftop_helipad`,
+  `fall_off_zone`, `setup_hazards`) + `layout.json` (dusk open roof, `H` pad, 4 corner ramps, HVACs,
+  28 breakable guardrails, 12 barrels, 21 waypoints).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
   `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel),
   `sandbox_vehicles.gd` (`SandboxVehicles`, T-013: `TUNE → CAR` cycles the player's roster car +
@@ -37,8 +43,9 @@ every arena folder except `prefabs/`).
   and held within the deadzone for `controls.auto_center_settle_ms`; Pause -> Re-center.
 
 ## Tests
-- `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015); look:
-  `tests/capture/desert_canyon_{overview,spawn,plateau,waypoints}.tscn`.
+- `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015),
+  `tests/sim/test_all_arenas.gd` (T-016: all 3 arenas, every edge, rooftop fall-off, 10 s drive);
+  look: `tests/capture/{desert_canyon,scrapyard,rooftop}_*.tscn`.
 - `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral),
   `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`.
 - Farm look-dev: `res://tests/capture/farm_wide.tscn`, `farm_drive.tscn` (`--frames 215`).

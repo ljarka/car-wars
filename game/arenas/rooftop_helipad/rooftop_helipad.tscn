@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://arenas/rooftop_helipad/rooftop_helipad.gd" id="1_rh"]
+[ext_resource type="Script" path="res://assets/look/arena_look.gd" id="2_look"]
+[ext_resource type="Environment" path="res://assets/look/world_environment_base.tres" id="3_env"]
+[ext_resource type="Resource" path="res://assets/look/rooftop_palette.tres" id="4_palette"]
+
+[node name="RooftopHelipad" type="Node3D"]
+script = ExtResource("1_rh")
+
+[node name="Look" type="Node" parent="."]
+script = ExtResource("2_look")
+base_environment = ExtResource("3_env")
+palette = ExtResource("4_palette")

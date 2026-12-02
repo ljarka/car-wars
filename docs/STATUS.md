@@ -6,9 +6,32 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-026a & T-026b done** (next: **T-016**;
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-026a & T-026b done** (next: **T-016b**;
 **ready to tag `v0.2.0` and `v0.2.1`**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-016 Scrapyard Ring & Rooftop Helipad arenas (done 2026-12-02)
+
+- **`arena:scrapyard_ring`** (`arenas/scrapyard_ring/` + `assets/look/scrapyard_palette.tres`):
+  124 × 124 m industrial scrapyard with a sunken central pit at `y = 0` (Golden Crate ringed by 8
+  barrels), 4 wide entry ramps (`9 × 2.4 × 14 m`), raised concrete perimeter ring at `y = 2.4` with
+  4 Boost Pads, 8 shipping-container cover blocks (+ 2 stacked), 4 `?` crates, 2 repair pads, 18
+  props, industrial skyline scenery (containers, chimneys, water tower, tanks), and 25 waypoints
+  (ramp + 4 diagonal pit-drop jump links).
+- **`arena:rooftop_helipad`** (`arenas/rooftop_helipad/` + `assets/look/rooftop_palette.tres`):
+  116 × 116 m dusk skyscraper roof over an open drop (`FallOffZone` at `y = -15`, `setup_hazards`),
+  raised central `H` helipad (Golden Crate, N/S ramps, E/W drop-offs), 4 inward corner ramps, 4
+  HVAC blocks, 2 penthouses, **28 breakable perimeter guardrails** + 12 barrels (40 props total),
+  dusk city skyline silhouettes, and 21 waypoints.
+- Registered both in `ArenaRegistry` (`SCRAPYARD_RING`, `ROOFTOP_HELIPAD`) + EN/PL names in
+  `strings.csv`.
+- **Tests:** `tests/sim/test_all_arenas.gd` — validates all 3 arenas against the §7.1 contract,
+  drives every directed waypoint edge on Scrapyard Ring and Rooftop Helipad, verifies Rooftop
+  guardrail break + fall-off + `-35 HP` + nearest-spawn respawn + invulnerability, and runs a 10 s
+  drive on all 3 arenas without physics anomalies.
+- **Look:** 3 poses captured per arena (`tests/capture/{scrapyard,rooftop}_{overview,spawn,center}.tscn`
+  → `.captures/t016-*.png`): hazy ochre-grey industrial Scrapyard and violet-coral dusk Rooftop
+  with city skyline are clearly distinct from Desert Canyon's golden red-rock palette and silhouette.
 
 ## T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon (done 2026-12-02)
 

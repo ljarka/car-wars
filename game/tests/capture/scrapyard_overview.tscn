@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/capture/arena_t016_capture.gd" id="1_c"]
+
+[node name="ScrapyardOverview" type="Node3D"]
+script = ExtResource("1_c")
+arena_id = "scrapyard_ring"
+mode = "overview"
