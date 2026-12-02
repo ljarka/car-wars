@@ -24,8 +24,9 @@ T-009 shipped the `CarWarsNearby` plugin (`NearbyController.kt`), `NearbyMatchTr
 
 - Nearby is accepted as the primary 2P path; releases may claim Nearby support from `v0.1.1`.
 - Because no numbers were recorded, the gate-1 thresholds (`RTT p95 > 150 ms`, drops `> 5%`) are
-  re-checked at gate 2 (T-013b): run `two-phone-probe.sh` there and record the report in that
-  task's hand-off. If combat over Nearby breaches them, write a fallback ADR then.
+  re-checked at gate 2 (T-013b): measure RTT and drops over Nearby there (the `two-phone-probe.sh`
+  named in the roadmap was never written; the DBG overlay's `COPY FOR AI` report is the fallback)
+  and record them in that task's hand-off. If combat over Nearby breaches them, write a fallback ADR then.
 
 ## How to verify it still holds
 
