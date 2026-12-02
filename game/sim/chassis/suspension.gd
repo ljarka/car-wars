@@ -1,6 +1,7 @@
 ## Four suspension rays under the wheels (ADR 0002 items 1-2; `wheel_half_track_m` / `_base_m`):
 ## queried only inside `_integrate_forces` through `state.get_space_state()`, masking `world`.
-## Rays start at the body's centre height (never below the ground after a hard landing) and reach the mount + rest + wheel radius.
+## Rays start at the body's centre height (never below the ground after a hard landing) and
+## reach the mount + rest + wheel radius.
 ## Each grounded corner applies a spring + damper force at its mount (continuous, time-scale safe).
 ## Spring speeds are relative to the ground plane under each ray. Bump stop: a corner closing faster
 ## than it can before static sag + `driving.bump_travel_m` loses `bump_stop_strength` of the excess

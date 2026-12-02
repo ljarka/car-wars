@@ -122,7 +122,7 @@ CRUSHER = {
     },
     "front_axle_y": -0.92, "rear_axle_y": 0.92,
     "wheel_x": 0.64, "wheel_z": 0.30, "wheel_radius": 0.30,
-    "front_tyre_w": 0.30, "rear_tyre_w": 0.42, "rim_style": "steel",
+    "front_tyre_w": 0.30, "rear_tyre_w": 0.42, "rim_style": "steel", "tread": "chunky",
     "arch_radius": 0.40, "arch_inner_x": 0.40,
 }
 
@@ -157,7 +157,7 @@ def crusher_details(spec, mats):
     for k in range(4):
         p.append(mk.box("packer_rib", (-0.36 + k * 0.24, 1.53, 0.86), (0.04, 0.03, 0.26), mats,
                         "steel"))
-    p.append(mk.box("step_deck", (0.0, 1.70, 0.42), (1.30, 0.30, 0.05), mats, "steel", 0.01))
+    p.append(mk.box("step_deck", (0.0, 1.70, 0.42), (1.30, 0.30, 0.05), mats, "tread_plate", 0.01))
     for k in range(8):
         p.append(mk.box("bumper_band", (-0.70 + k * 0.20, 1.64, 0.29), (0.20, 0.10, 0.14), mats,
                         "paint_yellow" if k % 2 == 0 else "trim_black"))

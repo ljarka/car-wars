@@ -31,7 +31,18 @@ def build_wheel(name, mats, radius=0.30, width=0.30, outward=1.0, rim_style="slo
         return 0.0
 
     bumps = offroad if tread == "offroad" else street
-    tyre = mk.lathe(name + "_tyre", tyre_profile, 32, mats, "rubber", axis="X", bumps=bumps)
+    lugs = []
+    if tread == "chunky":
+        # Chunky truck / off-road tread: a slick carcass one lug-depth smaller, wrapped in two staggered rows of
+        # deep square blocks (crisp edges read at chase-camera distance), shoulders included.
+        inner = radius - TRUCK_LUG_DEPTH
+        tyre_profile = [(min(r, inner - (0.0 if r >= radius * 0.97 else 0.01)), x)
+                        for r, x in tyre_profile]
+        bumps = None
+        lugs = truck_lugs(name, mats, radius, hw)
+    # The chunky carcass hides under its lugs: fewer segments keep the car inside its budget.
+    tyre = mk.lathe(name + "_tyre", tyre_profile, 20 if lugs else 32, mats, "rubber", axis="X",
+                    bumps=bumps)
     rr = radius * 0.66
     face = hw * o
     # Rim: chrome lip, deep dish down to a dark face, hub.
@@ -57,8 +68,30 @@ def build_wheel(name, mats, radius=0.30, width=0.30, outward=1.0, rim_style="slo
     if rim_style == "steel":
         for p in parts[3:]:
             p.data.materials[0] = mats["rim_dark"]
-    mk.bake_transforms(parts)
-    return mk.join(parts, name)
+    mk.bake_transforms(parts + lugs)
+    return mk.join(parts + lugs, name)
+
+
+TRUCK_LUG_DEPTH = 0.06
+## Lugs reach this far down from the tread (they wrap the shoulders, visible from the side).
+TRUCK_LUG_HEIGHT = 0.10
+TRUCK_LUGS_PER_ROW = 13
+
+
+def truck_lugs(name, mats, radius, hw):
+    """Two staggered rows of radial blocks, each covering ~55% of the tread width (they overlap
+    at the centre line like a directional drive tyre)."""
+    lugs = []
+    pitch = 2.0 * math.pi / TRUCK_LUGS_PER_ROW
+    length = radius * pitch * 0.5
+    mid_r = radius - TRUCK_LUG_HEIGHT * 0.5
+    for row, x in ((0, -hw * 0.45), (1, hw * 0.45)):
+        for i in range(TRUCK_LUGS_PER_ROW):
+            ang = pitch * (i + 0.5 * row)
+            lugs.append(mk.box(name + "_lug", (x, mid_r * math.cos(ang), mid_r * math.sin(ang)),
+                               (hw * 1.05, TRUCK_LUG_HEIGHT, length), mats, "rubber",
+                               rot=(ang, 0.0, 0.0)))
+    return lugs
 
 
 def place_wheels(spec, mats):

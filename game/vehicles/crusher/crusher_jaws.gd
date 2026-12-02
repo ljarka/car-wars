@@ -94,6 +94,20 @@ func _apply_tread_plate() -> void:
 					m.uv1_scale = Vector3(2.8, 2.8, 2.8)
 			for ch: Node in cur.get_children():
 				stack.append(ch)
+	_plate_model_decks(($ArmL as MeshInstance3D).mesh.surface_get_material(0))
+
+
+## The model's `tread_plate` surfaces (rear step deck over the bumper) wear the arm's diamond plate.
+func _plate_model_decks(plate: Material) -> void:
+	var model: Node3D = _visual.get_node_or_null("Model") as Node3D if _visual != null else null
+	if model == null or plate == null:
+		return
+	for mesh_node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = mesh_node as MeshInstance3D
+		for i: int in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var m: Material = mi.mesh.surface_get_material(i)
+			if m != null and m.resource_name == "tread_plate":
+				mi.set_surface_override_material(i, plate)
 
 
 static func _make_diamond_plate_tex(as_normal: bool) -> ImageTexture:

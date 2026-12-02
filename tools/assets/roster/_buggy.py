@@ -20,7 +20,7 @@ VIPER = {
     ],
     "front_axle_y": -0.92, "rear_axle_y": 0.86,
     "wheel_x": 0.72, "wheel_z": 0.30, "wheel_radius": 0.30,
-    "front_tyre_w": 0.24, "rear_tyre_w": 0.40, "tread": "offroad",
+    "front_tyre_w": 0.24, "rear_tyre_w": 0.40, "tread": "chunky",
 }
 
 CAGE = "trim_black"
