@@ -183,15 +183,15 @@ def crusher_details(spec, mats):
                              mats, "chrome", 6))
     p.append(mk.box("beacon", (0.0, -0.95, 1.57), (0.30, 0.14, 0.10), mats, "amber", 0.02))
     p.append(mk.tube("stack", (0.74, -0.58, 0.85), (0.74, -0.58, 1.85), 0.05, mats, "chrome", 12))
-    # Compactor jaws over the front bay: steel arms, forks, hydraulics, ram plate.
+    # Low-slung front ram bumper, forks & hydraulics bolted below the headlights (clear of windshield).
     for sx in (1.0, -1.0):
-        p.append(mk.tube("arm", (sx * 0.70, -1.10, 1.10), (sx * 0.70, -1.62, 0.62), 0.07, mats,
+        p.append(mk.tube("arm", (sx * 0.68, -1.36, 0.54), (sx * 0.68, -1.64, 0.46), 0.06, mats,
                          "steel", 10))
-        p.append(mk.box("fork", (sx * 0.55, -1.80, 0.55), (0.10, 0.40, 0.08), mats, "steel", 0.02))
-        p.append(mk.tube("hydraulic", (sx * 0.62, -1.25, 0.78), (sx * 0.62, -1.62, 0.66), 0.035,
+        p.append(mk.box("fork", (sx * 0.54, -1.80, 0.42), (0.10, 0.36, 0.075), mats, "steel", 0.02))
+        p.append(mk.tube("hydraulic", (sx * 0.58, -1.36, 0.48), (sx * 0.58, -1.64, 0.46), 0.032,
                          mats, "chrome", 8))
-    p.append(mk.box("jaw_bar", (0.0, -1.64, 0.62), (1.44, 0.12, 0.12), mats, "steel", 0.02))
-    p.append(mk.box("plow", (0.0, -1.52, 0.36), (1.52, 0.10, 0.30), mats, "paint_yellow", 0.02,
+    p.append(mk.box("jaw_bar", (0.0, -1.64, 0.46), (1.46, 0.12, 0.11), mats, "steel", 0.02))
+    p.append(mk.box("plow", (0.0, -1.52, 0.30), (1.52, 0.10, 0.24), mats, "paint_yellow", 0.02,
                     rot=(-0.35, 0.0, 0.0)))
     for sx in (1.0, -1.0):
         for y in (spec["front_axle_y"], spec["rear_axle_y"]):

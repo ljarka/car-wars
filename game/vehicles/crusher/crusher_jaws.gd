@@ -35,8 +35,57 @@ func _ready() -> void:
 	_anim.play(&"jaws/open")
 	_sparks = DamageVfx.build_sparks(self)
 	_sparks.position = SPARKS_POS
+	_apply_tread_plate()
 	_build_gantry()
 	_sync_arm_visibility()
+
+
+## Applies a procedural diamond-plate (anti-slip steel) albedo + normal texture to the jaw's
+## steel and painted-hazard materials using world-aligned triplanar mapping.
+func _apply_tread_plate() -> void:
+	var tex: ImageTexture = _make_diamond_plate_tex(false)
+	var nrm: ImageTexture = _make_diamond_plate_tex(true)
+	var seen: Dictionary = {}
+	for node: Node in [$Hinge, $ArmL, $ArmR]:
+		var stack: Array[Node] = [node]
+		while not stack.is_empty():
+			var cur: Node = stack.pop_back()
+			if cur is MeshInstance3D and (cur as MeshInstance3D).mesh != null:
+				var m: StandardMaterial3D = (cur as MeshInstance3D).mesh.surface_get_material(0) as StandardMaterial3D
+				if m != null and not seen.has(m) and m.albedo_color.g > 0.25 and m.roughness > 0.3:
+					seen[m] = true
+					m.albedo_texture = tex
+					m.normal_enabled = true
+					m.normal_texture = nrm
+					m.normal_scale = 1.4
+					m.uv1_triplanar = true
+					m.uv1_scale = Vector3(2.8, 2.8, 2.8)
+			for ch: Node in cur.get_children():
+				stack.append(ch)
+
+
+static func _make_diamond_plate_tex(as_normal: bool) -> ImageTexture:
+	const S: int = 64
+	var img: Image = Image.create(S, S, false, Image.FORMAT_RGBA8)
+	for y: int in S:
+		for x: int in S:
+			var gx: float = fmod(float(x) / 16.0, 2.0)
+			var gy: float = fmod(float(y) / 16.0, 2.0)
+			var cell: int = (int(gx) + int(gy)) % 2
+			var u: float = fmod(gx, 1.0) - 0.5
+			var v: float = fmod(gy, 1.0) - 0.5
+			var a: float = (u + v) * 0.707 if cell == 0 else (u - v) * 0.707
+			var b: float = (-u + v) * 0.707 if cell == 0 else (u + v) * 0.707
+			var d: float = maxf(absf(a) / 0.34 + absf(b) / 0.13, 0.0)
+			var h: float = clampf(1.0 - d, 0.0, 1.0)
+			if as_normal:
+				var nx: float = clampf(0.5 + (a if h > 0.0 else 0.0) * 1.4, 0.0, 1.0)
+				var ny: float = clampf(0.5 + (b if h > 0.0 else 0.0) * 1.4, 0.0, 1.0)
+				img.set_pixel(x, y, Color(nx, ny, 1.0, 1.0))
+			else:
+				var shade: float = 0.76 + 0.24 * h - 0.04 * float((x ^ y) & 3) / 3.0
+				img.set_pixel(x, y, Color(shade, shade, shade, 1.0))
+	return ImageTexture.create_from_image(img)
 
 
 func _build_gantry() -> void:
