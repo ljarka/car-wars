@@ -176,10 +176,11 @@ def crusher_details(spec, mats):
     p.append(mk.box("grille", (0.0, -1.43, 0.66), (1.10, 0.04, 0.26), mats, "trim_black", 0.02))
     for sx in (1.0, -1.0):
         p += round_light("headlight", sx * 0.56, -1.44, 0.66, 0.07, mats)
-        p.append(mk.box("mirror", (sx * 0.86, -1.15, 1.30), (0.04, 0.10, 0.30), mats, "chrome",
+        p.append(mk.box("mirror", (sx * 0.85, -1.15, 1.29), (0.04, 0.10, 0.30), mats, "chrome",
                         0.01))
-        p.append(mk.tube("mirror_arm", (sx * 0.76, -1.20, 1.30), (sx * 0.86, -1.15, 1.30), 0.015,
-                         mats, "chrome", 6))
+        for mz in (1.40, 1.18):
+            p.append(mk.tube("mirror_arm", (sx * 0.68, -1.18, mz), (sx * 0.85, -1.15, mz), 0.016,
+                             mats, "chrome", 6))
     p.append(mk.box("beacon", (0.0, -0.95, 1.57), (0.30, 0.14, 0.10), mats, "amber", 0.02))
     p.append(mk.tube("stack", (0.74, -0.58, 0.85), (0.74, -0.58, 1.85), 0.05, mats, "chrome", 12))
     # Compactor jaws over the front bay: steel arms, forks, hydraulics, ram plate.

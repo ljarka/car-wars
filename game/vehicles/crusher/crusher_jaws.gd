@@ -35,16 +35,33 @@ func _ready() -> void:
 	_anim.play(&"jaws/open")
 	_sparks = DamageVfx.build_sparks(self)
 	_sparks.position = SPARKS_POS
-	var axle := MeshInstance3D.new()
-	var abox := BoxMesh.new()
-	abox.size = Vector3(1.62, 0.12, 0.12)
-	abox.material = ($ArmL as MeshInstance3D).mesh.surface_get_material(0)
-	axle.mesh = abox
-	axle.layers = 2
-	axle.position = Vector3(0.0, 2.0, -1.9)
-	add_child(axle)
-	_arm_parts.append(axle)
+	_build_gantry()
 	_sync_arm_visibility()
+
+
+func _build_gantry() -> void:
+	var mat: Material = ($ArmL as MeshInstance3D).mesh.surface_get_material(0)
+	_add_gantry_part(Vector3(1.80, 0.12, 0.12), Vector3(0.0, 2.0, -1.9), Vector3.ZERO, mat)
+	for sx: float in [-1.0, 1.0]:
+		# Bolted steel mounting plate on the outer cab side wall (clear of windshield).
+		_add_gantry_part(Vector3(0.10, 0.56, 0.56), Vector3(sx * 0.80, 1.46, -1.08), Vector3.ZERO, mat)
+		# Vertical gantry post from cab-side plate up to the horizontal rail.
+		_add_gantry_part(Vector3(0.12, 0.56, 0.14), Vector3(sx * 0.83, 1.66, -1.08), Vector3.ZERO, mat)
+		# Diagonal reinforcement strut from lower cab-side plate up-forward to the hinge pivot.
+		_add_gantry_part(Vector3(0.11, 0.11, 1.02), Vector3(sx * 0.83, 1.63, -1.55), Vector3(0.76, 0.0, 0.0), mat)
+
+
+func _add_gantry_part(sz: Vector3, pos: Vector3, rot: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	bm.material = mat
+	mi.mesh = bm
+	mi.layers = 2
+	mi.position = pos
+	mi.rotation = rot
+	add_child(mi)
+	_arm_parts.append(mi)
 
 
 func set_armed(armed: bool) -> void:
