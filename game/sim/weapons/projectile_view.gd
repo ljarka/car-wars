@@ -1,8 +1,4 @@
 ## Visual projectile & tracer renderer for Host and Guest (ADR 0015, T-010/T-011).
-## Host: mirrors `ProjectilePool.active_entries()`. Guest: snapshot reader on the interpolated
-## playout state (same timeline as the delayed `projectile_exploded` blasts), spawning, moving,
-## orienting (yaw/pitch) and freeing `Proj_<id>` nodes: mine disc, mortar shell, missile with a
-## textured smoke trail, rocket. Also brief cosmetic hitscan (Auto-Cannon, Machine Gun) tracers on `weapon_fired`.
 ## Public: `setup(pool, authority)`, `teardown()`, `visual_node(proj_id) -> Node3D`, `visual_count()`,
 ## `tracer_count()`.
 class_name ProjectileView
@@ -22,8 +18,6 @@ const TRAIL: Dictionary = {
 		[1.0, Color(0.5, 0.48, 0.45, 0.0)]],
 }
 
-## Dropped Proximity Mine model (`tools/assets/weapons`, `landmine`); the pool keeps mines
-## `MINE_REST_Y` above the ground (`ProximityMineWeapon`), the model's base sits on the ground.
 const MINE_MODEL: String = "res://assets/generated/weapons/landmine.glb"
 const MINE_REST_Y: float = 0.14
 
@@ -208,24 +202,27 @@ func _make_node(pid: int, type: int) -> Node3D:
 		trail.position = Vector3(0.0, 0.0, 0.45)
 		root.add_child(trail)
 	if type == WeaponRegistry.PROJ_SHELL:
+		var halo := MeshInstance3D.new()
+		halo.mesh = _mesh_sphere(0.78, Color(1.0, 0.55, 0.12, 0.55), Color(1.0, 0.42, 0.05), 3.0, 12, true)
+		root.add_child(halo)
 		var fire := GPUParticles3D.new()
 		fire.name = "FireTrail"
-		fire.amount = 32
-		fire.lifetime = 0.40
+		fire.amount = 42
+		fire.lifetime = 0.45
 		fire.local_coords = false
 		fire.draw_pass_1 = _fire_quad
 		root.add_child(fire)
 		var glow := OmniLight3D.new()
 		glow.light_color = Color(1.0, 0.52, 0.12)
-		glow.omni_range = 9.0
-		glow.light_energy = 2.8
+		glow.omni_range = 11.0
+		glow.light_energy = 3.6
 		root.add_child(glow)
 	return root
 
 
 func _build_shared_assets() -> void:
 	_mine_scene = load(MINE_MODEL) as PackedScene
-	_meshes[WeaponRegistry.PROJ_SHELL] = _mesh_sphere(0.34, Color(1.0, 0.92, 0.55), Color(1.0, 0.52, 0.08), 4.2, 14)
+	_meshes[WeaponRegistry.PROJ_SHELL] = _mesh_sphere(0.48, Color(1.0, 0.95, 0.65), Color(1.0, 0.55, 0.10), 5.5, 14)
 	_meshes[WeaponRegistry.PROJ_MISSILE] = _mesh_cyl(0.11, 0.11, 0.9, Color(0.9, 0.88, 0.82), 0.6, true)
 	_meshes[WeaponRegistry.PROJ_ROCKET] = _mesh_cyl(0.06, 0.06, 0.5, Color(1.0, 0.4, 0.15), 1.2, true)
 	_bullet_mesh = _mesh_cyl(0.025, 0.055, BULLET_LEN_M, Color(1.0, 0.9, 0.55), 3.2, true)
@@ -248,16 +245,20 @@ func _build_shared_assets() -> void:
 	fire_m.albedo_texture = load(FIRE_TEX) as Texture2D
 	_fire_quad = QuadMesh.new()
 	_fire_quad.material = fire_m
-	_fire_quad.size = Vector2(1.25, 1.25)
+	_fire_quad.size = Vector2(1.95, 1.95)
 
 
-static func _mesh_sphere(radius: float, col: Color, emit: Color, glow: float, segs: int) -> Mesh:
+static func _mesh_sphere(radius: float, col: Color, emit: Color, glow: float, segs: int,
+		additive: bool = false) -> Mesh:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = col
 	mat.emission_enabled = true
 	mat.emission = emit
 	mat.emission_energy_multiplier = glow
+	if additive:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	var s := SphereMesh.new()
 	s.radius = radius
 	s.height = radius * 2.0

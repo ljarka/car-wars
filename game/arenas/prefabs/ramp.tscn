@@ -1,44 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/generated/arena_kit/ramp_wood.glb" id="1_mesh"]
-
-[sub_resource type="BoxShape3D" id="slab_shape"]
-size = Vector3(8, 0.4, 10.091)
-
-[sub_resource type="BoxShape3D" id="core_shape"]
-size = Vector3(8.0, 1.15, 7.6)
-
-[sub_resource type="BoxShape3D" id="back_shape"]
-size = Vector3(8.0, 0.4, 6.2)
-
-[sub_resource type="BoxShape3D" id="flank_shape"]
-size = Vector3(4.0, 0.4, 13.0)
+[ext_resource type="Script" path="res://arenas/prefabs/mound_collider.gd" id="2_col"]
 
 [node name="Ramp" type="StaticBody3D"]
 collision_mask = 0
-
-[node name="Slab" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.476, -5.026)
-rotation = Vector3(0.1342, 0, 0)
-shape = SubResource("slab_shape")
-
-[node name="Core" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.48, -8.2)
-shape = SubResource("core_shape")
-
-[node name="BackSlope" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.52, -13.0)
-rotation = Vector3(-0.222, 0, 0)
-shape = SubResource("back_shape")
-
-[node name="LeftFlank" type="CollisionShape3D" parent="."]
-position = Vector3(-5.4, 0.34, -8.2)
-rotation = Vector3(0, 0, 0.25)
-shape = SubResource("flank_shape")
-
-[node name="RightFlank" type="CollisionShape3D" parent="."]
-position = Vector3(5.4, 0.34, -8.2)
-rotation = Vector3(0, 0, -0.25)
-shape = SubResource("flank_shape")
+script = ExtResource("2_col")
 
 [node name="Mesh" parent="." instance=ExtResource("1_mesh")]
