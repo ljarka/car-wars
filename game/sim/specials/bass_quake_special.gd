@@ -88,9 +88,9 @@ func _spawn_ring(pos: Vector3, color: Color, age_start: float) -> void:
 	mat.albedo_color = color
 	torus.material = mat
 	mi.mesh = torus
+	add_child(mi)
 	mi.global_position = pos
 	mi.scale = Vector3(0.5, 0.3, 0.5)
-	add_child(mi)
 	_rings.append({"node": mi, "mat": mat, "age": age_start, "base_alpha": color.a})
 
 
