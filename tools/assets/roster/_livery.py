@@ -341,12 +341,12 @@ def build_livery_decals(car_id, target_shell):
                                       (sx * 1.10, -0.02, 0.78), (0.0, 0.56 * (-sx), 0.0), (0.0, 0.0, 0.42),
                                       "X", (sx, 0, 0)))
     elif car_id == "prototype":
-        # Stunt star on both doors + roof
+        # Symmetrical 1:1 stunt star on both doors + roof
         decals.append(_decal_quad("liv_roof", target_shell, mat,
-                                  (0.0, 0.16, 1.35), (0.64, 0.0, 0.0), (0.0, -0.40, 0.0), "Z", (0, 0, 1)))
+                                  (0.0, 0.16, 1.35), (0.42, 0.0, 0.0), (0.0, -0.42, 0.0), "Z", (0, 0, 1)))
         for sx in (-1.0, 1.0):
             decals.append(_decal_quad(f"liv_door_{sx}", target_shell, mat,
-                                      (sx * 1.10, 0.02, 0.48), (0.0, 0.78, 0.0), (0.0, 0.0, 0.36),
+                                      (sx * 1.10, 0.02, 0.48), (0.0, 0.40, 0.0), (0.0, 0.0, 0.40),
                                       "X", (sx, 0, 0)))
     elif car_id == "interceptor":
         # Hot-rod flames + number roundel along both flanks
