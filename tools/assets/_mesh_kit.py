@@ -20,6 +20,8 @@ MATERIAL_SPECS = {
     "glass": ((0.03, 0.045, 0.06), 0.5, 0.04, None, 0.0, 0.0),
     "trim_black": ((0.025, 0.025, 0.028), 0.0, 0.55, None, 0.0, 0.0),
     "rubber": ((0.03, 0.03, 0.032), 0.0, 0.88, None, 0.0, 0.0),
+    # Lugged tyre carcass with UVs (the game lays a tread normal map on it, `TyreTread`).
+    "tyre_lug": ((0.035, 0.035, 0.037), 0.0, 0.85, None, 0.0, 0.0),
     "rim_dark": ((0.10, 0.10, 0.11), 0.85, 0.32, None, 0.0, 0.0),
     "steel": ((0.16, 0.16, 0.17), 0.75, 0.42, None, 0.0, 0.0),
     # Anti-slip steel decks (the game swaps in the Crusher arm's diamond-plate material).
@@ -207,8 +209,10 @@ def loft(name, rings, mats, mat_name, closed_ring=True, cap=True, crease_cols=()
     return new_object(name, bm, [mat_name], mats)
 
 
-def lathe(name, profile, segments, mats, mat_name, axis="X", center=(0, 0, 0), bumps=None):
-    """Revolves a (radius, offset-along-axis) profile; `bumps(i_seg, i_prof) -> radius add`."""
+def lathe(name, profile, segments, mats, mat_name, axis="X", center=(0, 0, 0), bumps=None,
+          uv=False):
+    """Revolves a (radius, offset-along-axis) profile; `bumps(i_seg, i_prof) -> radius add`.
+    `uv`: U = 0..1 around the axis, V = 0..1 along the profile (e.g. tyre tread textures)."""
     bm = bmesh.new()
     rings = []
     for s in range(segments):
@@ -225,11 +229,18 @@ def lathe(name, profile, segments, mats, mat_name, axis="X", center=(0, 0, 0), b
                 p = (center[0] + c, center[1] + d, center[2] + off)
             ring.append(bm.verts.new(p))
         rings.append(ring)
+    uv_layer = bm.loops.layers.uv.new("UVMap") if uv else None
+    last = max(len(profile) - 1, 1)
     for s in range(segments):
         a, b = rings[s], rings[(s + 1) % segments]
         for k in range(len(profile) - 1):
-            bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+            face = bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+            if uv_layer is not None:
+                corners = ((s, k), (s, k + 1), (s + 1, k + 1), (s + 1, k))
+                for loop, (cs, ck) in zip(face.loops, corners):
+                    loop[uv_layer].uv = (cs / segments, ck / last)
+    if not uv:
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return new_object(name, bm, [mat_name], mats)
 

@@ -85,6 +85,7 @@ func _ready() -> void:
 			_wheel_front.append(wheel_name.begins_with("wheel-front"))
 			_travel.add(wheel)
 	_damage_rig.bind(_model)
+	TyreTread.apply(_model)
 	set_paint(fixed_paint if fixed_paint.a > 0.0 else PaintTrim.color(paint_slot))
 	_set_layers(_model)
 	_build_brake_lights()

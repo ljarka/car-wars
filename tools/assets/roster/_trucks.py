@@ -26,7 +26,7 @@ BRUISER = {
     },
     "front_axle_y": -0.88, "rear_axle_y": 0.90,
     "wheel_x": 0.66, "wheel_z": 0.30, "wheel_radius": 0.30,
-    "front_tyre_w": 0.36, "rear_tyre_w": 0.36, "tread": "offroad", "rim_style": "steel",
+    "front_tyre_w": 0.36, "rear_tyre_w": 0.36, "tread": "chunky", "rim_style": "steel",
     "arch_radius": 0.43, "arch_inner_x": 0.38,
 }
 
