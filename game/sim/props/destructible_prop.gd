@@ -14,8 +14,8 @@ const SCORCH_TEX: String = "res://assets/generated/textures/scorch.png"
 const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
 
 const SPECS: Dictionary = {
-	"fuel_barrel": {"hp": 20, "radius": 8.5, "dmg": 34, "impulse": 13.0, "scale": 1.15},
-	"gas_pump": {"hp": 40, "radius": 11.5, "dmg": 48, "impulse": 17.0, "scale": 1.65},
+	"fuel_barrel": {"hp": 20, "radius": 8.5, "dmg": 34, "impulse": 6.5, "scale": 1.15},
+	"gas_pump": {"hp": 40, "radius": 11.5, "dmg": 48, "impulse": 8.5, "scale": 1.65},
 }
 
 var prop_kind: String = "fuel_barrel"
@@ -139,7 +139,7 @@ func _detonate() -> void:
 		if i < _hulls.size() and _hulls[i] != null and _hulls[i].is_alive():
 			_hulls[i].apply_damage(dmg, "prop:" + prop_kind, global_position)
 		var push_dir: Vector3 = (Vector3(diff.x, 0.0, diff.z).normalized() if diff.length() > 0.1 else Vector3.FORWARD)
-		var dv: Vector3 = (push_dir * 0.85 + Vector3.UP * 0.55) * (max_imp * falloff)
+		var dv: Vector3 = (push_dir * 0.92 + Vector3.UP * 0.22) * (max_imp * falloff)
 		c.apply_external_impulse(dv * c.mass)
 	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
 		var other: DestructibleProp = node as DestructibleProp

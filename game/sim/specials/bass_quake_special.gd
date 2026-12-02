@@ -7,7 +7,7 @@ extends Node3D
 const REF_ID: String = "spc:bass_quake"
 const RADIUS_M: float = 15.0
 const MAX_DAMAGE: int = 42
-const MAX_IMPULSE_MPS: float = 18.0
+const MAX_IMPULSE_MPS: float = 9.5
 const RING_DURATION_S: float = 0.45
 
 var _car: ChassisPhysics = null
@@ -62,7 +62,7 @@ func try_activate() -> bool:
 		if i < _hulls.size() and _hulls[i] != null and _hulls[i].is_alive():
 			_hulls[i].apply_damage(dmg, REF_ID, foe.global_position)
 		var push: Vector3 = Vector3(diff.x, 0.0, diff.z).normalized() if dist > 0.1 else Vector3.FORWARD
-		foe.apply_external_impulse((push * 0.8 + Vector3.UP * 0.65) * (MAX_IMPULSE_MPS * falloff) * foe.mass)
+		foe.apply_external_impulse((push * 0.92 + Vector3.UP * 0.22) * (MAX_IMPULSE_MPS * falloff) * foe.mass)
 	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
 		var prop: Node3D = node as Node3D
 		if prop != null and prop.has_method(&"apply_prop_damage") \

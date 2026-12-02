@@ -6,7 +6,7 @@ extends Node3D
 const REF_ID: String = "spc:twin_plasma"
 const RANGE_M: float = 55.0
 const DAMAGE_PER_BEAM: int = 22
-const KNOCKBACK_MPS: float = 13.0
+const KNOCKBACK_MPS: float = 7.0
 const BEAM_DURATION_S: float = 0.28
 const HIT_MASK: int = 3  # world (1) + vehicles (2)
 
@@ -66,7 +66,7 @@ func try_activate() -> bool:
 			var col: Object = hit.get("collider")
 			if col == foe and other_slot >= 0 and other_slot < _hulls.size() and _hulls[other_slot].is_alive():
 				_hulls[other_slot].apply_damage(DAMAGE_PER_BEAM, REF_ID, end)
-				foe.apply_external_impulse((aim_dir * 0.85 + Vector3.UP * 0.25) * (KNOCKBACK_MPS * 0.5) * foe.mass)
+				foe.apply_external_impulse((aim_dir * 0.94 + Vector3.UP * 0.08) * (KNOCKBACK_MPS * 0.5) * foe.mass)
 			elif col != null and col.has_method(&"apply_prop_damage"):
 				col.call(&"apply_prop_damage", DAMAGE_PER_BEAM * 2, REF_ID)
 		_spawn_beam(start, end)
