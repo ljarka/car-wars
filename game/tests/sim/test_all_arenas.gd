@@ -1,8 +1,14 @@
-## T-016: loads all 3 registered arenas (Desert Canyon, Scrapyard Ring, Rooftop Helipad), validates
-## the §7.1 contract (spawns, pads, unique prop_ids < 48, waypoint connectivity), drives every
-## directed waypoint edge on Scrapyard Ring and Rooftop Helipad, verifies Rooftop guardrail break +
-## fall-off + respawn, and runs a 10 s drive on each arena without physics anomalies.
+## T-016 / T-016b: loads all 4 registered arenas (Desert Canyon, Scrapyard Ring, Rooftop Helipad,
+## Prairie Farm), validates the §7.1 contract (spawns, pads, unique prop_ids < 48, waypoint
+## connectivity), drives every directed waypoint edge on Scrapyard Ring, Rooftop Helipad and
+## Prairie Farm, verifies Rooftop guardrail break + fall-off + respawn, and runs a 10 s drive on
+## each arena without physics anomalies.
 extends TestCase
+
+const ALL_ARENAS: PackedStringArray = [
+	ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING,
+	ArenaRegistry.ROOFTOP_HELIPAD, ArenaRegistry.PRAIRIE_FARM,
+]
 
 var _world: Node3D = null
 var _rig: CombatRig = null
@@ -26,12 +32,11 @@ func after_each() -> void:
 	Authority.reset()
 
 
-func test_all_three_arenas_match_contract() -> void:
+func test_all_four_arenas_match_contract() -> void:
 	var ids: PackedStringArray = ArenaRegistry.ids()
-	assert_true(ids.has(ArenaRegistry.DESERT_CANYON), "desert_canyon registered")
-	assert_true(ids.has(ArenaRegistry.SCRAPYARD_RING), "scrapyard_ring registered")
-	assert_true(ids.has(ArenaRegistry.ROOFTOP_HELIPAD), "rooftop_helipad registered")
-	for id: String in [ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING, ArenaRegistry.ROOFTOP_HELIPAD]:
+	for id: String in ALL_ARENAS:
+		assert_true(ids.has(id), "%s registered" % id)
+	for id: String in ALL_ARENAS:
 		var layout: Dictionary = ArenaRegistry.load_layout(id)
 		var problems: PackedStringArray = LayoutSchema.validate(layout)
 		assert_true(problems.is_empty(), "%s valid: %s" % [id, "; ".join(problems)])
@@ -61,6 +66,10 @@ func test_scrapyard_ring_every_waypoint_edge_drivable() -> void:
 
 func test_rooftop_helipad_every_waypoint_edge_drivable() -> void:
 	await _drive_every_edge(ArenaRegistry.ROOFTOP_HELIPAD)
+
+
+func test_prairie_farm_every_waypoint_edge_drivable() -> void:
+	await _drive_every_edge(ArenaRegistry.PRAIRIE_FARM)
 
 
 func test_rooftop_guardrail_break_fall_off_and_respawn() -> void:
@@ -96,8 +105,8 @@ func test_rooftop_guardrail_break_fall_off_and_respawn() -> void:
 			"respawned at nearest (north) spawn (dist %.2f)" % car.global_position.distance_to(spawns[1].origin))
 
 
-func test_ten_second_drive_on_all_three_arenas() -> void:
-	for id: String in [ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING, ArenaRegistry.ROOFTOP_HELIPAD]:
+func test_ten_second_drive_on_all_four_arenas() -> void:
+	for id: String in ALL_ARENAS:
 		var holder := Node3D.new()
 		_world.add_child(holder)
 		var layout: Dictionary = ArenaRegistry.load_layout(id)

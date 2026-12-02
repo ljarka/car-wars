@@ -6,9 +6,26 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-026a & T-026b done** (next: **T-016b**;
-**ready to tag `v0.2.0` and `v0.2.1`**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-026a & T-026b done** (next: **T-017a**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-016b Prairie Farm arena (done 2026-12-02)
+
+- **`arena:prairie_farm`** (`arenas/prairie_farm/` + existing `assets/look/farm_palette.tres`,
+  ADR 0017): 124 × 124 m 1970s Midwest farm in late afternoon light with 2 × `barn.tscn`
+  drive-through red barns (central barn holding the Golden Crate, off-axis NE barn), 3 ×
+  `water_pool.tscn` shallow slowing ponds placed across the fastest lines, 2 opposing earthen jump
+  berms + ramps, silos, windmills, hay bales, ranch-fence perimeter over `wall.tscn` collision, 14
+  barrels + 2 gas pumps (16 props), and 24 waypoints (door-to-door through both barns, around the
+  ponds, and over both ramp + jump berms).
+- Registered in `ArenaRegistry` (`PRAIRIE_FARM`) + EN/PL name in `strings.csv`.
+- **Tests:** extended `tests/sim/test_all_arenas.gd` to validate all 4 arenas, drive every directed
+  waypoint edge of Prairie Farm, and run a 10 s drive across all 4 arenas; `test_water.gd`,
+  `test_loopback_water.gd` and `test_barn.gd` stay green.
+- **Look & camera:** captured wide, chase entering + inside the central barn (`ChaseCamera`, zero
+  roof clipping), and splash through the south pond (`tests/capture/prairie_*.tscn` →
+  `.captures/t016b-*.png`). Distinct late-afternoon green/red farm look vs Desert Canyon, Scrapyard
+  Ring and dusk Rooftop Helipad.
 
 ## T-016 Scrapyard Ring & Rooftop Helipad arenas (done 2026-12-02)
 
