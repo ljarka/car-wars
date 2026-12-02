@@ -246,7 +246,7 @@ func _make_special(slot: int) -> Node:
 			var ss := SwarmStormSpecial.new()
 			ss.name = "SwarmStorm_%d" % slot
 			add_child(ss)
-			ss.setup(_cars[slot], slot, _cars, pool, _auth)
+			ss.setup(_cars[slot], slot, _cars, pool, loadouts[slot], _auth)
 			return ss
 		TwinPlasmaSpecial.REF_ID:
 			var tp := TwinPlasmaSpecial.new()

@@ -2,6 +2,8 @@
 with chrome megaphone pipes, coil-overs on show and a vertical micro-missile pod on the roof
 (Swarm Storm). No greenhouse, no wheel wells (wheels sit outboard). Original design.
 """
+import bpy
+
 import _mesh_kit as mk
 from _body import round_light
 
@@ -69,12 +71,27 @@ def viper_details(spec, mats):
             t((sx * 0.40, y + 0.12, 0.40), (sx * 0.60, y, 0.32), 0.025, "chrome")
             p.append(mk.tube("coilover", (sx * 0.58, y, 0.36), (sx * 0.40, y + 0.05, top), 0.045,
                              mats, "paint_yellow", 10))
-    # Swarm-storm micro-missile pod on the roof (six vertical tubes).
+    # Swarm-storm micro-missile pod on the roof: 8 launch ports around all 4 sides of the box.
+    # Ports use dedicated `swarm_port` material (black empty holes by default; glowing red when charged).
+    port_mat = bpy.data.materials.new("swarm_port")
+    port_mat.use_nodes = True
+    bsdf = port_mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0.02, 0.02, 0.025, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.7
+    pmats = dict(mats)
+    pmats["swarm_port"] = port_mat
     p.append(mk.box("pod", (0.0, 0.10, 1.36), (0.66, 0.46, 0.18), mats, "rim_dark", 0.03))
-    for i in range(6):
-        x, y = -0.20 + (i % 3) * 0.20, -0.02 + (i // 3) * 0.24
-        p.append(mk.cylinder("tube", (x, y, 1.455), 0.065, 0.03, mats, "trim_black", "Z", 12))
-        p.append(mk.cylinder("tip", (x, y, 1.47), 0.04, 0.02, mats, "paint_red", "Z", 10))
+    # Front (2) & rear (2) ports along Y; left (2) & right (2) ports along X.
+    for x in (-0.17, 0.17):
+        for y, sy in ((-0.132, -1.0), (0.332, 1.0)):
+            p.append(mk.cylinder("port_rim", (x, y, 1.36), 0.058, 0.024, mats, "steel", "Y", 14))
+            p.append(mk.cylinder("port_dot", (x, y + sy * 0.008, 1.36), 0.042, 0.018, pmats,
+                                 "swarm_port", "Y", 12))
+    for y in (-0.01, 0.21):
+        for x, sx in ((-0.332, -1.0), (0.332, 1.0)):
+            p.append(mk.cylinder("port_rim", (x, y, 1.36), 0.058, 0.024, mats, "steel", "X", 14))
+            p.append(mk.cylinder("port_dot", (x + sx * 0.008, y, 1.36), 0.042, 0.018, pmats,
+                                 "swarm_port", "X", 12))
     # Nose stripe.
     p.append(mk.box("stripe", (0.0, -0.80, 0.565), (0.22, 0.90, 0.006), mats, "stripe"))
     return p
