@@ -71,12 +71,18 @@ def muscle_details(spec, mats):
                         "trim_black", 0.01))
     if spec.get("wing"):
         p += rear_wing(mats, dr)
-    # Rear: full-width tail-light bar, chrome bumper, ducktail lip.
+    # Rear: Interceptor gets quad round taillights in chrome bezels; Nova gets full-width bar.
     p.append(mk.box("tail_housing", (0.0, 1.335 + dr, 0.60), (1.18, 0.05, 0.13), mats, "trim_black",
                     0.015))
-    for sx in (1.0, -1.0):
-        p.append(mk.box("taillight", (sx * 0.33, 1.36 + dr, 0.60), (0.46, 0.02, 0.09), mats,
-                        "taillight", 0.008))
+    if spec.get("blower"):
+        for x in (0.28, 0.46):
+            for sx in (1.0, -1.0):
+                p += round_light("taillight", sx * x, 1.355 + dr, 0.60, 0.055, mats,
+                                 lens="taillight", front=False)
+    else:
+        for sx in (1.0, -1.0):
+            p.append(mk.box("taillight", (sx * 0.33, 1.36 + dr, 0.60), (0.46, 0.02, 0.09), mats,
+                            "taillight", 0.008))
     p += chrome_bumper("bumper_r", 1.39 + dr, 0.36, 0.62, mats, front=False)
     p.append(mk.box("ducktail", (0.0, 1.30 + dr, 0.765), (1.30, 0.10, 0.035), mats, "paint", 0.015,
                     rot=(-0.35, 0.0, 0.0)))
@@ -169,11 +175,11 @@ INTERCEPTOR = dict(
     MUSCLE,
     paint=(0.02, 0.02, 0.025),
     colors={"stripe": (0.85, 0.62, 0.18)},
-    y_scale=1.12,
-    stations=[(y * 1.12, hw, zb, zbe, zt) for (y, hw, zb, zbe, zt) in MUSCLE["stations"]],
-    greenhouse=dict(MUSCLE["greenhouse"], y_base=(-0.42, 0.56, 1.14), y_roof=(-0.04, 0.42)),
-    front_axle_y=-0.94,
-    rear_axle_y=0.94,
+    y_scale=1.22,
+    stations=[(y * 1.22, hw, zb, zbe, zt) for (y, hw, zb, zbe, zt) in MUSCLE["stations"]],
+    greenhouse=dict(MUSCLE["greenhouse"], y_base=(-0.44, 0.62, 1.24), y_roof=(-0.04, 0.46)),
+    front_axle_y=-1.03,
+    rear_axle_y=1.03,
     blower=True,
     wing=True,
     rear_tyre_w=0.36,

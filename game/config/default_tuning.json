@@ -248,7 +248,7 @@
   "vehicles.interceptor.turn_speed": 122.0,
   "vehicles.interceptor.max_hp": 100,
   "vehicles.interceptor.mass_kg": 1150.0,
-  "vehicles.interceptor.half_length_m": 1.55,
+  "vehicles.interceptor.half_length_m": 1.7,
   "vehicles.interceptor.half_width_m": 0.86,
   "vehicles.interceptor.body_height_m": 0.65,
   "vehicles.interceptor.com_offset_y_m": -0.35,

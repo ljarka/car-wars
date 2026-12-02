@@ -341,7 +341,7 @@ def build_livery_decals(car_id, target_shell):
         # Hot-rod flames + number roundel along both flanks
         for sx in (-1.0, 1.0):
             decals.append(_decal_quad(f"liv_side_{sx}", target_shell, mat,
-                                      (sx * 1.10, -0.18, 0.48), (0.0, 1.56, 0.0), (0.0, 0.0, 0.36),
+                                      (sx * 1.10, -0.18, 0.48), (0.0, 1.72, 0.0), (0.0, 0.0, 0.36),
                                       "X", (sx, 0, 0), segs=10))
     elif car_id == "crusher":
         # Graffiti + hazard chevrons on both huge container sides
