@@ -1,6 +1,6 @@
 # T-002 — CC0 Kenney Kits, Kotlin v2 Plugin Stub, Gradle Build Environment & APK Export
 
-- **Status:** done (2026-12-02) — owner confirmed phone model + APK install (everything else done 2026-11-30)
+- **Status:** done (2026-12-02) — owner confirmed APK install; test phones: Nothing Phone 4a Pro, Pixel 6 (everything else done 2026-11-30)
 - **Read first (context budget):** [specs/tech-stack.md](../../specs/tech-stack.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md), [ADR 0014](../decisions/0014-godot-v2-android-plugin-and-gradle-build.md), [docs/release-and-obtainium.md](../release-and-obtainium.md) §1, `scripts/verify.sh`
 - **Touch ONLY:** `game/assets/`, `game/addons/carwars_nearby/`, `game/platform/`, `game/export_presets.cfg`, `android-plugin/`, `scripts/verify.sh`, `scripts/android-env.sh`, `scripts/check-manifest.sh`, `scripts/check-boundaries.sh` (ADR 0003 asset-listing rule), `scripts/install-godot.sh`, `scripts/lib/`, `game/ui/boot_placeholder.*` (rotation + vibration readout), `game/tests/` (bridge test, `.gdignore` skip), `specs/tech-stack.md` (SDK + target device lines), shared files (ADR 0008)
 
