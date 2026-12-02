@@ -27,6 +27,7 @@ the ADR's status line.)
 | [0018](0018-throttle-slider-and-analog-throttle.md) | Throttle slider, analog throttle lever, stick (tilt off) & tilt gauge | Accepted |
 | [0019](0019-look-around-camera-while-stopped.md) | Look-around camera while stopped (drag to orbit, ease back once moving) | Accepted |
 | [0020](0020-face-cam-pip-hud.md) | Circular Face-Cam PiP HUD (local face-crop & 2P opponent stream) | Accepted |
+| [0021](0021-nearby-go-decision-gate-1.md) | Go/no-go gate 1: keep Nearby Connections as the 2P transport | Accepted |
 
 ## Template
 

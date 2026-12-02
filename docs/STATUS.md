@@ -4,7 +4,7 @@ Updated: 2026-12-02
 
 ## Current Phase
 
-**Phase 0–1b complete.** Specs, 20 ADRs and **35 context-bounded task
+**Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
 T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-026a & T-026b done** (next: **T-012**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
@@ -364,7 +364,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
 - ~~T-007c: approve the look-target captures.~~ Approved 2026-12-02 → `docs/screenshots/look-target/`.
 - T-008c: 2P driving checklist over LAN (rams, `IMPULSE`, `SLOW-MO`).
-- ~~T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).~~ Confirmed 2026-12-02.
+- ~~T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).~~ Go, 2026-12-02 ([ADR 0021](decisions/0021-nearby-go-decision-gate-1.md)).
 - T-013b: two-device combat slice checklist (go/no-go gate 2).
 
 ## Next Up

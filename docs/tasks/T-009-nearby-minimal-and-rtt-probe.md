@@ -1,6 +1,6 @@
 # T-009 — Minimal Nearby Path, Permission Gate & RTT/Throughput Probe (Go/No-Go Gate)
 
-- **Status:** done (2026-12-02) — owner confirmed the 2-phone Nearby check (Nearby plugin, `NearbyMatchTransport`, `LanDiscovery` & 1-tap UI shipped 2026-12-01)
+- **Status:** done (2026-12-02) — owner confirmed the 2-phone Nearby check on Nothing Phone 4a Pro + Pixel 8, gate 1 = go ([ADR 0021](../decisions/0021-nearby-go-decision-gate-1.md)) (Nearby plugin, `NearbyMatchTransport`, `LanDiscovery` & 1-tap UI shipped 2026-12-01)
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§1.1, §1.2, §2 bandwidth gate, §5, §6), [ADR 0014](../decisions/0014-godot-v2-android-plugin-and-gradle-build.md), `android-plugin/AGENTS.md`, `game/net/AGENTS.md`, `game/platform/AGENTS.md`
 - **Touch ONLY:** `android-plugin/`, `game/addons/carwars_nearby/`, `game/platform/android_bridge.gd`, `game/net/nearby_match_transport.gd`, `game/ui/net_spike.tscn` (+ `.gd`), `scripts/two-phone-probe.sh`, `scripts/check-manifest.sh`
 - **Subsystems:** `android-plugin/` (+ bridge), `net/`
