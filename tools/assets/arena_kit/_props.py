@@ -76,36 +76,80 @@ def tank(rnd, mats, radius=1.2, height=4.4):
 
 
 def ramp_wood(rnd, mats, length=10.0, rise=2.5, width=8.0):
+    """Solid desert earth-and-rock jump mound (no hollow underside — drivable from every side).
+    Front (y: 0..10) keeps the exact 14 deg launch slope; rear (y: 10..15.5) and flanks (|x|: 4..7.2)
+    taper smoothly down into the ground so cars never wedge underneath."""
+    import bmesh
+    back_len = 5.5
+    flank = 3.2
+    half_w = width * 0.5
+    nx, ny = 22, 18
+
+    def height_at(x, y):
+        # Longitudinal profile: linear launch 0..length, smooth rear slope length..length+back_len
+        if y <= 0.0:
+            hy = 0.0
+        elif y <= length:
+            hy = rise * (y / length)
+        elif y <= length + back_len:
+            t = (y - length) / back_len
+            hy = rise * (0.5 * (1.0 + math.cos(math.pi * t)))
+        else:
+            hy = 0.0
+        # Lateral profile: flat drivable deck inside |x| <= half_w, smooth natural flank outside
+        ax = abs(x)
+        if ax <= half_w:
+            hx = 1.0
+        elif ax <= half_w + flank:
+            t = (ax - half_w) / flank
+            hx = 0.5 * (1.0 + math.cos(math.pi * t))
+        else:
+            hx = 0.0
+        h = hy * hx
+        # Organic desert rock roughness on the flanks and back only (keep the launch deck crisp)
+        if ax > half_w * 0.92 or y > length + 0.4:
+            if h > 0.12:
+                h += 0.12 * math.sin(x * 1.4 + y * 0.9) * math.cos(y * 1.7 - x * 0.6) * hx
+        return max(-0.08, h - (0.08 if h < 0.02 else 0.0))
+
+    bm = bmesh.new()
+    xs = [-(half_w + flank) + (2.0 * (half_w + flank)) * i / nx for i in range(nx + 1)]
+    ys = [-0.4 + (length + back_len + 0.8) * j / ny for j in range(ny + 1)]
+    grid = []
+    for y in ys:
+        row = []
+        for x in xs:
+            row.append(bm.verts.new((x, y, height_at(x, y))))
+        grid.append(row)
+    for j in range(ny):
+        for i in range(nx):
+            bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+    # Close bottom slightly underground so it's a watertight solid mound
+    mound = mk.new_object("mound", bm, ["rock"], mats)
+    mk.shade_sharp(mound, 42.0)
+    parts = [mound]
+
+    # Packed-earth tyre ruts up the launch deck
     ang = math.atan2(rise, length)
     run = math.hypot(length, rise)
-    parts = []
-    planks = 14
-    pw = width / planks
-    for i in range(planks):
-        x = -width / 2 + pw * (i + 0.5)
-        mat = "wood" if i % 3 else "wood_grey"
-        p = mk.box("plank", (x, 0, 0), (pw - 0.035, run + 0.1, 0.09), mats, mat, 0.012)
-        p.rotation_euler = (ang + rnd.uniform(-0.004, 0.004), 0.0, 0.0)
-        p.location = (x, length / 2, rise / 2 - 0.03)
-        parts.append(p)
-    for x in (-width / 2 + 0.3, 0.0, width / 2 - 0.3):  # stringers
-        s = mk.box("stringer", (x, length / 2, rise / 2 - 0.2), (0.22, run, 0.3), mats, "wood_grey")
-        s.rotation_euler = (ang, 0.0, 0.0)
-        parts.append(s)
-    for y in (2.5, 5.0, 7.5, 10.0):                   # trestle posts and cross braces
-        h = rise * y / length - 0.3
-        for x in (-width / 2 + 0.3, width / 2 - 0.3):
-            parts.append(mk.box("leg", (x, y, h / 2), (0.24, 0.24, h), mats, "wood"))
-        if h > 0.6:
-            parts.append(mk.tube("brace", (-width / 2 + 0.3, y, 0.1), (width / 2 - 0.3, y, h - 0.1),
-                                 0.06, mats, "wood_grey", 6))
-    parts.append(mk.box("lip", (0, length + 0.05, rise - 0.02), (width, 0.3, 0.06), mats, "galv",
-                        0.01))
-    for x in (-width / 2 + 0.25, width / 2 - 0.25):   # hazard boards on the sides
-        s = mk.box("side", (x, length / 2, rise / 2 + 0.02), (0.06, run, 0.22), mats,
-                   "paint_yellow")
-        s.rotation_euler = (ang, 0.0, 0.0)
-        parts.append(s)
+    for sx in (-1.35, 1.35):
+        rut = mk.box("rut", (sx, length * 0.5, rise * 0.5 + 0.015), (0.95, run - 0.3, 0.03),
+                     mats, "mud", 0.01)
+        rut.rotation_euler = (ang, 0.0, 0.0)
+        parts.append(rut)
+
+    # Low wooden launch-edge marker posts with yellow hazard stripes on left/right crest edges
+    for sx in (-1.0, 1.0):
+        px = sx * (half_w + 0.35)
+        parts.append(mk.box("post", (px, length - 0.15, rise * 0.55), (0.20, 0.20, rise * 1.1),
+                            mats, "wood", 0.02))
+        parts.append(mk.box("marker", (px, length - 0.15, rise + 0.18), (0.24, 0.24, 0.26),
+                            mats, "paint_yellow", 0.015))
+    # Embedded desert boulders along the lower flanks for visual grounding
+    for (bx, by, br) in [(-5.6, 4.5, 0.55), (5.8, 6.2, 0.62), (-5.2, 11.0, 0.58), (5.4, 10.6, 0.50)]:
+        boulder = mk.box("boulder", (bx, by, br * 0.35), (br * 1.6, br * 1.3, br * 0.9),
+                         mats, "rock", 0.18, rot=(0.15, -0.1, rnd.uniform(0, 3.14)))
+        parts.append(boulder)
     return parts
 
 
