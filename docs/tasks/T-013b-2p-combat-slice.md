@@ -1,6 +1,6 @@
 # T-013b — 2P Combat Vertical Slice (Weapons, Compactor & Slow-Mo over LAN)
 
-- **Status:** ready — **second 2P gate, `v0.2.1`**
+- **Status:** in progress (Claude Code, 2026-12-02) — **second 2P gate, `v0.2.1`**
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§3.2, §3.5), [ADR 0012](../decisions/0012-netcode-prediction-clocks-and-early-spike.md), `game/net/AGENTS.md`, `game/sim/AGENTS.md`, `game/sim/specials/AGENTS.md`, `game/ui/AGENTS.md`
 - **Touch ONLY:** `game/net/` (fixes only), `game/ui/net_spike.tscn` (+ `.gd`: car picker, "combat sandbox" mode), `game/tests/sim/test_loopback_combat_slice.gd`, `docs/playbooks/2p-combat-slice.md`, small Guest-view fixes in the feature files named by failing tests (list them in the commit)
 
