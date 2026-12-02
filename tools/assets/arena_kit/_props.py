@@ -75,13 +75,13 @@ def tank(rnd, mats, radius=1.2, height=4.4):
     return parts
 
 
-def ramp_wood(rnd, mats, length=10.0, rise=2.5, width=8.0):
-    """Solid desert earth-and-rock jump mound (no hollow underside — drivable from every side).
-    Front (y: 0..10) keeps the exact 14 deg launch slope; rear (y: 10..15.5) and flanks (|x|: 4..7.2)
-    taper smoothly down into the ground so cars never wedge underneath."""
+def ramp_wood(rnd, mats, length=10.0, rise=1.35, width=8.0):
+    """Solid low-profile desert earth-and-rock jump mound (no hollow underside — drivable from
+    every side). Front (y: 0..10) uses a gentle 7.7 deg rise (1.35 m) for controlled jumps; rear
+    and flanks taper smoothly down into the ground so cars never wedge underneath."""
     import bmesh
-    back_len = 5.5
-    flank = 3.2
+    back_len = 6.0
+    flank = 3.5
     half_w = width * 0.5
     nx, ny = 22, 18
 
