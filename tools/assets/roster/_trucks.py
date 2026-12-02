@@ -2,6 +2,8 @@
 a bass-cannon subwoofer box in the bed) and `crusher` (armoured cab-over garbage truck with
 front hydraulic compactor jaws over its `CompactorBay`). Original designs.
 """
+import bpy
+
 import _mesh_kit as mk
 from _body import round_light
 from _muscle import arch_flare
@@ -58,12 +60,25 @@ def bruiser_details(spec, mats):
     p.append(mk.tube("bull_top", (-0.40, -1.50, 1.04), (0.40, -1.50, 1.04), 0.04, mats, "steel", 8))
     p.append(mk.tube("bull_mid", (-0.40, -1.56, 0.70), (0.40, -1.56, 0.70), 0.035, mats, "steel", 8))
     p.append(mk.box("bumper_r", (0.0, 1.46, 0.55), (1.50, 0.10, 0.14), mats, "chrome", 0.02))
-    # Bed: walls, tailgate, black liner.
+    # Rear truck details: bumper step pad, license plate, tow hitch + ball, D-rings, mudflaps.
+    p.append(mk.box("bumper_pad", (0.0, 1.465, 0.625), (1.28, 0.08, 0.018), mats, "trim_black", 0.004))
+    p.append(mk.box("plate_frame", (0.0, 1.512, 0.55), (0.30, 0.015, 0.15), mats, "trim_black", 0.004))
+    p.append(mk.box("plate_face", (0.0, 1.520, 0.55), (0.26, 0.008, 0.115), mats, "stripe", 0.0))
+    p.append(mk.box("hitch_bar", (0.0, 1.44, 0.43), (0.14, 0.24, 0.08), mats, "steel", 0.008))
+    p.append(mk.cylinder("hitch_ball", (0.0, 1.55, 0.47), 0.032, 0.055, mats, "chrome", "Z", 12))
+    for sx in (1.0, -1.0):
+        p.append(mk.box("tow_shackle", (sx * 0.48, 1.52, 0.53), (0.05, 0.06, 0.08), mats, "steel", 0.008))
+        p.append(mk.box("mudflap", (sx * 0.66, 1.32, 0.34), (0.32, 0.025, 0.34), mats, "rubber", 0.004))
+        p.append(mk.box("tg_hinge", (sx * 0.68, 1.425, 1.07), (0.04, 0.03, 0.06), mats, "chrome", 0.004))
+    # Bed: walls, tailgate with trim & handle, black liner.
     p.append(mk.box("bed_liner", (0.0, 0.90, 1.035), (1.38, 0.98, 0.01), mats, "trim_black"))
     for sx in (1.0, -1.0):
         p.append(mk.box("bed_wall", (sx * 0.72, 0.90, 1.165), (0.06, 1.02, 0.27), mats, "paint",
                         0.015))
     p.append(mk.box("tailgate", (0.0, 1.39, 1.165), (1.50, 0.06, 0.27), mats, "paint", 0.015))
+    p.append(mk.box("tg_trim", (0.0, 1.424, 1.165), (1.34, 0.014, 0.095), mats, "trim_black", 0.004))
+    p.append(mk.box("tg_stripe", (0.0, 1.432, 1.165), (1.28, 0.008, 0.035), mats, "stripe", 0.0))
+    p.append(mk.box("tg_handle", (0.0, 1.428, 1.255), (0.18, 0.025, 0.045), mats, "chrome", 0.006))
     p.append(mk.box("bed_front", (0.0, 0.41, 1.165), (1.50, 0.06, 0.27), mats, "paint", 0.015))
     # Roll bar with four round off-road lights.
     for sx in (1.0, -1.0):
@@ -74,12 +89,20 @@ def bruiser_details(spec, mats):
     p.append(mk.tube("roll_top", (-0.62, 0.48, 1.66), (0.62, 0.48, 1.66), 0.045, mats, "steel", 10))
     for x in (-0.45, -0.15, 0.15, 0.45):
         p += round_light("spot", x, 0.40, 1.74, 0.065, mats)
-    # Bass cannon: subwoofer box facing aft with two cones.
+    # Bass cannon: subwoofer box facing aft with two cones + dedicated `sub_glow` rings.
+    glow_mat = bpy.data.materials.new("sub_glow")
+    glow_mat.use_nodes = True
+    bsdf = glow_mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0.55, 0.56, 0.58, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.85
+    bsdf.inputs["Roughness"].default_value = 0.25
+    sub_mats = dict(mats)
+    sub_mats["sub_glow"] = glow_mat
     p.append(mk.box("sub_box", (0.0, 1.0, 1.26), (1.04, 0.42, 0.44), mats, "trim_black", 0.03))
     for x in (-0.26, 0.26):
-        p.append(mk.cylinder("sub_ring", (x, 1.215, 1.26), 0.18, 0.03, mats, "chrome", "Y", 24))
+        p.append(mk.cylinder("sub_ring", (x, 1.215, 1.26), 0.18, 0.03, sub_mats, "sub_glow", "Y", 24))
         p.append(mk.cylinder("sub_cone", (x, 1.23, 1.26), 0.15, 0.02, mats, "rubber", "Y", 24))
-        p.append(mk.cylinder("sub_cap", (x, 1.245, 1.26), 0.05, 0.02, mats, "chrome", "Y", 16))
+        p.append(mk.cylinder("sub_cap", (x, 1.245, 1.26), 0.05, 0.02, sub_mats, "sub_glow", "Y", 16))
     return p
 
 

@@ -240,7 +240,7 @@ func _make_special(slot: int) -> Node:
 			var bq := BassQuakeSpecial.new()
 			bq.name = "BassQuake_%d" % slot
 			add_child(bq)
-			bq.setup(_cars[slot], slot, _cars, hulls, _auth)
+			bq.setup(_cars[slot], slot, _cars, hulls, loadouts[slot], _auth)
 			return bq
 		SwarmStormSpecial.REF_ID:
 			var ss := SwarmStormSpecial.new()

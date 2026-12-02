@@ -14,25 +14,80 @@ var _car: ChassisPhysics = null
 var _slot: int = 0
 var _cars: Array[ChassisPhysics] = []
 var _hulls: Array[DamageHull] = []
+var _loadout: WeaponLoadout = null
 var _auth: Node = null
+var _sub_mat: StandardMaterial3D = null
+var _charged: bool = false
+var _pulse: float = 0.0
 var _rings: Array[Dictionary] = []
 
 
 func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: Array[DamageHull],
-		authority: Node = null) -> void:
+		loadout: WeaponLoadout = null, authority: Node = null) -> void:
 	_car = car
 	_slot = slot
 	_cars = cars
 	_hulls = hulls
+	_loadout = loadout
 	_auth = authority if authority != null else Authority
+	_bind_subwoofer_glow()
+	if _loadout != null:
+		_loadout.loadout_changed.connect(_on_loadout_changed)
+	_set_charged(_loadout != null and _loadout.special_charges > 0)
 
 
 func teardown() -> void:
 	cancel("teardown")
+	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
+		_loadout.loadout_changed.disconnect(_on_loadout_changed)
+	_loadout = null
+	_sub_mat = null
+	_charged = false
 	_car = null
 	_cars.clear()
 	_hulls.clear()
 	_auth = null
+
+
+func _bind_subwoofer_glow() -> void:
+	if _car == null:
+		return
+	var stack: Array[Node] = [_car]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MeshInstance3D:
+			var mi: MeshInstance3D = n as MeshInstance3D
+			if mi.mesh != null:
+				for i: int in mi.mesh.get_surface_count():
+					var src: Material = mi.mesh.surface_get_material(i)
+					if src != null and src.resource_name == "sub_glow":
+						if _sub_mat == null:
+							_sub_mat = StandardMaterial3D.new()
+							_sub_mat.metallic = 0.85
+							_sub_mat.roughness = 0.25
+							_sub_mat.emission_enabled = true
+						mi.set_surface_override_material(i, _sub_mat)
+		for ch: Node in n.get_children():
+			stack.append(ch)
+
+
+func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
+	if p_slot == _slot:
+		_set_charged(charges > 0)
+
+
+func _set_charged(on: bool) -> void:
+	_charged = on
+	if _sub_mat == null:
+		return
+	if on:
+		_sub_mat.albedo_color = Color(1.0, 0.14, 0.08)
+		_sub_mat.emission = Color(1.0, 0.10, 0.04)
+		_sub_mat.emission_energy_multiplier = 5.5
+	else:
+		_sub_mat.albedo_color = Color(0.55, 0.56, 0.58)
+		_sub_mat.emission = Color(0.0, 0.0, 0.0)
+		_sub_mat.emission_energy_multiplier = 0.0
 
 
 func cancel(_why: String) -> void:
@@ -95,6 +150,9 @@ func _spawn_ring(pos: Vector3, color: Color, age_start: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _charged and _sub_mat != null:
+		_pulse += delta
+		_sub_mat.emission_energy_multiplier = 5.5 + 2.2 * sin(_pulse * 7.0)
 	var i: int = _rings.size() - 1
 	while i >= 0:
 		var r: Dictionary = _rings[i]
