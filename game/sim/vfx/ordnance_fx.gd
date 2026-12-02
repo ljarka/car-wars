@@ -11,7 +11,7 @@ signal explosion_presented(proj_id: int, type: int, pos: Vector3)
 
 const SMALL_BLAST_SCALE: float = 0.55
 const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
-const FLASH_LIFE_S: float = 0.48
+const FLASH_LIFE_S: float = 0.36
 
 var explosions_presented: int = 0
 
@@ -71,14 +71,14 @@ func _process(delta: float) -> void:
 				root.queue_free()
 			_flashes.remove_at(i)
 		else:
-			var t: float = clampf((left - (FLASH_LIFE_S - 0.16)) / 0.16, 0.0, 1.0)
+			var t: float = clampf((left - (FLASH_LIFE_S - 0.12)) / 0.12, 0.0, 1.0)
 			var orb: Node3D = f["orb"] as Node3D
 			if orb != null and is_instance_valid(orb):
 				orb.visible = t > 0.0
-				orb.scale = Vector3.ONE * maxf(0.15, t * 1.35)
+				orb.scale = Vector3.ONE * maxf(0.15, t * 1.05)
 			var light: OmniLight3D = f["light"] as OmniLight3D
 			if light != null and is_instance_valid(light):
-				light.light_energy = 6.5 * t
+				light.light_energy = 3.5 * t
 		i -= 1
 
 
@@ -88,37 +88,37 @@ func _spawn_mortar_muzzle_flash(origin: Vector3) -> void:
 	root.global_position = origin
 	var orb := MeshInstance3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.42; sm.height = 0.84; sm.radial_segments = 12; sm.rings = 6
+	sm.radius = 0.20; sm.height = 0.40; sm.radial_segments = 12; sm.rings = 6
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(1.0, 0.78, 0.25, 0.92)
+	mat.albedo_color = Color(1.0, 0.78, 0.25, 0.88)
 	sm.material = mat
 	orb.mesh = sm
 	root.add_child(orb)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.68, 0.22)
-	light.omni_range = 7.5
-	light.light_energy = 6.5
+	light.omni_range = 4.5
+	light.light_energy = 3.5
 	root.add_child(light)
 	var puff := GPUParticles3D.new()
-	puff.amount = 14; puff.lifetime = 0.42; puff.one_shot = true; puff.explosiveness = 0.9
+	puff.amount = 8; puff.lifetime = 0.30; puff.one_shot = true; puff.explosiveness = 0.9
 	var pm := ParticleProcessMaterial.new()
-	pm.direction = Vector3.UP; pm.spread = 38.0
-	pm.initial_velocity_min = 2.0; pm.initial_velocity_max = 5.5
-	pm.gravity = Vector3(0.0, 1.2, 0.0)
-	pm.scale_min = 0.45; pm.scale_max = 1.05
+	pm.direction = Vector3.UP; pm.spread = 32.0
+	pm.initial_velocity_min = 1.2; pm.initial_velocity_max = 3.2
+	pm.gravity = Vector3(0.0, 0.8, 0.0)
+	pm.scale_min = 0.25; pm.scale_max = 0.55
 	pm.anim_speed_min = 1.0; pm.anim_speed_max = 1.0
 	var smat := StandardMaterial3D.new()
 	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	smat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	smat.particles_anim_h_frames = 4; smat.particles_anim_v_frames = 4
-	smat.albedo_color = Color(0.88, 0.82, 0.72, 0.72)
+	smat.albedo_color = Color(0.88, 0.82, 0.72, 0.65)
 	smat.albedo_texture = load(SMOKE_TEX) as Texture2D
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.75, 0.75); qm.material = smat
+	qm.size = Vector2(0.42, 0.42); qm.material = smat
 	puff.draw_pass_1 = qm
 	root.add_child(puff)
 	puff.process_material = pm  # set in-tree (4.6.3 particle-shader leak)
