@@ -20,6 +20,7 @@ var busy: bool = false
 var _auth: Node = null
 var _slot: int = -1
 var _blink_t: float = 0.0
+var _damage_stage: int = 0
 var _sparks: GPUParticles3D = null
 
 @onready var _anim: AnimationPlayer = $JawAnim
@@ -46,8 +47,15 @@ func _exit_tree() -> void:
 	bind(null, -1)
 
 
+func apply_damage_stage(stage: int) -> void:
+	_damage_stage = stage
+	rotation_degrees.z = 0.0 if stage <= 0 else (4.0 if stage == 1 else 8.0)
+	if _sparks != null and not busy:
+		_sparks.emitting = stage == 2
+
+
 func _process(delta: float) -> void:
-	_blink_t += delta * (STROBE_FAST_HZ if busy else STROBE_SLOW_HZ)
+	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 1) else STROBE_SLOW_HZ)
 	for i: int in _strobes.size():
 		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
 		var pulse: float = pow(maxf(0.0, sin((_blink_t + 0.5 * i) * TAU)), 2.0)

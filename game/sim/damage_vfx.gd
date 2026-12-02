@@ -1,14 +1,9 @@
-## Progressive hull damage presentation (specs/game-design.md §4.2, T-012), one per car, a child of
-## the car so it follows the interpolated body. Driven only by replicated data, so a Guest shows the
-## same as the Host: `DamageHull.hp_changed` (snapshot HP on a Guest) picks the stage, and
-## `hit_confirmed` for this slot fires the `vfx.hit_flash_ms` white flash (+ sparks once damaged).
-## Stages by HP share: `> vfx.smoke_hp_ratio` clean · `<=` grey hood smoke + impact sparks ·
-## `<= vfx.fire_hp_ratio` black smoke + engine flames · `0` Total Wreck (`Wreck`, owned here).
-## `vfx.low_quality` halves particle counts. Never mutates gameplay state itself (the `Wreck` pop
-## goes through the chassis API on the authority only).
-## Public: `stage`, `wreck`, `flash_left_ms()`, `setup(car, hull, slot, explosions, authority)`,
-## `teardown()`, `smoke_emitting()`, `fire_emitting()`, `sparks_fired`, `Stage`, `HOOD_OFFSET`,
-## `build_emitters(parent)` (static, for `VfxPrewarm`).
+## Progressive hull damage presentation (specs/game-design.md §4.2, T-012), driven only by
+## replicated data (Host = Guest): `CLEAN` > 60%, `SMOKING` <= 60% (wear overlay + grey smoke),
+## `BURNING` <= 30% (char overlay + fire light + flames), `WRECKED` 0 HP (`Wreck`). Calls optional
+## `Visual.apply_damage_stage(stage)` and reads optional `DamageAnchor` marker per vehicle.
+## Public: `stage`, `wreck`, `flash_left_ms`, `setup`, `teardown`, `smoke_emitting`,
+## `fire_emitting`, `sparks_fired`, `Stage`, `HOOD_OFFSET`, `build_emitters`, `build_sparks`.
 class_name DamageVfx
 extends Node3D
 
@@ -18,6 +13,8 @@ enum Stage { CLEAN, SMOKING, BURNING, WRECKED }
 const HOOD_OFFSET: Vector3 = Vector3(0.0, 0.25, -0.95)
 const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
 const FIRE_TEX: String = "res://assets/generated/textures/fire_flipbook.png"
+const SPARK_TEX: String = "res://assets/generated/textures/flash.png"
+const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
 const LOW_RATIO: float = 0.5
 const GREY: Color = Color(0.42, 0.41, 0.4)
 const BLACK: Color = Color(0.07, 0.06, 0.055)
@@ -63,7 +60,12 @@ var _black: GPUParticles3D = null
 var _fire: GPUParticles3D = null
 var _sparks: GPUParticles3D = null
 var _flash_mat: StandardMaterial3D = null
+var _wear_mat: StandardMaterial3D = null
+var _burn_mat: StandardMaterial3D = null
+var _fire_light: OmniLight3D = null
 var _flash_until_ms: float = 0.0
+var _flash_dur_ms: float = 60.0
+var _flash_peak_alpha: float = 0.12
 var _flashing: bool = false
 var _last_hp: int = -1
 
@@ -78,12 +80,21 @@ func setup(car: ChassisPhysics, hull: DamageHull, slot: int, explosions: Explosi
 	name = "DamageVfx_%d" % slot
 	if get_parent() == null:
 		car.add_child(self)
-	position = HOOD_OFFSET
+	var anchor: Node3D = car.get_node_or_null("DamageAnchor") as Node3D
+	position = anchor.position if anchor != null else HOOD_OFFSET
 	_flash_mat = StandardMaterial3D.new()
 	_flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_flash_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.75)
+	_flash_mat.albedo_color = Color(1.0, 0.92, 0.8, 0.12)
+	_wear_mat = _damage_overlay(Color(0.08, 0.06, 0.05, 0.42), 0.95)
+	_burn_mat = _damage_overlay(Color(0.04, 0.03, 0.025, 0.68), 1.0)
+	_fire_light = OmniLight3D.new()
+	_fire_light.light_color = Color(1.0, 0.45, 0.1)
+	_fire_light.omni_range = 4.5
+	_fire_light.light_energy = 0.0
+	_fire_light.position = Vector3(0.0, 0.4, 0.0)
+	add_child(_fire_light)
 	var emitters: Array[GPUParticles3D] = build_emitters(self)
 	_grey = emitters[0]
 	_black = emitters[1]
@@ -106,7 +117,10 @@ func teardown() -> void:
 		_hull.hp_changed.disconnect(_on_hp_changed)
 	if _auth != null and is_instance_valid(_auth) and _auth.sim_event.is_connected(_on_sim_event):
 		_auth.sim_event.disconnect(_on_sim_event)
-	_set_flash(false)
+	stage = Stage.CLEAN
+	_flashing = false
+	if _car != null and is_instance_valid(_car) and _car.is_inside_tree():
+		_apply_overlay(null)
 	if wreck != null and is_instance_valid(wreck):
 		wreck.teardown()
 		wreck.queue_free()
@@ -132,8 +146,19 @@ func flash_left_ms() -> float:
 
 
 func _process(_delta: float) -> void:
-	if _flashing and RealClock.now_ms() >= _flash_until_ms:
+	if _fire_light != null:
+		if stage == Stage.BURNING or stage == Stage.WRECKED:
+			_fire_light.light_energy = 1.6 + 0.6 * sin(RealClock.now_ms() * 0.028)
+		else:
+			_fire_light.light_energy = 0.0
+	if not _flashing:
+		return
+	var left: float = _flash_until_ms - RealClock.now_ms()
+	if left <= 0.0:
 		_set_flash(false)
+	elif _flash_mat != null:
+		var t: float = clampf(left / maxf(_flash_dur_ms, 1.0), 0.0, 1.0)
+		_flash_mat.albedo_color.a = _flash_peak_alpha * t
 
 
 func _on_hp_changed(slot: int, hp: int, max_hp: int) -> void:
@@ -154,10 +179,14 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if kind != &"hit_confirmed" or int(data.get("target", -1)) != _slot:
 		return
 	if stage != Stage.WRECKED and int(data.get("hp_after", 1)) > 0:
-		_flash_until_ms = RealClock.now_ms() + float(Tuning.get_int("vfx.hit_flash_ms"))
+		var dmg: int = int(data.get("dmg", 0))
+		_flash_dur_ms = maxf(1.0, float(Tuning.get_int("vfx.hit_flash_ms")))
+		_flash_peak_alpha = lerpf(0.08, 0.26, clampf(float(dmg) / 30.0, 0.0, 1.0))
+		if _flash_mat != null:
+			_flash_mat.albedo_color.a = _flash_peak_alpha
+		_flash_until_ms = RealClock.now_ms() + _flash_dur_ms
 		_set_flash(true)
-	var max_hp: int = maxi(_hull.max_hp, 1) if _hull != null else 100
-	if float(int(data.get("hp_after", 0))) / float(max_hp) <= Tuning.get_float("vfx.smoke_hp_ratio"):
+	if stage != Stage.WRECKED:
 		_sparks.global_position = data.get("pos", global_position) as Vector3
 		_sparks.restart()
 		sparks_fired += 1
@@ -182,16 +211,42 @@ func _apply_stage(next: Stage) -> void:
 	_grey.emitting = next == Stage.SMOKING
 	_black.emitting = next == Stage.BURNING or next == Stage.WRECKED
 	_fire.emitting = next == Stage.BURNING or next == Stage.WRECKED
+	if _car != null and is_instance_valid(_car):
+		var vis: Node = _car.get_node_or_null("Visual")
+		if vis != null and vis.has_method(&"apply_damage_stage"):
+			vis.call(&"apply_damage_stage", int(next))
+	if not _flashing:
+		_apply_overlay(_stage_overlay())
 
 
 func _set_flash(on: bool) -> void:
 	_flashing = on
+	_apply_overlay(_flash_mat if on else _stage_overlay())
+
+
+func _stage_overlay() -> StandardMaterial3D:
+	return _wear_mat if stage == Stage.SMOKING else (_burn_mat if stage == Stage.BURNING else null)
+
+
+func _apply_overlay(mat: Material) -> void:
 	if _car == null or not is_instance_valid(_car):
 		return
 	if wreck != null and wreck.active:
 		return
 	for mi: MeshInstance3D in Wreck.car_meshes(_car):
-		mi.material_overlay = _flash_mat if on else null
+		if mi.material_overlay != mat:
+			mi.material_overlay = mat
+
+
+static func _damage_overlay(tint: Color, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = tint
+	m.albedo_texture = load(NOISE_TEX) as Texture2D
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.7
+	m.roughness = rough
+	return m
 
 
 ## Grey smoke, black smoke, flames, sparks under `parent` (also used by `VfxPrewarm`).
@@ -228,6 +283,8 @@ static func _emitter(parent: Node, node_name: String, tex_path: String, quad_m: 
 		mat.particles_anim_v_frames = 4
 		mat.particles_anim_loop = false
 	else:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_texture = load(SPARK_TEX) as Texture2D
 		mat.albedo_color = Color(1.6, 1.1, 0.5)
 	if additive:
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD

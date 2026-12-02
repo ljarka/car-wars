@@ -18,7 +18,13 @@ Add the remaining 3 vehicles and their Specials as isolated plug-ins in `Vehicle
    tolerate zero members so it is valid before T-015 props land.
 3. **`veh:viper` + `spc:swarm_storm`:** 1 salvo of 6 vertical-launch micro-missiles that home from
    above (`±45°` lock each; unlocked ones scatter); each counts toward the snapshot projectile cap.
-4. Each Special requests Heavy Impact slow-mo once per activation on hit; all via `Authority`;
+4. **Built-in Machine Gun + individual damage stages on every car:** Interceptor, Bruiser, and
+   Viper must each be designed with a well-integrated, permanently mounted Machine Gun (`RightMount`
+   flush on the chassis, clear forward line of fire, no clipping), a `DamageAnchor` marker on its
+   actual engine bay (e.g. **rear** engine bay on Viper!), and individual `apply_damage_stage(stage)`
+   visual wear (bent spoiler / flickering lights / sparking subwoofers / drooping parts). Verify
+   both the Machine Gun and damaged look in each car's `capture-scene.sh` PNG.
+5. Each Special requests Heavy Impact slow-mo once per activation on hit; all via `Authority`;
    knockbacks/launches via `chassis.apply_external_impulse`; new projectile types go through the
    snapshot writer + `projectile_view` reader (Guest view). Each car/Special gets a
    `capture-scene.sh` PNG (model on wheels, P1/P2 trims distinct, Special VFX mid-effect) that is

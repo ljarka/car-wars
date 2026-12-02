@@ -94,7 +94,7 @@ func consume_pickup(pad_index: int, slot: int) -> bool:
 	var weapon_id: int = WeaponRegistry.NONE
 	match pad.kind:
 		"crate":
-			var ids: PackedInt32Array = WeaponRegistry.standard_ids()
+			var ids: PackedInt32Array = WeaponRegistry.crate_ids()
 			if ids.is_empty():
 				return false
 			weapon_id = ids[_rng.randi_range(0, ids.size() - 1)]

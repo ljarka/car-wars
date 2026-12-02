@@ -40,9 +40,9 @@ const SMOKE: Dictionary = {
 }
 const DEBRIS: Dictionary = {
 	"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.4,
-	"direction": Vector3(0, 1, 0), "spread": 55.0, "initial_velocity_min": 6.0,
-	"initial_velocity_max": 12.0, "angular_velocity_min": -540.0, "angular_velocity_max": 540.0,
-	"gravity": Vector3(0, -9.8, 0), "scale_min": 0.5, "scale_max": 1.3,
+	"direction": Vector3(0, 1, 0), "spread": 65.0, "initial_velocity_min": 6.0,
+	"initial_velocity_max": 13.0, "angular_velocity_min": -640.0, "angular_velocity_max": 640.0,
+	"gravity": Vector3(0, -11.0, 0), "scale_min": 0.35, "scale_max": 0.85,
 }
 
 @onready var _light: OmniLight3D = $FlashLight
@@ -58,6 +58,7 @@ var pooled: bool = false
 ## Playing right now (a pool skips busy instances).
 var busy: bool = false
 var _tween: Tween = null
+var _flash_tween: Tween = null
 var _shock_mat: StandardMaterial3D = null
 
 
@@ -73,6 +74,8 @@ func _ready() -> void:
 func play(size: float = 1.0) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
 	busy = true
 	visible = true
 	scale = Vector3.ONE * maxf(size, 0.1)
@@ -85,6 +88,12 @@ func play(size: float = 1.0) -> void:
 	_shock.visible = true
 	_shock.scale = Vector3(0.2, SHOCK_FLAT, 0.2)
 	_shock_mat.albedo_color.a = 0.6
+	_flash.visible = true
+	_flash.scale = Vector3.ZERO
+	_flash_tween = create_tween().set_ignore_time_scale(true)
+	_flash_tween.tween_property(_flash, "scale", Vector3.ONE, FLASH_S * 0.35)
+	_flash_tween.tween_property(_flash, "scale", Vector3.ZERO, FLASH_S * 0.65)
+	_flash_tween.tween_callback(func() -> void: _flash.visible = false)
 	var t: Tween = create_tween().set_ignore_time_scale(true)
 	_tween = t
 	t.parallel().tween_property(_shock, "scale", Vector3(SHOCK_RADIUS_M, SHOCK_FLAT, SHOCK_RADIUS_M), SHOCK_S) \
@@ -92,8 +101,6 @@ func play(size: float = 1.0) -> void:
 	t.parallel().tween_property(_shock_mat, "albedo_color:a", 0.0, SHOCK_S).set_ease(Tween.EASE_IN)
 	_light.light_energy = Tuning.get_float("vfx.explosion_flash_energy")
 	t.parallel().tween_property(_light, "light_energy", 0.0, FLASH_S * 2.0)
-	t.parallel().tween_property(_flash, "scale", Vector3.ONE, FLASH_S * 0.4)
-	t.parallel().tween_property(_flash, "scale", Vector3.ZERO, FLASH_S * 0.6).set_delay(FLASH_S * 0.4)
 	t.parallel().tween_callback(_smoke.restart).set_delay(SMOKE_DELAY_S)
 	t.parallel().tween_property(_scorch, "modulate:a", SCORCH_ALPHA, SCORCH_IN_S)
 	t.tween_interval(SCORCH_HOLD_S)
@@ -104,6 +111,7 @@ func play(size: float = 1.0) -> void:
 func _done() -> void:
 	busy = false
 	_shock.visible = false
+	_flash.visible = false
 	finished.emit()
 	if pooled:
 		visible = false

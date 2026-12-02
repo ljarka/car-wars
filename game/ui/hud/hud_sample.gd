@@ -19,7 +19,9 @@ var _local_slot: int = 0
 func _ready() -> void:
 	($Root/P1/Name as Label).text = tr("HUD_P1")
 	($Root/P2/Name as Label).text = tr("HUD_P2")
-	($Root/Card/Text as Label).text = tr("HUD_EMPTY")
+	($Root/Card/Box/Text as Label).text = "%s · ∞" % tr(WeaponRegistry.label_key(WeaponRegistry.DEFAULT_WEAPON))
+	($Root/Card/Box/Slots as Label).text = ""
+	($Root/Card as Control).gui_input.connect(_on_card_gui_input)
 	($Root/Special/Label as Label).text = tr("HUD_SPECIAL")
 	_controls = DriveControls.new()
 	$Root.add_child(_controls)
@@ -65,12 +67,48 @@ func _on_hp_changed(slot: int, hp: int, max_hp: int) -> void:
 func _on_loadout_changed(slot: int, weapon_id: int, ammo: int, special: int) -> void:
 	if slot != _local_slot:
 		return
-	var lbl: Label = $Root/Card/Text as Label
+	var lbl: Label = $Root/Card/Box/Text as Label
 	if lbl != null:
-		lbl.text = tr("HUD_EMPTY") if weapon_id == WeaponRegistry.NONE \
-			else "%s · %d" % [tr(WeaponRegistry.label_key(weapon_id)), ammo]
+		if WeaponRegistry.is_infinite(weapon_id):
+			lbl.text = "%s · ∞" % tr(WeaponRegistry.label_key(weapon_id))
+		elif weapon_id == WeaponRegistry.NONE:
+			lbl.text = tr("HUD_EMPTY")
+		else:
+			lbl.text = "%s · %d" % [tr(WeaponRegistry.label_key(weapon_id)), ammo]
+	var slots_lbl: Label = $Root/Card/Box/Slots as Label
+	if slots_lbl != null:
+		slots_lbl.text = _format_inventory_slots(slot)
 	($Root/Special/Label as Label).text = "%s\n×%d" % [tr("HUD_SPECIAL"), special]
 	($Root/Special as Control).modulate.a = 1.0 if special > 0 else 0.55
+
+
+func _format_inventory_slots(slot: int) -> String:
+	if _combat == null or slot < 0 or slot >= _combat.loadouts.size():
+		return ""
+	var lo: WeaponLoadout = _combat.loadouts[slot]
+	if lo.inventory.is_empty():
+		return ""
+	var parts: PackedStringArray = PackedStringArray()
+	for i: int in lo.inventory.size():
+		var e: Dictionary = lo.inventory[i]
+		var short_name: String = tr(WeaponRegistry.label_key(int(e["id"]))).substr(0, 4).to_upper()
+		var tag: String = "%s:%d" % [short_name, int(e["ammo"])]
+		parts.append("[%s]" % tag if i == lo.active_index else tag)
+	var mg_short: String = tr(WeaponRegistry.label_key(WeaponRegistry.DEFAULT_WEAPON)).substr(0, 2).to_upper()
+	parts.append("[%s:∞]" % mg_short if lo.active_index < 0 else "%s:∞" % mg_short)
+	return "  ".join(parts)
+
+
+func _on_card_gui_input(event: InputEvent) -> void:
+	if _controller == null or not is_instance_valid(_controller):
+		return
+	var touch: InputEventScreenTouch = event as InputEventScreenTouch
+	if touch != null and touch.pressed:
+		_controller.trigger_weapon_cycle()
+		return
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		_controller.trigger_weapon_cycle()
 
 
 func _process(_delta: float) -> void:

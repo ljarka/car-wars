@@ -35,8 +35,8 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
 - `BoostMeter.new(config)`: `value`, `tick(sim_delta, drifting)`, `can_boost()`,
   `try_activate() -> bool`, `add_pad()`, `is_active()`, `remaining_s()`, `speed_multiplier()`,
   `reset_round()`. Owned by the Host in 2P (ADR 0012).
-- `PlayerInput`: `steer`, `throttle` (-1..1 lever), `fire_held`, `boost_counter`, `special_counter`
-  (one-shots are counters), `copy()`, `equals()`, `boost_presses_since(prev)`.
+- `PlayerInput`: `steer`, `throttle` (-1..1 lever), `fire_held`, `boost_counter`, `special_counter`,
+  `weapon_cycle_counter` (one-shots are counters), `copy()`, `equals()`, `*_presses_since(prev)`.
 - `GyroProcessor.new(config, screen_aligned)`: `update(gravity, gyro, real_dt, rotation) -> steer`,
   `calibrate()`, raw `raw_gravity/raw_roll_deg/filtered_roll_deg/neutral_deg/steer` (for `DBG`).
 - `TouchZones.new(config)`: `Zone {NONE, TOP, LEFT, RIGHT, SPECIAL, PAD_LEFT, PAD_RIGHT}`,

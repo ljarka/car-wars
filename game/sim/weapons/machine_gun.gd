@@ -22,7 +22,7 @@ func cooldown_s() -> float:
 
 
 func try_fire(ctx: Dictionary) -> bool:
-	return hitscan_fire(ctx, MOUNT, MUZZLE, Tuning.get_int("weapons.machine_gun_damage"))
+	return hitscan_fire(ctx, MOUNT, MUZZLE, Tuning.get_int("weapons.machine_gun_damage"), false)
 
 
 func build_pod_mesh() -> Node3D:

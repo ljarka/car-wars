@@ -7,9 +7,9 @@ class_name NetCodecSnapshot
 extends RefCounted
 
 const HEADER_BYTES: int = 32
-const CAR_BYTES: int = 41
+const CAR_BYTES: int = 47
 const PROJECTILE_BYTES: int = 19
-const BASE_BYTES: int = HEADER_BYTES + CAR_BYTES * SnapshotState.CAR_COUNT + 1  # 115 B
+const BASE_BYTES: int = HEADER_BYTES + CAR_BYTES * SnapshotState.CAR_COUNT + 1  # 127 B
 const QUAT_SCALE: float = 32767.0
 const VEL_SCALE: float = 100.0      # m/s -> cm/s
 const ANG_VEL_SCALE: float = 1000.0 # rad/s -> mrad/s
@@ -90,6 +90,9 @@ static func _write_car(peer: StreamPeerBuffer, c: SnapshotState.Car) -> void:
 	peer.put_u8(c.standard_weapon_id & 0xFF)
 	peer.put_u8(c.standard_ammo & 0xFF)
 	peer.put_u8(c.special_ammo & 0xFF)
+	for i: int in SnapshotState.INV_SLOTS:
+		peer.put_u8((c.inv_weapon_ids[i] if i < c.inv_weapon_ids.size() else 0) & 0xFF)
+		peer.put_u8((c.inv_ammos[i] if i < c.inv_ammos.size() else 0) & 0xFF)
 	peer.put_u16(c.status_flags & 0xFFFF)
 	peer.put_8(clampi(c.steer_visual, -128, 127))
 
@@ -108,6 +111,9 @@ static func _read_car(peer: StreamPeerBuffer) -> SnapshotState.Car:
 	c.standard_weapon_id = peer.get_u8()
 	c.standard_ammo = peer.get_u8()
 	c.special_ammo = peer.get_u8()
+	for i: int in SnapshotState.INV_SLOTS:
+		c.inv_weapon_ids[i] = peer.get_u8()
+		c.inv_ammos[i] = peer.get_u8()
 	c.status_flags = peer.get_u16()
 	c.steer_visual = peer.get_8()
 	return c

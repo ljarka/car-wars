@@ -56,16 +56,15 @@ func setup(car: ChassisPhysics, slot: int, explosions: ExplosionPool, authority:
 				CylinderShape3D.new()))
 	var paint: Color = PaintTrim.color(slot)
 	for i: int in SCRAP_MAX:
-		var box := BoxMesh.new()
-		box.size = SCRAP_SIZES[i]
 		var m := StandardMaterial3D.new()
-		m.albedo_color = paint.darkened(0.15 + 0.1 * float(i % 3))
-		m.roughness = 0.75
-		m.metallic = 0.3
-		box.material = m
+		m.albedo_color = paint.darkened(0.2 + 0.12 * float(i % 3))
+		m.roughness = 0.65
+		m.metallic = 0.45
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var mesh: Mesh = _scrap_mesh(i, m)
 		var shape := BoxShape3D.new()
 		shape.size = SCRAP_SIZES[i]
-		_scrap_bodies.append(_make_body("Scrap_%d" % i, box, SCRAP_MASS_KG, shape))
+		_scrap_bodies.append(_make_body("Scrap_%d" % i, mesh, SCRAP_MASS_KG, shape))
 
 
 func teardown() -> void:
@@ -198,6 +197,35 @@ func _adopt_wheel_look(b: RigidBody3D, wheel: Node3D) -> void:
 	var look: Node3D = b.get_node_or_null("Look") as Node3D
 	if look != null:
 		look.visible = false
+
+
+func _scrap_mesh(i: int, mat: StandardMaterial3D) -> Mesh:
+	if i == 3:  # broken exhaust pipe / axle bar
+		var pipe := CylinderMesh.new()
+		pipe.top_radius = 0.055
+		pipe.bottom_radius = 0.07
+		pipe.height = 0.65
+		pipe.radial_segments = 8
+		pipe.material = mat
+		return pipe
+	var s: Vector3 = SCRAP_SIZES[i]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hw: float = s.x * 0.5
+	var hd: float = s.z * 0.5
+	var bend: float = 0.12 if i % 2 == 0 else -0.1
+	var p0 := Vector3(-hw, 0.0, -hd * 0.7)
+	var p1 := Vector3(hw * 0.85, bend, -hd)
+	var p2 := Vector3(hw, -bend * 0.5, hd * 0.65)
+	var p3 := Vector3(-hw * 0.6, bend * 0.8, hd)
+	var p4 := Vector3(-hw * 0.1, bend * 0.35, -hd * 0.15)
+	for tri: Array in [[p0, p1, p4], [p1, p2, p4], [p2, p3, p4], [p3, p0, p4]]:
+		st.add_vertex(tri[0])
+		st.add_vertex(tri[1])
+		st.add_vertex(tri[2])
+	st.set_material(mat)
+	st.generate_normals()
+	return st.commit()
 
 
 func _wheel_mesh() -> Mesh:

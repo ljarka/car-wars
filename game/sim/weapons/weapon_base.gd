@@ -88,7 +88,8 @@ func guided_step(e: Dictionary, delta: float, pool: ProjectilePool, seeker_deg: 
 ## Shared hitscan shot (Auto-Cannon, Machine Gun): one ray from the pod `muzzle` on `mount` with
 ## `±aim_ballistic_deg` aim-assist toward `target_car` (when in line of sight), `aim_ballistic_range_m`
 ## range; emits `weapon_fired` (cosmetic tracer) and queues aggregated `damage` on a car hit.
-func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: int) -> bool:
+func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: int,
+		use_aim_assist: bool = true) -> bool:
 	var car: ChassisPhysics = ctx.get("car") as ChassisPhysics
 	if car == null or not is_instance_valid(car):
 		return false
@@ -96,24 +97,28 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 	var mount: Node3D = car.get_node_or_null(mount_name) as Node3D
 	var origin: Vector3 = mount.global_transform * muzzle if mount != null \
 		else car.global_position - car.global_basis.z * 1.3 + Vector3.UP * 0.35
+	var ray_from: Vector3 = car.global_position + Vector3.UP * 0.25
 	var fwd: Vector3 = (-car.global_basis.z).normalized()
 	var dir: Vector3 = fwd
 	var space: PhysicsDirectSpaceState3D = car.get_world_3d().direct_space_state
 	var target_car: ChassisPhysics = ctx.get("target_car") as ChassisPhysics
-	if target_car != null and is_instance_valid(target_car):
-		var target_pos: Vector3 = target_car.global_position + Vector3.UP * 0.3
-		var los_q := PhysicsRayQueryParameters3D.create(origin, target_pos, HITSCAN_WORLD_MASK,
+	if use_aim_assist and target_car != null and is_instance_valid(target_car):
+		var target_pos: Vector3 = target_car.global_position + Vector3.UP * 0.25
+		var los_q := PhysicsRayQueryParameters3D.create(ray_from, target_pos, HITSCAN_WORLD_MASK,
 				[car.get_rid(), target_car.get_rid()])
 		var has_los: bool = space.intersect_ray(los_q).is_empty()
-		dir = AimAssist.ballistic_direction(origin, fwd, target_pos, Tuning.config, has_los)
+		dir = AimAssist.ballistic_direction(ray_from, fwd, target_pos, Tuning.config, has_los)
 	var range_m: float = Tuning.get_float("weapons.aim_ballistic_range_m")
-	var shot_q := PhysicsRayQueryParameters3D.create(origin, origin + dir * range_m,
+	var shot_q := PhysicsRayQueryParameters3D.create(ray_from, ray_from + dir * range_m,
 			HITSCAN_HIT_MASK, [car.get_rid()])
+	shot_q.hit_from_inside = true
 	var hit: Dictionary = space.intersect_ray(shot_q)
+	var end_pos: Vector3 = (hit["position"] as Vector3) if not hit.is_empty() \
+		else (origin + dir * range_m)
 	var auth: Node = ctx.get("authority", Authority) as Node
 	auth.emit(&"weapon_fired", {
 		"player_slot": slot, "weapon_id": weapon_id, "origin": origin, "dir": dir,
-		"target_pos": origin + dir * range_m, "proj_id": 0,
+		"target_pos": end_pos, "proj_id": 0,
 	})
 	if not hit.is_empty():
 		var target_hull: DamageHull = ctx.get("target_hull") as DamageHull

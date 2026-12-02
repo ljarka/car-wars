@@ -68,7 +68,7 @@ func test_guest_sees_pad_hidden_mine_node_and_hud_hp() -> void:
 
 	await await_physics_frames(20)
 
-	# 1. Host collects pad 0 (? Crate)
+	# 1. Host collects pad 0 (? Crate) and also equips MINE -> 2-slot inventory replicated to Guest
 	assert_true(_host_rig.pickups.consume_pickup(0, 0), "Host collects ? Crate pad 0")
 	assert_false(_host_rig.pickups.pads[0].available)
 
@@ -103,6 +103,8 @@ func test_guest_sees_pad_hidden_mine_node_and_hud_hp() -> void:
 		var dist: float = guest_mine_node.global_position.distance_to(mine_pos)
 		assert_true(dist < 0.25, "Guest mine position matches Host (err=%.3fm)" % dist)
 
+	assert_eq(_guest_rig.loadouts[0].inventory, _host_rig.loadouts[0].inventory,
+			"Guest replicated Host multi-weapon inventory")
 	assert_eq(_guest_rig.hulls[1].hp, expected_guest_hp, "Guest DamageHull HP matches Host")
 	var guest_p1_bar: ProgressBar = _guest_hud.get_node("Root/P1/Hp") as ProgressBar
 	assert_eq(roundi(guest_p1_bar.value), expected_guest_hp, "Guest HUD HP bar matches Host HP")

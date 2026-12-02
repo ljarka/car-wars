@@ -14,6 +14,7 @@ var throttle: float = 0.0
 var fire_held: bool = false
 var boost_counter: int = 0
 var special_counter: int = 0
+var weapon_cycle_counter: int = 0
 
 
 func copy() -> PlayerInput:
@@ -23,13 +24,15 @@ func copy() -> PlayerInput:
 	out.fire_held = fire_held
 	out.boost_counter = boost_counter
 	out.special_counter = special_counter
+	out.weapon_cycle_counter = weapon_cycle_counter
 	return out
 
 
 func equals(other: PlayerInput) -> bool:
 	return other != null and steer == other.steer and throttle == other.throttle \
 			and fire_held == other.fire_held and boost_counter == other.boost_counter \
-			and special_counter == other.special_counter
+			and special_counter == other.special_counter \
+			and weapon_cycle_counter == other.weapon_cycle_counter
 
 
 ## Boost presses since an older input (0 when `previous` is null or newer).
@@ -39,6 +42,10 @@ func boost_presses_since(previous: PlayerInput) -> int:
 
 func special_presses_since(previous: PlayerInput) -> int:
 	return _u8_delta(special_counter, previous.special_counter if previous != null else 0)
+
+
+func weapon_cycle_presses_since(previous: PlayerInput) -> int:
+	return _u8_delta(weapon_cycle_counter, previous.weapon_cycle_counter if previous != null else 0)
 
 
 static func _u8_delta(current: int, previous: int) -> int:

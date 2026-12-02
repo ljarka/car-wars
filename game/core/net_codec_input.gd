@@ -7,7 +7,7 @@ extends RefCounted
 
 const HEADER_BYTES: int = 10
 const ENTRY_BYTES: int = 4
-const FOOTER_BYTES: int = 2
+const FOOTER_BYTES: int = 3
 const FLAG_FIRE_HELD: int = 1 << 0
 const STEER_SCALE: float = 1000.0
 const THROTTLE_SCALE: float = 100.0
@@ -40,6 +40,7 @@ static func encode(match_id_hash: int, newest_seq: int, inputs: Array[PlayerInpu
 	var newest: PlayerInput = inputs[n - 1]
 	peer.put_u8(newest.boost_counter & 0xFF)
 	peer.put_u8(newest.special_counter & 0xFF)
+	peer.put_u8(newest.weapon_cycle_counter & 0xFF)
 	return peer.data_array
 
 
@@ -67,13 +68,16 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 		inputs.append(inp)
 	var boost_c: int = peer.get_u8()
 	var special_c: int = peer.get_u8()
+	var cycle_c: int = peer.get_u8()
 	for inp: PlayerInput in inputs:
 		inp.boost_counter = boost_c
 		inp.special_counter = special_c
+		inp.weapon_cycle_counter = cycle_c
 	return {
 		"match_id_hash": mid_hash,
 		"newest_seq": newest_seq,
 		"inputs": inputs,
 		"boost_counter": boost_c,
 		"special_counter": special_c,
+		"weapon_cycle_counter": cycle_c,
 	}

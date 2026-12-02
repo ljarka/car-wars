@@ -11,8 +11,10 @@
   markers `HoodMount` (hood scoop top), `RoofMount` (roof), `TrunkMount` (trunk lid), `LeftMount` /
   `RightMount` (front fenders), `CompactorBay`.
   Weapon mounts sit ON the visible body surface (model space x1.1 minus `Visual.ride_height()`);
-  every new car must place all five on its own body, or pods float. `prototype_visual.gd` moves
-  every car-root `Marker3D` with the tuned ride height (authored for the default tuning).
+  every car **must** integrate a permanent built-in Machine Gun on `RightMount` (flush on the body,
+  clear line of fire, never clipping wheels/jaws/roof) plus the other 4 mounts, a `DamageAnchor`
+  marker for its engine bay, and `Visual.apply_damage_stage(stage)` for individual hull damage.
+  `prototype_visual.gd` moves every car-root `Marker3D` with the tuned ride height.
 - `prototype/prototype_visual.gd` — ride height from tuning, wheel spin, front-wheel steer
   (`vfx.wheel_steer_max_deg` / `vfx.wheel_steer_response`; PUPPET cars estimate it from their
   yaw rate), P1/P2 paint slot.

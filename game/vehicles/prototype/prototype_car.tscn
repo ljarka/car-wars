@@ -37,3 +37,6 @@ position = Vector3(0.66, -0.145, -0.7)
 
 [node name="CompactorBay" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, -1.55)
+
+[node name="DamageAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.12, -1.0)

@@ -37,13 +37,15 @@ material = SubResource("smoke_mat")
 size = Vector2(4, 4)
 
 [sub_resource type="StandardMaterial3D" id="debris_mat"]
-albedo_color = Color(0.35, 0.12, 0.08, 1)
+albedo_color = Color(0.22, 0.18, 0.16, 1)
 albedo_texture = ExtResource("6_noise")
-roughness = 0.9
+metallic = 0.55
+roughness = 0.65
 
-[sub_resource type="BoxMesh" id="debris_mesh"]
+[sub_resource type="PrismMesh" id="debris_mesh"]
 material = SubResource("debris_mat")
-size = Vector3(0.3, 0.12, 0.22)
+left_to_right = 0.25
+size = Vector3(0.24, 0.04, 0.15)
 
 [sub_resource type="StandardMaterial3D" id="flash_mat"]
 transparency = 1

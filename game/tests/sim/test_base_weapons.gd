@@ -78,24 +78,67 @@ func test_damage_hull_invuln_heal_and_ram() -> void:
 
 func test_loadout_dual_slots_and_pods() -> void:
 	var lo: WeaponLoadout = _rig.loadouts[0]
-	assert_eq(lo.standard_id, WeaponRegistry.NONE, "round starts with no Standard Weapon")
-	assert_eq(lo.standard_ammo, 0)
+	assert_eq(lo.standard_id, WeaponRegistry.DEFAULT_WEAPON, "round starts with infinite default MG")
+	assert_true(lo.is_infinite_active(), "default MG has infinite ammo")
+	assert_eq(lo.inventory.size(), 0, "starts with 0 secondary weapons")
 	assert_false(lo.consume_special(1), "0 charges denies special")
 	assert_eq(_count_events(&"special_denied"), 1)
 	lo.add_charges(3)
 	assert_eq(lo.special_charges, lo.special_max_charges, "charges capped at max")
+
+	# Collect 3 different secondary weapons
+	var ac_ammo: int = Tuning.get_int("weapons.autocannon_ammo")
+	var mine_ammo: int = Tuning.get_int("weapons.mine_ammo")
+	var mortar_ammo: int = Tuning.get_int("weapons.sky_mortar_ammo")
+	var homing_ammo: int = Tuning.get_int("weapons.homing_ammo")
 	lo.equip_standard(WeaponRegistry.AUTOCANNON)
 	assert_eq(lo.standard_id, WeaponRegistry.AUTOCANNON)
-	assert_eq(lo.standard_ammo, Tuning.get_int("weapons.autocannon_ammo"))
+	assert_eq(lo.standard_ammo, ac_ammo)
+	assert_true(lo.mg_pod_node() != null, "built-in Machine Gun pod stays permanently mounted")
 	assert_true(lo.pod_node() != null, "attaches Auto-Cannon pod on LeftMount")
 	assert_true(lo.pod_node().get_node_or_null("Spinner") is PodSpinner, "gatling pod spins")
-	lo.standard_ammo = 5
+
+	# Same weapon stacks ammo up to stack_cap
 	lo.equip_standard(WeaponRegistry.AUTOCANNON)
-	assert_eq(lo.standard_ammo, Tuning.get_int("weapons.autocannon_ammo"), "same weapon refills")
+	assert_eq(lo.standard_ammo, ac_ammo * 2, "same weapon stacks ammo")
+	assert_eq(lo.inventory.size(), 1, "still 1 secondary slot")
+
+	# Collect 2nd and 3rd secondary weapons
 	lo.equip_standard(WeaponRegistry.MINE)
-	assert_eq(lo.standard_id, WeaponRegistry.MINE, "different weapon replaces")
-	assert_eq(lo.standard_ammo, Tuning.get_int("weapons.mine_ammo"))
+	lo.equip_standard(WeaponRegistry.SKY_MORTAR)
+	assert_eq(lo.inventory.size(), 3, "holds 3 different secondary weapons")
+	assert_eq(lo.standard_id, WeaponRegistry.SKY_MORTAR)
+	assert_eq(lo.standard_ammo, mortar_ammo)
+
+	# Cycle through inventory + default MG
+	lo.cycle_inventory(1)
+	assert_eq(lo.standard_id, WeaponRegistry.DEFAULT_WEAPON, "cycles to infinite MG")
+	lo.cycle_inventory(1)
+	assert_eq(lo.standard_id, WeaponRegistry.AUTOCANNON, "cycles to slot 0")
+	lo.cycle_inventory(1)
+	assert_eq(lo.standard_id, WeaponRegistry.MINE, "cycles to slot 1")
+	assert_eq(lo.standard_ammo, mine_ammo)
+
+	# 4th new weapon replaces the currently selected weapon (MINE at slot 1)
+	lo.equip_standard(WeaponRegistry.HOMING_MISSILE)
+	assert_eq(lo.inventory.size(), 3, "capped at 3 secondary weapons")
+	assert_eq(lo.standard_id, WeaponRegistry.HOMING_MISSILE, "4th replaces selected slot")
+	assert_eq(lo.standard_ammo, homing_ammo)
+	assert_eq(int(lo.inventory[0]["id"]), WeaponRegistry.AUTOCANNON, "slot 0 untouched")
+	assert_eq(int(lo.inventory[1]["id"]), WeaponRegistry.HOMING_MISSILE, "slot 1 replaced")
+	assert_eq(int(lo.inventory[2]["id"]), WeaponRegistry.SKY_MORTAR, "slot 2 untouched")
 	assert_eq(lo.special_charges, lo.special_max_charges, "Slot 2 independent of Slot 1")
+
+	# Depleting a secondary weapon removes it and auto-switches to the next one
+	lo.standard_ammo = 1
+	lo.inventory[1]["ammo"] = 1
+	var ctx: Dictionary = {
+		"slot": 0, "car": _cars[0], "target_car": _cars[1], "target_hull": _rig.hulls[1],
+		"target_slot": 1, "pool": _rig.pool, "authority": Authority,
+	}
+	assert_true(lo.step_fire(true, 1.0 / 60.0, ctx), "fires last homing missile")
+	assert_eq(lo.inventory.size(), 2, "empty weapon removed from inventory")
+	assert_eq(lo.standard_id, WeaponRegistry.SKY_MORTAR, "auto-switches to next weapon")
 
 
 func test_pickups_crate_repair_guard_and_boost() -> void:
@@ -147,12 +190,13 @@ func test_autocannon_hitscan_and_aggregation() -> void:
 func test_machine_gun_hitscan_and_spinner() -> void:
 	await await_physics_frames(15)
 	_rig.loadouts[0].equip_standard(WeaponRegistry.MACHINE_GUN)
-	assert_eq(_rig.loadouts[0].standard_ammo, Tuning.get_int("weapons.machine_gun_ammo"))
+	assert_true(_rig.loadouts[0].is_infinite_active(), "MG is infinite")
 	assert_eq(_rig.loadouts[0].pod_node().get_parent().name, &"RightMount", "MG on RightMount")
 	var start_hp: int = _rig.hulls[1].hp
 	var inp := PlayerInput.new()
 	inp.fire_held = true
-	for _i: int in 7:  # ~117 ms at a 0.09 s cooldown -> exactly 2 shots
+	var ticks: int = int(ceil(Tuning.get_float("weapons.machine_gun_cooldown_s") * 60.0)) + 2
+	for _i: int in ticks:  # 1 cooldown + 1 tick -> exactly 2 shots
 		_rig.step_slot(0, inp, null, 1.0 / 60.0)
 		await await_physics_frames(1)
 	assert_eq(_count_events(&"weapon_fired"), 2, "emitted 2 Machine Gun shots")

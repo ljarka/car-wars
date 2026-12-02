@@ -88,6 +88,16 @@ func ride_height() -> float:
 	return _ride_height(func(key: String) -> float: return Tuning.get_float(key))
 
 
+## Per-vehicle visual damage hook called by `DamageVfx` (0=CLEAN, 1=SMOKING, 2=BURNING, 3=WRECKED).
+func apply_damage_stage(stage: int) -> void:
+	if _model != null:
+		var sag_deg: float = 0.0 if stage <= 0 else (-2.2 if stage == 1 else -4.5)
+		_model.rotation_degrees.z = sag_deg
+	for ch: Node in get_children():
+		if ch.has_method(&"apply_damage_stage"):
+			ch.call(&"apply_damage_stage", stage)
+
+
 ## The same formula on the default (untuned) values: the ride height the markers were authored for.
 func default_ride_height() -> float:
 	return _ride_height(func(key: String) -> float: return float(Tuning.config.default_value(key)))

@@ -27,9 +27,9 @@ coordinator (`CombatRig`). Specs: game-design §2.3, §6.1; networking §3 (proj
 
 ## Public API
 - `WeaponRegistry`: `NONE` 0, `AUTOCANNON` 1, `MINE` 2, `SKY_MORTAR` 3, `HOMING_MISSILE` 4,
-  `ROCKET_SALVO` 5, `MACHINE_GUN` 6; `PROJ_MINE` 1, `PROJ_SHELL` 2, `PROJ_MISSILE` 3, `PROJ_ROCKET` 4;
-  `standard_ids()`, `next_standard_id(cur)`, `create(id)`, `weapon_ref(id)`, `label_key(id)`,
-  `mount_name(id)`, `is_hitscan(id)`, `weapon_for_projectile(type)`, `projectile_priority(type)`.
+  `ROCKET_SALVO` 5, `MACHINE_GUN` 6 (`DEFAULT_WEAPON`, infinite); `PROJ_MINE` 1..`PROJ_ROCKET` 4;
+  `standard_ids()`, `crate_ids()`, `is_infinite(id)`, `next_standard_id(cur)`, `create(id)`,
+  `weapon_ref(id)`, `label_key(id)`, `mount_name(id)`, `is_hitscan(id)`, `weapon_for_projectile(type)`, `projectile_priority(type)`.
 - `WeaponBase`: `try_fire(ctx)` (ctx: `slot`, `car`, `target_car`, `target_hull`, `target_slot`,
   `pool`, `authority`), `step_projectile(entry, delta, pool) -> bool` (true = finished),
   `build_pod_mesh()`; static `mount_origin(car, mount, muzzle)`, `load_pod(name, glb)`; `hitscan_fire(ctx, mount,

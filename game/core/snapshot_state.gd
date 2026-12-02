@@ -9,6 +9,7 @@ extends RefCounted
 
 const CAR_COUNT: int = 2
 const MAX_PROJECTILES: int = 16
+const INV_SLOTS: int = 3
 const TIME_SCALE_NORMAL_PERCENT: int = 100
 
 ## `CarSnapshot.status_flags` bits.
@@ -31,6 +32,8 @@ class Car:
 	var standard_weapon_id: int = 0
 	var standard_ammo: int = 0
 	var special_ammo: int = 0
+	var inv_weapon_ids: PackedInt32Array = PackedInt32Array([0, 0, 0])
+	var inv_ammos: PackedInt32Array = PackedInt32Array([0, 0, 0])
 	var status_flags: int = 0
 	var steer_visual: int = 0
 
@@ -45,6 +48,8 @@ class Car:
 		c.standard_weapon_id = standard_weapon_id
 		c.standard_ammo = standard_ammo
 		c.special_ammo = special_ammo
+		c.inv_weapon_ids = inv_weapon_ids.duplicate()
+		c.inv_ammos = inv_ammos.duplicate()
 		c.status_flags = status_flags
 		c.steer_visual = steer_visual
 		return c

@@ -210,7 +210,8 @@ func test_damage_stages_hit_flash_and_sparks() -> void:
 	await await_process_frames(roundi(Tuning.get_int("vfx.hit_flash_ms") / (1000.0 / 60.0)) + 2)
 	assert_eq(dv.flash_left_ms(), 0.0, "flash over after vfx.hit_flash_ms")
 	for mi: MeshInstance3D in Wreck.car_meshes(_cars[1]):
-		assert_true(mi.material_overlay == null, "flash overlay removed")
+		assert_true(mi.material_overlay != null and (mi.material_overlay as StandardMaterial3D).blend_mode != BaseMaterial3D.BLEND_MODE_ADD,
+				"flash overlay replaced by stage wear overlay")
 	hull.apply_damage(roundi(hull.max_hp * 0.3), "test")
 	assert_eq(dv.stage, DamageVfx.Stage.BURNING, "<= 30%: black smoke + flames")
 	assert_true(dv.fire_emitting())

@@ -13,10 +13,10 @@ extends Node3D
 
 const SANDBOX_PADS: Array[Dictionary] = [
 	{"kind": "crate", "pos": Vector3(0.0, 0.0, 14.0)},
-	{"kind": "crate", "pos": Vector3(-26.0, 0.0, -28.0)},
-	{"kind": "repair", "pos": Vector3(24.0, 0.0, 14.0)},
-	{"kind": "boost", "pos": Vector3(0.0, 0.0, -14.0)},
-	{"kind": "special", "pos": Vector3(26.0, 0.0, -28.0)},
+	{"kind": "crate", "pos": Vector3(0.0, 0.0, -14.0)},
+	{"kind": "repair", "pos": Vector3(24.0, 0.0, 0.0)},
+	{"kind": "boost", "pos": Vector3(-24.0, 0.0, 0.0)},
+	{"kind": "special", "pos": Vector3(0.0, 0.0, 0.0)},
 ]
 
 var hulls: Array[DamageHull] = []
@@ -40,7 +40,7 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 		authority: Node = null) -> void:
 	teardown()
 	_auth = authority if authority != null else Authority
-	_cars = cars
+	_cars = cars.duplicate()
 	for i: int in cars.size():
 		var h := DamageHull.new()
 		h.name = "Hull_%d" % i
@@ -149,11 +149,14 @@ func step_slot(slot: int, input: PlayerInput, prev_input: PlayerInput, sim_delta
 		"pool": pool,
 		"authority": _auth,
 	}
-	loadouts[slot].step_fire(input.fire_held, sim_delta, ctx)
 	if prev_input != null:
+		var cycle_presses: int = input.weapon_cycle_presses_since(prev_input)
+		if cycle_presses > 0:
+			loadouts[slot].cycle_inventory(cycle_presses)
 		var presses: int = (input.special_counter - prev_input.special_counter) & 0xFF
 		if presses > 0 and presses < 128:
 			_trigger_special(slot, presses)
+	loadouts[slot].step_fire(input.fire_held, sim_delta, ctx)
 
 
 ## Sandbox `CYCLE WEAPON` action (TUNE drawer): equips the next Standard Weapon on `slot`.

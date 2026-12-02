@@ -25,7 +25,7 @@ func _init() -> void:
 	_save(_surface_noise(), out, "surface_noise.png")
 	_save(_flipbook(false), out, "smoke_flipbook.png")
 	_save(_flipbook(true), out, "fire_flipbook.png")
-	_save(_radial(128, 2.2, Color(1, 0.95, 0.8), true), out, "flash.png")
+	_save(_radial(128, 2.2, Color(1, 0.95, 0.8), false), out, "flash.png")
 	_save(_scorch(), out, "scorch.png")
 	_save(_skid(), out, "skid.png")
 	_save(_radial(128, 1.6, Color(0, 0, 0), false), out, "blob_shadow.png")

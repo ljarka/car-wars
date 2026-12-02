@@ -8,8 +8,9 @@
 class_name ProjectileView
 extends Node3D
 
-const TRACER_LIFE_S: float = 0.065
-const TRACER_LEN_M: float = 28.0
+const BULLET_SPEED_MPS: float = 120.0
+const BULLET_LEN_M: float = 0.95
+const MUZZLE_FLASH_S: float = 0.035
 const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
 const TRAIL_TINT: Color = Color(0.85, 0.84, 0.8)
 const TRAIL: Dictionary = {
@@ -30,7 +31,8 @@ var _mine_scene: PackedScene = null
 var _nodes: Dictionary = {}  # proj_id: int -> Node3D
 var _tracers: Array[Dictionary] = []
 var _meshes: Dictionary = {}  # proj type -> Mesh
-var _tracer_mat: StandardMaterial3D = null
+var _bullet_mesh: Mesh = null
+var _muzzle_mesh: Mesh = null
 var _trail_mat: ParticleProcessMaterial = null
 var _trail_quad: QuadMesh = null
 var _active: bool = false
@@ -95,11 +97,20 @@ func _process(delta: float) -> void:
 		_sync_visuals(desired)
 	var i: int = _tracers.size() - 1
 	while i >= 0:
-		_tracers[i]["left"] = float(_tracers[i]["left"]) - delta
-		if float(_tracers[i]["left"]) <= 0.0:
-			if is_instance_valid(_tracers[i]["node"]):
-				(_tracers[i]["node"] as Node).queue_free()
+		var t: Dictionary = _tracers[i]
+		t["left"] = float(t["left"]) - delta
+		var n: Node3D = t["node"] as Node3D
+		if float(t["left"]) <= 0.0 or not is_instance_valid(n):
+			if is_instance_valid(n):
+				n.queue_free()
 			_tracers.remove_at(i)
+		else:
+			var vel: Vector3 = t["vel"] as Vector3
+			if vel.length_squared() > 0.01:
+				n.global_position += vel * delta
+			else:
+				var s: float = clampf(float(t["left"]) / MUZZLE_FLASH_S, 0.1, 1.0)
+				n.scale = Vector3.ONE * s
 		i -= 1
 
 
@@ -150,17 +161,25 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	var dir: Vector3 = (data.get("dir", Vector3.FORWARD) as Vector3).normalized()
 	if dir.length_squared() < 0.01:
 		return
-	var beam := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.08, 0.08, TRACER_LEN_M)
-	box.material = _tracer_mat
-	beam.mesh = box
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(beam)
-	beam.global_position = origin + dir * (TRACER_LEN_M * 0.5)
+	var target_pos: Vector3 = data.get("target_pos", origin + dir * 45.0) as Vector3
+	var dist: float = clampf(origin.distance_to(target_pos), 1.5, 45.0)
 	var up: Vector3 = Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
-	beam.look_at(origin + dir * TRACER_LEN_M, up)
-	_tracers.append({"node": beam, "left": TRACER_LIFE_S})
+	var bullet := MeshInstance3D.new()
+	bullet.mesh = _bullet_mesh
+	bullet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bullet)
+	bullet.global_position = origin + dir * (BULLET_LEN_M * 0.5)
+	bullet.look_at(origin + dir * 10.0, up)
+	_tracers.append({
+		"node": bullet, "vel": dir * BULLET_SPEED_MPS,
+		"left": maxf(0.05, dist / BULLET_SPEED_MPS),
+	})
+	var flash := MeshInstance3D.new()
+	flash.mesh = _muzzle_mesh
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flash)
+	flash.global_position = origin
+	_tracers.append({"node": flash, "vel": Vector3.ZERO, "left": MUZZLE_FLASH_S})
 
 
 func _make_node(pid: int, type: int) -> Node3D:
@@ -193,12 +212,20 @@ func _build_shared_assets() -> void:
 	_meshes[WeaponRegistry.PROJ_MISSILE] = _mesh_cyl(0.11, 0.11, 0.9, Color(0.9, 0.88, 0.82), 0.6,
 			true)
 	_meshes[WeaponRegistry.PROJ_ROCKET] = _mesh_cyl(0.06, 0.06, 0.5, Color(1.0, 0.4, 0.15), 1.2, true)
-	_tracer_mat = StandardMaterial3D.new()
-	_tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_tracer_mat.albedo_color = Color(1.0, 0.85, 0.35)
-	_tracer_mat.emission_enabled = true
-	_tracer_mat.emission = Color(1.0, 0.78, 0.22)
-	_tracer_mat.emission_energy_multiplier = 3.0
+	_bullet_mesh = _mesh_cyl(0.025, 0.055, BULLET_LEN_M, Color(1.0, 0.9, 0.55), 3.2, true)
+	var flash_mat := StandardMaterial3D.new()
+	flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flash_mat.albedo_color = Color(1.0, 0.85, 0.45)
+	flash_mat.emission_enabled = true
+	flash_mat.emission = Color(1.0, 0.65, 0.2)
+	flash_mat.emission_energy_multiplier = 4.0
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.16
+	sphere.height = 0.32
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	sphere.material = flash_mat
+	_muzzle_mesh = sphere
 	_trail_mat = ParticlePresets.build(TRAIL)
 	var smoke := StandardMaterial3D.new()
 	smoke.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

@@ -56,6 +56,8 @@ func attach_input(controller: Node) -> void:
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	if kind == &"weapon_fired" and WeaponRegistry.is_hitscan(int(data.get("weapon_id", 0))):
+		return  # rapid-fire MG/Auto-Cannon shots would flood the 150-entry ring in <7 s
 	recorder.record_sim_event(kind, data, int(RealClock.now_ms()), Engine.get_physics_frames())
 
 

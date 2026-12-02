@@ -32,8 +32,9 @@ Title Screen (Nickname + Stats + Quick Debug toggle)
 ```
 
 ### 1.1 Round Start State
-- Both cars spawn at the arena's two opposing spawn points, full HP, **no Standard Weapon**,
-  **0 Special charges**, Boost meter full (`40` = one boost), throttle lever centred (`0` = brake & hold).
+- Both cars spawn at the arena's two opposing spawn points, full HP, with their **built-in
+  infinite-ammo Machine Gun** (`wpn:machine_gun`) active and **0 secondary weapons**, **0 Special
+  charges**, Boost meter full (`40` = one boost), throttle lever centred (`0` = brake & hold).
 - During the `3-2-1` countdown cars are frozen; gyro neutral is captured at `1`.
 
 ## 2. Controls Specification (Landscape Only)
@@ -128,8 +129,13 @@ is a throttle lever (`PlayerInput.throttle`, `-1..+1`) and **stays where it is r
 
 Each vehicle holds **two independent weapon slots**:
 
-1. **Slot 1 — Standard Weapon (right zone tap/hold):** a tap fires once; holding auto-fires at the
-   weapon's cooldown rate. With no Standard Weapon, the tap does nothing (HUD card flashes "EMPTY").
+1. **Slot 1 — Primary & Secondary Inventory (Vigilante 8 style, fire half tap/hold):** every car has
+   a permanent **built-in Machine Gun** (`wpn:machine_gun`, infinite ammo) plus up to **3 carried
+   secondary weapons** from `?` crates. Tap the HUD weapon card (or press `Q` / `Tab`) to cycle
+   between carried weapons and the Machine Gun; picking up a carried weapon stacks its ammo up to
+   `weapons.ammo_stack_mult × crate_ammo`, picking up a 4th new weapon replaces the currently
+   selected slot, and depleting a weapon removes it and auto-switches to the next one (or back to
+   Machine Gun).
 2. **Slot 2 — Vehicle Special (golden button):** lights up with charge pips when charges are loaded.
 3. **Aim-Assist (all weapons fire along the car's forward axis, then get corrected):**
    - **Ballistic / plasma / rocket-salvo:** snaps toward the opponent within a `±15°` horizontal cone
@@ -214,10 +220,12 @@ scale).
 
 ## 5. Vehicle Roster (MVP: 4 Vehicles)
 
-Built on CC0 Kenney Car Kit `.glb` models (`garbage-truck.glb`, `sedan-sports.glb`, `truck.glb`,
-`race-future.glb` — exact file names verified in T-002) with P1/P2 paint trims and `HoodMount` /
-`RoofMount` `Marker3D` points. Extra moving parts (compactor scoop, subwoofers, missile rack) are
-built from simple primitive meshes in the vehicle's `.tscn`.
+Built on custom/kit `.glb` models with P1/P2 paint trims and five surface-seated weapon mount
+`Marker3D` points (`HoodMount`, `RoofMount`, `TrunkMount`, `LeftMount`, `RightMount`).
+**Built-in Machine Gun rule (all vehicles):** every car design **must** integrate a permanent,
+well-seated built-in Machine Gun (`RightMount`, always mounted on the chassis with flush baseplate,
+clear forward line of fire, and no clipping with fenders, wheels, roll cages, or Special parts).
+Extra moving parts (compactor scoop, subwoofers, missile rack) are built in the vehicle's `.tscn`.
 
 | Vehicle | Archetype | Top speed | HP | Handling | Boost | Signature **Special** |
 |---|---|---|---|---|---|---|
@@ -270,7 +278,7 @@ built from simple primitive meshes in the vehicle's `.tscn`.
 | **Homing Missile** | `wpn:homing_missile` | 3 missiles | `0.80 s` | Seeker locks in a `±45°` forward cone, turns at `homing_turn_rate_deg`, thick smoke trail, triggers `INCOMING!` on target. A Boost plus sharp turn can outrun it | `24` + knockback |
 | **Rocket Salvo** | `wpn:rocket_salvo` | 2 salvos × 3 rockets | `0.95 s` | Fast 3-rocket pack, slight spread, gentle micro-homing (`±18°`) | `12 × 3` (`36` max) |
 | **Auto-Cannon** | `wpn:autocannon` | 40 rounds | `0.12 s` | Rotary gatling on the left fender (barrels spin while firing), **hitscan** (ray per shot, `±15°` aim-assist, `45 m` range) with cosmetic tracers, shreds barrels | `3` / hit |
-| **Machine Gun** | `wpn:machine_gun` | 50 rounds | `0.09 s` | Pintle heavy machine gun on the front-right fender, **hitscan** like the Auto-Cannon (same aim-assist and range) — lighter rounds, faster fire | `2` / hit |
+| **Machine Gun** *(built-in default)* | `wpn:machine_gun` | `∞` (infinite) | `0.13 s` | Permanently mounted on every car (`RightMount`), **hitscan straight ahead** (no aim-assist) with fast flying bullet tracers & muzzle flash — never dropped by `?` crates | `2` / hit |
 | **Proximity Mine** | `wpn:mine` | 3 mines | `0.60 s` | Drops behind the car; `0.6 s` arm delay, `3.8 m` trigger radius, `25 s` lifetime, max 3 active per player (oldest removed) | `30` + skyward launch |
 
 **Balance target:** a light car (`90 HP`) should survive one fully landed Standard Weapon pickup

@@ -219,8 +219,11 @@ func _step_mine(e: Dictionary, delta: float) -> bool:
 		return false
 	var mpos: Vector3 = e["position"] as Vector3
 	var radius: float = Tuning.get_float("weapons.mine_trigger_radius_m")
+	var owner_slot: int = int(e["owner"])
 	for slot: int in _cars.size():
-		if is_alive(slot) and _cars[slot].global_position.distance_squared_to(mpos) <= radius * radius:
+		if slot == owner_slot or not is_alive(slot):
+			continue
+		if _cars[slot].global_position.distance_squared_to(mpos) <= radius * radius:
 			hit_car(slot, Tuning.get_int("weapons.mine_damage"),
 					WeaponRegistry.weapon_ref(WeaponRegistry.MINE), mpos,
 					Vector3.UP * Tuning.get_float("weapons.mine_launch_impulse"))

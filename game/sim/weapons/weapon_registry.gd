@@ -14,6 +14,8 @@ const SKY_MORTAR: int = 3
 const HOMING_MISSILE: int = 4
 const ROCKET_SALVO: int = 5
 const MACHINE_GUN: int = 6
+## Always-available primary weapon with infinite ammo (never dropped by `?` crates).
+const DEFAULT_WEAPON: int = MACHINE_GUN
 
 const PROJ_NONE: int = 0
 const PROJ_MINE: int = 1
@@ -63,6 +65,15 @@ const _HITSCAN: Array[int] = [AUTOCANNON, MACHINE_GUN]
 
 static func standard_ids() -> PackedInt32Array:
 	return PackedInt32Array([AUTOCANNON, MINE, SKY_MORTAR, HOMING_MISSILE, ROCKET_SALVO, MACHINE_GUN])
+
+
+## Secondary weapons dropped by `?` crates (excludes the infinite default Machine Gun).
+static func crate_ids() -> PackedInt32Array:
+	return PackedInt32Array([AUTOCANNON, MINE, SKY_MORTAR, HOMING_MISSILE, ROCKET_SALVO])
+
+
+static func is_infinite(id: int) -> bool:
+	return id == DEFAULT_WEAPON
 
 
 static func next_standard_id(current_id: int) -> int:

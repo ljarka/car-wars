@@ -187,6 +187,8 @@ func handle_event(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"special"):
 		_state.special_counter += 1
 		gesture_recognized.emit(&"special")
+	elif event.is_action_pressed(&"cycle_weapon"):
+		trigger_weapon_cycle()
 	elif event.is_action(&"fire"):
 		_fire_key = event.is_pressed()
 	elif event.is_action_pressed(&"toggle_debug"):
@@ -223,6 +225,12 @@ func _slider_events(events: int) -> void:
 func _request_boost() -> void:
 	_state.boost_counter += 1
 	gesture_recognized.emit(&"boost_tap")
+
+
+## Increments the wrapping weapon-cycle counter (keyboard `Q`/`Tab` or HUD weapon card tap).
+func trigger_weapon_cycle() -> void:
+	_state.weapon_cycle_counter = (_state.weapon_cycle_counter + 1) & 0xFF
+	_feedback(&"weapon_cycle", &"detent_tick")
 
 
 func _feedback(kind: StringName, effect: StringName) -> void:

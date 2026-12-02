@@ -20,15 +20,17 @@ func test_input_packet_sizes_and_round_trip() -> void:
 			inp.fire_held = (i % 2) == 1
 			inp.boost_counter = 7
 			inp.special_counter = 254
+			inp.weapon_cycle_counter = 19
 			batch.append(inp)
 		var bytes: PackedByteArray = NetCodecInput.encode(mid, 100 + count, batch)
-		assert_eq(bytes.size(), 12 + 4 * count, "InputPacket size for n=%d" % count)
+		assert_eq(bytes.size(), 13 + 4 * count, "InputPacket size for n=%d" % count)
 		assert_eq(NetCodec.packet_type(bytes), NetCodec.PacketType.INPUT, "packet_type INPUT")
 		var dec: Dictionary = NetCodecInput.decode(bytes)
 		assert_eq(int(dec["match_id_hash"]), mid, "match_id_hash round-trip")
 		assert_eq(int(dec["newest_seq"]), 100 + count, "newest_seq round-trip")
 		assert_eq(int(dec["boost_counter"]), 7, "boost_counter")
 		assert_eq(int(dec["special_counter"]), 254, "special_counter")
+		assert_eq(int(dec["weapon_cycle_counter"]), 19, "weapon_cycle_counter")
 		var out_inputs: Array = dec["inputs"]
 		assert_eq(out_inputs.size(), count, "decoded count")
 		var last_out: PlayerInput = out_inputs[count - 1]
@@ -61,12 +63,14 @@ func test_snapshot_packet_sizes_and_round_trip() -> void:
 	s.cars[0].standard_weapon_id = 3
 	s.cars[0].standard_ammo = 18
 	s.cars[0].special_ammo = 2
+	s.cars[0].inv_weapon_ids = PackedInt32Array([1, 3, 4])
+	s.cars[0].inv_ammos = PackedInt32Array([40, 18, 6])
 	s.set_flag(0, SnapshotState.Flag.BOOSTING, true)
 	s.set_flag(0, SnapshotState.Flag.EXTERNAL_IMPULSE, true)
 	s.cars[0].steer_visual = -64
 
 	var empty_bytes: PackedByteArray = NetCodecSnapshot.encode(s)
-	assert_eq(empty_bytes.size(), 115, "0 projectiles -> 115 B")
+	assert_eq(empty_bytes.size(), 127, "0 projectiles -> 127 B")
 
 	for i: int in SnapshotState.MAX_PROJECTILES:
 		var p: SnapshotState.Projectile = SnapshotState.Projectile.new()
@@ -78,7 +82,7 @@ func test_snapshot_packet_sizes_and_round_trip() -> void:
 		assert_true(s.add_projectile(p), "add projectile %d" % i)
 
 	var full_bytes: PackedByteArray = NetCodecSnapshot.encode(s)
-	assert_eq(full_bytes.size(), 419, "16 projectiles -> 419 B")
+	assert_eq(full_bytes.size(), 431, "16 projectiles -> 431 B")
 	assert_eq(NetCodec.packet_type(full_bytes), NetCodec.PacketType.SNAPSHOT, "SNAPSHOT prefix")
 
 	var dec: SnapshotState = NetCodecSnapshot.decode(full_bytes)
@@ -97,6 +101,8 @@ func test_snapshot_packet_sizes_and_round_trip() -> void:
 	assert_near(dec.cars[0].angular_velocity.distance_to(s.cars[0].angular_velocity), 0.0, 0.005, "ang")
 	assert_eq(dec.cars[0].hp, 95, "hp")
 	assert_eq(dec.cars[0].boost_meter, 72, "boost_meter")
+	assert_eq(dec.cars[0].inv_weapon_ids, PackedInt32Array([1, 3, 4]), "inv_weapon_ids")
+	assert_eq(dec.cars[0].inv_ammos, PackedInt32Array([40, 18, 6]), "inv_ammos")
 	assert_eq(dec.cars[0].steer_visual, -64, "steer_visual")
 	assert_true(dec.has_flag(0, SnapshotState.Flag.BOOSTING), "BOOSTING flag")
 	assert_true(dec.has_flag(0, SnapshotState.Flag.EXTERNAL_IMPULSE), "EXTERNAL_IMPULSE flag")
