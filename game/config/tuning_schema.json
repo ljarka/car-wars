@@ -245,6 +245,15 @@
     "label_en": "Bump stop spring (x stiffness)",
     "label_pl": "Sprężyna odboju (x sztywność)"
   },
+  "driving.bump_stop_rebound_damp": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Bump stop rebound damping",
+    "label_pl": "Tłumienie wybicia z odboju"
+  },
   "driving.lateral_grip": {
     "type": "float",
     "min": 0.0,

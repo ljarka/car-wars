@@ -1,9 +1,10 @@
 ## Four suspension rays under the wheels (ADR 0002 items 1-2; `wheel_half_track_m` / `_base_m`):
-## queried only inside `_integrate_forces` through `state.get_space_state()`, masking `world`. Rays start at the body's centre
-## height (never below the ground after a hard landing) and reach the mount + rest + wheel radius.
+## queried only inside `_integrate_forces` through `state.get_space_state()`, masking `world`.
+## Rays start at the body's centre height (never below the ground after a hard landing) and reach the mount + rest + wheel radius.
 ## Each grounded corner applies a spring + damper force at its mount (continuous, time-scale safe).
-## Bump stop: a corner closing faster than it can before reaching static sag + `driving.bump_travel_m`
-## loses `bump_stop_strength` of the excess per tick (inelastic, no rebound): landings stop at arches.
+## Spring speeds are relative to the ground plane under each ray. Bump stop: a corner closing faster
+## than it can before static sag + `driving.bump_travel_m` loses `bump_stop_strength` of the excess
+## per tick; past it, rebound is damped too (`bump_stop_rebound_damp`): inelastic, no kick off ramps.
 ## Public: `update(state, body, cfg, vehicle_prefix) -> int` (grounded corners), `grounded`,
 ## `corner_compression` (PackedFloat32Array of the last tick, 0 = in the air).
 class_name Suspension
@@ -31,6 +32,7 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 	# Time-scale safe (ADR 0002): horizon and decay are in sim time (one 60 Hz tick), not `state.step`.
 	var horizon: float = 1.0 / float(Engine.physics_ticks_per_second)
 	var step: float = maxf(state.step, 0.00001)
+	var rebound_keep: float = cfg.get_float("driving.bump_stop_rebound_damp")
 	var bump_rate: float = cfg.get_float("driving.bump_stop_rate")
 	var stop_rate: float = (1.0 - pow(1.0 - cfg.get_float("driving.bump_stop_strength"),
 		step / horizon)) / step
@@ -61,7 +63,10 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		normal_sum += hit_normal
 		corner_compression[i] = compression
 		var offset: Vector3 = from - up * half_h - xform.origin
-		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(up)
+		# Spring speed relative to the ground plane under the ray (+ = extending): on a slope,
+		# driving uphill is not mistaken for the body dropping onto the stop (and vice versa).
+		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(hit_normal) \
+			/ maxf(up.dot(hit_normal), MIN_GROUND_NORMAL_Y)
 		var spring: float = stiffness * compression
 		if compression > stop_at:
 			# Stiff bump-stop spring past the arch clearance (holds the body up on slopes and landings).
@@ -73,6 +78,9 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		var allowed: float = -maxf(stop_at - compression, 0.0) / horizon
 		if point_velocity < allowed:
 			magnitude += (allowed - point_velocity) * stop_rate * share
+		elif compression > stop_at and point_velocity > 0.0:
+			# Inelastic both ways: the stop gives back no stored energy (no kick off ramps and bumps).
+			magnitude -= point_velocity * stop_rate * share * rebound_keep
 		if magnitude > 0.0:
 			state.apply_force(up * magnitude, offset)
 	ground_normal = normal_sum.normalized() if grounded > 0 else Vector3.UP
