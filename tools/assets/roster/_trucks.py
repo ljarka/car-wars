@@ -221,7 +221,7 @@ def crusher_details(spec, mats):
     # Fine riot-police steel mesh guard over the front windshield (9 horizontal x 15 vertical).
     for k in range(9):
         t = 0.05 + k * (0.88 / 8.0)
-        wy = -1.345 + 0.10 * t
+        wy = -1.330 + 0.10 * t
         wz = 0.86 + 0.64 * t
         edge = k in (0, 8)
         p.append(mk.box("ws_bar_h", (0.0, wy, wz), (1.36, 0.010, 0.016 if edge else 0.006),
@@ -229,8 +229,8 @@ def crusher_details(spec, mats):
     for i in range(15):
         wx = -0.66 + i * (1.32 / 14.0)
         edge = i in (0, 14)
-        p.append(mk.box("ws_bar_v", (wx, -1.296, 1.175), (0.016 if edge else 0.006, 0.010, 0.59),
-                        mats, "steel" if edge else "trim_black", rot=(0.15, 0.0, 0.0)))
+        p.append(mk.box("ws_bar_v", (wx, -1.281, 1.175), (0.016 if edge else 0.006, 0.010, 0.59),
+                        mats, "steel" if edge else "trim_black", rot=(-0.15, 0.0, 0.0)))
     p.append(mk.box("beacon", (0.0, -0.95, 1.57), (0.30, 0.14, 0.10), mats, "amber", 0.02))
     p.append(mk.tube("stack", (0.74, -0.58, 0.85), (0.74, -0.58, 1.85), 0.05, mats, "chrome", 12))
     # Low-slung front ram bumper, forks & hydraulics bolted below the headlights (clear of windshield).
