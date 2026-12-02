@@ -16,28 +16,39 @@ var _slot: int = 0
 var _cars: Array[ChassisPhysics] = []
 var _hulls: Array[DamageHull] = []
 var _explosions: ExplosionPool = null
+var _loadout: WeaponLoadout = null
 var _auth: Node = null
 var _cannon: Node3D = null
 var _barrel: Node3D = null
 var _recoil: float = 0.0
+var _hide_after_s: float = -1.0
 var _shots: Array[Dictionary] = []
 var _star_mesh: Mesh = null
 
 
 func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: Array[DamageHull],
-		explosions: ExplosionPool, authority: Node = null) -> void:
+		explosions: ExplosionPool, loadout: WeaponLoadout = null, authority: Node = null) -> void:
 	_car = car
 	_slot = slot
 	_cars = cars
 	_hulls = hulls
 	_explosions = explosions
+	_loadout = loadout
 	_auth = authority if authority != null else Authority
 	_star_mesh = _build_star_mesh()
 	_mount_cannon()
+	if _loadout != null:
+		_loadout.loadout_changed.connect(_on_loadout_changed)
+		_cannon.visible = _loadout.special_charges > 0 if _cannon != null else false
+	elif _cannon != null:
+		_cannon.visible = false
 
 
 func teardown() -> void:
 	cancel("teardown")
+	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
+		_loadout.loadout_changed.disconnect(_on_loadout_changed)
+	_loadout = null
 	if _cannon != null and is_instance_valid(_cannon):
 		_cannon.queue_free()
 	_cannon = null
@@ -48,7 +59,23 @@ func teardown() -> void:
 	_auth = null
 
 
+func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
+	if p_slot != _slot or _cannon == null or not is_instance_valid(_cannon):
+		return
+	if charges > 0:
+		_hide_after_s = -1.0
+		_cannon.visible = true
+	elif _recoil > 0.0:
+		_hide_after_s = 0.45
+	else:
+		_hide_after_s = -1.0
+		_cannon.visible = false
+
+
 func cancel(_why: String) -> void:
+	_hide_after_s = -1.0
+	if _cannon != null and is_instance_valid(_cannon):
+		_cannon.visible = _loadout != null and _loadout.special_charges > 0
 	for s: Dictionary in _shots:
 		var node: Node3D = s.get("node") as Node3D
 		if node != null and is_instance_valid(node):
@@ -78,6 +105,12 @@ func try_activate() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _hide_after_s > 0.0:
+		_hide_after_s -= delta
+		if _hide_after_s <= 0.0:
+			_hide_after_s = -1.0
+			if _cannon != null and is_instance_valid(_cannon):
+				_cannon.visible = _loadout != null and _loadout.special_charges > 0
 	if _barrel != null and is_instance_valid(_barrel):
 		_recoil = maxf(0.0, _recoil - delta * 1.4)
 		_barrel.position.z = _recoil

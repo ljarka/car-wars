@@ -258,7 +258,7 @@ func _make_special(slot: int) -> Node:
 			var sc := StarCannonSpecial.new()
 			sc.name = "StarCannon_%d" % slot
 			add_child(sc)
-			sc.setup(_cars[slot], slot, _cars, hulls, explosions, _auth)
+			sc.setup(_cars[slot], slot, _cars, hulls, explosions, loadouts[slot], _auth)
 			return sc
 	return null
 
