@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://sim/chassis/chassis_physics.gd" id="1_chassis"]
 [ext_resource type="Script" path="res://vehicles/prototype/prototype_visual.gd" id="2_visual"]
@@ -54,9 +54,13 @@ height = 0.95
 radial_segments = 10
 rings = 1
 
-[sub_resource type="BoxMesh" id="plate"]
+[sub_resource type="BoxMesh" id="plate_side"]
 material = SubResource("hazard")
-size = Vector3(1.5, 0.1, 2.4)
+size = Vector3(0.36, 0.1, 2.4)
+
+[sub_resource type="BoxMesh" id="plate_end"]
+material = SubResource("hazard")
+size = Vector3(0.78, 0.1, 0.36)
 
 [sub_resource type="BoxMesh" id="arm"]
 material = SubResource("steel")
@@ -100,10 +104,25 @@ script = ExtResource("6_jaws")
 [node name="Hinge" type="Node3D" parent="Visual/CrusherJaws"]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 2.0, -1.9)
 
-[node name="Plate" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+[node name="PlateL" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0, -1.2)
 layers = 2
-mesh = SubResource("plate")
+mesh = SubResource("plate_side")
+
+[node name="PlateR" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0, -1.2)
+layers = 2
+mesh = SubResource("plate_side")
+
+[node name="PlateBack" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+layers = 2
+mesh = SubResource("plate_end")
+
+[node name="PlateFront" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.22)
+layers = 2
+mesh = SubResource("plate_end")
 
 [node name="Teeth" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, -2.34)
@@ -115,23 +134,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, -1.2)
 layers = 2
 mesh = SubResource("rib_long")
 
-[node name="RibLong1" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -1.2)
-layers = 2
-mesh = SubResource("rib_long")
-
 [node name="RibLong2" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -1.2)
 layers = 2
 mesh = SubResource("rib_long")
 
 [node name="RibCross0" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.22)
 layers = 2
 mesh = SubResource("rib_cross")
 
 [node name="RibCross1" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.06)
 layers = 2
 mesh = SubResource("rib_cross")
 

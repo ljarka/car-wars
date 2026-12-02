@@ -23,6 +23,8 @@ var _crusher: ChassisPhysics = null
 var _slot: int = 0
 var _cars: Array[ChassisPhysics] = []
 var _hulls: Array[DamageHull] = []
+var _loadout: WeaponLoadout = null
+var _jaws: Node = null
 var _auth: Node = null
 var _whiff_left_s: float = 0.0
 var _writer_cb: Callable = Callable()
@@ -37,27 +39,41 @@ var _blend_t: float = 0.0
 
 
 func setup(crusher: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: Array[DamageHull],
-		authority: Node = null) -> void:
+		authority: Node = null, loadout: WeaponLoadout = null) -> void:
 	teardown()
 	_crusher = crusher
 	_slot = slot
 	_cars = cars
 	_hulls = hulls
+	_loadout = loadout
 	_auth = authority if authority != null else Authority
 	grab = CompactorGrab.new()
 	grab.name = "Grab"
 	add_child(grab)
 	grab.setup(crusher, slot, hulls[slot] if slot < hulls.size() else null, _auth)
-	var jaws: Node = crusher.get_node_or_null("Visual/CrusherJaws")
-	if jaws != null and jaws.has_method("bind"):
-		jaws.call("bind", _auth, slot)
+	_jaws = crusher.get_node_or_null("Visual/CrusherJaws")
+	if _jaws != null and _jaws.has_method("bind"):
+		_jaws.call("bind", _auth, slot)
+	if _loadout != null:
+		_loadout.loadout_changed.connect(_on_loadout_changed)
+	if _jaws != null and _jaws.has_method("set_armed"):
+		_jaws.call("set_armed", _loadout != null and _loadout.special_charges > 0)
 	_writer_cb = Callable(self, "_write_snapshot")
 	_reader_cb = Callable(self, "_read_snapshot")
 	_auth.register_snapshot_writer(_writer_cb)
 	_auth.register_snapshot_reader(_reader_cb)
 
 
+func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
+	if p_slot == _slot and _jaws != null and is_instance_valid(_jaws) and _jaws.has_method("set_armed"):
+		_jaws.call("set_armed", charges > 0)
+
+
 func teardown() -> void:
+	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
+		_loadout.loadout_changed.disconnect(_on_loadout_changed)
+	_loadout = null
+	_jaws = null
 	if grab != null and is_instance_valid(grab):
 		grab.cancel("teardown")
 		grab.clear_exceptions()

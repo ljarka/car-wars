@@ -233,7 +233,7 @@ func _make_special(slot: int) -> Node:
 			var sp := CompactorSpecial.new()
 			sp.name = "Compactor_%d" % slot
 			add_child(sp)
-			sp.setup(_cars[slot], slot, _cars, hulls, _auth)
+			sp.setup(_cars[slot], slot, _cars, hulls, _auth, loadouts[slot])
 			sp.grab.spawn_provider = _nearest_spawn
 			return sp
 		BassQuakeSpecial.REF_ID:
