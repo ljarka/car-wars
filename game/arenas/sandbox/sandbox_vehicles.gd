@@ -8,10 +8,11 @@ extends RefCounted
 const ACTION_ID: String = "player_car"
 
 static var player_vehicle: String = VehicleRegistry.PROTOTYPE
+static var target_vehicle: String = VehicleRegistry.PROTOTYPE
 
 
 static func vehicle_id(slot: int) -> String:
-	return player_vehicle if slot == Sandbox.PLAYER_SLOT else VehicleRegistry.PROTOTYPE
+	return player_vehicle if slot == Sandbox.PLAYER_SLOT else target_vehicle
 
 
 ## Next roster car for the player (wraps around).
