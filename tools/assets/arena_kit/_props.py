@@ -129,15 +129,6 @@ def ramp_wood(rnd, mats, length=10.0, rise=2.5, width=8.0):
     mk.shade_sharp(mound, 42.0)
     parts = [mound]
 
-    # Packed-earth tyre ruts up the launch deck
-    ang = math.atan2(rise, length)
-    run = math.hypot(length, rise)
-    for sx in (-1.35, 1.35):
-        rut = mk.box("rut", (sx, length * 0.5, rise * 0.5 + 0.015), (0.95, run - 0.3, 0.03),
-                     mats, "mud", 0.01)
-        rut.rotation_euler = (ang, 0.0, 0.0)
-        parts.append(rut)
-
     # Low wooden launch-edge marker posts with yellow hazard stripes on left/right crest edges
     for sx in (-1.0, 1.0):
         px = sx * (half_w + 0.35)
