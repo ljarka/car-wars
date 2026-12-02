@@ -1,13 +1,16 @@
-## Crusher presentation (T-013): the hydraulic jaw over the `CompactorBay` (animations in
-## `jaws_anim.tres`: `open`, `close`, `snap`, `grind`, `release`), hazard strobes on the cab roof (slow blink,
-## fast while the Compactor is busy) and crush sparks. Driven only by `compactor_grab` events for its
+## Crusher presentation (T-013): the hydraulic jaw over the `CompactorBay` (rests folded flat on the
+## container roof; animations in
+## `jaws_anim.tres`: `open`, `close`, `snap`, `grind`, `release`), hazard strobes on the cab roof (soft
+## slow pulse, faster while the Compactor is busy) and crush sparks. Driven only by `compactor_grab` events for its
 ## own slot, so Host and Guest look the same. Visual only.
 ## Public: `bind(authority, slot)`, `phase` (last presented phase), `busy`.
 extends Node3D
 
-const STROBE_SLOW_HZ: float = 1.2
-const STROBE_FAST_HZ: float = 5.0
-const STROBE_ON_ENERGY: float = 3.5
+const STROBE_SLOW_HZ: float = 0.7
+const STROBE_FAST_HZ: float = 2.5
+const STROBE_ON_ENERGY: float = 0.9
+const LENS_ON_ENERGY: float = 2.2
+const LENS_OFF_ENERGY: float = 0.25
 ## Sparks where the jaw meets the victim (Visual space, over the `CompactorBay`).
 const SPARKS_POS: Vector3 = Vector3(0.0, 2.1, -3.4)
 
@@ -45,11 +48,12 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_blink_t += delta * (STROBE_FAST_HZ if busy else STROBE_SLOW_HZ)
-	var on: bool = fmod(_blink_t, 1.0) < 0.5
 	for i: int in _strobes.size():
-		var lit: bool = on if i == 0 else not on
-		_strobes[i].light_energy = STROBE_ON_ENERGY if lit else 0.0
-		(_lenses[i].material_override as StandardMaterial3D).emission_energy_multiplier = 4.0 if lit else 0.2
+		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
+		var pulse: float = pow(maxf(0.0, sin((_blink_t + 0.5 * i) * TAU)), 2.0)
+		_strobes[i].light_energy = STROBE_ON_ENERGY * pulse
+		(_lenses[i].material_override as StandardMaterial3D).emission_energy_multiplier = \
+				lerpf(LENS_OFF_ENERGY, LENS_ON_ENERGY, pulse)
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:

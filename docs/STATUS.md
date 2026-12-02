@@ -17,6 +17,9 @@ T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-026a & T-02
 - **`veh:crusher`**: roster `crusher.glb` on the shared `prototype_visual.gd`, `vehicles.crusher.*`
   (23 m/s, 165 HP, 2 200 kg), hinged jaw plate (`jaws_anim.tres`; rests folded over the container
   so it never blocks the chase view), amber hazard strobes, crush sparks, five mounts + `CompactorBay`.
+  Owner feedback (phone): jaw now lies flat on the container (lower hinge), strobes pulse softly
+  (weaker, slower), and the rear got hopper / packer lip, step deck + grab rails, striped bumper,
+  round lights, corner beacons and mud flaps (`tools/assets/roster/_trucks.py`, 13 090 tris).
 - **`spc:compactor`** (`CompactorSpecial` + `CompactorGrab`, all on sim time): capture in the
   `9 m` / `±30°` front cone with LOS (2P: also the target's rewound position, capped `200 ms`);
   whiff = `0.4 s` snap + `1.5 s` cooldown, **charge kept**; grab (`PUPPET`, two-way collision

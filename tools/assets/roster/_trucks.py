@@ -119,13 +119,36 @@ def crusher_details(spec, mats):
         p.append(mk.box("band", (sx * 0.782, 0.42, 1.0), (0.01, 1.9, 0.08), mats, "stripe"))
     p.append(mk.box("tailgate", (0.0, 1.45, 1.20), (1.50, 0.12, 1.0), mats, "galv", 0.03))
     for k in range(5):
-        p.append(mk.box("chevron", (-0.56 + k * 0.28, 1.515, 1.0), (0.12, 0.01, 0.30), mats,
+        p.append(mk.box("chevron", (-0.56 + k * 0.28, 1.515, 1.36), (0.12, 0.01, 0.30), mats,
                         "paint_yellow" if k % 2 == 0 else "trim_black", rot=(0.0, 0.5, 0.0)))
     for sx in (1.0, -1.0):
         p.append(mk.box("taillight", (sx * 0.62, 1.515, 0.62), (0.18, 0.02, 0.10), mats,
                         "taillight", 0.008))
         p.append(mk.tube("ram", (sx * 0.60, 1.40, 0.72), (sx * 0.66, 0.95, 1.65), 0.04, mats,
                          "chrome", 8))
+    # Rear (the chase camera's view): hopper mouth with packer lip, step deck with grab rails,
+    # striped bumper, stacked round lights, corner beacons, mud flaps.
+    p.append(mk.box("hopper", (0.0, 1.52, 0.86), (1.00, 0.04, 0.30), mats, "trim_black", 0.01))
+    p.append(mk.box("packer_lip", (0.0, 1.545, 1.04), (1.10, 0.07, 0.07), mats, "steel", 0.015))
+    p.append(mk.box("hopper_sill", (0.0, 1.56, 0.69), (1.16, 0.12, 0.05), mats, "galv", 0.01))
+    for k in range(4):
+        p.append(mk.box("packer_rib", (-0.36 + k * 0.24, 1.53, 0.86), (0.04, 0.03, 0.26), mats,
+                        "steel"))
+    p.append(mk.box("step_deck", (0.0, 1.70, 0.42), (1.30, 0.30, 0.05), mats, "steel", 0.01))
+    for k in range(8):
+        p.append(mk.box("bumper_band", (-0.70 + k * 0.20, 1.64, 0.29), (0.20, 0.10, 0.14), mats,
+                        "paint_yellow" if k % 2 == 0 else "trim_black"))
+    for sx in (1.0, -1.0):
+        p.append(mk.tube("grab_rail", (sx * 0.74, 1.57, 0.47), (sx * 0.74, 1.57, 1.55), 0.025,
+                         mats, "chrome", 8))
+        p.append(mk.tube("rail_foot", (sx * 0.74, 1.57, 0.47), (sx * 0.74, 1.70, 0.45), 0.02,
+                         mats, "chrome", 6))
+        p += round_light("tail_round", sx * 0.62, 1.52, 0.86, 0.06, mats, "taillight", front=False)
+        p += round_light("amber_round", sx * 0.62, 1.52, 1.02, 0.05, mats, "amber", front=False)
+        p.append(mk.box("rear_beacon", (sx * 0.64, 1.38, 1.81), (0.14, 0.14, 0.10), mats, "amber",
+                        0.02))
+        p.append(mk.box("mud_flap", (sx * 0.64, 1.27, 0.25), (0.30, 0.02, 0.30), mats, "rubber"))
+    p.append(mk.tube("grab_bar", (-0.60, 1.58, 1.62), (0.60, 1.58, 1.62), 0.022, mats, "chrome", 8))
     # Cab-over front: black grille, round lights, roof beacon, exhaust stack.
     p.append(mk.box("grille", (0.0, -1.43, 0.66), (1.10, 0.04, 0.26), mats, "trim_black", 0.02))
     for sx in (1.0, -1.0):
