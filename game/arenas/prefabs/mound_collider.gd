@@ -15,3 +15,11 @@ func _ready() -> void:
 	col.name = "MoundHull"
 	col.shape = shape
 	add_child(col)
+	var post_shape := BoxShape3D.new()
+	post_shape.size = Vector3(0.24, 1.75, 0.24)
+	for sx: float in [-1.0, 1.0]:
+		var pcol := CollisionShape3D.new()
+		pcol.name = "PostL" if sx < 0.0 else "PostR"
+		pcol.shape = post_shape
+		pcol.position = Vector3(sx * 4.35, 0.88, -9.85)
+		add_child(pcol)
