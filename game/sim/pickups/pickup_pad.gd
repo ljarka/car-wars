@@ -87,22 +87,60 @@ func _build_nodes() -> void:
 func _build_icon() -> Node3D:
 	if CRATE_MODELS.has(kind):
 		return _build_crate(str(CRATE_MODELS[kind]))
-	var mesh_node := MeshInstance3D.new()
-	mesh_node.name = "Icon"
-	mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.emission_enabled = true
-	var pad := CylinderMesh.new()  # Boost Pad: glowing floor disc
-	pad.top_radius = 1.4
-	pad.bottom_radius = 1.45
-	pad.height = 0.1
-	mat.albedo_color = Color(1.0, 0.75, 0.15)
-	mat.emission = Color(1.0, 0.68, 0.1)
-	mat.emission_energy_multiplier = 2.0
-	pad.material = mat
-	mesh_node.mesh = pad
-	mesh_node.position = Vector3(0.0, 0.1, 0.0)
-	return mesh_node
+	var root := Node3D.new()
+	root.name = "Icon"
+	root.position = Vector3(0.0, 0.07, 0.0)
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.24, 0.25, 0.27)
+	steel.metallic = 0.80
+	steel.roughness = 0.42
+	var plate := MeshInstance3D.new()
+	var pmesh := CylinderMesh.new()
+	pmesh.top_radius = 1.42
+	pmesh.bottom_radius = 1.50
+	pmesh.height = 0.07
+	pmesh.radial_segments = 12
+	pmesh.material = steel
+	plate.mesh = pmesh
+	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(plate)
+
+	var rim_mat := StandardMaterial3D.new()
+	rim_mat.albedo_color = Color(0.42, 0.43, 0.45)
+	rim_mat.metallic = 0.85
+	rim_mat.roughness = 0.35
+	var rim := MeshInstance3D.new()
+	var tmesh := TorusMesh.new()
+	tmesh.inner_radius = 1.32
+	tmesh.outer_radius = 1.44
+	tmesh.rings = 12
+	tmesh.ring_segments = 8
+	tmesh.material = rim_mat
+	rim.mesh = tmesh
+	rim.scale = Vector3(1.0, 0.35, 1.0)
+	rim.position = Vector3(0.0, 0.032, 0.0)
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(rim)
+
+	var arrow_mat := StandardMaterial3D.new()
+	arrow_mat.albedo_color = Color(0.76, 0.11, 0.08)
+	arrow_mat.roughness = 0.45
+	arrow_mat.metallic = 0.15
+	arrow_mat.emission_enabled = true
+	arrow_mat.emission = Color(0.82, 0.10, 0.06)
+	arrow_mat.emission_energy_multiplier = 0.55
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.76, 0.025, 0.17)
+	bar.material = arrow_mat
+	for z_off: float in [-0.56, 0.0, 0.56]:
+		for sx: float in [-1.0, 1.0]:
+			var wing := MeshInstance3D.new()
+			wing.mesh = bar
+			wing.position = Vector3(sx * 0.25, 0.042, z_off + 0.14)
+			wing.rotation_degrees = Vector3(0.0, sx * -36.0, 0.0)
+			wing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(wing)
+	return root
 
 
 ## Generated planked crate (`tools/assets/crates`, 1 m, centred) hovering above the pad, with a
