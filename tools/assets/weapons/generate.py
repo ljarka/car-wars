@@ -35,7 +35,7 @@ PODS = {
     "autocannon": (autocannon, 1.2),
     "machine_gun": (machine_gun, 1.5),
     "mine_dropper": (mine_dropper, 1.15),
-    "sky_mortar": (sky_mortar, 1.15),
+    "sky_mortar": (sky_mortar, 0.88),
     "homing_missile": (homing_missile, 1.3),
     "rocket_salvo": (rocket_salvo, 0.85),
     "star_cannon": (star_cannon, 1.30),
