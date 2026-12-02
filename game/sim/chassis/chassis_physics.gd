@@ -177,7 +177,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			speed_mult *= cfg.get_float("driving.water_speed_mult")
 			grip_mult = cfg.get_float("driving.water_grip_mult")
 		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult, grip_mult,
-				_suspension.ground_normal)
+				_suspension.ground_normal, cfg.get_float("driving.boost_idle_throttle") if boosting else 0.0)
 		drifting = _drive.drifting
 	if in_water() and grounded > 0:
 		# Wading drag on the horizontal velocity (force, scaled by the wet share of the wheels).

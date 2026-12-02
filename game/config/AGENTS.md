@@ -23,7 +23,7 @@ match` (synced in 2P) · **local** `controls camera haptics net audio bot`.
   `sandbox_actions() -> Dictionary`, signal `sandbox_actions_changed` (T-007b sandbox bar).
 
 ## Keys so far
-`driving.brake_to_reverse_speed_mps`, `driving.boost_*`; chassis (T-004b): `driving.suspension_*`,
+`driving.brake_to_reverse_speed_mps`, `driving.boost_*` (incl. `boost_idle_throttle`); chassis (T-004b): `driving.suspension_*`,
 `wheel_radius_m`, `lateral_grip`, `drift_*`, `turn_full_speed_mps`, `yaw_response`,
 `throttle_taper`, `uphill_speed_loss`, `downhill_speed_gain`, `air_drag`, `angular_drag`, `ram_*`, `auto_right_*`; `vehicles.prototype.*`
 (max_speed, reverse_speed, engine_force, brake_force, turn_speed, max_hp, mass_kg, half_length_m,

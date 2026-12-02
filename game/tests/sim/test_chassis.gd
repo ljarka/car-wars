@@ -96,6 +96,23 @@ func test_steering_turns_right() -> void:
 	assert_true(car.global_transform.basis.y.y > 0.8, "stays upright while turning")
 
 
+## Boost with the lever released (STOP): the car still lurches forward for the boost, then the
+## hold brake stops it again (`driving.boost_idle_throttle`).
+func test_boost_from_standstill_moves_forward() -> void:
+	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0))
+	await _settle(car)
+	car.boosting = true
+	await await_physics_frames(roundi(Tuning.get_float("driving.boost_duration_s") * 60.0))
+	var peak: float = car.forward_speed()
+	car.boosting = false
+	await await_physics_frames(180)
+	print("idle boost: %.2f m/s, rolled %.1f m, then %.2f m/s" % [
+		peak, -car.global_position.z, car.forward_speed()])
+	assert_true(peak > 4.0, "boost moves a held car forward")
+	assert_true(-car.global_position.z > 5.0, "travels a few metres")
+	assert_true(absf(car.forward_speed()) < 0.3, "stops again after the boost")
+
+
 func test_ramp_jump() -> void:
 	ChassisFixture.build_ramp(_world, Vector3(0, 0, -40), 10.0, 3.0)
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0))

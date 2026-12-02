@@ -8,6 +8,7 @@
   "driving.boost_pad_amount": 40.0,
   "driving.boost_duration_s": 1.8,
   "driving.boost_speed_mult": 1.55,
+  "driving.boost_idle_throttle": 0.25,
   "vehicles.prototype.max_speed": 30.0,
   "vehicles.prototype.reverse_speed": 10.5,
   "vehicles.prototype.engine_force": 9000.0,

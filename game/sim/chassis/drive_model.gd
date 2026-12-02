@@ -9,7 +9,10 @@
 ## Uphill the target speed drops with the grade (`driving.uphill_speed_loss`), so the car slows
 ## on a climb instead of the engine holding (or still raising) its speed; downhill it rises
 ## (`driving.downhill_speed_gain`, capped at `MAX_SLOPE_MULT`), so the car runs faster down a hill.
-## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult) -> void`,
+## Boost from a standstill: `boost_throttle` (`driving.boost_idle_throttle` while boosting) is the
+## least forward throttle, so a held car still lurches forward when the lever is not pushed.
+## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult,
+## ground_normal, boost_throttle) -> void`,
 ## `drifting`, `forward_speed`.
 class_name DriveModel
 extends RefCounted
@@ -25,7 +28,7 @@ var forward_speed: float = 0.0
 
 func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
 		cfg: TuningConfig, prefix: String, grounded_ratio: float, speed_mult: float,
-		grip_mult: float = 1.0, ground_normal: Vector3 = Vector3.UP) -> void:
+		grip_mult: float = 1.0, ground_normal: Vector3 = Vector3.UP, boost_throttle: float = 0.0) -> void:
 	var basis: Basis = state.transform.basis
 	var forward: Vector3 = -basis.z
 	var right: Vector3 = basis.x
@@ -34,6 +37,8 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	var lateral_speed: float = velocity.dot(right)
 	var steer: float = clampf(input.steer if input != null else 0.0, -1.0, 1.0)
 	var throttle: float = clampf(input.throttle, -1.0, 1.0) if input != null else 0.0
+	if throttle >= 0.0:
+		throttle = maxf(throttle, boost_throttle)
 	drifting = grounded_ratio > 0.0 and absf(steer) >= cfg.get_float("driving.drift_steer_threshold") \
 			and absf(forward_speed) >= cfg.get_float("driving.drift_min_speed_mps") and throttle > 0.0
 	if grounded_ratio <= 0.0:

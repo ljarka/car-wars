@@ -335,6 +335,15 @@
     "label_en": "Downhill top-speed gain (x sin grade)",
     "label_pl": "Wzrost v-max z górki (x sin nachylenia)"
   },
+  "driving.boost_idle_throttle": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Boost throttle with the lever released",
+    "label_pl": "Gaz dopalacza bez wciśniętego gazu"
+  },
   "driving.air_drag": {
     "type": "float",
     "min": 0.0,
