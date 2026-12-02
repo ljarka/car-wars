@@ -24,7 +24,11 @@ var _damage_stage: int = 0
 var _sparks: GPUParticles3D = null
 var _armed: bool = false
 var _hide_after_s: float = -1.0
+var _pitch_deg: float = 0.0
+var _pitch_vel: float = 0.0
+var _grind_t: float = 0.0
 
+@onready var _visual: Node3D = get_parent() as Node3D
 @onready var _anim: AnimationPlayer = $JawAnim
 @onready var _arm_parts: Array[Node3D] = [$Hinge, $ArmL, $ArmR]
 @onready var _strobes: Array[OmniLight3D] = [$StrobeL, $StrobeR]
@@ -153,6 +157,19 @@ func _process(delta: float) -> void:
 		if _hide_after_s <= 0.0:
 			_hide_after_s = -1.0
 			_sync_arm_visibility()
+	# Damped suspension pitch spring so the heavy steel arm rocks the truck as it swings.
+	if absf(_pitch_deg) > 0.01 or absf(_pitch_vel) > 0.01 or phase == "crush":
+		var accel: float = -115.0 * _pitch_deg - 9.5 * _pitch_vel
+		_pitch_vel += accel * delta
+		_pitch_deg = clampf(_pitch_deg + _pitch_vel * delta, -6.5, 6.5)
+		var rumble: float = 0.0
+		if phase == "crush":
+			_grind_t += delta * 34.0
+			rumble = sin(_grind_t) * 0.75
+		if _visual != null and is_instance_valid(_visual):
+			_visual.rotation_degrees.x = _pitch_deg + rumble
+	elif _visual != null and is_instance_valid(_visual) and _visual.rotation_degrees.x != 0.0:
+		_visual.rotation_degrees.x = 0.0
 	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 2) else STROBE_SLOW_HZ)
 	for i: int in _strobes.size():
 		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
@@ -168,19 +185,23 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	phase = str(data.get("phase", ""))
 	match phase:
 		"whiff":
+			_pitch_vel -= 28.0
 			_anim.play(&"jaws/snap")
 			_anim.queue(&"jaws/open")
 		"grab":
 			busy = true
 			_hide_after_s = -1.0
+			_pitch_vel -= 34.0
 			_sync_arm_visibility()
 			_anim.play(&"jaws/close")
 		"crush":
+			_pitch_vel -= 14.0
 			_anim.play(&"jaws/grind")
 			_sparks.emitting = true
 		"eject", "cancel", "release":
 			busy = false
 			_sparks.emitting = false
+			_pitch_vel += 32.0
 			_anim.play(&"jaws/release")
 			_anim.queue(&"jaws/open")
 			if not _armed:
