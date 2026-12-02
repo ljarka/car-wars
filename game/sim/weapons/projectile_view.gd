@@ -12,6 +12,7 @@ const BULLET_SPEED_MPS: float = 120.0
 const BULLET_LEN_M: float = 0.95
 const MUZZLE_FLASH_S: float = 0.035
 const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
+const FIRE_TEX: String = "res://assets/generated/textures/fire_flipbook.png"
 const TRAIL_TINT: Color = Color(0.85, 0.84, 0.8)
 const TRAIL: Dictionary = {
 	"direction": Vector3(0, 1, 0), "spread": 180.0, "initial_velocity_min": 0.2,
@@ -35,6 +36,7 @@ var _bullet_mesh: Mesh = null
 var _muzzle_mesh: Mesh = null
 var _trail_mat: ParticleProcessMaterial = null
 var _trail_quad: QuadMesh = null
+var _fire_quad: QuadMesh = null
 var _active: bool = false
 var _auth: Node = null
 var _reader_cb: Callable = Callable()
@@ -136,6 +138,9 @@ func _sync_visuals(desired: Array[Dictionary]) -> void:
 			var trail: GPUParticles3D = node.get_node_or_null("Trail") as GPUParticles3D
 			if trail != null:
 				trail.process_material = _trail_mat  # set in-tree (4.6.3 particle-shader leak)
+			var fire_t: GPUParticles3D = node.get_node_or_null("FireTrail") as GPUParticles3D
+			if fire_t != null:
+				fire_t.process_material = _trail_mat
 			_nodes[pid] = node
 		node.global_position = item["pos"] as Vector3
 		if int(item["type"]) != WeaponRegistry.PROJ_MINE:
@@ -193,39 +198,38 @@ func _make_node(pid: int, type: int) -> Node3D:
 			root.add_child(mine)
 		return root
 	root.mesh = _meshes.get(type, _meshes[WeaponRegistry.PROJ_SHELL]) as Mesh
-	if type == WeaponRegistry.PROJ_MISSILE or type == WeaponRegistry.PROJ_ROCKET:
+	if type == WeaponRegistry.PROJ_MISSILE or type == WeaponRegistry.PROJ_ROCKET or type == WeaponRegistry.PROJ_SHELL:
 		var trail := GPUParticles3D.new()
 		trail.name = "Trail"
-		trail.amount = 28 if type == WeaponRegistry.PROJ_MISSILE else 12
-		trail.lifetime = 0.7 if type == WeaponRegistry.PROJ_MISSILE else 0.35
+		trail.amount = 28 if type == WeaponRegistry.PROJ_MISSILE else (24 if type == WeaponRegistry.PROJ_SHELL else 12)
+		trail.lifetime = 0.85 if type == WeaponRegistry.PROJ_SHELL else (0.7 if type == WeaponRegistry.PROJ_MISSILE else 0.35)
 		trail.local_coords = false
 		trail.draw_pass_1 = _trail_quad
 		trail.position = Vector3(0.0, 0.0, 0.45)
 		root.add_child(trail)
+	if type == WeaponRegistry.PROJ_SHELL:
+		var fire := GPUParticles3D.new()
+		fire.name = "FireTrail"
+		fire.amount = 32
+		fire.lifetime = 0.40
+		fire.local_coords = false
+		fire.draw_pass_1 = _fire_quad
+		root.add_child(fire)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.52, 0.12)
+		glow.omni_range = 9.0
+		glow.light_energy = 2.8
+		root.add_child(glow)
 	return root
 
 
 func _build_shared_assets() -> void:
 	_mine_scene = load(MINE_MODEL) as PackedScene
-	_meshes[WeaponRegistry.PROJ_SHELL] = _mesh_cyl(0.16, 0.16, 0.55, Color(1.0, 0.55, 0.15), 1.6,
-			true)
-	_meshes[WeaponRegistry.PROJ_MISSILE] = _mesh_cyl(0.11, 0.11, 0.9, Color(0.9, 0.88, 0.82), 0.6,
-			true)
+	_meshes[WeaponRegistry.PROJ_SHELL] = _mesh_sphere(0.34, Color(1.0, 0.92, 0.55), Color(1.0, 0.52, 0.08), 4.2, 14)
+	_meshes[WeaponRegistry.PROJ_MISSILE] = _mesh_cyl(0.11, 0.11, 0.9, Color(0.9, 0.88, 0.82), 0.6, true)
 	_meshes[WeaponRegistry.PROJ_ROCKET] = _mesh_cyl(0.06, 0.06, 0.5, Color(1.0, 0.4, 0.15), 1.2, true)
 	_bullet_mesh = _mesh_cyl(0.025, 0.055, BULLET_LEN_M, Color(1.0, 0.9, 0.55), 3.2, true)
-	var flash_mat := StandardMaterial3D.new()
-	flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flash_mat.albedo_color = Color(1.0, 0.85, 0.45)
-	flash_mat.emission_enabled = true
-	flash_mat.emission = Color(1.0, 0.65, 0.2)
-	flash_mat.emission_energy_multiplier = 4.0
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.16
-	sphere.height = 0.32
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	sphere.material = flash_mat
-	_muzzle_mesh = sphere
+	_muzzle_mesh = _mesh_sphere(0.16, Color(1.0, 0.85, 0.45), Color(1.0, 0.65, 0.2), 4.0, 8)
 	_trail_mat = ParticlePresets.build(TRAIL)
 	var smoke := StandardMaterial3D.new()
 	smoke.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -239,6 +243,28 @@ func _build_shared_assets() -> void:
 	_trail_quad = QuadMesh.new()
 	_trail_quad.material = smoke
 	_trail_quad.size = Vector2(0.7, 0.7)
+	var fire_m := smoke.duplicate() as StandardMaterial3D
+	fire_m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	fire_m.albedo_texture = load(FIRE_TEX) as Texture2D
+	_fire_quad = QuadMesh.new()
+	_fire_quad.material = fire_m
+	_fire_quad.size = Vector2(1.25, 1.25)
+
+
+static func _mesh_sphere(radius: float, col: Color, emit: Color, glow: float, segs: int) -> Mesh:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = emit
+	mat.emission_energy_multiplier = glow
+	var s := SphereMesh.new()
+	s.radius = radius
+	s.height = radius * 2.0
+	s.radial_segments = segs
+	s.rings = maxi(4, segs / 2)
+	s.material = mat
+	return s
 
 
 ## Emissive cylinder; `along_z` lays it on the flight axis (-Z forward).
