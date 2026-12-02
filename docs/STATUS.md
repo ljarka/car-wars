@@ -1,13 +1,13 @@
 # Car Wars — Status
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 
 ## Current Phase
 
-**Phase 0–1a complete, Phase 1b ready for 2-phone check.** Specs, 20 ADRs and **35 context-bounded task
+**Phase 0–1b complete.** Specs, 20 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-008a, T-008b, T-008c, T-010, T-011, T-026a & T-026b done** (next: **T-012**); **T-009** Nearby 1-tap + LAN auto-discovery shipped
-(`waiting for owner: 2-phone Nearby check`); **T-007c** `waiting for owner: look approval`.
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-026a & T-026b done** (next: **T-012**). Owner confirmed
+2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
 
 ## T-011 Sky Mortar, Homing Missile & Rocket Salvo (done 2026-12-01)
 
@@ -127,7 +127,7 @@ T-008a, T-008b, T-008c, T-010, T-011, T-026a & T-026b done** (next: **T-012**); 
   u8 wrap-safe one-shot counters).
 - Added `net.*` local tuning keys + 12 new unit tests (`88 passed, 0 failed`).
 
-## T-007c Look-dev slice & Blender combat cars (waiting for owner: look approval, 2026-11-30)
+## T-007c Look-dev slice & Blender combat cars (done 2026-12-02, look approved by owner)
 
 - Shared look in `game/assets/look/` (`ArenaLook`, `world_environment_base.tres`, `sandbox_palette*.tres`,
   `world_surface.gdshader`, `blob_shadow.tscn`), car juice + layered explosion in `game/sim/vfx/`,
@@ -207,7 +207,7 @@ T-008a, T-008b, T-008c, T-010, T-011, T-026a & T-026b done** (next: **T-012**); 
   `car-wars-vX.Y.Z.apk` from `v*` tags (`release-version.sh` codes, highest-published guard, notes).
 - Release APK 52 MB (compressed native libs); dry-run release verified on the emulator.
 
-## T-002 Android toolchain (2026-11-30, waiting for owner: phone model, APK install)
+## T-002 Android toolchain (done 2026-12-02, owner confirmed phone + APK install)
 
 - Kenney kits imported (2026-11-30): Car Kit, Racing, City Industrial, Factory, Graveyard +
   Impact / Interface / Sci-fi sounds (`game/assets/kenney_*/`, GLB + `.ogg` only, ~25 MB).
@@ -357,18 +357,17 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Waiting for Owner (when the task gets there)
 
-- T-002: test phone model(s) (performance target).
+- ~~T-002: test phone model(s) (performance target).~~ Confirmed 2026-12-02.
 - T-003: 3 GitHub secrets — **set by the owner 2026-11-30**; first tag `v0.1.0-alpha.1` is the owner's.
-- T-002: install the debug APK once (rotation readout + vibration).
+- ~~T-002: install the debug APK once (rotation readout + vibration).~~ Confirmed 2026-12-02.
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
-- T-007c: approve the look-target captures (2–3 feedback rounds expected; `v0.1.0`).
+- ~~T-007c: approve the look-target captures.~~ Approved 2026-12-02.
 - T-008c: 2P driving checklist over LAN (rams, `IMPULSE`, `SLOW-MO`).
-- T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).
+- ~~T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).~~ Confirmed 2026-12-02.
 - T-013b: two-device combat slice checklist (go/no-go gate 2).
 
 ## Next Up
 
 1. **Owner:** push tag `v0.1.0-alpha.1` (secrets are set) → signed APK on GitHub Releases / Obtainium; tilt check in both landscape sides.
-2. **[T-007c](tasks/T-007c-look-dev-slice.md)** (`ready`) — look-dev slice (`→ v0.1.0`, owner gate on the look).
-2. **[T-002](tasks/T-002-assets-plugin-stub-and-apk.md)** (`waiting for owner`) — phone model(s) + one APK install; Kenney kits imported.
+2. **[T-012](tasks/T-012-debris-explosions-and-burnout-slowmo.md)** (`ready`) — debris explosions, damage VFX & `SlowMoDirector`.
 3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).

@@ -50,8 +50,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | Task | Phase / Release | Touches (code subsystems) | Status |
 |---|---|---|---|
 | [T-001 Pinned Godot, Jolt, strict typing, scene test runner, `capture-scene.sh` & `check-boundaries.sh`](T-001-godot-project-and-boundaries.md) | 0.1 | `game/` skeleton, `scripts/` | done |
-| [T-002 Kenney kits, Kotlin v2 plugin stub (full manifest), Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | waiting for owner: phone model, APK install |
-| [T-003 GitHub Actions `ci.yml` + signed `release.yml` for Obtainium](T-003-github-actions-and-obtainium.md) | 0.3 | `.github/workflows/`, `scripts/` | done (live tag: waiting for owner: keystore secrets) |
+| [T-002 Kenney kits, Kotlin v2 plugin stub (full manifest), Gradle env & APK export](T-002-assets-plugin-stub-and-apk.md) | 0.2 | `game/assets/`, `android-plugin/` (+ `addons/`, `platform/`) | done (owner confirmed 2026-12-02) |
+| [T-003 GitHub Actions `ci.yml` + signed `release.yml` for Obtainium](T-003-github-actions-and-obtainium.md) | 0.3 | `.github/workflows/`, `scripts/` | done (keystore secrets: owner confirmed 2026-12-02) |
 | [T-004a `TuningConfig`, clocks, throttle, boost meter, `PlayerInput` & `CarState`](T-004a-tuning-config-clocks-and-throttle.md) | 1.1a | `game/config/`, `game/core/` | done |
 | [T-004b Split raycast chassis (control modes) & slow-mo-safe chase cam](T-004b-raycast-chassis-and-chase-cam.md) | 1.1b | `game/sim/chassis/` | done |
 | [T-005 Tilt steering, touch zones, gestures, orientation lock & haptics](T-005-camera-gyro-and-gestures.md) | 1.2 | `game/core/`, `game/input/` (+ `game/sim/haptics_director.gd`) | done |
@@ -59,11 +59,11 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-006b `DBG` overlay, `COPY FOR AI` & `pull-bug-report.sh`](T-006b-debug-overlay-and-copy-for-ai.md) | 1.3b | `game/ui/`, `scripts/` | done (Claude Code, 2026-11-30) |
 | [T-007a Prototype car, prefabs & drivable sandbox](T-007a-prototype-car-and-sandbox.md) | 1.4a (`→ v0.1.0-alpha.1`) | scene assembly (`vehicles/prototype`, `arenas/`) | done (Claude Code, 2026-11-30); owner: tilt check |
 | [T-007b Live `TUNE` panel](T-007b-live-tuning-panel-and-json-patch.md) | 1.4b | `game/ui/` | done (Claude Code, 2026-11-30) |
-| [T-007c Look-dev slice: shared environment, surface shader, juice & look target (owner gate)](T-007c-look-dev-slice.md) | 1.4c (`→ v0.1.0`) | `game/assets/look/`, `game/sim/vfx/`, `game/ui/theme/` | waiting for owner: look approval |
+| [T-007c Look-dev slice: shared environment, surface shader, juice & look target (owner gate)](T-007c-look-dev-slice.md) | 1.4c (`→ v0.1.0`) | `game/assets/look/`, `game/sim/vfx/`, `game/ui/theme/` | done (look approved by owner 2026-12-02) |
 | [T-008a Transport interface, loopback, connection FSM, codec & Host input queue](T-008a-transport-codec-and-input-queue.md) | 1b.1 | `game/net/`, `game/core/` (pure) | done (Antigravity, 2026-11-30) |
 | [T-008b Sessions, Guest prediction, authority-follow & interpolation](T-008b-sessions-prediction-and-interpolation.md) | 1b.2 | `game/net/` | done (Antigravity, 2026-11-30) |
 | [T-008c `LanMatchTransport` & 2P spike screen](T-008c-lan-transport-and-spike-screen.md) | 1b.3 | `game/net/`, `game/ui/` | done (Antigravity, 2026-12-01); owner: 2P LAN check |
-| [T-009 Minimal Nearby path, permission gate & RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.4 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | waiting for owner: 2-phone Nearby check |
+| [T-009 Minimal Nearby path, permission gate & RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.4 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | done (2-phone Nearby check: owner confirmed 2026-12-02) |
 | [T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD](T-010-weapon-registry-crates-and-base-weapons.md) | 2.1 | `game/sim/`, `game/ui/hud/` | done (Antigravity + Claude Code, 2026-12-01); owner: phone combat check |
 | [T-011 Sky Mortar, Homing Missile & Rocket Salvo](T-011-sky-mortar-and-guided-rockets.md) | 2.2 | `game/sim/weapons/` | done (Claude Code, 2026-12-01); owner: phone combat check |
 | [T-012 Debris explosions, damage VFX & `SlowMoDirector`](T-012-debris-explosions-and-burnout-slowmo.md) | 2.3 | `game/sim/` | ready |
