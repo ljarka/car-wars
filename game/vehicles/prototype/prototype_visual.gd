@@ -37,6 +37,10 @@ const REVERSE_LENS_OFFSET: Vector3 = Vector3(0.052, 0.60, -1.361)
 const REVERSE_SPEED_MPS: float = 0.5
 ## Below this reachable yaw rate (rad/s) a PUPPET's steer is not re-estimated (too slow to tell).
 const PUPPET_MIN_YAW: float = 0.2
+const MODEL_MOUNTS: Dictionary = {
+	"HoodMount": "mount_hood", "RoofMount": "mount_roof", "TrunkMount": "mount_trunk",
+	"LeftMount": "mount_left", "RightMount": "mount_right",
+}
 
 @export var paint_slot: int = 0
 ## Reverse-light lenses (model space, mirrored in x): each roster car sets its own rear spot.
@@ -209,7 +213,19 @@ func _capture_markers() -> void:
 		return
 	var authored_ride: float = default_ride_height()
 	for child: Node in _car.get_children():
-		if child is Marker3D:
+		if not (child is Marker3D):
+			continue
+		var glb_name: String = str(MODEL_MOUNTS.get(child.name, ""))
+		var glb_node: Node3D = _model.find_child(glb_name, true, false) as Node3D \
+			if not glb_name.is_empty() and _model != null else null
+		if glb_node != null:
+			var p: Vector3 = Vector3.ZERO
+			var cur: Node3D = glb_node
+			while cur != null and cur != self:
+				p = cur.transform * p
+				cur = cur.get_parent() as Node3D
+			_marker_rest[child] = p
+		else:
 			_marker_rest[child] = (child as Marker3D).position + Vector3(0.0, authored_ride, 0.0)
 
 

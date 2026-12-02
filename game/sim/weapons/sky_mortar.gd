@@ -9,7 +9,7 @@ extends WeaponBase
 
 const WORLD_MASK: int = 1
 ## Mouth of the upright tube of `sky_mortar.glb`, in `TrunkMount` space.
-const MUZZLE: Vector3 = Vector3(0.0, 0.75, -0.035)
+const MUZZLE: Vector3 = Vector3(0.0, 0.65, -0.035)
 const NO_TARGET_RANGE_M: float = 25.0
 
 

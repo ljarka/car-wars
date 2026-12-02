@@ -25,6 +25,7 @@ from _damage import add_dent_shape_keys, split_detachables
 from _exhaust import build_exhausts
 from _livery import build_livery_decals
 from _mg import build_builtin_mg
+from _mounts import build_mount_markers
 from _muscle import MUSCLES
 from _trucks import TRUCKS
 from _wheels import place_wheels
@@ -58,7 +59,8 @@ def build_car(car_id, out):
     if mg is not None:
         keep_materials_used(mg)
     wheels = place_wheels(spec, mats)
-    all_objs = [body] + detached + ([mg] if mg is not None else []) + exhaust_markers + wheels
+    mount_markers = build_mount_markers(car_id, body)
+    all_objs = [body] + detached + ([mg] if mg is not None else []) + exhaust_markers + mount_markers + wheels
     tris = sum(mk.triangle_count(o) for o in all_objs if o.type == "MESH")
     if tris > CAR_TRI_BUDGET:
         raise SystemExit(f"{car_id}: {tris} triangles > budget {CAR_TRI_BUDGET}")

@@ -50,7 +50,7 @@ func test_registry_loadout_and_special() -> void:
 	assert_eq(VehicleRegistry.special_id("crusher"), CompactorSpecial.REF_ID)
 	assert_eq(_rig.hulls[0].max_hp, 165, "Crusher HP from vehicles.crusher.max_hp")
 	assert_eq(_rig.loadouts[0].special_max_charges, 1)
-	assert_true(_rig.specials[0] is CompactorSpecial and _rig.specials[1] == null)
+	assert_true(_rig.specials[0] is CompactorSpecial and _rig.specials[1] is StarCannonSpecial)
 	for mount: String in ["HoodMount", "RoofMount", "TrunkMount", "LeftMount", "RightMount", "CompactorBay"]:
 		assert_true(_crusher.has_node(mount), "Crusher has %s" % mount)
 

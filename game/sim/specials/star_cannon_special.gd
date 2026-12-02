@@ -39,9 +39,8 @@ func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: A
 	_mount_cannon()
 	if _loadout != null:
 		_loadout.loadout_changed.connect(_on_loadout_changed)
-		_cannon.visible = _loadout.special_charges > 0 if _cannon != null else false
-	elif _cannon != null:
-		_cannon.visible = false
+	if _cannon != null:
+		_cannon.visible = _loadout != null and _loadout.special_charges > 0
 
 
 func teardown() -> void:
