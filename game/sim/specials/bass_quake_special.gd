@@ -17,6 +17,9 @@ var _hulls: Array[DamageHull] = []
 var _loadout: WeaponLoadout = null
 var _auth: Node = null
 var _sub_mat: StandardMaterial3D = null
+var _sub_fx: Node3D = null
+var _sub_light: OmniLight3D = null
+var _sub_halo_mat: StandardMaterial3D = null
 var _charged: bool = false
 var _pulse: float = 0.0
 var _rings: Array[Dictionary] = []
@@ -41,6 +44,11 @@ func teardown() -> void:
 	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
 		_loadout.loadout_changed.disconnect(_on_loadout_changed)
 	_loadout = null
+	if _sub_fx != null and is_instance_valid(_sub_fx):
+		_sub_fx.queue_free()
+	_sub_fx = null
+	_sub_light = null
+	_sub_halo_mat = null
 	_sub_mat = null
 	_charged = false
 	_car = null
@@ -69,6 +77,37 @@ func _bind_subwoofer_glow() -> void:
 						mi.set_surface_override_material(i, _sub_mat)
 		for ch: Node in n.get_children():
 			stack.append(ch)
+	var model: Node3D = _car.get_node_or_null("Visual/Model") as Node3D
+	if model == null or _sub_mat == null:
+		return
+	_sub_fx = Node3D.new()
+	_sub_fx.name = "SubGlowFx"
+	_sub_fx.visible = false
+	model.add_child(_sub_fx)
+	_sub_light = OmniLight3D.new()
+	_sub_light.position = Vector3(0.0, 1.28, -1.36)
+	_sub_light.light_color = Color(1.0, 0.14, 0.06)
+	_sub_light.omni_range = 4.5
+	_sub_light.light_energy = 4.0
+	_sub_fx.add_child(_sub_light)
+	_sub_halo_mat = StandardMaterial3D.new()
+	_sub_halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_sub_halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_sub_halo_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_sub_halo_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_sub_halo_mat.albedo_color = Color(1.0, 0.18, 0.08, 0.55)
+	for sx: float in [-0.26, 0.26]:
+		var halo := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.14
+		tm.outer_radius = 0.24
+		tm.rings = 24
+		tm.ring_segments = 8
+		tm.material = _sub_halo_mat
+		halo.mesh = tm
+		halo.position = Vector3(sx, 1.26, -1.245)
+		halo.rotation_degrees.x = 90.0
+		_sub_fx.add_child(halo)
 
 
 func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
@@ -78,13 +117,19 @@ func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> vo
 
 func _set_charged(on: bool) -> void:
 	_charged = on
+	if _sub_fx != null and is_instance_valid(_sub_fx):
+		_sub_fx.visible = on
 	if _sub_mat == null:
 		return
 	if on:
-		_sub_mat.albedo_color = Color(1.0, 0.14, 0.08)
-		_sub_mat.emission = Color(1.0, 0.10, 0.04)
-		_sub_mat.emission_energy_multiplier = 5.5
+		_sub_mat.metallic = 0.0
+		_sub_mat.roughness = 0.12
+		_sub_mat.albedo_color = Color(1.0, 0.42, 0.28)
+		_sub_mat.emission = Color(1.0, 0.12, 0.04)
+		_sub_mat.emission_energy_multiplier = 9.5
 	else:
+		_sub_mat.metallic = 0.85
+		_sub_mat.roughness = 0.25
 		_sub_mat.albedo_color = Color(0.55, 0.56, 0.58)
 		_sub_mat.emission = Color(0.0, 0.0, 0.0)
 		_sub_mat.emission_energy_multiplier = 0.0
@@ -152,7 +197,12 @@ func _spawn_ring(pos: Vector3, color: Color, age_start: float) -> void:
 func _process(delta: float) -> void:
 	if _charged and _sub_mat != null:
 		_pulse += delta
-		_sub_mat.emission_energy_multiplier = 5.5 + 2.2 * sin(_pulse * 7.0)
+		var wave: float = 0.5 + 0.5 * sin(_pulse * 7.5)
+		_sub_mat.emission_energy_multiplier = lerpf(7.0, 12.5, wave)
+		if _sub_light != null and is_instance_valid(_sub_light):
+			_sub_light.light_energy = lerpf(2.8, 5.8, wave)
+		if _sub_halo_mat != null:
+			_sub_halo_mat.albedo_color.a = lerpf(0.35, 0.72, wave)
 	var i: int = _rings.size() - 1
 	while i >= 0:
 		var r: Dictionary = _rings[i]
