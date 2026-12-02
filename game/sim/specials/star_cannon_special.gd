@@ -82,7 +82,7 @@ func _sync_cannon_pose() -> void:
 			if int(entry.get("id", WeaponRegistry.NONE)) == WeaponRegistry.ROCKET_SALVO:
 				has_salvo = true
 				break
-	_cannon.position = Vector3(0.0, -0.025, -0.34) if has_salvo else Vector3.ZERO
+	_cannon.position = Vector3(0.0, -0.02, -0.28) if has_salvo else Vector3.ZERO
 
 
 func cancel(_why: String) -> void:
