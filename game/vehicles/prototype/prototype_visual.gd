@@ -10,8 +10,8 @@
 ## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
 ## (remote / Guest view) estimate steer and speed from their placed transforms.
 ## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
-## Public: `paint_slot`, `set_paint(color)`, `ride_height() -> float`, `default_ride_height()`,
-## `braking`, `reversing`.
+## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `set_paint(color)`,
+## `ride_height() -> float`, `default_ride_height()`, `braking`, `reversing`.
 extends Node3D
 
 ## Wheel radius in model units (wheel nodes sit at y = 0.3, radius 0.3).
@@ -39,6 +39,9 @@ const REVERSE_SPEED_MPS: float = 0.5
 const PUPPET_MIN_YAW: float = 0.2
 
 @export var paint_slot: int = 0
+## Reverse-light lenses (model space, mirrored in x): each roster car sets its own rear spot.
+@export var reverse_lens_offset: Vector3 = REVERSE_LENS_OFFSET
+@export var reverse_lens_size: Vector3 = REVERSE_LENS_SIZE
 
 var _car: ChassisPhysics
 var _model: Node3D
@@ -132,13 +135,13 @@ func _build_reverse_lights() -> void:
 	mat.emission_energy_multiplier = REVERSE_OFF_ENERGY
 	_reverse_material = mat
 	var box := BoxMesh.new()
-	box.size = REVERSE_LENS_SIZE
+	box.size = reverse_lens_size
 	box.material = mat
 	for sx: float in [-1.0, 1.0]:
 		var lens := MeshInstance3D.new()
 		lens.name = "ReverseLightL" if sx < 0.0 else "ReverseLightR"
 		lens.mesh = box
-		lens.position = Vector3(sx * REVERSE_LENS_OFFSET.x, REVERSE_LENS_OFFSET.y, REVERSE_LENS_OFFSET.z)
+		lens.position = Vector3(sx * reverse_lens_offset.x, reverse_lens_offset.y, reverse_lens_offset.z)
 		lens.layers = CAR_RENDER_LAYER
 		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_model.add_child(lens)

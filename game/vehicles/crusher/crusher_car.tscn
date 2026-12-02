@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://sim/chassis/chassis_physics.gd" id="1_chassis"]
 [ext_resource type="Script" path="res://vehicles/prototype/prototype_visual.gd" id="2_visual"]
@@ -14,8 +14,45 @@ metallic = 0.75
 roughness = 0.45
 
 [sub_resource type="StandardMaterial3D" id="hazard"]
-albedo_color = Color(0.93, 0.68, 0.08, 1)
+albedo_color = Color(0.78, 0.55, 0.07, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="stripe_yellow"]
+albedo_color = Color(0.95, 0.72, 0.1, 1)
 roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="stripe_black"]
+albedo_color = Color(0.06, 0.06, 0.06, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="chrome"]
+albedo_color = Color(0.82, 0.83, 0.85, 1)
+metallic = 0.95
+roughness = 0.18
+
+[sub_resource type="BoxMesh" id="rib_long"]
+material = SubResource("steel")
+size = Vector3(0.08, 0.2, 2.3)
+
+[sub_resource type="BoxMesh" id="rib_cross"]
+material = SubResource("steel")
+size = Vector3(1.5, 0.18, 0.08)
+
+[sub_resource type="BoxMesh" id="band_y"]
+material = SubResource("stripe_yellow")
+size = Vector3(0.25, 0.14, 0.22)
+
+[sub_resource type="BoxMesh" id="band_k"]
+material = SubResource("stripe_black")
+size = Vector3(0.25, 0.14, 0.22)
+
+[sub_resource type="CylinderMesh" id="ram"]
+material = SubResource("chrome")
+top_radius = 0.06
+bottom_radius = 0.08
+height = 0.95
+radial_segments = 10
+rings = 1
 
 [sub_resource type="BoxMesh" id="plate"]
 material = SubResource("hazard")
@@ -48,6 +85,8 @@ vehicle_id = "crusher"
 
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("2_visual")
+reverse_lens_offset = Vector3(0.42, 0.58, -1.545)
+reverse_lens_size = Vector3(0.16, 0.1, 0.03)
 
 [node name="Model" parent="Visual" instance=ExtResource("3_model")]
 transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)
@@ -70,6 +109,71 @@ mesh = SubResource("plate")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, -2.34)
 layers = 2
 mesh = SubResource("tooth")
+
+[node name="RibLong0" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, -1.2)
+layers = 2
+mesh = SubResource("rib_long")
+
+[node name="RibLong1" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -1.2)
+layers = 2
+mesh = SubResource("rib_long")
+
+[node name="RibLong2" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -1.2)
+layers = 2
+mesh = SubResource("rib_long")
+
+[node name="RibCross0" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+layers = 2
+mesh = SubResource("rib_cross")
+
+[node name="RibCross1" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
+layers = 2
+mesh = SubResource("rib_cross")
+
+[node name="Band0" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.625, 0, -2.18)
+layers = 2
+mesh = SubResource("band_y")
+
+[node name="Band1" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0, -2.18)
+layers = 2
+mesh = SubResource("band_k")
+
+[node name="Band2" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.125, 0, -2.18)
+layers = 2
+mesh = SubResource("band_y")
+
+[node name="Band3" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0, -2.18)
+layers = 2
+mesh = SubResource("band_k")
+
+[node name="Band4" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, -2.18)
+layers = 2
+mesh = SubResource("band_y")
+
+[node name="Band5" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.625, 0, -2.18)
+layers = 2
+mesh = SubResource("band_k")
+
+[node name="Ram0" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.32, 0, -0.55)
+layers = 2
+mesh = SubResource("ram")
+
+[node name="Ram1" type="MeshInstance3D" parent="Visual/CrusherJaws/Hinge"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.32, 0, -0.55)
+layers = 2
+mesh = SubResource("ram")
 
 [node name="ArmL" type="MeshInstance3D" parent="Visual/CrusherJaws"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.82, -1.85)
