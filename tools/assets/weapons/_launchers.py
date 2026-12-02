@@ -90,8 +90,8 @@ def homing_missile(m):
 
 
 def rocket_salvo(m):
-    p = [plate("foot", (0.0, -0.04, -0.06), (0.24, 0.26, 0.12), m, "gunmetal"),
-         plate("base", (0.0, -0.04, 0.016), (0.28, 0.3, 0.032), m),
+    p = [plate("foot", (0.0, -0.04, -0.035), (0.20, 0.22, 0.07), m, "gunmetal"),
+         plate("base", (0.0, -0.04, 0.014), (0.24, 0.26, 0.028), m),
          # Armoured elevation riser pedestal + twin hydraulic struts so the 6-tube pod clears hood specials.
          mk.box("riser_post", (0.0, -0.06, 0.175), (0.14, 0.14, 0.29), m, "gunmetal", 0.012),
          mk.box("riser_brace", (0.0, -0.14, 0.125), (0.10, 0.07, 0.19), m, "steel", 0.008,

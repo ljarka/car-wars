@@ -34,7 +34,7 @@ MOUNT_XY = {
         "mount_right": (-0.62, -0.75),
     },
     "crusher": {
-        "mount_hood": (0.0, -1.18),
+        "mount_hood": (0.0, -1.04),
         "mount_roof": (0.0, -0.27),
         "mount_trunk": (0.0, 1.09),
         "mount_left": (0.72, -0.91),
