@@ -172,15 +172,36 @@ def crusher_details(spec, mats):
                         0.02))
         p.append(mk.box("mud_flap", (sx * 0.64, 1.27, 0.25), (0.30, 0.02, 0.30), mats, "rubber"))
     p.append(mk.tube("grab_bar", (-0.60, 1.58, 1.62), (0.60, 1.58, 1.62), 0.022, mats, "chrome", 8))
-    # Cab-over front: black grille, round lights, roof beacon, exhaust stack.
+    # Cab-over front: black grille, round lights with riot cages, windshield riot mesh, beacon, stack.
     p.append(mk.box("grille", (0.0, -1.43, 0.66), (1.10, 0.04, 0.26), mats, "trim_black", 0.02))
     for sx in (1.0, -1.0):
         p += round_light("headlight", sx * 0.56, -1.44, 0.66, 0.07, mats)
+        # Riot-truck steel mesh guard over each headlight.
+        hx, hy, hz = sx * 0.56, -1.485, 0.66
+        for oz in (-0.072, 0.072):
+            p.append(mk.box("hl_guard_f", (hx, hy, hz + oz), (0.16, 0.014, 0.012), mats, "steel"))
+        for ox in (-0.072, 0.072):
+            p.append(mk.box("hl_guard_s", (hx + ox, hy, hz), (0.012, 0.014, 0.155), mats, "steel"))
+        for o in (-0.032, 0.032):
+            p.append(mk.box("hl_mesh_h", (hx, hy, hz + o), (0.15, 0.008, 0.007), mats, "trim_black"))
+            p.append(mk.box("hl_mesh_v", (hx + o, hy, hz), (0.007, 0.008, 0.15), mats, "trim_black"))
         p.append(mk.box("mirror", (sx * 0.85, -1.15, 1.29), (0.04, 0.10, 0.30), mats, "chrome",
                         0.01))
         for mz in (1.40, 1.18):
             p.append(mk.tube("mirror_arm", (sx * 0.68, -1.18, mz), (sx * 0.85, -1.15, mz), 0.016,
                              mats, "chrome", 6))
+    # Riot-police steel mesh guard over the front windshield.
+    for t in (0.06, 0.23, 0.40, 0.57, 0.74, 0.92):
+        wy = -1.345 + 0.10 * t
+        wz = 0.86 + 0.64 * t
+        thick = 0.020 if t in (0.06, 0.92) else 0.010
+        mat_g = "steel" if t in (0.06, 0.92) else "trim_black"
+        p.append(mk.box("ws_bar_h", (0.0, wy, wz), (1.36, 0.012, thick), mats, mat_g))
+    for i in range(9):
+        wx = -0.66 + i * (1.32 / 8.0)
+        rad = 0.012 if i in (0, 8) else 0.006
+        mat_g = "steel" if i in (0, 8) else "trim_black"
+        p.append(mk.tube("ws_bar_v", (wx, -1.340, 0.89), (wx, -1.252, 1.46), rad, mats, mat_g, 6))
     p.append(mk.box("beacon", (0.0, -0.95, 1.57), (0.30, 0.14, 0.10), mats, "amber", 0.02))
     p.append(mk.tube("stack", (0.74, -0.58, 0.85), (0.74, -0.58, 1.85), 0.05, mats, "chrome", 12))
     # Low-slung front ram bumper, forks & hydraulics bolted below the headlights (clear of windshield).
