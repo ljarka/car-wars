@@ -156,15 +156,14 @@ func _physics_process(delta: float) -> void:
 	for slot: int in _cars.size():
 		if net_mode == NetMode.HOST and slot != PLAYER_SLOT:
 			continue
-		var driver: Object = _drivers[slot]
 		var car: ChassisPhysics = _cars[slot]
-		var input: PlayerInput = PlayerInput.new()
-		if driver != null:
-			input = driver.call("next_input", car, delta)
+		var alive: bool = combat == null or slot >= combat.hulls.size() or combat.hulls[slot].is_alive()
+		var input: PlayerInput = _drivers[slot].call("next_input", car, delta) \
+			if alive and _drivers[slot] != null else PlayerInput.new()
 		var prev: PlayerInput = _last_inputs[slot]
-		_update_boost(slot, car, input, delta)
-		if combat != null:
-			combat.step_slot(slot, input, prev, delta)
+		if alive: _update_boost(slot, car, input, delta)
+		else: _last_inputs[slot] = input; car.boosting = false
+		if combat != null: combat.step_slot(slot, input, prev, delta)
 		car.set_input(input)
 
 
