@@ -52,6 +52,7 @@ def build_car(car_id, out):
         body = mk.join([body] + decals, "body")
     mk.shade_sharp(body, 38.0)
     keep_materials_used(body)
+    mount_markers = build_mount_markers(car_id, body)
     add_dent_shape_keys(body, car_id)
     for d in detached:
         keep_materials_used(d)
@@ -59,7 +60,6 @@ def build_car(car_id, out):
     if mg is not None:
         keep_materials_used(mg)
     wheels = place_wheels(spec, mats)
-    mount_markers = build_mount_markers(car_id, body)
     mg_objs = [o for o in (mg, mg_muzzle) if o is not None]
     all_objs = [body] + detached + mg_objs + exhaust_markers + mount_markers + wheels
     tris = sum(mk.triangle_count(o) for o in all_objs if o.type == "MESH")

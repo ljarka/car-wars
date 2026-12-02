@@ -43,6 +43,7 @@ const MODEL_MOUNTS: Dictionary = {
 }
 
 @export var paint_slot: int = 0
+@export var fixed_paint: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Reverse-light lenses (model space, mirrored in x): each roster car sets its own rear spot.
 @export var reverse_lens_offset: Vector3 = REVERSE_LENS_OFFSET
 @export var reverse_lens_size: Vector3 = REVERSE_LENS_SIZE
@@ -81,7 +82,7 @@ func _ready() -> void:
 			_wheel_rest.append(wheel.basis)
 			_wheel_front.append(wheel_name.begins_with("wheel-front"))
 	_damage_rig.bind(_model)
-	set_paint(PaintTrim.color(paint_slot))
+	set_paint(fixed_paint if fixed_paint.a > 0.0 else PaintTrim.color(paint_slot))
 	_set_layers(_model)
 	_build_brake_lights()
 	_build_reverse_lights()
