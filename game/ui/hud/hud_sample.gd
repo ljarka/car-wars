@@ -93,7 +93,7 @@ func _on_loadout_changed(slot: int, weapon_id: int, ammo: int, special: int) -> 
 	var slots_lbl: Label = $Root/Card/Box/Slots as Label
 	if slots_lbl != null:
 		slots_lbl.text = _format_inventory_slots(slot)
-	($Root/Special/Label as Label).text = "%s\n×%d" % [tr("HUD_SPECIAL"), special]
+	($Root/Special/Label as Label).text = tr("HUD_SPECIAL")
 	($Root/Special as Control).modulate.a = 1.0 if special > 0 else 0.55
 
 

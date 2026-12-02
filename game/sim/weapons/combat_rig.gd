@@ -14,7 +14,7 @@ extends Node3D
 const SANDBOX_PADS: Array[Dictionary] = [
 	{"kind": "crate", "pos": Vector3(0.0, 0.0, 14.0)},
 	{"kind": "crate", "pos": Vector3(0.0, 0.0, -14.0)},
-	{"kind": "repair", "pos": Vector3(24.0, 0.0, 0.0)},
+	{"kind": "repair", "pos": Vector3(18.0, 0.0, 18.0)},
 	{"kind": "boost", "pos": Vector3(-24.0, 0.0, 0.0)},
 	{"kind": "special", "pos": Vector3(0.0, 0.0, 0.0)},
 ]
