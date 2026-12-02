@@ -9,6 +9,22 @@ briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete.
 T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-026a & T-026b done** (next: **T-017a**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
 
+## ElevenLabs SFX & Arena Music Pipeline (2026-12-03, owner request, ADR 0022)
+
+- Added `tools/assets/sfx/generate_elevenlabs.py` (reads `ELEVENLABS_API_KEY` from
+  `~/.config/carwars/elevenlabs.env`, trims leading silence, normalizes loudness, crossfades loops
+  in `ffmpeg`, outputs committed `.mp3` files into `game/assets/generated/sfx/`).
+- Generated **29** commercial-licensed audio assets in the 1970s vehicular combat vibe:
+  - **5 seamless per-car engines** (`engine_{prototype,crusher,interceptor,bruiser,viper}.mp3`),
+  - **realistic car body impacts** (`impact_{light,heavy}_{0,1}.mp3`), **suspension landing thuds**
+    (`suspension_land_{0,1}.mp3`), **water splash** (`water_splash.mp3`),
+  - **all 6 weapons** (`wpn_*.mp3`), **all 4 Specials** (`spc_*.mp3`), **boost ignition**,
+    **explosions**, **KO slow-mo bass boom**, **pickup crate**, **guardrail break**,
+  - **1970s desert funk-rock arena soundtrack loop** (`music_arena.mp3`, 20 s stereo crossfaded).
+- Wired into `AudioCatalog` + `AudioDirector` with `audio.music_volume_db` and
+  `audio.sfx_volume_db` (`local` scope in `TUNE → Audio`). Any sound flagged during phone playtests
+  is refined via `generate_elevenlabs.py --only <name> --force`.
+
 ## T-016b Prairie Farm arena (done 2026-12-02)
 
 - **`arena:prairie_farm`** (`arenas/prairie_farm/` + existing `assets/look/farm_palette.tres`,

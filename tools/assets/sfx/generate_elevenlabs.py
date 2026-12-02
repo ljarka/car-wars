@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Generate Car Wars SFX via the ElevenLabs Sound Generation API.
+
+Reads ELEVENLABS_API_KEY from the environment or ~/.config/carwars/elevenlabs.env
+(never stored in git). Outputs trimmed, loudness-normalized OGG Vorbis files into
+game/assets/generated/sfx/. Skips existing files unless --force or --only is passed.
+
+Usage:
+  python3 tools/assets/sfx/generate_elevenlabs.py
+  python3 tools/assets/sfx/generate_elevenlabs.py --only spc_compactor --force
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+OUT_DIR = ROOT / "game" / "assets" / "generated" / "sfx"
+ENV_FILE = pathlib.Path.home() / ".config" / "carwars" / "elevenlabs.env"
+API_URL = "https://api.elevenlabs.io/v1/sound-generation"
+
+MANIFEST: list[dict[str, object]] = [
+    {"name": "boost_ignite", "dur": 1.6, "inf": 0.45,
+     "prompt": "Turbo nitro boost ignition and roaring exhaust whoosh on a 1970s muscle car, arcade racing game SFX"},
+    {"name": "explosion_0", "dur": 1.8, "inf": 0.45,
+     "prompt": "Punchy arcade car combat missile explosion with metallic debris crunch, tight impact"},
+    {"name": "explosion_1", "dur": 1.8, "inf": 0.45,
+     "prompt": "Heavy fiery fuel barrel detonation with crisp bass punch and flame burst, arcade game SFX"},
+    {"name": "ko_boom", "dur": 2.4, "inf": 0.5,
+     "prompt": "Cinematic deep sub-bass slow-motion car takedown explosion impact with shattering metal wreck"},
+    {"name": "wpn_machine_gun", "dur": 0.5, "inf": 0.5,
+     "prompt": "Single crisp punchy heavy vehicle roof-mounted machine gun shot, immediate attack, arcade game SFX"},
+    {"name": "wpn_autocannon", "dur": 0.5, "inf": 0.5,
+     "prompt": "Single heavy rotary gatling autocannon thump shot with metallic bolt clack, immediate attack"},
+    {"name": "wpn_sky_mortar", "dur": 1.2, "inf": 0.5,
+     "prompt": "Deep hollow mortar tube thump launch followed by brief rising whistling shell, arcade game SFX"},
+    {"name": "wpn_homing_missile", "dur": 1.1, "inf": 0.5,
+     "prompt": "Vehicle homing missile launch whoosh and sharp rocket motor ignition hiss, immediate attack"},
+    {"name": "wpn_rocket_salvo", "dur": 1.0, "inf": 0.5,
+     "prompt": "Rapid triple micro-rocket salvo whoosh launch from a vehicle launcher, punchy arcade SFX"},
+    {"name": "wpn_mine_drop", "dur": 0.6, "inf": 0.5,
+     "prompt": "Heavy metallic proximity landmine clank dropping on asphalt with a short high-tech arming beep"},
+    {"name": "spc_compactor", "dur": 1.8, "inf": 0.5,
+     "prompt": "Heavy hydraulic garbage truck steel compactor jaws slamming shut and crushing car metal with sparks"},
+    {"name": "spc_twin_plasma", "dur": 1.1, "inf": 0.5,
+     "prompt": "Twin high-energy retro sci-fi plasma cannon blast with electric bass zap, arcade combat SFX"},
+    {"name": "spc_bass_quake", "dur": 1.6, "inf": 0.5,
+     "prompt": "Massive car subwoofer ground shockwave boom with rattling seismic bass drop, arcade game SFX"},
+    {"name": "spc_swarm_storm", "dur": 1.4, "inf": 0.5,
+     "prompt": "Rapid volley of six micro-missiles launching vertically in quick succession with crisp whooshes"},
+    {"name": "pickup_crate", "dur": 0.7, "inf": 0.5,
+     "prompt": "Bright punchy retro arcade weapon crate pickup chime with crisp wooden latch click"},
+    {"name": "guardrail_break", "dur": 1.0, "inf": 0.5,
+     "prompt": "Loud steel roadside guardrail snapping and tearing apart as a speeding car smashes through"},
+    # Per-car seamless engine loops (crossfaded in ffmpeg)
+    {"name": "engine_prototype", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+     "prompt": "Steady continuous 1970s V8 muscle sedan engine hum at constant cruising RPM, smooth texture, no revving"},
+    {"name": "engine_crusher", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+     "prompt": "Steady continuous heavy diesel garbage truck turbo V8 engine low rumble at constant RPM, no revving"},
+    {"name": "engine_interceptor", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+     "prompt": "Steady continuous aggressive throaty American muscle car V8 exhaust purr at constant cruising RPM"},
+    {"name": "engine_bruiser", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+     "prompt": "Steady continuous powerful lifted off-road V8 pickup truck deep throbbing engine rumble at constant RPM"},
+    {"name": "engine_viper", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+     "prompt": "Steady continuous high-revving nimble desert combat buggy turbocharged engine hum at constant RPM"},
+    # Realistic car body impacts & suspension landing
+    {"name": "impact_light_0", "dur": 0.7, "inf": 0.5,
+     "prompt": "Realistic car bumper collision and metallic sheet-metal fender crunch, tight immediate impact"},
+    {"name": "impact_light_1", "dur": 0.7, "inf": 0.5,
+     "prompt": "Realistic side-swipe car body metal thud and scraping steel panels, immediate impact"},
+    {"name": "impact_heavy_0", "dur": 1.2, "inf": 0.5,
+     "prompt": "Heavy realistic high-speed car crash smash with crumpling steel chassis and shattering glass"},
+    {"name": "impact_heavy_1", "dur": 1.2, "inf": 0.5,
+     "prompt": "Violent heavy vehicle collision crunch with loud bent metal frame and debris clatter"},
+    {"name": "suspension_land_0", "dur": 0.7, "inf": 0.5,
+     "prompt": "Heavy car shock absorber suspension compression thud and metal spring clunk landing from a jump"},
+    {"name": "suspension_land_1", "dur": 0.7, "inf": 0.5,
+     "prompt": "Off-road vehicle chassis suspension bottoming out with pneumatic shock hiss and metallic frame creak"},
+    {"name": "water_splash", "dur": 1.0, "inf": 0.5,
+     "prompt": "Fast car tires splashing hard through a shallow muddy pond with energetic water spray"},
+    # Atmospheric 1970s funk-rock arena background music loop (stereo, crossfaded)
+    {"name": "music_arena", "dur": 20.0, "inf": 0.5, "loop": 1.2, "stereo": True,
+     "prompt": "Energetic 1970s desert funk-rock instrumental soundtrack loop, gritty wah-wah electric guitar riff, punchy bassline, tight drums, retro vehicular combat arcade vibe, no vocals"},
+]
+
+
+def load_api_key() -> str:
+    key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if key:
+        return key
+    if ENV_FILE.is_file():
+        for raw in ENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[len("export "):].strip()
+            if "=" in line:
+                k, v = line.split("=", 1)
+                if k.strip() == "ELEVENLABS_API_KEY":
+                    return v.strip().strip('"').strip("'")
+            elif len(line) > 16 and " " not in line:
+                return line
+    raise SystemExit(f"ELEVENLABS_API_KEY not found in env or {ENV_FILE}")
+
+
+def fetch_mp3(api_key: str, prompt: str, dur: float, inf: float) -> bytes:
+    payload = json.dumps({
+        "text": prompt,
+        "duration_seconds": dur,
+        "prompt_influence": inf,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        API_URL,
+        data=payload,
+        headers={
+            "xi-api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.read()
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")[:300]
+        raise SystemExit(f"ElevenLabs API error {exc.code}: {body}") from exc
+
+
+def process_to_mp3(mp3_bytes: bytes, out_path: pathlib.Path, loop_s: float = 0.0,
+                   stereo: bool = False) -> None:
+    with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tmp:
+        tmp.write(mp3_bytes)
+        tmp_path = pathlib.Path(tmp.name)
+    try:
+        ch = "2" if stereo else "1"
+        br = "160k" if stereo else "128k"
+        if loop_s > 0.0:
+            # Make a seamless loop: skip initial 0.2s attack, crossfade tail into head.
+            probe = subprocess.check_output([
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", str(tmp_path),
+            ], text=True).strip()
+            total = max(loop_s * 2.5, float(probe))
+            body_end = total - loop_s
+            fc = (
+                f"[0:a]atrim=start=0.15:end={body_end:.3f},asetpts=PTS-STARTPTS[body];"
+                f"[0:a]atrim=start={body_end:.3f}:end={total:.3f},asetpts=PTS-STARTPTS[tail];"
+                f"[tail][body]acrossfade=d={loop_s:.3f}:c1=tri:c2=tri,loudnorm=I=-16:TP=-1.5:LRA=11[out]"
+            )
+            cmd = [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(tmp_path), "-filter_complex", fc, "-map", "[out]",
+                "-ac", ch, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", br, str(out_path),
+            ]
+        else:
+            af = "silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,loudnorm=I=-16:TP=-1.5:LRA=11"
+            cmd = [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(tmp_path), "-af", af, "-ac", ch, "-ar", "44100",
+                "-c:a", "libmp3lame", "-b:a", br, str(out_path),
+            ]
+        subprocess.run(cmd, check=True)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", help="Comma-separated sound names to generate")
+    ap.add_argument("--force", action="store_true", help="Regenerate even if output exists")
+    args = ap.parse_args()
+    only = {s.strip() for s in args.only.split(",")} if args.only else None
+    api_key = load_api_key()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    generated = 0
+    for item in MANIFEST:
+        name = str(item["name"])
+        if only and name not in only:
+            continue
+        out_path = OUT_DIR / f"{name}.mp3"
+        if out_path.exists() and not args.force:
+            print(f"[skip] {name}.mp3 (exists)")
+            continue
+        print(f"[gen]  {name}.mp3 ({item['dur']}s)...", flush=True)
+        mp3 = fetch_mp3(api_key, str(item["prompt"]), float(item["dur"]), float(item["inf"]))
+        process_to_mp3(mp3, out_path, float(item.get("loop", 0.0)), bool(item.get("stereo", False)))
+        size_kb = out_path.stat().st_size / 1024.0
+        print(f"[ok]   {name}.mp3 ({size_kb:.1f} KB)", flush=True)
+        generated += 1
+    print(f"Done: {generated} generated in {OUT_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

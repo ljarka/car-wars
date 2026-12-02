@@ -1,0 +1,76 @@
+## Audio asset catalogue for `AudioDirector`: ElevenLabs-generated per-car engines, weapons,
+## Specials, realistic body impacts, suspension landings, water splash, guardrails, explosions,
+## pickups and 1970s funk-rock arena music (`tools/assets/sfx/generate_elevenlabs.py`).
+## Public (static): `engine_for(vehicle_id)`, `weapon_for(weapon_id)`, `special_for(ref_id)`,
+## `load_stream(path, loop)`, plus path constants.
+class_name AudioCatalog
+extends RefCounted
+
+const SFX_DIR: String = "res://assets/generated/sfx/"
+const MUSIC_ARENA: String = SFX_DIR + "music_arena.mp3"
+const BOOST_IGNITE: String = SFX_DIR + "boost_ignite.mp3"
+const KO_BOOM: String = SFX_DIR + "ko_boom.mp3"
+const PICKUP_CRATE: String = SFX_DIR + "pickup_crate.mp3"
+const GUARDRAIL_BREAK: String = SFX_DIR + "guardrail_break.mp3"
+const WATER_SPLASH: String = SFX_DIR + "water_splash.mp3"
+const SPC_COMPACTOR: String = SFX_DIR + "spc_compactor.mp3"
+
+const IMPACT_LIGHT: PackedStringArray = [
+	SFX_DIR + "impact_light_0.mp3",
+	SFX_DIR + "impact_light_1.mp3",
+]
+const IMPACT_HEAVY: PackedStringArray = [
+	SFX_DIR + "impact_heavy_0.mp3",
+	SFX_DIR + "impact_heavy_1.mp3",
+]
+const SUSPENSION: PackedStringArray = [
+	SFX_DIR + "suspension_land_0.mp3",
+	SFX_DIR + "suspension_land_1.mp3",
+]
+const EXPLOSIONS: PackedStringArray = [
+	SFX_DIR + "explosion_0.mp3",
+	SFX_DIR + "explosion_1.mp3",
+]
+
+const ENGINES: Dictionary = {
+	"prototype": SFX_DIR + "engine_prototype.mp3",
+	"crusher": SFX_DIR + "engine_crusher.mp3",
+	"interceptor": SFX_DIR + "engine_interceptor.mp3",
+	"bruiser": SFX_DIR + "engine_bruiser.mp3",
+	"viper": SFX_DIR + "engine_viper.mp3",
+}
+const WEAPONS: Dictionary = {
+	WeaponRegistry.MACHINE_GUN: SFX_DIR + "wpn_machine_gun.mp3",
+	WeaponRegistry.AUTOCANNON: SFX_DIR + "wpn_autocannon.mp3",
+	WeaponRegistry.SKY_MORTAR: SFX_DIR + "wpn_sky_mortar.mp3",
+	WeaponRegistry.HOMING_MISSILE: SFX_DIR + "wpn_homing_missile.mp3",
+	WeaponRegistry.ROCKET_SALVO: SFX_DIR + "wpn_rocket_salvo.mp3",
+	WeaponRegistry.MINE: SFX_DIR + "wpn_mine_drop.mp3",
+}
+const SPECIALS: Dictionary = {
+	"spc:compactor": SFX_DIR + "spc_compactor.mp3",
+	"spc:twin_plasma": SFX_DIR + "spc_twin_plasma.mp3",
+	"spc:bass_quake": SFX_DIR + "spc_bass_quake.mp3",
+	"spc:swarm_storm": SFX_DIR + "spc_swarm_storm.mp3",
+}
+
+
+static func engine_for(vehicle_id: String) -> String:
+	return str(ENGINES.get(vehicle_id, ENGINES["prototype"]))
+
+
+static func weapon_for(weapon_id: int) -> String:
+	return str(WEAPONS.get(weapon_id, ""))
+
+
+static func special_for(special_ref: String) -> String:
+	return str(SPECIALS.get(special_ref, ""))
+
+
+static func load_stream(path: String, loop: bool = false) -> AudioStream:
+	if path.is_empty():
+		return null
+	var stream: AudioStream = load(path) as AudioStream
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = loop
+	return stream

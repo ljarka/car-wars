@@ -114,6 +114,8 @@
   "audio.engine_pitch_max": 1.6,
   "audio.engine_volume_db": -12.0,
   "audio.boost_volume_db": -4.0,
+  "audio.music_volume_db": -14.0,
+  "audio.sfx_volume_db": 0.0,
   "vfx.low_quality": false,
   "vfx.dust_min_speed_mps": 4.0,
   "vfx.brake_light_decel_mps2": 5.0,

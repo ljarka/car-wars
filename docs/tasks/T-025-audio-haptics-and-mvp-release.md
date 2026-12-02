@@ -1,12 +1,13 @@
 # T-025 — Audio Director, RPM Engine Hum, Final Haptics Polish & `v1.0.0` MVP Release
 
 - **Status:** queued (after T-024) — **completes `v1.0.0` Obtainium MVP Release!**
-- **Read first (context budget):** [specs/mission.md](../../specs/mission.md), [docs/release-and-obtainium.md](../release-and-obtainium.md), [specs/game-design.md](../../specs/game-design.md) §3 (audio & time scale), `game/sim/AGENTS.md`
-- **Touch ONLY:** `game/sim/audio_director.gd`, `game/sim/haptics_director.gd`, `docs/playbooks/verify-2p-wireless.md`, `docs/screenshots/`, `README.md` (screenshots only), shared files (`audio.*` keys)
+- **Read first (context budget):** [specs/mission.md](../../specs/mission.md), [docs/release-and-obtainium.md](../release-and-obtainium.md), [ADR 0022](../decisions/0022-elevenlabs-audio-and-music-pipeline.md), [specs/game-design.md](../../specs/game-design.md) §3 (audio & time scale), `game/sim/AGENTS.md`
+- **Touch ONLY:** `game/sim/audio_director.gd`, `game/sim/audio_catalog.gd`, `game/sim/haptics_director.gd`, `tools/assets/sfx/generate_elevenlabs.py`, `game/assets/generated/sfx/`, `docs/playbooks/verify-2p-wireless.md`, `docs/screenshots/`, `README.md` (screenshots only), shared files (`audio.*` keys)
 
 ## Goal
-Dynamic engine audio, weapon/Compactor/slow-mo SFX, audio & haptics on Guest from received events,
-refreshed screenshots, and the 2-phone `v1.0.0` sign-off.
+Final audio & music polish (using the ElevenLabs API pipeline in ADR 0022 to refine any SFX or
+music tracks flagged during playtests), audio & haptics on Guest from received events, refreshed
+screenshots, and the 2-phone `v1.0.0` sign-off.
 
 ## Requirements
 1. Complete `audio_director.gd` (engine loop since T-007a, impact/explosion SFX since T-012; split
