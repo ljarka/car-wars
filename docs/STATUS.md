@@ -357,7 +357,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 ## Waiting for Owner (when the task gets there)
 
-- ~~T-002: test phone model(s) (performance target).~~ Nothing Phone 4a Pro + Pixel 6 (2026-12-02).
+- ~~T-002: test phone model(s) (performance target).~~ Nothing Phone 4a Pro + Pixel 8 (2026-12-02).
 - T-003: 3 GitHub secrets — **set by the owner 2026-11-30**; first tag `v0.1.0-alpha.1` is the owner's.
 - ~~T-002: install the debug APK once (rotation readout + vibration).~~ Confirmed 2026-12-02.
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
