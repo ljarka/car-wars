@@ -45,6 +45,11 @@ const KINDS: Dictionary = {
 	## `eject_vel` is the launch velocity on `eject` (else zero).
 	&"compactor_grab": {"crusher_slot": T_INT, "victim_slot": T_INT, "phase": T_STRING,
 		"eject_vel": T_VEC3},
+	## A destructible arena prop blew up (authority): presentation (explosion, scorch, collider off,
+	## hidden pad shown); `SnapshotState.intact_props_mask` stays the Guest's truth.
+	&"prop_destroyed": {"prop_id": T_INT, "kind": T_STRING, "pos": T_VEC3},
+	## A one-shot Special went off (`special` = its `REF_ID`, e.g. `spc:bass_quake`): presentation.
+	&"special_fired": {"player_slot": T_INT, "special": T_STRING, "pos": T_VEC3},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -60,6 +65,8 @@ const CATEGORY: Dictionary = {
 	&"projectile_exploded": "WPN",
 	&"slow_mo_trigger": "VFX",
 	&"compactor_grab": "WPN",
+	&"prop_destroyed": "WPN",
+	&"special_fired": "WPN",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

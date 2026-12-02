@@ -11,7 +11,7 @@ snapshot flags; presentation lives with the car (`vehicles/<id>/`). T-013: Crush
 - `compactor_grab.gd` (`CompactorGrab`) — GRAB / CRUSH / eject state machine, fail-safes,
   collision exceptions, eject spot query, simple fallback (`weapons.compactor_simple`).
 - `bass_quake_special.gd` (`BassQuakeSpecial`, `spc:bass_quake`) — Bruiser 360° sonic shockwave +
-  prop detonation + expanding rings.
+  prop detonation (`weapons.bass_quake_*`); rings from event `special_fired` on every peer.
 - `swarm_storm_special.gd` (`SwarmStormSpecial`, `spc:swarm_storm`) — Viper 6-rocket homing salvo.
 - `twin_plasma_special.gd` (`TwinPlasmaSpecial`, `spc:twin_plasma`) — Interceptor twin cyan beams.
 - `star_cannon_special.gd` (`StarCannonSpecial`, `spc:star_cannon`) — Prototype heavy hood cannon firing a spinning 3D glowing star projectile.
@@ -27,7 +27,9 @@ snapshot flags; presentation lives with the car (`vehicles/<id>/`). T-013: Crush
   `DamageHull.exclusive_source = "compactor"`.
 - Event `compactor_grab` (`crusher_slot`, `victim_slot`, `phase` grab|crush|tick|eject|cancel|
   whiff|release, `eject_vel`): VFX / SFX / haptics only (`HapticsDirector` `compactor_crunch`).
+- Event `special_fired` (`player_slot`, `special` = `REF_ID`, `pos`): one-shot Special presentation.
 
 ## Tests
-- `tests/sim/test_crusher_compactor.gd`, `tests/sim/test_loopback_compactor.gd`; look:
+- `tests/sim/test_crusher_compactor.gd`, `tests/sim/test_loopback_compactor.gd`,
+  `tests/sim/test_loopback_blasts.gd` (Bass Quake); look:
   `tests/capture/crusher_{still,crush,sandbox}.tscn`.

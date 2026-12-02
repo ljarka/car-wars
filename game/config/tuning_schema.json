@@ -2626,5 +2626,158 @@
     "unit": "m",
     "label_en": "Viper centre of mass height",
     "label_pl": "Viper: wysokość środka masy"
+  },
+  "weapons.bass_quake_radius_m": {
+    "type": "float",
+    "min": 3.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m",
+    "label_en": "Bass Quake radius",
+    "label_pl": "Bass Quake: zasięg"
+  },
+  "weapons.bass_quake_damage": {
+    "type": "int",
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Bass Quake damage (centre)",
+    "label_pl": "Bass Quake: obrażenia (środek)"
+  },
+  "weapons.bass_quake_impulse": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Bass Quake launch speed",
+    "label_pl": "Bass Quake: prędkość odrzutu"
+  },
+  "weapons.bass_quake_min_falloff": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "Bass Quake share at the edge",
+    "label_pl": "Bass Quake: siła na krawędzi"
+  },
+  "weapons.blast_push_share": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "x",
+    "label_en": "Blast push (horizontal share)",
+    "label_pl": "Wybuch: pchnięcie poziome"
+  },
+  "weapons.blast_lift_share": {
+    "type": "float",
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "x",
+    "label_en": "Blast lift (vertical share)",
+    "label_pl": "Wybuch: podrzut w górę"
+  },
+  "weapons.barrel_hp": {
+    "type": "int",
+    "min": 1,
+    "max": 200,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Fuel barrel HP",
+    "label_pl": "Beczka: HP"
+  },
+  "weapons.barrel_radius_m": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m",
+    "label_en": "Fuel barrel blast radius",
+    "label_pl": "Beczka: zasięg wybuchu"
+  },
+  "weapons.barrel_damage": {
+    "type": "int",
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Fuel barrel blast damage",
+    "label_pl": "Beczka: obrażenia wybuchu"
+  },
+  "weapons.barrel_impulse": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Fuel barrel launch speed",
+    "label_pl": "Beczka: prędkość odrzutu"
+  },
+  "weapons.pump_hp": {
+    "type": "int",
+    "min": 1,
+    "max": 300,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Gas pump HP",
+    "label_pl": "Dystrybutor: HP"
+  },
+  "weapons.pump_radius_m": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m",
+    "label_en": "Gas pump blast radius",
+    "label_pl": "Dystrybutor: zasięg wybuchu"
+  },
+  "weapons.pump_damage": {
+    "type": "int",
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Gas pump blast damage",
+    "label_pl": "Dystrybutor: obrażenia wybuchu"
+  },
+  "weapons.pump_impulse": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Gas pump launch speed",
+    "label_pl": "Dystrybutor: prędkość odrzutu"
+  },
+  "weapons.prop_min_falloff": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "Prop blast share at the edge",
+    "label_pl": "Wybuch obiektu: siła na krawędzi"
+  },
+  "weapons.prop_ram_speed_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Prop ram detonation speed",
+    "label_pl": "Obiekt: prędkość taranu do wybuchu"
+  },
+  "weapons.prop_chain_delay_ms": {
+    "type": "int",
+    "min": 20,
+    "max": 2000,
+    "step": 10,
+    "unit": "ms",
+    "label_en": "Prop chain reaction delay",
+    "label_pl": "Obiekt: opóźnienie reakcji łańcuchowej"
   }
 }

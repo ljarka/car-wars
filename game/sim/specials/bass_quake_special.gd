@@ -1,13 +1,14 @@
 ## Bruiser's Special (`spc:bass_quake`, Vigilante 8 sonar/quake style): emits a 360-degree sonic
 ## shockwave from the truck bed subwoofer, damaging and launching nearby cars, detonating nearby
-## destructible props, and expanding glowing shockwave rings.
+## destructible props, and expanding glowing shockwave rings. Authority applies the damage and
+## launch (`weapons.bass_quake_*`) and emits `special_fired`; every peer presents the rings (and the
+## local Bruiser driver's haptic thud) from that event, so the Guest sees the quake too.
+## Public: `REF_ID`, `setup(...)`, `teardown()`, `cancel(why)`, `try_activate() -> bool`,
+## `ring_count()`.
 class_name BassQuakeSpecial
 extends Node3D
 
 const REF_ID: String = "spc:bass_quake"
-const RADIUS_M: float = 15.0
-const MAX_DAMAGE: int = 42
-const MAX_IMPULSE_MPS: float = 9.5
 const RING_DURATION_S: float = 0.45
 
 var _car: ChassisPhysics = null
@@ -37,10 +38,13 @@ func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: A
 	if _loadout != null:
 		_loadout.loadout_changed.connect(_on_loadout_changed)
 	_set_charged(_loadout != null and _loadout.special_charges > 0)
+	_auth.sim_event.connect(_on_sim_event)
 
 
 func teardown() -> void:
 	cancel("teardown")
+	if _auth != null and is_instance_valid(_auth) and _auth.sim_event.is_connected(_on_sim_event):
+		_auth.sim_event.disconnect(_on_sim_event)
 	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
 		_loadout.loadout_changed.disconnect(_on_loadout_changed)
 	_loadout = null
@@ -147,6 +151,10 @@ func try_activate() -> bool:
 	if _car == null or not is_instance_valid(_car) or _auth == null or not _auth.is_authority:
 		return false
 	var center: Vector3 = _car.global_position
+	var radius: float = Tuning.get_float("weapons.bass_quake_radius_m")
+	var max_damage: int = Tuning.get_int("weapons.bass_quake_damage")
+	var max_impulse: float = Tuning.get_float("weapons.bass_quake_impulse")
+	var min_falloff: float = Tuning.get_float("weapons.bass_quake_min_falloff")
 	for i: int in _cars.size():
 		if i == _slot:
 			continue
@@ -155,23 +163,37 @@ func try_activate() -> bool:
 			continue
 		var diff: Vector3 = foe.global_position - center
 		var dist: float = diff.length()
-		if dist > RADIUS_M:
+		if dist > radius:
 			continue
-		var falloff: float = clampf(1.0 - (dist / RADIUS_M) * 0.55, 0.45, 1.0)
-		var dmg: int = int(round(float(MAX_DAMAGE) * falloff))
+		var falloff: float = DestructibleProp.blast_falloff(dist, radius, min_falloff)
 		if i < _hulls.size() and _hulls[i] != null and _hulls[i].is_alive():
-			_hulls[i].apply_damage(dmg, REF_ID, foe.global_position)
-		var push: Vector3 = Vector3(diff.x, 0.0, diff.z).normalized() if dist > 0.1 else Vector3.FORWARD
-		foe.apply_external_impulse((push * 0.92 + Vector3.UP * 0.22) * (MAX_IMPULSE_MPS * falloff) * foe.mass)
+			_hulls[i].apply_damage(int(round(float(max_damage) * falloff)), REF_ID, foe.global_position)
+		foe.apply_external_impulse(DestructibleProp.blast_velocity(diff, max_impulse * falloff) * foe.mass)
 	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
-		var prop: Node3D = node as Node3D
-		if prop != null and prop.has_method(&"apply_prop_damage") \
-				and prop.global_position.distance_to(center) <= RADIUS_M:
-			prop.call(&"apply_prop_damage", MAX_DAMAGE, REF_ID)
+		var prop: DestructibleProp = node as DestructibleProp
+		if prop != null and prop.global_position.distance_to(center) <= radius:
+			prop.apply_prop_damage(max_damage, REF_ID)  # a Guest-world prop ignores it (not authority)
+	if not _auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": center}):
+		_present(center)
+	return true
+
+
+func ring_count() -> int:
+	return _rings.size()
+
+
+func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	if kind == &"special_fired" and int(data.get("player_slot", -1)) == _slot \
+			and str(data.get("special", "")) == REF_ID:
+		_present(data.get("pos", Vector3.ZERO) as Vector3)
+
+
+## Shockwave rings at `center` (every peer) + the haptic thud on the Bruiser driver's own device.
+func _present(center: Vector3) -> void:
 	_spawn_ring(center + Vector3.UP * 0.35, Color(1.0, 0.72, 0.18, 0.9), 0.0)
 	_spawn_ring(center + Vector3.UP * 0.65, Color(1.0, 0.45, 0.10, 0.75), -0.08)
-	HapticsDirector.play(&"ram_thud")
-	return true
+	if _auth != null and int(_auth.get(&"local_slot")) == _slot:
+		HapticsDirector.play(&"ram_thud")
 
 
 func _spawn_ring(pos: Vector3, color: Color, age_start: float) -> void:
@@ -216,7 +238,7 @@ func _process(delta: float) -> void:
 			_rings.remove_at(i)
 		elif age >= 0.0:
 			var t: float = clampf(age / RING_DURATION_S, 0.0, 1.0)
-			var rad: float = lerpf(1.2, RADIUS_M, t)
+			var rad: float = lerpf(1.2, Tuning.get_float("weapons.bass_quake_radius_m"), t)
 			node.scale = Vector3(rad, 0.25 + 0.35 * (1.0 - t), rad)
 			mat.albedo_color.a = float(r["base_alpha"]) * (1.0 - t)
 		i -= 1

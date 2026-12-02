@@ -1,24 +1,27 @@
 ## Tactical destructible arena prop (Vigilante 8 style, T-015): `"fuel_barrel"` and `"gas_pump"`.
-## Takes damage from hitscan weapons, projectiles, blasts, high-speed rams, and chain explosions
-## from nearby props. Detonation damages and launches cars in range, triggers a staggered chain
-## reaction on adjacent props, leaves a scorch mark, and can reveal a hidden pickup pad.
+## Authority (Solo / Host): takes damage from hitscan weapons, projectiles, blasts, high-speed rams
+## and chain explosions, then detonates: damages and launches cars in range (`weapons.<kind>_*`),
+## starts a staggered chain (`weapons.prop_chain_delay_ms`, SimClock) on adjacent props of the
+## same world and makes its hidden pickup pad available. Every peer presents the blast (explosion,
+## scorch, no collider, hidden pad shown) from the `prop_destroyed` sim_event; the Guest also
+## follows `SnapshotState.intact_props_mask` (bit `prop_index`), which revives props on round reset.
+## Public: `prop_kind`, `prop_index`, `hp`, `max_hp`, `destroyed`, `hidden_pad`,
+## `setup(kind, index, pos, cars, hulls, explosions, authority, reveal_pad)`, `teardown()`,
+## `reset_round()`, `apply_prop_damage(amount, source)`, `trigger_chain(delay_s)`,
+## `is_presented_destroyed()`, static `blast_falloff(dist, radius, min_falloff)`,
+## static `blast_velocity(diff, magnitude)`.
 class_name DestructibleProp
 extends StaticBody3D
 
 const LAYER_WORLD: int = 1
 const LAYER_HAZARDS: int = 16
 const MASK_VEHICLES: int = 2
-const RAM_MIN_SPEED_MPS: float = 8.0
-const CHAIN_DELAY_S: float = 0.14
-const SCORCH_TEX: String = "res://assets/generated/textures/scorch.png"
-const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
-
-const SPECS: Dictionary = {
-	"fuel_barrel": {"hp": 20, "radius": 8.5, "dmg": 34, "impulse": 6.5, "scale": 1.15},
-	"gas_pump": {"hp": 40, "radius": 11.5, "dmg": 48, "impulse": 8.5, "scale": 1.65},
-}
+const MASK_BITS: int = 64
+## Explosion size per kind (presentation only).
+const BLAST_SCALE: Dictionary = {"fuel_barrel": 1.15, "gas_pump": 1.65}
 
 var prop_kind: String = "fuel_barrel"
+var prop_index: int = 0
 var max_hp: int = 20
 var hp: int = 20
 var destroyed: bool = false
@@ -33,13 +36,17 @@ var _sensor: Area3D = null
 var _visual: Node3D = null
 var _scorch: MeshInstance3D = null
 var _chain_left_s: float = -1.0
+var _shown_destroyed: bool = false
+var _writer_cb: Callable = Callable()
+var _reader_cb: Callable = Callable()
 
 
-func setup(kind: String, pos: Vector3, cars: Array[ChassisPhysics], hulls: Array[DamageHull],
-		explosions: ExplosionPool, authority: Node = null, reveal_pad: PickupPad = null) -> void:
-	prop_kind = kind if SPECS.has(kind) else "fuel_barrel"
-	var sp: Dictionary = SPECS[prop_kind] as Dictionary
-	max_hp = int(sp["hp"])
+func setup(kind: String, index: int, pos: Vector3, cars: Array[ChassisPhysics],
+		hulls: Array[DamageHull], explosions: ExplosionPool, authority: Node = null,
+		reveal_pad: PickupPad = null) -> void:
+	prop_kind = kind if BLAST_SCALE.has(kind) else "fuel_barrel"
+	prop_index = index
+	max_hp = Tuning.get_int(_key("hp"))
 	hp = max_hp
 	destroyed = false
 	_chain_left_s = -1.0
@@ -54,53 +61,75 @@ func setup(kind: String, pos: Vector3, cars: Array[ChassisPhysics], hulls: Array
 	add_to_group(&"destructible_props")
 	if _visual == null:
 		_build_nodes()
-	if hidden_pad != null:
-		_set_hidden_pad(false)
+	present_intact()
+	_auth.sim_event.connect(_on_sim_event)
+	_writer_cb = Callable(self, "_write_snapshot")
+	_reader_cb = Callable(self, "_read_snapshot")
+	_auth.register_snapshot_writer(_writer_cb)
+	_auth.register_snapshot_reader(_reader_cb)
 
 
-func _set_hidden_pad(revealed: bool) -> void:
-	if hidden_pad == null or not is_instance_valid(hidden_pad):
+func teardown() -> void:
+	if _auth == null or not is_instance_valid(_auth):
+		_auth = null
 		return
-	hidden_pad.visible = revealed
-	hidden_pad.set_available(revealed)
+	if _auth.sim_event.is_connected(_on_sim_event):
+		_auth.sim_event.disconnect(_on_sim_event)
+	_auth.unregister_snapshot_writer(_writer_cb)
+	_auth.unregister_snapshot_reader(_reader_cb)
+	_auth = null
+
+
+func _exit_tree() -> void:
+	teardown()
 
 
 func reset_round() -> void:
+	if _auth == null or not _auth.is_authority:
+		return
 	hp = max_hp
 	destroyed = false
 	_chain_left_s = -1.0
-	if _visual != null:
-		_visual.visible = true
-	if _scorch != null:
-		_scorch.visible = false
-	if _col != null:
-		_col.set_deferred(&"disabled", false)
-	if _sensor != null:
-		_sensor.set_deferred(&"monitoring", true)
-	if hidden_pad != null:
-		_set_hidden_pad(false)
+	present_intact()
+	if hidden_pad != null and is_instance_valid(hidden_pad):
+		hidden_pad.set_available(false)
 
 
 func apply_prop_damage(amount: int, _source: String = "") -> void:
-	if destroyed or amount <= 0:
-		return
-	if _auth != null and not _auth.is_authority:
+	if destroyed or amount <= 0 or _auth == null or not _auth.is_authority:
 		return
 	hp = maxi(0, hp - amount)
 	if hp <= 0:
 		_detonate()
 
 
-func trigger_chain(delay_s: float = CHAIN_DELAY_S) -> void:
-	if destroyed or _chain_left_s >= 0.0:
+func trigger_chain(delay_s: float) -> void:
+	if destroyed or _chain_left_s >= 0.0 or _auth == null or not _auth.is_authority:
 		return
 	_chain_left_s = maxf(0.02, delay_s)
+
+
+func is_presented_destroyed() -> bool:
+	return _shown_destroyed
+
+
+## Damage share at `dist` from a blast: 1 at the centre down to `min_falloff` at `radius`.
+static func blast_falloff(dist: float, radius: float, min_falloff: float) -> float:
+	return clampf(1.0 - (dist / maxf(radius, 0.01)) * (1.0 - min_falloff), min_falloff, 1.0)
+
+
+## Launch velocity (m/s) away from a blast `diff` = car - centre: mostly flat, a little up.
+static func blast_velocity(diff: Vector3, magnitude: float) -> Vector3:
+	var flat: Vector3 = Vector3(diff.x, 0.0, diff.z)
+	var push: Vector3 = flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD
+	return (push * Tuning.get_float("weapons.blast_push_share")
+		+ Vector3.UP * Tuning.get_float("weapons.blast_lift_share")) * magnitude
 
 
 func _physics_process(delta: float) -> void:
 	if _chain_left_s < 0.0 or destroyed:
 		return
-	_chain_left_s -= delta
+	_chain_left_s -= delta  # SimClock: scaled physics delta (slow-mo safe, ADR 0012)
 	if _chain_left_s <= 0.0:
 		_chain_left_s = -1.0
 		hp = 0
@@ -112,50 +141,101 @@ func _detonate() -> void:
 		return
 	destroyed = true
 	_chain_left_s = -1.0
-	if _visual != null:
-		_visual.visible = false
-	if _scorch != null:
-		_scorch.visible = true
-	if _col != null:
-		_col.set_deferred(&"disabled", true)
-	if _sensor != null:
-		_sensor.set_deferred(&"monitoring", false)
-	var sp: Dictionary = SPECS[prop_kind] as Dictionary
-	var radius: float = float(sp["radius"])
-	var max_dmg: int = int(sp["dmg"])
-	var max_imp: float = float(sp["impulse"])
-	if _explosions != null and is_instance_valid(_explosions):
-		_explosions.spawn(global_position + Vector3.UP * 0.6, float(sp["scale"]))
+	_set_solid(false)
+	var radius: float = Tuning.get_float(_key("radius_m"))
+	var max_dmg: int = Tuning.get_int(_key("damage"))
+	var max_imp: float = Tuning.get_float(_key("impulse"))
+	var min_falloff: float = Tuning.get_float("weapons.prop_min_falloff")
 	for i: int in _cars.size():
 		var c: ChassisPhysics = _cars[i]
 		if c == null or not is_instance_valid(c):
 			continue
 		var diff: Vector3 = c.global_position - global_position
-		var dist: float = diff.length()
-		if dist > radius:
+		if diff.length() > radius:
 			continue
-		var falloff: float = clampf(1.0 - (dist / radius) * 0.65, 0.35, 1.0)
-		var dmg: int = int(round(float(max_dmg) * falloff))
+		var falloff: float = blast_falloff(diff.length(), radius, min_falloff)
 		if i < _hulls.size() and _hulls[i] != null and _hulls[i].is_alive():
-			_hulls[i].apply_damage(dmg, "prop:" + prop_kind, global_position)
-		var push_dir: Vector3 = (Vector3(diff.x, 0.0, diff.z).normalized() if diff.length() > 0.1 else Vector3.FORWARD)
-		var dv: Vector3 = (push_dir * 0.92 + Vector3.UP * 0.22) * (max_imp * falloff)
-		c.apply_external_impulse(dv * c.mass)
+			_hulls[i].apply_damage(int(round(float(max_dmg) * falloff)), "prop:" + prop_kind,
+				global_position)
+		c.apply_external_impulse(blast_velocity(diff, max_imp * falloff) * c.mass)
+	var delay_s: float = Tuning.get_int("weapons.prop_chain_delay_ms") / 1000.0
 	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
 		var other: DestructibleProp = node as DestructibleProp
-		if other != null and other != self and not other.destroyed:
-			if other.global_position.distance_to(global_position) <= radius:
-				other.trigger_chain(CHAIN_DELAY_S)
-	if hidden_pad != null:
-		_set_hidden_pad(true)
+		if other != null and other != self and other._auth == _auth and not other.destroyed \
+				and other.global_position.distance_to(global_position) <= radius:
+			other.trigger_chain(delay_s)
+	if hidden_pad != null and is_instance_valid(hidden_pad):
+		hidden_pad.set_available(true)
+	if not _auth.emit(&"prop_destroyed", {"prop_id": prop_index, "kind": prop_kind,
+			"pos": global_position}):
+		present_destroyed()
+
+
+## Presentation of the blast (idempotent): explosion, scorch, hidden pad shown, collider off.
+func present_destroyed() -> void:
+	if _shown_destroyed:
+		return
+	_shown_destroyed = true
+	_set_solid(false)
+	_visual.visible = false
+	_scorch.visible = true
+	if _explosions != null and is_instance_valid(_explosions):
+		_explosions.spawn(global_position + Vector3.UP * 0.6, float(BLAST_SCALE[prop_kind]))
+	if hidden_pad != null and is_instance_valid(hidden_pad):
+		hidden_pad.visible = true
+
+
+func present_intact() -> void:
+	_shown_destroyed = false
+	_set_solid(true)
+	_visual.visible = true
+	_scorch.visible = false
+	if hidden_pad != null and is_instance_valid(hidden_pad):
+		hidden_pad.visible = false
+		if _auth != null and _auth.is_authority:
+			hidden_pad.set_available(false)
+
+
+func _set_solid(on: bool) -> void:
+	_col.set_deferred(&"disabled", not on)
+	_sensor.set_deferred(&"monitoring", on)
+
+
+func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	if kind == &"prop_destroyed" and int(data.get("prop_id", -1)) == prop_index:
+		present_destroyed()
+
+
+func _write_snapshot(state: SnapshotState) -> void:
+	if prop_index >= MASK_BITS:
+		return
+	if destroyed:
+		state.intact_props_mask &= ~(1 << prop_index)
+	else:
+		state.intact_props_mask |= 1 << prop_index
+
+
+## Guest: the mask is the truth (a lost / late event still blows the prop; a new round revives it).
+func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
+	if newest == null or _auth == null or _auth.is_authority or prop_index >= MASK_BITS:
+		return
+	var intact: bool = ((newest.intact_props_mask >> prop_index) & 1) == 1
+	destroyed = not intact
+	if intact and _shown_destroyed:
+		present_intact()
+	elif not intact:
+		present_destroyed()
 
 
 func _on_body_entered(body: Node) -> void:
 	if destroyed or not (body is ChassisPhysics):
 		return
-	var car: ChassisPhysics = body as ChassisPhysics
-	if car.linear_velocity.length() >= RAM_MIN_SPEED_MPS:
+	if (body as ChassisPhysics).linear_velocity.length() >= Tuning.get_float("weapons.prop_ram_speed_mps"):
 		apply_prop_damage(max_hp, "ram")
+
+
+func _key(field: String) -> String:
+	return "weapons.%s_%s" % ["pump" if prop_kind == "gas_pump" else "barrel", field]
 
 
 func _build_nodes() -> void:
@@ -167,7 +247,6 @@ func _build_nodes() -> void:
 	_col.shape = shape
 	_col.position = Vector3(0.0, shape.height * 0.5, 0.0)
 	add_child(_col)
-
 	_sensor = Area3D.new()
 	_sensor.collision_layer = LAYER_HAZARDS
 	_sensor.collision_mask = MASK_VEHICLES
@@ -182,88 +261,7 @@ func _build_nodes() -> void:
 	_sensor.add_child(s_col)
 	_sensor.body_entered.connect(_on_body_entered)
 	add_child(_sensor)
-
-	_visual = Node3D.new()
-	_visual.name = "Visual"
+	_visual = PropVisual.build_body(prop_kind)
 	add_child(_visual)
-	var noise: Texture2D = load(NOISE_TEX) as Texture2D
-	if is_pump:
-		_build_pump_mesh(noise)
-	else:
-		_build_barrel_mesh(noise)
-
-	_scorch = MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(3.6, 3.6) if is_pump else Vector2(2.4, 2.4)
-	var smat := StandardMaterial3D.new()
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.albedo_color = Color(0.05, 0.04, 0.035, 0.85)
-	smat.albedo_texture = load(SCORCH_TEX) as Texture2D
-	smat.roughness = 1.0
-	plane.material = smat
-	_scorch.mesh = plane
-	_scorch.position = Vector3(0.0, 0.04, 0.0)
-	_scorch.visible = false
+	_scorch = PropVisual.build_scorch(prop_kind)
 	add_child(_scorch)
-
-
-func _build_barrel_mesh(noise: Texture2D) -> void:
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color(0.76, 0.14, 0.08)
-	red.albedo_texture = noise
-	red.uv1_triplanar = true
-	red.roughness = 0.65
-	red.metallic = 0.35
-	var drum := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.42
-	cyl.bottom_radius = 0.42
-	cyl.height = 1.2
-	cyl.radial_segments = 14
-	cyl.material = red
-	drum.mesh = cyl
-	drum.position = Vector3(0.0, 0.6, 0.0)
-	_visual.add_child(drum)
-
-	var stripe_mat := StandardMaterial3D.new()
-	stripe_mat.albedo_color = Color(0.92, 0.72, 0.10)
-	stripe_mat.roughness = 0.7
-	var band := MeshInstance3D.new()
-	var bcyl := CylinderMesh.new()
-	bcyl.top_radius = 0.435
-	bcyl.bottom_radius = 0.435
-	bcyl.height = 0.24
-	bcyl.radial_segments = 14
-	bcyl.material = stripe_mat
-	band.mesh = bcyl
-	band.position = Vector3(0.0, 0.62, 0.0)
-	_visual.add_child(band)
-
-
-func _build_pump_mesh(noise: Texture2D) -> void:
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color(0.74, 0.12, 0.08)
-	red.albedo_texture = noise
-	red.uv1_triplanar = true
-	red.roughness = 0.58
-	red.metallic = 0.30
-	var body := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.92, 1.75, 0.66)
-	bmesh.material = red
-	body.mesh = bmesh
-	body.position = Vector3(0.0, 0.875, 0.0)
-	_visual.add_child(body)
-
-	var dial_mat := StandardMaterial3D.new()
-	dial_mat.albedo_color = Color(0.92, 0.90, 0.82)
-	dial_mat.emission_enabled = true
-	dial_mat.emission = Color(1.0, 0.92, 0.75)
-	dial_mat.emission_energy_multiplier = 0.5
-	var dial := MeshInstance3D.new()
-	var dmesh := BoxMesh.new()
-	dmesh.size = Vector3(0.64, 0.38, 0.70)
-	dmesh.material = dial_mat
-	dial.mesh = dmesh
-	dial.position = Vector3(0.0, 1.32, 0.0)
-	_visual.add_child(dial)

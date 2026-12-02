@@ -96,7 +96,7 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 			var ps: Dictionary = SANDBOX_PROPS[i]
 			var p := DestructibleProp.new()
 			add_child(p)
-			p.setup(str(ps["kind"]), ps["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pads[i])
+			p.setup(str(ps["kind"]), i, ps["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pads[i])
 			props.append(p)
 	for i: int in cars.size():
 		var dv := DamageVfx.new()

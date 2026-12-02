@@ -243,7 +243,9 @@ Sent over Nearby `Payload.fromBytes` / ENet channel 0. **Max frame size `30 000 
   - `boost_denied` / `special_denied` (`player_slot`)
   - `compactor_grab` (`crusher_slot`, `victim_slot`, `phase`: `"grab"|"crush"|"eject"|"cancel"|"whiff"`, `eject_vel`)
   - `slow_mo_trigger` (`time_scale`, `duration_real_ms`, `focus_pos`, `reason`: `"impact"|"special"|"compactor"|"barrels"|"ko"`)
-  - `prop_destroyed` (`prop_id`, `kind`: `"barrel"|"guardrail"`, `round_index`)
+  - `prop_destroyed` (`prop_id`, `kind`: `"fuel_barrel"|"gas_pump"`, `pos`) — presentation; the
+    snapshot `intact_props_mask` is the truth (a stale event is undone by the next snapshot)
+  - `special_fired` (`player_slot`, `special`: Special `REF_ID`, `pos`) — one-shot Special presentation
   - `fall_off_respawn` (`player_slot`, `hp_after`, `respawn_pos`)
   - `pickup_collected` (`player_slot`, `pad_id`, `kind`, `weapon_id`)
   - `round_start` (`round_index`, `spawn_slots`) / `round_over` (`winner_slot` or `-1` draw, `host_wins`, `guest_wins`, `match_over`)

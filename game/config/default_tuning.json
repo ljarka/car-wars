@@ -293,5 +293,22 @@
   "vehicles.viper.body_height_m": 0.58,
   "vehicles.viper.wheel_half_track_m": 0.79,
   "vehicles.viper.wheel_half_base_m": 0.98,
-  "vehicles.viper.com_offset_y_m": -0.3
+  "vehicles.viper.com_offset_y_m": -0.3,
+  "weapons.bass_quake_radius_m": 15.0,
+  "weapons.bass_quake_damage": 42,
+  "weapons.bass_quake_impulse": 9.5,
+  "weapons.bass_quake_min_falloff": 0.45,
+  "weapons.blast_push_share": 0.92,
+  "weapons.blast_lift_share": 0.22,
+  "weapons.barrel_hp": 20,
+  "weapons.barrel_radius_m": 8.5,
+  "weapons.barrel_damage": 34,
+  "weapons.barrel_impulse": 6.5,
+  "weapons.pump_hp": 40,
+  "weapons.pump_radius_m": 11.5,
+  "weapons.pump_damage": 48,
+  "weapons.pump_impulse": 8.5,
+  "weapons.prop_min_falloff": 0.35,
+  "weapons.prop_ram_speed_mps": 8.0,
+  "weapons.prop_chain_delay_ms": 140
 }
