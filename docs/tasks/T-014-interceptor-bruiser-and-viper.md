@@ -1,6 +1,6 @@
 # T-014 — Remaining 3 Vehicles & Specials (*Interceptor*, *Bruiser*, *Viper*)
 
-- **Status:** ready
+- **Status:** in progress (Claude Code, 2026-12-02)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§5), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/vehicles/AGENTS.md`, `game/sim/AGENTS.md` (specials Public API), `game/vehicles/crusher/crusher.tscn` (as a template)
 - **Touch ONLY:** `game/vehicles/interceptor/`, `game/vehicles/bruiser/`, `game/vehicles/viper/`, `game/sim/specials/` (new files only), `game/vehicles/vehicle_registry.gd`, `game/tests/sim/test_roster_specials.gd`, `game/tests/sim/test_loopback_specials.gd`, shared files
 
