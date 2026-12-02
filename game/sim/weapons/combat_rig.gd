@@ -20,14 +20,14 @@ const SANDBOX_PADS: Array[Dictionary] = [
 ]
 ## Tactical destructible props in sandbox: 2 fuel barrel clusters (chain explosions) + 2 gas pumps.
 const SANDBOX_PROPS: Array[Dictionary] = [
-	{"kind": "fuel_barrel", "pos": Vector3(-16.0, 0.0, -24.0)},
-	{"kind": "fuel_barrel", "pos": Vector3(-14.7, 0.0, -24.8)},
-	{"kind": "fuel_barrel", "pos": Vector3(-15.5, 0.0, -25.9)},
-	{"kind": "fuel_barrel", "pos": Vector3(16.0, 0.0, 24.0)},
-	{"kind": "fuel_barrel", "pos": Vector3(14.8, 0.0, 24.9)},
-	{"kind": "fuel_barrel", "pos": Vector3(15.6, 0.0, 26.0)},
-	{"kind": "gas_pump", "pos": Vector3(-28.0, 0.0, 24.0), "drop": "repair"},
-	{"kind": "gas_pump", "pos": Vector3(28.0, 0.0, -24.0), "drop": "crate"},
+	{"kind": "fuel_barrel", "pos": Vector3(-30.0, 0.0, -12.0)},
+	{"kind": "fuel_barrel", "pos": Vector3(-28.7, 0.0, -12.8)},
+	{"kind": "fuel_barrel", "pos": Vector3(-29.5, 0.0, -13.9)},
+	{"kind": "fuel_barrel", "pos": Vector3(30.0, 0.0, 12.0)},
+	{"kind": "fuel_barrel", "pos": Vector3(28.8, 0.0, 12.9)},
+	{"kind": "fuel_barrel", "pos": Vector3(29.6, 0.0, 14.0)},
+	{"kind": "gas_pump", "pos": Vector3(-28.0, 0.0, 28.0), "drop": "repair"},
+	{"kind": "gas_pump", "pos": Vector3(28.0, 0.0, -28.0), "drop": "crate"},
 ]
 
 var hulls: Array[DamageHull] = []

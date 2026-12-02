@@ -55,7 +55,14 @@ func setup(kind: String, pos: Vector3, cars: Array[ChassisPhysics], hulls: Array
 	if _visual == null:
 		_build_nodes()
 	if hidden_pad != null:
-		hidden_pad.set_available(false)
+		_set_hidden_pad(false)
+
+
+func _set_hidden_pad(revealed: bool) -> void:
+	if hidden_pad == null or not is_instance_valid(hidden_pad):
+		return
+	hidden_pad.visible = revealed
+	hidden_pad.set_available(revealed)
 
 
 func reset_round() -> void:
@@ -71,7 +78,7 @@ func reset_round() -> void:
 	if _sensor != null:
 		_sensor.set_deferred(&"monitoring", true)
 	if hidden_pad != null:
-		hidden_pad.set_available(false)
+		_set_hidden_pad(false)
 
 
 func apply_prop_damage(amount: int, _source: String = "") -> void:
@@ -140,7 +147,7 @@ func _detonate() -> void:
 			if other.global_position.distance_to(global_position) <= radius:
 				other.trigger_chain(CHAIN_DELAY_S)
 	if hidden_pad != null:
-		hidden_pad.set_available(true)
+		_set_hidden_pad(true)
 
 
 func _on_body_entered(body: Node) -> void:
