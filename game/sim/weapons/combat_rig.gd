@@ -252,7 +252,7 @@ func _make_special(slot: int) -> Node:
 			var tp := TwinPlasmaSpecial.new()
 			tp.name = "TwinPlasma_%d" % slot
 			add_child(tp)
-			tp.setup(_cars[slot], slot, _cars, hulls, _auth)
+			tp.setup(_cars[slot], slot, _cars, hulls, loadouts[slot], _auth)
 			return tp
 		StarCannonSpecial.REF_ID:
 			var sc := StarCannonSpecial.new()

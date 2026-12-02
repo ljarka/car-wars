@@ -1,5 +1,6 @@
-## Interceptor's Special (`spc:twin_plasma`): fires twin parallel high-energy cyan plasma beams
-## from the hood fenders, piercing destructible props and dealing heavy damage + knockback.
+## Interceptor's Special (`spc:twin_plasma`): twin front-hood plasma emitters (`plasma_emitter.glb`)
+## visible while a Special charge is held, firing twin parallel cyan plasma beams straight from the
+## emitter lenses with heavy damage + knockback.
 class_name TwinPlasmaSpecial
 extends Node3D
 
@@ -9,33 +10,84 @@ const DAMAGE_PER_BEAM: int = 22
 const KNOCKBACK_MPS: float = 7.0
 const BEAM_DURATION_S: float = 0.28
 const HIT_MASK: int = 3  # world (1) + vehicles (2)
+const MUZZLE_LOCAL: Vector3 = Vector3(0.0, 0.089, -0.39)
 
 var _car: ChassisPhysics = null
 var _slot: int = 0
 var _cars: Array[ChassisPhysics] = []
 var _hulls: Array[DamageHull] = []
+var _loadout: WeaponLoadout = null
 var _auth: Node = null
+var _pods: Array[Node3D] = []
+var _hide_after_s: float = -1.0
 var _beams: Array[Dictionary] = []
 
 
 func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: Array[DamageHull],
-		authority: Node = null) -> void:
+		loadout: WeaponLoadout = null, authority: Node = null) -> void:
 	_car = car
 	_slot = slot
 	_cars = cars
 	_hulls = hulls
+	_loadout = loadout
 	_auth = authority if authority != null else Authority
+	_mount_pods()
+	if _loadout != null:
+		_loadout.loadout_changed.connect(_on_loadout_changed)
+	_set_pods_visible(_loadout != null and _loadout.special_charges > 0)
 
 
 func teardown() -> void:
 	cancel("teardown")
+	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
+		_loadout.loadout_changed.disconnect(_on_loadout_changed)
+	_loadout = null
+	for p: Node3D in _pods:
+		if p != null and is_instance_valid(p):
+			p.queue_free()
+	_pods.clear()
 	_car = null
 	_cars.clear()
 	_hulls.clear()
 	_auth = null
 
 
+func _mount_pods() -> void:
+	if _car == null:
+		return
+	for mname: String in ["mount_plasma_l", "mount_plasma_r"]:
+		var anchor: Node3D = _car.find_child(mname, true, false) as Node3D
+		if anchor == null:
+			continue
+		var pod: Node3D = WeaponBase.load_pod("PlasmaPod_" + mname, "plasma_emitter.glb")
+		pod.rotation_degrees.y = 180.0
+		pod.scale = Vector3.ONE / 1.1
+		anchor.add_child(pod)
+		_pods.append(pod)
+
+
+func _set_pods_visible(vis: bool) -> void:
+	for p: Node3D in _pods:
+		if p != null and is_instance_valid(p):
+			p.visible = vis
+
+
+func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
+	if p_slot != _slot:
+		return
+	if charges > 0:
+		_hide_after_s = -1.0
+		_set_pods_visible(true)
+	elif not _beams.is_empty():
+		_hide_after_s = BEAM_DURATION_S + 0.08
+	else:
+		_hide_after_s = -1.0
+		_set_pods_visible(false)
+
+
 func cancel(_why: String) -> void:
+	_hide_after_s = -1.0
+	_set_pods_visible(_loadout != null and _loadout.special_charges > 0)
 	for b: Dictionary in _beams:
 		var node: Node3D = b.get("node") as Node3D
 		if node != null and is_instance_valid(node):
@@ -52,12 +104,18 @@ func try_activate() -> bool:
 	var foe: ChassisPhysics = _cars[other_slot] if other_slot >= 0 else null
 	var aim_dir: Vector3 = fwd
 	if foe != null and is_instance_valid(foe):
-		var to_foe: Vector3 = (foe.global_position + Vector3.UP * 0.4) - (_car.global_position + Vector3.UP * 0.4)
+		var to_foe: Vector3 = (foe.global_position + Vector3.UP * 0.1) - _car.global_position
 		if to_foe.length() <= RANGE_M and fwd.angle_to(to_foe.normalized()) <= deg_to_rad(16.0):
 			aim_dir = to_foe.normalized()
 	var space: PhysicsDirectSpaceState3D = _car.get_world_3d().direct_space_state
-	for sx: float in [-0.52, 0.52]:
-		var start: Vector3 = _car.global_position + fwd * 1.45 + right * sx + Vector3.UP * 0.45
+	var starts: Array[Vector3] = []
+	for p: Node3D in _pods:
+		if p != null and is_instance_valid(p):
+			starts.append(p.global_transform * MUZZLE_LOCAL)
+	if starts.is_empty():
+		for sx: float in [-0.42, 0.42]:
+			starts.append(_car.global_position + fwd * 1.45 + right * sx - Vector3.UP * 0.08)
+	for start: Vector3 in starts:
 		var q := PhysicsRayQueryParameters3D.create(start, start + aim_dir * RANGE_M, HIT_MASK, [_car.get_rid()])
 		q.hit_from_inside = true
 		var hit: Dictionary = space.intersect_ray(q)
@@ -78,27 +136,31 @@ func _spawn_beam(start: Vector3, end: Vector3) -> void:
 	var length: float = maxf(0.1, start.distance_to(end))
 	var mi := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.09
-	cyl.bottom_radius = 0.12
+	cyl.top_radius = 0.065
+	cyl.bottom_radius = 0.085
 	cyl.height = length
 	cyl.radial_segments = 8
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.25, 0.88, 1.0, 0.95)
+	mat.albedo_color = Color(0.25, 0.92, 1.0, 0.95)
 	cyl.material = mat
 	mi.mesh = cyl
 	add_child(mi)
 	var mid: Vector3 = (start + end) * 0.5
 	var dir: Vector3 = (end - start).normalized()
 	var up: Vector3 = Vector3.RIGHT if absf(dir.y) > 0.98 else Vector3.UP
-	var xform := Transform3D(Basis.looking_at(dir, up) * Basis(Vector3.RIGHT, PI * 0.5), mid)
-	mi.global_transform = xform
+	mi.global_transform = Transform3D(Basis.looking_at(dir, up) * Basis(Vector3.RIGHT, PI * 0.5), mid)
 	_beams.append({"node": mi, "mat": mat, "age": 0.0})
 
 
 func _process(delta: float) -> void:
+	if _hide_after_s > 0.0:
+		_hide_after_s -= delta
+		if _hide_after_s <= 0.0:
+			_hide_after_s = -1.0
+			_set_pods_visible(_loadout != null and _loadout.special_charges > 0)
 	var i: int = _beams.size() - 1
 	while i >= 0:
 		var b: Dictionary = _beams[i]

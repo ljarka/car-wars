@@ -20,9 +20,11 @@ MOUNT_XY = {
     "interceptor": {
         "mount_hood": (0.0, -0.77),
         "mount_roof": (0.0, 0.15),
-        "mount_trunk": (0.0, 1.09),
+        "mount_trunk": (0.0, 1.06),
         "mount_left": (0.60, -0.77),
         "mount_right": (-0.60, -0.68),
+        "mount_plasma_l": (0.38, -1.12),
+        "mount_plasma_r": (-0.38, -1.12),
     },
     "bruiser": {
         "mount_hood": (0.0, -0.86),

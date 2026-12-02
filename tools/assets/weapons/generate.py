@@ -25,6 +25,7 @@ import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
 from _guns import autocannon, landmine, machine_gun, mine_dropper
 from _launchers import homing_missile, rocket_salvo, sky_mortar
+from _plasma import plasma_emitter
 from _star_cannon import star_cannon
 
 POD_TRI_BUDGET = 6000
@@ -39,6 +40,7 @@ PODS = {
     "homing_missile": (homing_missile, 1.3),
     "rocket_salvo": (rocket_salvo, 0.85),
     "star_cannon": (star_cannon, 1.30),
+    "plasma_emitter": (plasma_emitter, 1.05),
     "landmine": (landmine, 3.0),  # dropped Proximity Mine (radius 0.3 m), drawn by ProjectileView
 }
 

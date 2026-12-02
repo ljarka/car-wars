@@ -139,12 +139,12 @@ def blower(mats):
 
 
 def rear_wing(mats):
-    p = [mk.box("wing", (0.0, 1.22, 0.98), (1.30, 0.26, 0.035), mats, "paint", 0.012,
-                rot=(-0.12, 0.0, 0.0))]
+    p = [mk.box("wing", (0.0, 1.38, 0.90), (1.34, 0.17, 0.032), mats, "paint", 0.010,
+                rot=(-0.10, 0.0, 0.0))]
     for sx in (1.0, -1.0):
-        p.append(mk.box("wing_strut", (sx * 0.50, 1.22, 0.86), (0.04, 0.12, 0.22), mats,
-                        "trim_black", 0.01))
-        p.append(mk.box("wing_plate", (sx * 0.66, 1.22, 0.97), (0.02, 0.30, 0.12), mats, "stripe",
+        p.append(mk.box("wing_strut", (sx * 0.56, 1.35, 0.81), (0.038, 0.10, 0.17), mats,
+                        "trim_black", 0.008))
+        p.append(mk.box("wing_plate", (sx * 0.68, 1.38, 0.89), (0.02, 0.22, 0.10), mats, "stripe",
                         0.008))
     return p
 

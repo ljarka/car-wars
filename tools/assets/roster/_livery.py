@@ -161,14 +161,16 @@ def _tex_flames():
     _blend(rgba, _smooth(flame_d + 0.11, 0.015), (1.00, 0.62, 0.04))
     _blend(rgba, _smooth(flame_d + 0.24, 0.015), (1.00, 0.93, 0.35))
 
-    # Classic racing number roundel on the rear half ("7")
-    cx, cy = 0.42, 0.0
-    disc = _sd_circle(u, v, cx, cy, 0.44)
-    _blend(rgba, _smooth(disc - 0.03), (0.06, 0.06, 0.06))
+    # Classic racing number roundel on the rear half ("7"), aspect-corrected for 1.38 x 0.36 quad
+    cx, cy, asp = 0.48, 0.0, 1.38 / 0.36
+    du = (u - cx) * asp
+    dv = v - cy
+    disc = np.sqrt(du * du + dv * dv) - 0.64
+    _blend(rgba, _smooth(disc - 0.05), (0.06, 0.06, 0.06))
     _blend(rgba, _smooth(disc), (0.96, 0.95, 0.88))
-    # Bold "7"
-    top_bar = _sd_box(u, v, cx, cy + 0.19, 0.20, 0.06)
-    diag = _sd_box((u - cx) * 0.92 - (v - cy) * 0.38 - 0.02, (v - cy), 0.0, -0.02, 0.065, 0.24)
+    # Bold "7" in aspect-corrected local coordinates
+    top_bar = _sd_box(du, dv, 0.0, 0.27, 0.28, 0.085)
+    diag = _sd_box(du * 0.92 - dv * 0.38 - 0.03, dv, 0.0, -0.03, 0.09, 0.34)
     seven = np.minimum(top_bar, diag)
     _blend(rgba, _smooth(seven), (0.08, 0.08, 0.10))
     return rgba
