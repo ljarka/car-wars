@@ -22,7 +22,6 @@ const BEND_DROOP_Y: PackedFloat32Array = [-0.03, -0.05, -0.06]
 var _model: Node3D = null
 var _body: MeshInstance3D = null
 var _mg: Node3D = null
-var _mg_rest: Transform3D = Transform3D.IDENTITY
 var _blend_idx: PackedInt32Array = PackedInt32Array()
 var _detach_nodes: Array[Node3D] = []
 var _detach_rest: Array[Transform3D] = []
@@ -32,7 +31,6 @@ func bind(model: Node3D) -> void:
 	_model = model
 	_body = model.find_child("body", true, false) as MeshInstance3D
 	_mg = model.find_child("builtin_mg", true, false) as Node3D
-	_mg_rest = _mg.transform if _mg != null else Transform3D.IDENTITY
 	_blend_idx.clear()
 	if _body != null:
 		for bname: String in BLEND_NAMES:
@@ -79,12 +77,6 @@ func apply(stage: int, paint: BaseMaterial3D, base_color: Color) -> void:
 			node.transform = Transform3D(rest.basis * rot, rest.origin + Vector3(0.0, BEND_DROOP_Y[i], 0.0))
 		else:
 			node.transform = rest
-	if _mg != null:
-		if s >= 3:
-			var mg_rot: Basis = Basis.from_euler(Vector3(6.0, -5.0, 9.0) * (PI / 180.0) * float(s - 2))
-			_mg.transform = Transform3D(_mg_rest.basis * mg_rot, _mg_rest.origin + Vector3(0.0, -0.02 * float(s - 2), 0.0))
-		else:
-			_mg.transform = _mg_rest
 	if paint != null:
 		paint.albedo_color = base_color.darkened(DARKEN[s]) if DARKEN[s] > 0.0 else base_color
 		paint.roughness = ROUGHNESS[s]
