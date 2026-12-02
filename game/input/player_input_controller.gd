@@ -40,6 +40,8 @@ var rotation_source: Callable = func() -> int: return AndroidBridge.display_rota
 
 var _state: PlayerInput = PlayerInput.new()
 var _fire_key: bool = false
+var _throttle_up_key: bool = false
+var _throttle_down_key: bool = false
 var _zone_area_override: bool = false
 var _px_per_dp: float = 1.0
 var _layout_tilt: bool = true
@@ -66,7 +68,9 @@ func _ready() -> void:
 
 
 func current_input() -> PlayerInput:
-	_state.throttle = clampf(slider.value + stick.throttle(), -1.0, 1.0)
+	var key_t: float = (1.0 if _throttle_up_key else 0.0) - (1.0 if _throttle_down_key else 0.0)
+	_state.throttle = key_t if (_throttle_up_key or _throttle_down_key) \
+		else clampf(slider.value + stick.throttle(), -1.0, 1.0)
 	_state.fire_held = _fire_key or _camera_side_fire()
 	return _state.copy()
 
@@ -176,13 +180,11 @@ func handle_event(event: InputEvent) -> void:
 		return
 	if event.is_echo():
 		return
-	var step: float = Tuning.get_float("controls.throttle_key_step")
-	if event.is_action_pressed(&"throttle_up"):
-		slider.nudge(step)
-	elif event.is_action_pressed(&"throttle_down"):
-		slider.nudge(-step)
+	if event.is_action(&"throttle_up"):
+		_throttle_up_key = event.is_pressed()
+	elif event.is_action(&"throttle_down"):
+		_throttle_down_key = event.is_pressed()
 	elif event.is_action_pressed(&"boost"):
-		slider.value = 1.0
 		_request_boost()
 	elif event.is_action_pressed(&"special"):
 		_state.special_counter += 1

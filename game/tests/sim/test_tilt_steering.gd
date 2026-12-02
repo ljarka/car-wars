@@ -33,8 +33,7 @@ func test_tilt_turns_car_and_tuning_applies_live() -> void:
 	_world.add_child(controller)
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0))
 	controller.handle_event(_key(&"throttle_up"))
-	controller.handle_event(_key(&"throttle_up"))
-	assert_eq(controller.current_input().throttle, 1.0, "W W -> lever at the top")
+	assert_eq(controller.current_input().throttle, 1.0, "holding W -> full throttle")
 	_tilt_deg = 15.0
 	var steer_before: float = 0.0
 	for i: int in 90:
@@ -66,9 +65,14 @@ func test_keyboard_boost_and_special_counters() -> void:
 	var after: PlayerInput = controller.current_input()
 	assert_eq(after.boost_presses_since(before), 1, "boost counter")
 	assert_eq(after.special_presses_since(before), 1, "special counter")
-	assert_eq(after.throttle, 1.0, "keyboard boost floors the lever")
-	controller.handle_event(_key(&"throttle_down"))
-	assert_eq(controller.current_input().throttle, 0.5, "S = one lever step down")
+	controller.handle_event(_key(&"throttle_up", true))
+	assert_eq(controller.current_input().throttle, 1.0, "W held = full throttle")
+	controller.handle_event(_key(&"throttle_up", false))
+	assert_eq(controller.current_input().throttle, 0.0, "W released = coast")
+	controller.handle_event(_key(&"throttle_down", true))
+	assert_eq(controller.current_input().throttle, -1.0, "S held = brake / reverse")
+	controller.handle_event(_key(&"throttle_down", false))
+	assert_eq(controller.current_input().throttle, 0.0, "S released = coast")
 
 
 func test_touch_slider_and_stick_drive_the_input() -> void:
@@ -114,8 +118,8 @@ func _drag(index: int, pos: Vector2) -> InputEventScreenDrag:
 	return event
 
 
-func _key(action: StringName) -> InputEventAction:
+func _key(action: StringName, pressed: bool = true) -> InputEventAction:
 	var event: InputEventAction = InputEventAction.new()
 	event.action = action
-	event.pressed = true
+	event.pressed = pressed
 	return event
