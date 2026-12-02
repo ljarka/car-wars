@@ -1,13 +1,14 @@
 ## Interceptor's Special (`spc:twin_plasma`): twin front-hood plasma emitters (`plasma_emitter.glb`)
 ## visible while a Special charge is held, firing twin parallel cyan plasma beams straight from the
-## emitter lenses with heavy damage + knockback.
+## emitter lenses (`±weapons.twin_plasma_assist_deg` aim assist) with `twin_plasma_damage` per beam
+## + knockback via `apply_external_impulse`; one Heavy Impact slow-mo request per hit activation.
+## Authority deals the damage and emits `special_fired`; every peer draws the beams from that event
+## (T-014: the Guest sees them too). Public: `REF_ID`, `setup(...)`, `teardown()`, `cancel(why)`,
+## `try_activate() -> bool`, `beam_count()`.
 class_name TwinPlasmaSpecial
 extends Node3D
 
 const REF_ID: String = "spc:twin_plasma"
-const RANGE_M: float = 55.0
-const DAMAGE_PER_BEAM: int = 22
-const KNOCKBACK_MPS: float = 7.0
 const BEAM_DURATION_S: float = 0.28
 const HIT_MASK: int = 3  # world (1) + vehicles (2)
 const MUZZLE_LOCAL: Vector3 = Vector3(0.0, 0.089, -0.39)
@@ -35,10 +36,13 @@ func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: A
 	if _loadout != null:
 		_loadout.loadout_changed.connect(_on_loadout_changed)
 	_set_pods_visible(_loadout != null and _loadout.special_charges > 0)
+	_auth.sim_event.connect(_on_sim_event)
 
 
 func teardown() -> void:
 	cancel("teardown")
+	if _auth != null and is_instance_valid(_auth) and _auth.sim_event.is_connected(_on_sim_event):
+		_auth.sim_event.disconnect(_on_sim_event)
 	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
 		_loadout.loadout_changed.disconnect(_on_loadout_changed)
 	_loadout = null
@@ -98,6 +102,51 @@ func cancel(_why: String) -> void:
 func try_activate() -> bool:
 	if _car == null or not is_instance_valid(_car) or _auth == null or not _auth.is_authority:
 		return false
+	var other_slot: int = 1 - _slot if _cars.size() >= 2 else -1
+	var foe: ChassisPhysics = _cars[other_slot] if other_slot >= 0 else null
+	var dmg: int = Tuning.get_int("weapons.twin_plasma_damage")
+	var knock: float = Tuning.get_float("weapons.twin_plasma_knockback_mps")
+	var hit_foe: bool = false
+	for ray: Dictionary in _rays():
+		var col: Object = ray["collider"]
+		var end: Vector3 = ray["end"] as Vector3
+		var dir: Vector3 = ray["dir"] as Vector3
+		if col != null and col == foe and other_slot < _hulls.size() and _hulls[other_slot].is_alive():
+			_hulls[other_slot].apply_damage(dmg, REF_ID, end)
+			foe.apply_external_impulse((dir * 0.94 + Vector3.UP * 0.08) * (knock * 0.5) * foe.mass)
+			hit_foe = true
+		elif col != null and col.has_method(&"apply_prop_damage"):
+			col.call(&"apply_prop_damage", dmg * 2, REF_ID)
+	if hit_foe:
+		SlowMoDirector.request(SlowMoDirector.IMPACT, foe.global_position)
+	HapticsDirector.play(&"weapon_recoil")
+	if not _auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": _car.global_position}):
+		_present()
+	return true
+
+
+func beam_count() -> int:
+	return _beams.size()
+
+
+func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	if kind == &"special_fired" and int(data.get("player_slot", -1)) == _slot \
+			and str(data.get("special", "")) == REF_ID:
+		_present()
+
+
+## Beams from this peer's own view of the car (presentation only, never damage).
+func _present() -> void:
+	for ray: Dictionary in _rays():
+		_spawn_beam(ray["start"] as Vector3, ray["end"] as Vector3)
+
+
+## One ray per emitter lens: `{start, end, dir, collider}` (aim-assisted toward the opponent).
+func _rays() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _car == null or not is_instance_valid(_car):
+		return out
+	var range_m: float = Tuning.get_float("weapons.twin_plasma_range_m")
 	var fwd: Vector3 = (-_car.global_basis.z).normalized()
 	var right: Vector3 = _car.global_basis.x.normalized()
 	var other_slot: int = 1 - _slot if _cars.size() >= 2 else -1
@@ -105,9 +154,9 @@ func try_activate() -> bool:
 	var aim_dir: Vector3 = fwd
 	if foe != null and is_instance_valid(foe):
 		var to_foe: Vector3 = (foe.global_position + Vector3.UP * 0.1) - _car.global_position
-		if to_foe.length() <= RANGE_M and fwd.angle_to(to_foe.normalized()) <= deg_to_rad(16.0):
+		if to_foe.length() <= range_m \
+				and fwd.angle_to(to_foe.normalized()) <= deg_to_rad(Tuning.get_float("weapons.twin_plasma_assist_deg")):
 			aim_dir = to_foe.normalized()
-	var space: PhysicsDirectSpaceState3D = _car.get_world_3d().direct_space_state
 	var starts: Array[Vector3] = []
 	for p: Node3D in _pods:
 		if p != null and is_instance_valid(p):
@@ -115,21 +164,14 @@ func try_activate() -> bool:
 	if starts.is_empty():
 		for sx: float in [-0.42, 0.42]:
 			starts.append(_car.global_position + fwd * 1.45 + right * sx - Vector3.UP * 0.08)
+	var space: PhysicsDirectSpaceState3D = _car.get_world_3d().direct_space_state
 	for start: Vector3 in starts:
-		var q := PhysicsRayQueryParameters3D.create(start, start + aim_dir * RANGE_M, HIT_MASK, [_car.get_rid()])
+		var q := PhysicsRayQueryParameters3D.create(start, start + aim_dir * range_m, HIT_MASK, [_car.get_rid()])
 		q.hit_from_inside = true
 		var hit: Dictionary = space.intersect_ray(q)
-		var end: Vector3 = (hit["position"] as Vector3) if not hit.is_empty() else (start + aim_dir * RANGE_M)
-		if not hit.is_empty():
-			var col: Object = hit.get("collider")
-			if col == foe and other_slot >= 0 and other_slot < _hulls.size() and _hulls[other_slot].is_alive():
-				_hulls[other_slot].apply_damage(DAMAGE_PER_BEAM, REF_ID, end)
-				foe.apply_external_impulse((aim_dir * 0.94 + Vector3.UP * 0.08) * (KNOCKBACK_MPS * 0.5) * foe.mass)
-			elif col != null and col.has_method(&"apply_prop_damage"):
-				col.call(&"apply_prop_damage", DAMAGE_PER_BEAM * 2, REF_ID)
-		_spawn_beam(start, end)
-	HapticsDirector.play(&"weapon_recoil")
-	return true
+		out.append({"start": start, "dir": aim_dir, "collider": hit.get("collider"),
+			"end": (hit["position"] as Vector3) if not hit.is_empty() else (start + aim_dir * range_m)})
+	return out
 
 
 func _spawn_beam(start: Vector3, end: Vector3) -> void:

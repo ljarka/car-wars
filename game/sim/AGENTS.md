@@ -47,10 +47,10 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
 - `DamageVfx.setup(car, hull, slot, explosions, auth)`: `stage`, `wreck`, `flash_left_ms()`,
   `smoke_emitting()`, `fire_emitting()`; driven by `hp_changed` + `hit_confirmed` only (Guest-safe).
   `Wreck`: `active`, `trigger()`, `restore()`, `active_debris()`, static `car_meshes(car)`.
-- `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)` (sets `car.drive_scale`).
-- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`; engine loop, boost
-  whoosh, impact SFX (`impacts_played`), hit / explosion / KO boom (`hits_played`,
-  `explosions_played`, `kos_played`); silent on the headless `Dummy` driver.
+- Props contract (T-014): blast Specials call `apply_prop_damage(amount, source)` on `destructible_props` in radius (authority; none is valid).
+- `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)`.
+- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`; engine, boost, impact,
+  hit / explosion / KO SFX (`impacts_played`, `hits_played`, `explosions_played`, `kos_played`).
 
 ## Tests
 - `tests/sim/` (+ `test_loopback_<feature>.gd`, ADR 0015; T-012 `test_slow_mo_and_damage.gd`,

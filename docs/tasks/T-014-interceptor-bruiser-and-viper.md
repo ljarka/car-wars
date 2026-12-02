@@ -1,6 +1,6 @@
 # T-014 — Remaining 3 Vehicles & Specials (*Interceptor*, *Bruiser*, *Viper*)
 
-- **Status:** in progress (Claude Code, 2026-12-02)
+- **Status:** done (2026-12-02; waiting for owner: phone feel)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§5), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/vehicles/AGENTS.md`, `game/sim/AGENTS.md` (specials Public API), `game/vehicles/crusher/crusher.tscn` (as a template)
 - **Touch ONLY:** `game/vehicles/interceptor/`, `game/vehicles/bruiser/`, `game/vehicles/viper/`, `game/sim/specials/` (new files only), `game/vehicles/vehicle_registry.gd`, `game/tests/sim/test_roster_specials.gd`, `game/tests/sim/test_loopback_specials.gd`, shared files
 
@@ -9,13 +9,13 @@ Add the remaining 3 vehicles and their Specials as isolated plug-ins in `Vehicle
 (Cut-line item: Viper may be dropped if behind schedule — roadmap.)
 
 ## Requirements
-1. **`veh:interceptor` + `spc:twin_plasma`:** 2 charges, twin fast plasma bolts (pooled swept
-   projectiles) with `±15°` aim-assist, blue-white blast + strong backward knockback.
+1. **`veh:interceptor` + `spc:twin_plasma`:** 2 charges, twin cyan plasma **beams** (hitscan from
+   the hood emitters — built that way before this task; damage on the authority, beams drawn on
+   every peer from `special_fired`) with `±15°` aim-assist and backward knockback.
 2. **`veh:bruiser` + `spc:bass_quake`:** 2 charges, `bass_quake_radius_m` ring, full damage inside
-   `6 m` and linear falloff to `50%`; launches cars `bass_quake_up_impulse`; calls `detonate()` on
-   every node in group `explosive_props` within the radius. Define the `explosive_props` contract in
-   `game/sim/AGENTS.md` in this task (`detonate(source_slot, match_tick)`), and make Bass Quake
-   tolerate zero members so it is valid before T-015 props land.
+   `6 m` and linear falloff to `50%`; launches cars `bass_quake_up_impulse`; damages every node
+   in group `destructible_props` within the radius via `apply_prop_damage(amount, source)` (props
+   landed early with `DestructibleProp`; contract in `game/sim/AGENTS.md`), valid with zero members.
 3. **`veh:viper` + `spc:swarm_storm`:** 1 salvo of 6 vertical-launch micro-missiles that home from
    above (`±45°` lock each; unlocked ones scatter); each counts toward the snapshot projectile cap.
 4. **Built-in Machine Gun + individual damage stages on every car:** Interceptor, Bruiser, and

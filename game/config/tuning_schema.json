@@ -2663,6 +2663,78 @@
     "label_en": "Bass Quake share at the edge",
     "label_pl": "Bass Quake: siła na krawędzi"
   },
+  "weapons.bass_quake_full_radius_m": {
+    "type": "float",
+    "min": 0.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m",
+    "label_en": "Bass Quake full-damage radius",
+    "label_pl": "Bass Quake: zasięg pełnych obrażeń"
+  },
+  "weapons.twin_plasma_damage": {
+    "type": "int",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Twin Plasma damage per beam",
+    "label_pl": "Twin Plasma: obrażenia na wiązkę"
+  },
+  "weapons.twin_plasma_knockback_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Twin Plasma knockback",
+    "label_pl": "Twin Plasma: odrzut"
+  },
+  "weapons.twin_plasma_range_m": {
+    "type": "float",
+    "min": 5.0,
+    "max": 120.0,
+    "step": 1.0,
+    "unit": "m",
+    "label_en": "Twin Plasma range",
+    "label_pl": "Twin Plasma: zasięg"
+  },
+  "weapons.twin_plasma_assist_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 45.0,
+    "step": 1.0,
+    "unit": "deg",
+    "label_en": "Twin Plasma aim assist",
+    "label_pl": "Twin Plasma: wspomaganie celowania"
+  },
+  "weapons.swarm_storm_damage": {
+    "type": "int",
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Swarm Storm damage per rocket",
+    "label_pl": "Swarm Storm: obrażenia na rakietę"
+  },
+  "weapons.swarm_storm_lock_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 90.0,
+    "step": 1.0,
+    "unit": "deg",
+    "label_en": "Swarm Storm lock cone",
+    "label_pl": "Swarm Storm: stożek namierzania"
+  },
+  "weapons.swarm_storm_turn_rate_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 360.0,
+    "step": 5.0,
+    "unit": "deg/s",
+    "label_en": "Swarm Storm turn rate",
+    "label_pl": "Swarm Storm: skręt rakiet"
+  },
   "weapons.blast_push_share": {
     "type": "float",
     "min": 0.0,

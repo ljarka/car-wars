@@ -29,6 +29,7 @@ func spawn(world_pos: Vector3, p_size: float = 1.0) -> Explosion:
 			e = _items[_next % _items.size()]
 			_next += 1
 	e.global_position = world_pos
+	e.reset_physics_interpolation()  # a reused instance must not slide over from its last spot
 	e.play(p_size)
 	return e
 

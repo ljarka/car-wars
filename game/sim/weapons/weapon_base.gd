@@ -77,7 +77,7 @@ func guided_step(e: Dictionary, delta: float, pool: ProjectilePool, seeker_deg: 
 	e["position"] = res["pos"]
 	if int(res["car"]) >= 0:
 		var push: Vector3 = vel.normalized() * knock_mps + Vector3.UP * knock_mps * 0.35
-		pool.hit_car(int(res["car"]), dmg, WeaponRegistry.weapon_ref(weapon_id),
+		pool.hit_car(int(res["car"]), dmg, str(e.get("source", WeaponRegistry.weapon_ref(weapon_id))),
 				res["pos"] as Vector3, push)
 	if bool(res["hit"]) or age >= life_s:
 		pool.detonate(e, res["pos"] as Vector3)

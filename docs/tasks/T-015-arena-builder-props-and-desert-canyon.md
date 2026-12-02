@@ -1,6 +1,6 @@
 # T-015 — Arena Builder, Static Barrels, Rails, `ArenaRegistry` & *Desert Canyon*
 
-- **Status:** queued (after T-014)
+- **Status:** ready
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§7), [specs/networking.md](../../specs/networking.md) §3.5 (props), [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/arenas/AGENTS.md`, `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/props/`, `game/sim/bot/waypoint_path.gd`, `game/sim/bot/waypoint_follower.gd`, `game/arenas/arena_builder.gd`, `game/arenas/layout_schema.gd`, `game/arenas/arena_registry.gd`, `game/arenas/prefabs/`, `game/arenas/desert_canyon/`, `game/tests/sim/test_desert_and_props.gd`, `game/tests/sim/test_loopback_props.gd`, shared files
 

@@ -1,6 +1,10 @@
 ## Viper's Special (`spc:swarm_storm`): launches a staggered salvo of 6 homing micro-rockets from
 ## the perimeter launch ports around Viper's roof pod. Ports are dark empty holes by default and
-## glow pulsing red while a Special charge is held.
+## glow pulsing red while a Special charge is held. Each rocket is a pooled `PROJ_ROCKET` (snapshot +
+## `ProjectileView` = Guest view) locked only when the opponent is inside `±swarm_storm_lock_deg`
+## (unlocked ones fly on their fan line), `swarm_storm_damage` each, source `spc:swarm_storm`; the
+## first hit of an activation requests Heavy Impact slow-mo. Public: `REF_ID`, `setup(...)`,
+## `teardown()`, `cancel(why)`, `try_activate() -> bool`.
 class_name SwarmStormSpecial
 extends Node3D
 
@@ -39,6 +43,7 @@ var _charged: bool = false
 var _pulse: float = 0.0
 var _queued: int = 0
 var _timer_s: float = 0.0
+var _slowmo_pending: bool = false
 
 
 func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], pool: ProjectilePool,
@@ -53,10 +58,13 @@ func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], pool: Pr
 	if _loadout != null:
 		_loadout.loadout_changed.connect(_on_loadout_changed)
 	_set_charged(_loadout != null and _loadout.special_charges > 0)
+	_auth.sim_event.connect(_on_sim_event)
 
 
 func teardown() -> void:
 	cancel("teardown")
+	if _auth != null and is_instance_valid(_auth) and _auth.sim_event.is_connected(_on_sim_event):
+		_auth.sim_event.disconnect(_on_sim_event)
 	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
 		_loadout.loadout_changed.disconnect(_on_loadout_changed)
 	_loadout = null
@@ -135,8 +143,16 @@ func try_activate() -> bool:
 		return false
 	_queued = ROCKET_COUNT
 	_timer_s = 0.0
+	_slowmo_pending = true
 	_fire_one()
 	return true
+
+
+func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	if _slowmo_pending and kind == &"hit_confirmed" and str(data.get("source", "")) == REF_ID \
+			and _auth != null and _auth.is_authority:
+		_slowmo_pending = false
+		SlowMoDirector.request(SlowMoDirector.IMPACT, data.get("pos", Vector3.ZERO) as Vector3)
 
 
 func _process(delta: float) -> void:
@@ -172,7 +188,12 @@ func _fire_one() -> void:
 	var right: Vector3 = _car.global_basis.x.normalized()
 	var fan: Vector2 = PORT_FAN[port_idx]
 	var launch_dir: Vector3 = (fwd + right * fan.x + Vector3.UP * fan.y).normalized()
+	var lock_deg: float = Tuning.get_float("weapons.swarm_storm_lock_deg")
+	var foe: ChassisPhysics = _cars[target_slot] if target_slot >= 0 else null
+	var locked: bool = foe != null and is_instance_valid(foe) \
+			and fwd.angle_to(foe.global_position - _car.global_position) <= deg_to_rad(lock_deg)
 	_pool.spawn(WeaponRegistry.PROJ_ROCKET, _slot, origin, launch_dir * LAUNCH_SPEED_MPS, {
-		"target": target_slot,
-		"locked": target_slot >= 0,
+		"target": target_slot, "locked": locked, "seeker_deg": 180.0, "source": REF_ID,
+		"damage": Tuning.get_int("weapons.swarm_storm_damage"),
+		"turn_deg": Tuning.get_float("weapons.swarm_storm_turn_rate_deg"),
 	})

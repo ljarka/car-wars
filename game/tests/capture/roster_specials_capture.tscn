@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/capture/roster_specials_capture.gd" id="1_rs"]
+
+[node name="RosterSpecialsCapture" type="Node3D"]
+script = ExtResource("1_rs")

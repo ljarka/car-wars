@@ -6,9 +6,35 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-026a & T-026b done** (next: **T-014**;
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-026a & T-026b done** (next: **T-015**;
 **ready to tag `v0.2.0` and `v0.2.1`**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-014 Interceptor, Bruiser, Viper & Specials (done 2026-12-02; waiting for owner: phone feel)
+
+- The 3 cars and Specials were already built ahead of this task (commit 8f4af44 and follow-ups);
+  T-014 closed the gaps against the brief:
+  - **Charges:** Interceptor and Bruiser now carry 2 Special charges (were 1).
+  - **Twin Plasma:** numbers moved to tuning (`weapons.twin_plasma_*`, aim assist 16° → 15°); the
+    beams were drawn only on the Host — now every peer draws them from `special_fired`.
+  - **Swarm Storm:** own damage `weapons.swarm_storm_damage` = 8 (was the Rocket Salvo's 12 → 72
+    total = 85 % of the Viper's 85 HP), per-rocket lock `±swarm_storm_lock_deg` (45°), turn rate
+    `swarm_storm_turn_rate_deg`, hits tagged `spc:swarm_storm`.
+  - **Bass Quake:** full damage inside `bass_quake_full_radius_m` (6 m), then falloff; props via the
+    `destructible_props` contract (duck-typed, documented in `game/sim/AGENTS.md`).
+  - **Balance guard:** `weapons.compactor_damage` 60 → **58** (60 was 70.6 % of the lightest car).
+  - Every Special requests Heavy Impact slow-mo once per activation that hits.
+  - **Interceptor P2 trim:** its jet-black signature paint was identical for P1 and P2; P2 is now
+    black tinted 45 % toward the P2 petrol blue (`FIXED_P2_TINT`).
+- **Fixed — pooled explosions started at their last position:** with physics interpolation on, a
+  reused `Explosion` slid from its previous spot (fireball / debris at the rig origin). Affected KO
+  wrecks, props, Star Cannon and (since T-013b) every blast. `ExplosionPool.spawn` now resets it.
+- **Tests:** `test_roster_specials.gd` (trims, Special per car, charges, 35–70 % balance guard,
+  point-blank damage + push, props contract with zero / near / far members),
+  `test_loopback_specials.gd` (Guest beams / rings / rocket nodes, HP equal, re-converged < 0.5 m
+  300 ms after the push). Look: `tests/capture/roster_specials_capture.tscn`.
+- **Owner step:** drive each of the 3 cars in the sandbox (`TUNE → CAR`) and fire its Special; say
+  if the Swarm (now 48 max) or Compactor (58) feel too weak, or the P2 Interceptor tint too subtle.
 
 ## T-013b 2P combat vertical slice (done 2026-12-02, ready to tag `v0.2.1`; waiting for owner: two-phone checklist)
 

@@ -1,5 +1,5 @@
 ## Sandbox vehicle select (T-013): the roster car each slot drives (`VehicleRegistry` ids). `TUNE →
-## CAR: PROTOTYPE / CRUSHER` cycles the player's car and reloads the sandbox; the target stays the
+## NEXT CAR ▸` cycles the player's car and reloads the sandbox; the target stays the
 ## prototype. Also wires the Golden Crate's `REFILL SPECIAL` to the player's loadout.
 ## Public (static): `player_vehicle`, `vehicle_id(slot)`, `cycle()`, `attach(sandbox)`, `detach()`.
 class_name SandboxVehicles

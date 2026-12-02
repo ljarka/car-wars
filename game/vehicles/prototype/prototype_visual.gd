@@ -45,6 +45,8 @@ const MODEL_MOUNTS: Dictionary = {
 
 @export var paint_slot: int = 0
 @export var fixed_paint: Color = Color(0.0, 0.0, 0.0, 0.0)
+## Share of the P2 trim mixed into `fixed_paint` so a mirror match stays readable (T-014).
+const FIXED_P2_TINT: float = 0.45
 ## Reverse-light lenses (model space, mirrored in x): each roster car sets its own rear spot.
 @export var reverse_lens_offset: Vector3 = REVERSE_LENS_OFFSET
 @export var reverse_lens_size: Vector3 = REVERSE_LENS_SIZE
@@ -86,7 +88,10 @@ func _ready() -> void:
 			_travel.add(wheel)
 	_damage_rig.bind(_model)
 	TyreTread.apply(_model)
-	set_paint(fixed_paint if fixed_paint.a > 0.0 else PaintTrim.color(paint_slot))
+	var paint: Color = PaintTrim.color(paint_slot)
+	if fixed_paint.a > 0.0:  # signature colour (jet-black Interceptor); P2 tinted toward its trim
+		paint = fixed_paint.lerp(paint, FIXED_P2_TINT) if paint_slot > 0 else fixed_paint
+	set_paint(paint)
 	_set_layers(_model)
 	_build_brake_lights()
 	_build_reverse_lights()

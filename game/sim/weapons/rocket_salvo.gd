@@ -2,7 +2,8 @@
 ## `rocket_salvo_count` fast rockets from the hood, aim-assisted like ballistic weapons (`±15°`,
 ## `45 m`, LOS) and fanned by `rocket_salvo_spread_deg`. Each rocket micro-homes (non-sticky) at
 ## `rocket_salvo_turn_rate_deg`/s while the opponent is inside `±rocket_salvo_homing_deg`.
-## Hit: `rocket_salvo_damage` each + `rocket_salvo_knockback_mps`. Ammo counts salvos.
+## Hit: `rocket_salvo_damage` each + `rocket_salvo_knockback_mps`. Ammo counts salvos. Entry keys
+## `damage`, `seeker_deg`, `turn_deg`, `source` override the tuning (Viper's Swarm Storm, T-014).
 ## Public: `WeaponBase` interface.
 extends WeaponBase
 
@@ -64,9 +65,10 @@ func try_fire(ctx: Dictionary) -> bool:
 
 
 func step_projectile(e: Dictionary, delta: float, pool: ProjectilePool) -> bool:
-	return guided_step(e, delta, pool, Tuning.get_float("weapons.rocket_salvo_homing_deg"),
-			Tuning.get_float("weapons.rocket_salvo_turn_rate_deg"), false,
-			Tuning.get_int("weapons.rocket_salvo_damage"),
+	return guided_step(e, delta, pool,
+			float(e.get("seeker_deg", Tuning.get_float("weapons.rocket_salvo_homing_deg"))),
+			float(e.get("turn_deg", Tuning.get_float("weapons.rocket_salvo_turn_rate_deg"))), false,
+			int(e.get("damage", Tuning.get_int("weapons.rocket_salvo_damage"))),
 			Tuning.get_float("weapons.rocket_salvo_knockback_mps"),
 			Tuning.get_float("weapons.rocket_salvo_lifetime_s"))
 

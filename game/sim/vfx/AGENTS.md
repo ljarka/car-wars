@@ -13,6 +13,7 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 - `mortar_warning_ring.tscn` / `.gd` (`MortarWarningRing`) — pulsing Sky Mortar ground ring (T-011).
 - `ordnance_fx.gd` (`OrdnanceFx`) — rings from `weapon_fired`, blasts from `projectile_exploded`
   (from the rig's `ExplosionPool` via `explosions`; no scene instantiated per shell, T-013b).
+  `ExplosionPool.spawn` resets physics interpolation (a reused blast must not start at its last spot).
 - `explosion_pool.gd` (`ExplosionPool`, T-012) — reusable `Explosion`s for KOs (cap `MAX_SIZE`).
 - `slow_mo_vignette.gd` (`SlowMoVignette`, T-012) — real-time screen vignette owned by `SlowMoDirector`.
 

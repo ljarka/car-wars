@@ -155,6 +155,8 @@ func try_activate() -> bool:
 	var max_damage: int = Tuning.get_int("weapons.bass_quake_damage")
 	var max_impulse: float = Tuning.get_float("weapons.bass_quake_impulse")
 	var min_falloff: float = Tuning.get_float("weapons.bass_quake_min_falloff")
+	var full_r: float = minf(Tuning.get_float("weapons.bass_quake_full_radius_m"), radius - 0.01)
+	var hit_pos: Vector3 = Vector3.INF
 	for i: int in _cars.size():
 		if i == _slot:
 			continue
@@ -165,14 +167,17 @@ func try_activate() -> bool:
 		var dist: float = diff.length()
 		if dist > radius:
 			continue
-		var falloff: float = DestructibleProp.blast_falloff(dist, radius, min_falloff)
+		var falloff: float = DestructibleProp.blast_falloff(maxf(0.0, dist - full_r), radius - full_r, min_falloff)
 		if i < _hulls.size() and _hulls[i] != null and _hulls[i].is_alive():
-			_hulls[i].apply_damage(int(round(float(max_damage) * falloff)), REF_ID, foe.global_position)
+			if _hulls[i].apply_damage(int(round(float(max_damage) * falloff)), REF_ID, foe.global_position) > 0:
+				hit_pos = foe.global_position
 		foe.apply_external_impulse(DestructibleProp.blast_velocity(diff, max_impulse * falloff) * foe.mass)
-	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
-		var prop: DestructibleProp = node as DestructibleProp
-		if prop != null and prop.global_position.distance_to(center) <= radius:
-			prop.apply_prop_damage(max_damage, REF_ID)  # a Guest-world prop ignores it (not authority)
+	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):  # props contract (sim/AGENTS.md)
+		var prop: Node3D = node as Node3D
+		if prop != null and prop.has_method(&"apply_prop_damage") and prop.global_position.distance_to(center) <= radius:
+			prop.call(&"apply_prop_damage", max_damage, REF_ID)  # a Guest-world prop ignores it (not authority)
+	if hit_pos != Vector3.INF:
+		SlowMoDirector.request(SlowMoDirector.IMPACT, hit_pos)
 	if not _auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": center}):
 		_present(center)
 	return true
