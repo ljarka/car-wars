@@ -983,6 +983,15 @@
     "label_en": "Front wheel steer speed",
     "label_pl": "Szybkość skrętu kół"
   },
+  "vfx.wheel_suspension_response": {
+    "type": "float",
+    "min": 1.0,
+    "max": 60.0,
+    "step": 1.0,
+    "unit": "1/s",
+    "label_en": "Wheel suspension travel speed",
+    "label_pl": "Szybkość ruchu kół na zawieszeniu"
+  },
   "vfx.explosion_trauma": {
     "type": "float",
     "min": 0.0,

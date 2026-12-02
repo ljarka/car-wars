@@ -219,7 +219,7 @@ func _apply_suspension(p_deg: float, p_rad: float, dip: float) -> void:
 	for w: Dictionary in _wheels:
 		var wn: Node3D = w["node"] as Node3D
 		if wn != null and is_instance_valid(wn):
-			wn.position.y = float(w["y"]) + (-dip + float(w["z_vis"]) * sin_p) / 1.1
+			_visual.call(&"set_wheel_bias", wn, (-dip + float(w["z_vis"]) * sin_p) / 1.1)
 	var pivot := Vector3(0.0, _visual_rest_y, 0.0)
 	var rot := Basis(Vector3.RIGHT, p_rad)
 	for m: Dictionary in _mounts:
