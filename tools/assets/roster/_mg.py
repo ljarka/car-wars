@@ -15,7 +15,7 @@ import _mesh_kit as mk
 # Exact tip of the built-in MG barrel(s) in Blender space (front = -Y, right = -X, up = +Z).
 MG_MUZZLES = {
     "prototype": (-0.58, -1.42, 0.75),
-    "interceptor": (-0.60, -1.45, 0.675),
+    "interceptor": (-0.60, -1.61, 0.675),
     "bruiser": (-0.62, -1.58, 1.06),
     "crusher": (-0.83, -1.62, 1.06),
     "viper": (-0.54, -1.29, 0.74),
@@ -44,12 +44,12 @@ def _interceptor_mg(mats):
     """Sleek low-profile aerodynamic fender twin-MG with chrome flash hiders."""
     p = []
     x, z = -0.60, 0.67
-    p.append(mk.box("mg_fairing", (x, -0.82, z), (0.18, 0.48, 0.09), mats, "gunmetal", 0.025))
-    p.append(mk.box("mg_rib", (x, -0.80, z + 0.05), (0.06, 0.34, 0.025), mats, "chrome", 0.008))
-    p.append(mk.box("mg_ammo", (x - 0.095, -0.74, z - 0.01), (0.055, 0.16, 0.08), mats, "brass", 0.01))
+    p.append(mk.box("mg_fairing", (x, -0.98, z), (0.18, 0.48, 0.09), mats, "gunmetal", 0.025))
+    p.append(mk.box("mg_rib", (x, -0.96, z + 0.05), (0.06, 0.34, 0.025), mats, "chrome", 0.008))
+    p.append(mk.box("mg_ammo", (x - 0.095, -0.90, z - 0.01), (0.055, 0.16, 0.08), mats, "brass", 0.01))
     for dx in (-0.038, 0.038):
-        p.append(_barrel("mg_barrel", x + dx, -1.02, -1.40, z + 0.005, 0.014, mats, "gunmetal"))
-        p.append(_barrel("mg_tip", x + dx, -1.36, -1.43, z + 0.005, 0.020, mats, "chrome"))
+        p.append(_barrel("mg_barrel", x + dx, -1.18, -1.56, z + 0.005, 0.014, mats, "gunmetal"))
+        p.append(_barrel("mg_tip", x + dx, -1.52, -1.59, z + 0.005, 0.020, mats, "chrome"))
     return p
 
 

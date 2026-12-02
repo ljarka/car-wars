@@ -11,7 +11,7 @@ import _mesh_kit as mk
 # car_id -> (x_offset, y_start, y_end, z_start, z_end, radius, tip_radius)
 EXHAUST_SPECS = {
     "prototype": (0.40, 1.05, 1.42, 0.25, 0.27, 0.045, 0.055),
-    "interceptor": (0.42, 1.05, 1.44, 0.25, 0.28, 0.048, 0.060),
+    "interceptor": (0.42, 1.20, 1.60, 0.25, 0.28, 0.048, 0.060),
     "bruiser": (0.46, 1.05, 1.50, 0.46, 0.48, 0.052, 0.064),
     "crusher": (0.46, 1.20, 1.72, 0.30, 0.32, 0.062, 0.076),
     "viper": (0.26, 0.85, 1.32, 0.40, 0.43, 0.046, 0.058),
