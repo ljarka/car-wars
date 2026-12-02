@@ -3,7 +3,9 @@
 ## brakes (scaled) above `driving.brake_to_reverse_speed_mps`, below it reverses toward that share
 ## of `reverse_speed`; lateral grip (lower
 ## while drifting) and speed-scaled turning through yaw torque. Forces only (never per-tick
-## impulses); scaled by the grounded share of the four corners.
+## impulses); scaled by the grounded share of the four corners. The drive force acts at the tyres,
+## below the centre of mass: a pitch torque (`driving.pitch_transfer_height_m`) lifts the nose
+## under throttle and dips it under braking, and the springs absorb it (load transfer).
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult) -> void`,
 ## `drifting`, `forward_speed`.
 class_name DriveModel
@@ -44,6 +46,7 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	var drive_forward: Vector3 = forward.slide(ground_normal)
 	drive_forward = drive_forward.normalized() if drive_forward.length_squared() > 0.0001 else forward
 	state.apply_central_force(drive_forward * force * grounded_ratio)
+	state.apply_torque(right * force * grounded_ratio * cfg.get_float("driving.pitch_transfer_height_m"))
 	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).
 	var grip: float = cfg.get_float("driving.drift_grip" if drifting else "driving.lateral_grip") * grip_mult
 	state.apply_central_force(-right * lateral_speed * grip * mass * grounded_ratio)

@@ -209,6 +209,15 @@
     "label_en": "Suspension damping",
     "label_pl": "Tłumienie zawieszenia"
   },
+  "driving.pitch_transfer_height_m": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.5,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Accel / brake body pitch",
+    "label_pl": "Pochył przy gazie / hamowaniu"
+  },
   "driving.lateral_grip": {
     "type": "float",
     "min": 0.0,
