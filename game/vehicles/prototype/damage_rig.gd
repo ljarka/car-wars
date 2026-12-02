@@ -22,6 +22,7 @@ const BEND_DROOP_Y: PackedFloat32Array = [-0.03, -0.05, -0.06]
 var _model: Node3D = null
 var _body: MeshInstance3D = null
 var _mg: Node3D = null
+var _fixed_rails: Node3D = null
 var _blend_idx: PackedInt32Array = PackedInt32Array()
 var _detach_nodes: Array[Node3D] = []
 var _detach_rest: Array[Transform3D] = []
@@ -31,6 +32,7 @@ func bind(model: Node3D) -> void:
 	_model = model
 	_body = model.find_child("body", true, false) as MeshInstance3D
 	_mg = model.find_child("builtin_mg", true, false) as Node3D
+	_fixed_rails = model.find_child("fixed_rails", true, false) as Node3D
 	_blend_idx.clear()
 	if _body != null:
 		for bname: String in BLEND_NAMES:
@@ -49,6 +51,8 @@ func mesh_nodes() -> Array[MeshInstance3D]:
 		out.append(_body)
 	if _mg is MeshInstance3D:
 		out.append(_mg as MeshInstance3D)
+	if _fixed_rails is MeshInstance3D:
+		out.append(_fixed_rails as MeshInstance3D)
 	for node: Node3D in _detach_nodes:
 		if node is MeshInstance3D:
 			out.append(node as MeshInstance3D)
@@ -64,6 +68,8 @@ func apply(stage: int, paint: BaseMaterial3D, base_color: Color) -> void:
 			var idx: int = _blend_idx[i]
 			if idx >= 0:
 				_body.set_blend_shape_value(idx, 1.0 if s == i + 1 else 0.0)
+	if _fixed_rails != null:
+		_fixed_rails.visible = s < 4
 	for i: int in _detach_nodes.size():
 		var node: Node3D = _detach_nodes[i]
 		if node == null:

@@ -30,13 +30,21 @@ DETACH_GROUPS = {
     "crusher": [
         ("mirror",),
         ("plow",),
-        ("beacon", "rear_beacon", "rail", "grab_rail", "grab_bar", "stack"),
+        # Keep the long side rails, rear grab rails, and exhaust stack attached. Grouping them
+        # around one centroid made the rear grab rails swing free before they tore off.
+        ("rear_beacon", "grab_bar"),
     ],
     "viper": [
         ("pipe", "megaphone"),
         ("air_filter",),
         ("pod", "tube", "tip"),
     ],
+}
+
+# Crusher's long grab rails are kept out of the body's morph targets so they stay bolted on until
+# the wreck stage. The rig hides this whole static mesh at stage 4.
+FIXED_GROUPS = {
+    "crusher": [("rail", "grab_rail")],
 }
 
 
@@ -49,11 +57,21 @@ def _group_index(car_id, obj_name):
     return -1
 
 
+def _fixed_group(car_id, obj_name):
+    base = obj_name.split(".")[0]
+    return any(base == pref or base.startswith(pref)
+               for prefixes in FIXED_GROUPS.get(car_id, []) for pref in prefixes)
+
+
 def split_detachables(car_id, parts):
-    """Separates `parts` into (keep_for_body, [detach_1, detach_2, detach_3])."""
+    """Separates body parts, damage-detach groups, and static parts hidden only at WRECKED."""
     keep = []
+    fixed = []
     buckets = [[], [], []]
     for obj in parts:
+        if _fixed_group(car_id, obj.name):
+            fixed.append(obj)
+            continue
         gi = _group_index(car_id, obj.name)
         if gi >= 0:
             buckets[gi].append(obj)
@@ -74,7 +92,10 @@ def split_detachables(car_id, parts):
         merged.data.update()
         merged.location = center
         detached.append(merged)
-    return keep, detached
+    if fixed:
+        mk.bake_transforms(fixed)
+        fixed = [mk.join(fixed, "fixed_rails")]
+    return keep, detached, fixed
 
 
 def add_dent_shape_keys(body, car_id):

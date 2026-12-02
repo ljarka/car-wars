@@ -1,14 +1,14 @@
 ## Capture scene (T-013): `veh:crusher` (P1) next to the prototype target on flat ground. `mode`:
 ## `still` (3/4 view: sits on its wheels, jaw open, strobes), `crush` (Compactor grabs the prototype
 ## at `GRAB_FRAME`; capture mid-crush, e.g. `--frames 120`), `reverse` (rear view while the
-## Crusher backs up: reverse lights on).
+## Crusher backs up: reverse lights on), `damage` (bent parts at stage 3), `wreck` (damage stage 4).
 ## `./scripts/capture-scene.sh res://tests/capture/crusher_capture.tscn crusher.png --frames 90`
 extends Node3D
 
 const GRAB_FRAME: int = 60
 const CAMERA_POS: Vector3 = Vector3(7.5, 3.2, -3.0)
 
-@export_enum("still", "crush", "reverse") var mode: String = "still"
+@export_enum("still", "crush", "reverse", "damage", "wreck") var mode: String = "still"
 
 var _rig: CombatRig = null
 var _crusher: ChassisPhysics = null
@@ -33,8 +33,14 @@ func _ready() -> void:
 	add_child(cam)
 	cam.look_at_from_position(CAMERA_POS, Vector3(0.0, 0.8, -2.5))
 	if mode == "reverse":
-		cam.look_at_from_position(Vector3(1.5, 2.0, 7.5), Vector3(0.0, 0.8, 0.0))
+		cam.look_at_from_position(Vector3(2.2, 2.2, 4.0), Vector3(0.0, 0.8, 0.0))
+	elif mode == "damage" or mode == "wreck":
+		cam.look_at_from_position(Vector3(2.2, 2.2, 4.0), Vector3(0.0, 0.8, 0.0))
 	cam.current = true
+	if mode == "damage":
+		(_crusher.get_node("Visual") as Node).call("apply_damage_stage", 3)
+	if mode == "wreck":
+		(_crusher.get_node("Visual") as Node).call("apply_damage_stage", 4)
 
 
 func _physics_process(_delta: float) -> void:

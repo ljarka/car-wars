@@ -41,7 +41,7 @@ def build_car(car_id, out):
     mats = mk.make_materials({"paint": spec["paint"], **spec.get("colors", {})})
     shell = build_body(spec, mats)
     parts = details(spec, mats)
-    keep_parts, detached = split_detachables(car_id, parts)
+    keep_parts, detached, fixed_parts = split_detachables(car_id, parts)
     exhaust_parts, exhaust_markers = build_exhausts(car_id, mats)
     keep_parts = keep_parts + exhaust_parts
     mk.bake_transforms(shell + keep_parts)
@@ -56,12 +56,14 @@ def build_car(car_id, out):
     add_dent_shape_keys(body, car_id)
     for d in detached:
         keep_materials_used(d)
+    for fixed in fixed_parts:
+        keep_materials_used(fixed)
     mg, mg_muzzle = build_builtin_mg(car_id, mats)
     if mg is not None:
         keep_materials_used(mg)
     wheels = place_wheels(spec, mats)
     mg_objs = [o for o in (mg, mg_muzzle) if o is not None]
-    all_objs = [body] + detached + mg_objs + exhaust_markers + mount_markers + wheels
+    all_objs = [body] + detached + fixed_parts + mg_objs + exhaust_markers + mount_markers + wheels
     tris = sum(mk.triangle_count(o) for o in all_objs if o.type == "MESH")
     if tris > CAR_TRI_BUDGET:
         raise SystemExit(f"{car_id}: {tris} triangles > budget {CAR_TRI_BUDGET}")

@@ -20,6 +20,7 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
 - `capture/chassis_ramp_capture.tscn` — car on a ramp through the ChaseCamera (T-004b look).
 - `capture/capture_scene.tscn` + `.gd` — used by `scripts/capture-scene.sh`;
   `capture/smoke_lit_cube.tscn` — reference lit scene for the capture/windowed smoke.
+- `capture/crusher_damage.tscn` / `crusher_wreck.tscn` — rear views at damage stages 3 and 4.
 
 ## Public API
 - Test file: `extends TestCase`, methods `test_*` (may `await`); optional `before_each()` /
