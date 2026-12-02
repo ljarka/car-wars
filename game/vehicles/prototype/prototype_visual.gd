@@ -58,6 +58,8 @@ var braking: bool = false
 var reversing: bool = false
 var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
 var _reverse_material: StandardMaterial3D = StandardMaterial3D.new()
+var _paint_material: BaseMaterial3D = null
+var _base_paint_color: Color = Color.WHITE
 var _last_speed: float = 0.0
 var _puppet_speed: float = 0.0
 ## Marker3D -> its position relative to the model's ground (see `_capture_markers`).
@@ -91,8 +93,25 @@ func ride_height() -> float:
 ## Per-vehicle visual damage hook called by `DamageVfx` (0=CLEAN, 1=SMOKING, 2=BURNING, 3=WRECKED).
 func apply_damage_stage(stage: int) -> void:
 	if _model != null:
-		var sag_deg: float = 0.0 if stage <= 0 else (-2.2 if stage == 1 else -4.5)
+		var sag_deg: float = 0.0 if stage <= 0 else (-2.5 if stage == 1 else -5.0)
 		_model.rotation_degrees.z = sag_deg
+	if _paint_material != null:
+		match stage:
+			0:
+				_paint_material.albedo_color = _base_paint_color
+				_paint_material.roughness = 0.28
+				_paint_material.metallic = 0.25
+				_paint_material.rim = RIM
+			1:
+				_paint_material.albedo_color = _base_paint_color.darkened(0.32)
+				_paint_material.roughness = 0.82
+				_paint_material.metallic = 0.08
+				_paint_material.rim = 0.1
+			_:
+				_paint_material.albedo_color = _base_paint_color.darkened(0.65)
+				_paint_material.roughness = 0.98
+				_paint_material.metallic = 0.02
+				_paint_material.rim = 0.0
 	for ch: Node in get_children():
 		if ch.has_method(&"apply_damage_stage"):
 			ch.call(&"apply_damage_stage", stage)
@@ -112,11 +131,15 @@ func _ride_height(value: Callable) -> float:
 
 
 func set_paint(color: Color) -> void:
+	_base_paint_color = color
 	_override_material(PAINT_MATERIAL, func(m: BaseMaterial3D) -> void:
 		m.albedo_color = color
+		m.roughness = 0.28
+		m.metallic = 0.25
 		m.rim_enabled = true
 		m.rim = RIM
-		m.rim_tint = RIM_TINT)
+		m.rim_tint = RIM_TINT
+		_paint_material = m)
 
 
 func _set_layers(node: Node) -> void:

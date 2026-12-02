@@ -14,7 +14,7 @@ const HOOD_OFFSET: Vector3 = Vector3(0.0, 0.25, -0.95)
 const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
 const FIRE_TEX: String = "res://assets/generated/textures/fire_flipbook.png"
 const SPARK_TEX: String = "res://assets/generated/textures/flash.png"
-const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
+const SCORCH_TEX: String = "res://assets/generated/textures/scorch.png"
 const LOW_RATIO: float = 0.5
 const GREY: Color = Color(0.42, 0.41, 0.4)
 const BLACK: Color = Color(0.07, 0.06, 0.055)
@@ -87,8 +87,8 @@ func setup(car: ChassisPhysics, hull: DamageHull, slot: int, explosions: Explosi
 	_flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	_flash_mat.albedo_color = Color(1.0, 0.92, 0.8, 0.12)
-	_wear_mat = _damage_overlay(Color(0.08, 0.06, 0.05, 0.42), 0.95)
-	_burn_mat = _damage_overlay(Color(0.04, 0.03, 0.025, 0.68), 1.0)
+	_wear_mat = _damage_overlay(Color(0.06, 0.05, 0.04, 0.65), 0.95, 0.45)
+	_burn_mat = _damage_overlay(Color(0.03, 0.025, 0.02, 0.88), 1.0, 0.65)
 	_fire_light = OmniLight3D.new()
 	_fire_light.light_color = Color(1.0, 0.45, 0.1)
 	_fire_light.omni_range = 4.5
@@ -238,14 +238,15 @@ func _apply_overlay(mat: Material) -> void:
 			mi.material_overlay = mat
 
 
-static func _damage_overlay(tint: Color, rough: float) -> StandardMaterial3D:
+static func _damage_overlay(tint: Color, rough: float, uv_scale: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = tint
-	m.albedo_texture = load(NOISE_TEX) as Texture2D
+	m.albedo_texture = load(SCORCH_TEX) as Texture2D
 	m.uv1_triplanar = true
-	m.uv1_scale = Vector3.ONE * 0.7
+	m.uv1_scale = Vector3.ONE * uv_scale
 	m.roughness = rough
+	m.metallic = 0.0
 	return m
 
 
