@@ -94,9 +94,12 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 	if car == null or not is_instance_valid(car):
 		return false
 	var slot: int = int(ctx.get("slot", 0))
+	var mg_m: Node3D = car.find_child("mg_muzzle", true, false) as Node3D \
+		if mount_name == "RightMount" else null
 	var mount: Node3D = car.get_node_or_null(mount_name) as Node3D
-	var origin: Vector3 = mount.global_transform * muzzle if mount != null \
-		else car.global_position - car.global_basis.z * 1.3 + Vector3.UP * 0.35
+	var origin: Vector3 = mg_m.global_position if mg_m != null else (
+		mount.global_transform * muzzle if mount != null \
+		else car.global_position - car.global_basis.z * 1.3 + Vector3.UP * 0.35)
 	var ray_from: Vector3 = car.global_position + Vector3.UP * 0.25
 	var fwd: Vector3 = (-car.global_basis.z).normalized()
 	var dir: Vector3 = fwd

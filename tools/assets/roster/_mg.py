@@ -7,9 +7,19 @@ Exported as a dedicated `builtin_mg` node so `WeaponLoadout` detects it automati
 spawning a duplicate generic pod.
 """
 import math
+import bpy
 from mathutils import Vector
 
 import _mesh_kit as mk
+
+# Exact tip of the built-in MG barrel(s) in Blender space (front = -Y, right = -X, up = +Z).
+MG_MUZZLES = {
+    "prototype": (-0.58, -1.42, 0.75),
+    "interceptor": (-0.60, -1.45, 0.675),
+    "bruiser": (-0.62, -1.58, 1.06),
+    "crusher": (-0.83, -1.62, 1.06),
+    "viper": (-0.54, -1.29, 0.74),
+}
 
 
 def _barrel(name, x, y0, y1, z, r, mats, mat="gunmetal"):
@@ -94,10 +104,10 @@ BUILDERS = {
 
 
 def build_builtin_mg(car_id, mats):
-    """Builds the vehicle's integrated `builtin_mg` mesh pivoted at its own bounding-box center."""
+    """Builds the vehicle's integrated `builtin_mg` mesh + exact `mg_muzzle` Empty marker."""
     fn = BUILDERS.get(car_id)
     if fn is None:
-        return None
+        return None, None
     parts = fn(mats)
     mk.bake_transforms(parts)
     mg = mk.join(parts, "builtin_mg")
@@ -108,4 +118,7 @@ def build_builtin_mg(car_id, mats):
         v.co -= center
     mg.data.update()
     mg.location = center
-    return mg
+    muzzle = bpy.data.objects.new("mg_muzzle", None)
+    muzzle.location = MG_MUZZLES[car_id]
+    bpy.context.scene.collection.objects.link(muzzle)
+    return mg, muzzle
