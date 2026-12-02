@@ -1,0 +1,114 @@
+## Bruiser's Special (`spc:bass_quake`, Vigilante 8 sonar/quake style): emits a 360-degree sonic
+## shockwave from the truck bed subwoofer, damaging and launching nearby cars, detonating nearby
+## destructible props, and expanding glowing shockwave rings.
+class_name BassQuakeSpecial
+extends Node3D
+
+const REF_ID: String = "spc:bass_quake"
+const RADIUS_M: float = 15.0
+const MAX_DAMAGE: int = 42
+const MAX_IMPULSE_MPS: float = 18.0
+const RING_DURATION_S: float = 0.45
+
+var _car: ChassisPhysics = null
+var _slot: int = 0
+var _cars: Array[ChassisPhysics] = []
+var _hulls: Array[DamageHull] = []
+var _auth: Node = null
+var _rings: Array[Dictionary] = []
+
+
+func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: Array[DamageHull],
+		authority: Node = null) -> void:
+	_car = car
+	_slot = slot
+	_cars = cars
+	_hulls = hulls
+	_auth = authority if authority != null else Authority
+
+
+func teardown() -> void:
+	cancel("teardown")
+	_car = null
+	_cars.clear()
+	_hulls.clear()
+	_auth = null
+
+
+func cancel(_why: String) -> void:
+	for r: Dictionary in _rings:
+		var node: Node3D = r.get("node") as Node3D
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	_rings.clear()
+
+
+func try_activate() -> bool:
+	if _car == null or not is_instance_valid(_car) or _auth == null or not _auth.is_authority:
+		return false
+	var center: Vector3 = _car.global_position
+	for i: int in _cars.size():
+		if i == _slot:
+			continue
+		var foe: ChassisPhysics = _cars[i]
+		if foe == null or not is_instance_valid(foe):
+			continue
+		var diff: Vector3 = foe.global_position - center
+		var dist: float = diff.length()
+		if dist > RADIUS_M:
+			continue
+		var falloff: float = clampf(1.0 - (dist / RADIUS_M) * 0.55, 0.45, 1.0)
+		var dmg: int = int(round(float(MAX_DAMAGE) * falloff))
+		if i < _hulls.size() and _hulls[i] != null and _hulls[i].is_alive():
+			_hulls[i].apply_damage(dmg, REF_ID, foe.global_position)
+		var push: Vector3 = Vector3(diff.x, 0.0, diff.z).normalized() if dist > 0.1 else Vector3.FORWARD
+		foe.apply_external_impulse((push * 0.8 + Vector3.UP * 0.65) * (MAX_IMPULSE_MPS * falloff) * foe.mass)
+	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
+		var prop: Node3D = node as Node3D
+		if prop != null and prop.has_method(&"apply_prop_damage") \
+				and prop.global_position.distance_to(center) <= RADIUS_M:
+			prop.call(&"apply_prop_damage", MAX_DAMAGE, REF_ID)
+	_spawn_ring(center + Vector3.UP * 0.35, Color(1.0, 0.72, 0.18, 0.9), 0.0)
+	_spawn_ring(center + Vector3.UP * 0.65, Color(1.0, 0.45, 0.10, 0.75), -0.08)
+	HapticsDirector.play(&"ram_thud")
+	return true
+
+
+func _spawn_ring(pos: Vector3, color: Color, age_start: float) -> void:
+	var mi := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.85
+	torus.outer_radius = 1.0
+	torus.rings = 24
+	torus.ring_segments = 8
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	torus.material = mat
+	mi.mesh = torus
+	mi.global_position = pos
+	mi.scale = Vector3(0.5, 0.3, 0.5)
+	add_child(mi)
+	_rings.append({"node": mi, "mat": mat, "age": age_start, "base_alpha": color.a})
+
+
+func _process(delta: float) -> void:
+	var i: int = _rings.size() - 1
+	while i >= 0:
+		var r: Dictionary = _rings[i]
+		var age: float = float(r["age"]) + delta
+		r["age"] = age
+		var node: Node3D = r["node"] as Node3D
+		var mat: StandardMaterial3D = r["mat"] as StandardMaterial3D
+		if age >= RING_DURATION_S or node == null or not is_instance_valid(node):
+			if node != null and is_instance_valid(node):
+				node.queue_free()
+			_rings.remove_at(i)
+		elif age >= 0.0:
+			var t: float = clampf(age / RING_DURATION_S, 0.0, 1.0)
+			var rad: float = lerpf(1.2, RADIUS_M, t)
+			node.scale = Vector3(rad, 0.25 + 0.35 * (1.0 - t), rad)
+			mat.albedo_color.a = float(r["base_alpha"]) * (1.0 - t)
+		i -= 1

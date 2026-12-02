@@ -10,6 +10,10 @@ snapshot flags; presentation lives with the car (`vehicles/<id>/`). T-013: Crush
   whiff cooldown (charge kept), snapshot bit 5 / 8 writer, Guest attach reader + release blends.
 - `compactor_grab.gd` (`CompactorGrab`) — GRAB / CRUSH / eject state machine, fail-safes,
   collision exceptions, eject spot query, simple fallback (`weapons.compactor_simple`).
+- `bass_quake_special.gd` (`BassQuakeSpecial`, `spc:bass_quake`) — Bruiser 360° sonic shockwave +
+  prop detonation + expanding rings.
+- `swarm_storm_special.gd` (`SwarmStormSpecial`, `spc:swarm_storm`) — Viper 6-rocket homing salvo.
+- `twin_plasma_special.gd` (`TwinPlasmaSpecial`, `spc:twin_plasma`) — Interceptor twin cyan beams.
 
 ## Public API
 - `CompactorSpecial`: `REF_ID`, `grab`, `setup(crusher, slot, cars, hulls, authority)`,

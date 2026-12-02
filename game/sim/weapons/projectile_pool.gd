@@ -135,6 +135,9 @@ func sweep(from: Vector3, to: Vector3, owner_slot: int) -> Dictionary:
 		var hit: Dictionary = c0.get_world_3d().direct_space_state.intersect_ray(q)
 		if not hit.is_empty():
 			end = hit["position"] as Vector3
+			var col: Object = hit.get("collider")
+			if col != null and col.has_method(&"apply_prop_damage"):
+				col.call(&"apply_prop_damage", 35, "projectile")
 			out = {"hit": true, "pos": end, "car": -1}
 	var fuse: float = Tuning.get_float("weapons.projectile_fuse_m")
 	var best: float = INF
@@ -167,6 +170,11 @@ func blast(pos: Vector3, radius_m: float, dmg: int, source: String, up_mps: floa
 		if is_alive(slot) and MortarMath.is_hit(pos, _cars[slot].global_position, radius_m) \
 				and absf(_cars[slot].global_position.y - pos.y) < radius_m + 2.0:
 			hit_car(slot, dmg, source, pos, Vector3.UP * up_mps)
+	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
+		var prop: Node3D = node as Node3D
+		if prop != null and prop.has_method(&"apply_prop_damage") \
+				and prop.global_position.distance_to(pos) <= radius_m:
+			prop.call(&"apply_prop_damage", dmg, source)
 
 
 ## Announces the detonation; Hosts/Guests present the explosion from this event (`OrdnanceFx`).

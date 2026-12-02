@@ -2149,5 +2149,302 @@
     "unit": "",
     "label_en": "Compactor crunch rumble",
     "label_pl": "Wibracja zgniatania"
+  },
+  "vehicles.interceptor.max_speed": {
+    "type": "float",
+    "min": 5.0,
+    "max": 60.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Interceptor top speed",
+    "label_pl": "Interceptor: prędkość maks."
+  },
+  "vehicles.interceptor.reverse_speed": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Interceptor reverse speed",
+    "label_pl": "Interceptor: prędkość wsteczna"
+  },
+  "vehicles.interceptor.engine_force": {
+    "type": "float",
+    "min": 1000.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Interceptor engine force",
+    "label_pl": "Interceptor: siła silnika"
+  },
+  "vehicles.interceptor.brake_force": {
+    "type": "float",
+    "min": 1000.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Interceptor brake force",
+    "label_pl": "Interceptor: siła hamowania"
+  },
+  "vehicles.interceptor.turn_speed": {
+    "type": "float",
+    "min": 10.0,
+    "max": 360.0,
+    "step": 1.0,
+    "unit": "°/s",
+    "label_en": "Interceptor turn speed",
+    "label_pl": "Interceptor: szybkość skrętu"
+  },
+  "vehicles.interceptor.max_hp": {
+    "type": "int",
+    "min": 10,
+    "max": 1000,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Interceptor max HP",
+    "label_pl": "Interceptor: maks. HP"
+  },
+  "vehicles.interceptor.mass_kg": {
+    "type": "float",
+    "min": 300.0,
+    "max": 8000.0,
+    "step": 10.0,
+    "unit": "kg",
+    "label_en": "Interceptor mass",
+    "label_pl": "Interceptor: masa"
+  },
+  "vehicles.interceptor.half_length_m": {
+    "type": "float",
+    "min": 0.5,
+    "max": 4.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Interceptor half length",
+    "label_pl": "Interceptor: połowa długości"
+  },
+  "vehicles.interceptor.half_width_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Interceptor half width",
+    "label_pl": "Interceptor: połowa szerokości"
+  },
+  "vehicles.interceptor.body_height_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Interceptor body height",
+    "label_pl": "Interceptor: wysokość nadwozia"
+  },
+  "vehicles.interceptor.com_offset_y_m": {
+    "type": "float",
+    "min": -2.0,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Interceptor centre of mass height",
+    "label_pl": "Interceptor: wysokość środka masy"
+  },
+  "vehicles.bruiser.max_speed": {
+    "type": "float",
+    "min": 5.0,
+    "max": 60.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Bruiser top speed",
+    "label_pl": "Bruiser: prędkość maks."
+  },
+  "vehicles.bruiser.reverse_speed": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Bruiser reverse speed",
+    "label_pl": "Bruiser: prędkość wsteczna"
+  },
+  "vehicles.bruiser.engine_force": {
+    "type": "float",
+    "min": 1000.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Bruiser engine force",
+    "label_pl": "Bruiser: siła silnika"
+  },
+  "vehicles.bruiser.brake_force": {
+    "type": "float",
+    "min": 1000.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Bruiser brake force",
+    "label_pl": "Bruiser: siła hamowania"
+  },
+  "vehicles.bruiser.turn_speed": {
+    "type": "float",
+    "min": 10.0,
+    "max": 360.0,
+    "step": 1.0,
+    "unit": "°/s",
+    "label_en": "Bruiser turn speed",
+    "label_pl": "Bruiser: szybkość skrętu"
+  },
+  "vehicles.bruiser.max_hp": {
+    "type": "int",
+    "min": 10,
+    "max": 1000,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Bruiser max HP",
+    "label_pl": "Bruiser: maks. HP"
+  },
+  "vehicles.bruiser.mass_kg": {
+    "type": "float",
+    "min": 300.0,
+    "max": 8000.0,
+    "step": 10.0,
+    "unit": "kg",
+    "label_en": "Bruiser mass",
+    "label_pl": "Bruiser: masa"
+  },
+  "vehicles.bruiser.half_length_m": {
+    "type": "float",
+    "min": 0.5,
+    "max": 4.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Bruiser half length",
+    "label_pl": "Bruiser: połowa długości"
+  },
+  "vehicles.bruiser.half_width_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Bruiser half width",
+    "label_pl": "Bruiser: połowa szerokości"
+  },
+  "vehicles.bruiser.body_height_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Bruiser body height",
+    "label_pl": "Bruiser: wysokość nadwozia"
+  },
+  "vehicles.bruiser.com_offset_y_m": {
+    "type": "float",
+    "min": -2.0,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Bruiser centre of mass height",
+    "label_pl": "Bruiser: wysokość środka masy"
+  },
+  "vehicles.viper.max_speed": {
+    "type": "float",
+    "min": 5.0,
+    "max": 60.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Viper top speed",
+    "label_pl": "Viper: prędkość maks."
+  },
+  "vehicles.viper.reverse_speed": {
+    "type": "float",
+    "min": 1.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Viper reverse speed",
+    "label_pl": "Viper: prędkość wsteczna"
+  },
+  "vehicles.viper.engine_force": {
+    "type": "float",
+    "min": 1000.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Viper engine force",
+    "label_pl": "Viper: siła silnika"
+  },
+  "vehicles.viper.brake_force": {
+    "type": "float",
+    "min": 1000.0,
+    "max": 60000.0,
+    "step": 100.0,
+    "unit": "N",
+    "label_en": "Viper brake force",
+    "label_pl": "Viper: siła hamowania"
+  },
+  "vehicles.viper.turn_speed": {
+    "type": "float",
+    "min": 10.0,
+    "max": 360.0,
+    "step": 1.0,
+    "unit": "°/s",
+    "label_en": "Viper turn speed",
+    "label_pl": "Viper: szybkość skrętu"
+  },
+  "vehicles.viper.max_hp": {
+    "type": "int",
+    "min": 10,
+    "max": 1000,
+    "step": 1,
+    "unit": "HP",
+    "label_en": "Viper max HP",
+    "label_pl": "Viper: maks. HP"
+  },
+  "vehicles.viper.mass_kg": {
+    "type": "float",
+    "min": 300.0,
+    "max": 8000.0,
+    "step": 10.0,
+    "unit": "kg",
+    "label_en": "Viper mass",
+    "label_pl": "Viper: masa"
+  },
+  "vehicles.viper.half_length_m": {
+    "type": "float",
+    "min": 0.5,
+    "max": 4.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Viper half length",
+    "label_pl": "Viper: połowa długości"
+  },
+  "vehicles.viper.half_width_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Viper half width",
+    "label_pl": "Viper: połowa szerokości"
+  },
+  "vehicles.viper.body_height_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Viper body height",
+    "label_pl": "Viper: wysokość nadwozia"
+  },
+  "vehicles.viper.com_offset_y_m": {
+    "type": "float",
+    "min": -2.0,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Viper centre of mass height",
+    "label_pl": "Viper: wysokość środka masy"
   }
 }

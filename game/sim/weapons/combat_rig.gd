@@ -18,6 +18,17 @@ const SANDBOX_PADS: Array[Dictionary] = [
 	{"kind": "boost", "pos": Vector3(-24.0, 0.0, 0.0)},
 	{"kind": "special", "pos": Vector3(0.0, 0.0, 0.0)},
 ]
+## Tactical destructible props in sandbox: 2 fuel barrel clusters (chain explosions) + 2 gas pumps.
+const SANDBOX_PROPS: Array[Dictionary] = [
+	{"kind": "fuel_barrel", "pos": Vector3(-16.0, 0.0, -24.0)},
+	{"kind": "fuel_barrel", "pos": Vector3(-14.7, 0.0, -24.8)},
+	{"kind": "fuel_barrel", "pos": Vector3(-15.5, 0.0, -25.9)},
+	{"kind": "fuel_barrel", "pos": Vector3(16.0, 0.0, 24.0)},
+	{"kind": "fuel_barrel", "pos": Vector3(14.8, 0.0, 24.9)},
+	{"kind": "fuel_barrel", "pos": Vector3(15.6, 0.0, 26.0)},
+	{"kind": "gas_pump", "pos": Vector3(-28.0, 0.0, 24.0), "drop": "repair"},
+	{"kind": "gas_pump", "pos": Vector3(28.0, 0.0, -24.0), "drop": "crate"},
+]
 
 var hulls: Array[DamageHull] = []
 var loadouts: Array[WeaponLoadout] = []
@@ -25,6 +36,7 @@ var pool: ProjectilePool = null
 var view: ProjectileView = null
 var fx: OrdnanceFx = null
 var pickups: PickupManager = null
+var props: Array[DestructibleProp] = []
 var damage_vfx: Array[DamageVfx] = []
 ## Per slot: the car's Special node (`CompactorSpecial`) or null.
 var specials: Array[Node] = []
@@ -69,11 +81,23 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	add_child(pickups)
 	for spec: Dictionary in pad_specs:
 		pickups.add_pad(str(spec["kind"]), spec["pos"] as Vector3)
+	var hidden_pads: Array[PickupPad] = []
+	if pad_specs == SANDBOX_PADS:
+		for ps: Dictionary in SANDBOX_PROPS:
+			var drop_kind: String = str(ps.get("drop", ""))
+			hidden_pads.append(pickups.add_pad(drop_kind, ps["pos"] as Vector3) if not drop_kind.is_empty() else null)
 	pickups.setup(cars, hulls, loadouts, meters, match_seed, _auth)
 	explosions = ExplosionPool.new()
 	explosions.name = "ExplosionPool"
 	add_child(explosions)
-	explosions.setup(2)
+	explosions.setup(4)
+	if pad_specs == SANDBOX_PADS:
+		for i: int in SANDBOX_PROPS.size():
+			var ps: Dictionary = SANDBOX_PROPS[i]
+			var p := DestructibleProp.new()
+			add_child(p)
+			p.setup(str(ps["kind"]), ps["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pads[i])
+			props.append(p)
 	for i: int in cars.size():
 		var dv := DamageVfx.new()
 		cars[i].add_child(dv)
@@ -95,6 +119,10 @@ func teardown() -> void:
 			sp.call("teardown")
 			sp.queue_free()
 	specials.clear()
+	for p: DestructibleProp in props:
+		if is_instance_valid(p):
+			p.queue_free()
+	props.clear()
 	for dv: DamageVfx in damage_vfx:
 		if is_instance_valid(dv):
 			dv.teardown()
@@ -180,6 +208,9 @@ func reset_round() -> void:
 		pool.reset_round()
 	if pickups != null:
 		pickups.reset_round()
+	for p: DestructibleProp in props:
+		if is_instance_valid(p):
+			p.reset_round()
 
 
 func set_spawn_points(points: Array[Transform3D]) -> void:
@@ -196,14 +227,34 @@ func _trigger_special(slot: int, presses: int) -> void:
 
 
 func _make_special(slot: int) -> Node:
-	if VehicleRegistry.special_id(_cars[slot].vehicle_id) != CompactorSpecial.REF_ID:
-		return null
-	var sp := CompactorSpecial.new()
-	sp.name = "Compactor_%d" % slot
-	add_child(sp)
-	sp.setup(_cars[slot], slot, _cars, hulls, _auth)
-	sp.grab.spawn_provider = _nearest_spawn
-	return sp
+	var spec_id: String = VehicleRegistry.special_id(_cars[slot].vehicle_id)
+	match spec_id:
+		CompactorSpecial.REF_ID:
+			var sp := CompactorSpecial.new()
+			sp.name = "Compactor_%d" % slot
+			add_child(sp)
+			sp.setup(_cars[slot], slot, _cars, hulls, _auth)
+			sp.grab.spawn_provider = _nearest_spawn
+			return sp
+		BassQuakeSpecial.REF_ID:
+			var bq := BassQuakeSpecial.new()
+			bq.name = "BassQuake_%d" % slot
+			add_child(bq)
+			bq.setup(_cars[slot], slot, _cars, hulls, _auth)
+			return bq
+		SwarmStormSpecial.REF_ID:
+			var ss := SwarmStormSpecial.new()
+			ss.name = "SwarmStorm_%d" % slot
+			add_child(ss)
+			ss.setup(_cars[slot], slot, _cars, pool, _auth)
+			return ss
+		TwinPlasmaSpecial.REF_ID:
+			var tp := TwinPlasmaSpecial.new()
+			tp.name = "TwinPlasma_%d" % slot
+			add_child(tp)
+			tp.setup(_cars[slot], slot, _cars, hulls, _auth)
+			return tp
+	return null
 
 
 func _nearest_spawn(slot: int, near: Vector3) -> Transform3D:

@@ -121,10 +121,13 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 		"target_pos": end_pos, "proj_id": 0,
 	})
 	if not hit.is_empty():
+		var col: Object = hit.get("collider")
 		var target_hull: DamageHull = ctx.get("target_hull") as DamageHull
-		if hit.get("collider") == target_car and target_hull != null:
+		if col == target_car and target_hull != null:
 			target_hull.queue_aggregated_damage(damage, WeaponRegistry.weapon_ref(weapon_id),
 					hit["position"] as Vector3)
+		elif col != null and col.has_method(&"apply_prop_damage"):
+			col.call(&"apply_prop_damage", damage, WeaponRegistry.weapon_ref(weapon_id))
 	return true
 
 

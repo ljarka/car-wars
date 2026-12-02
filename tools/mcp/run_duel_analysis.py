@@ -266,10 +266,10 @@ def main() -> None:
             except Exception:
                 time.sleep(0.1)
         matchups = [
-            ("crusher", "prototype", 101),
-            ("prototype", "crusher", 202),
-            ("prototype", "prototype", 303),
-            ("crusher", "crusher", 404),
+            ("bruiser", "interceptor", 101),
+            ("viper", "crusher", 202),
+            ("interceptor", "viper", 303),
+            ("crusher", "bruiser", 404),
         ]
         results = [
             run_round(url, i, c1, c2, sd, realtime=watch, explore_s=explore_s)

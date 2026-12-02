@@ -8,11 +8,20 @@ extends RefCounted
 
 const PROTOTYPE: String = "prototype"
 const CRUSHER: String = "crusher"
+const INTERCEPTOR: String = "interceptor"
+const BRUISER: String = "bruiser"
+const VIPER: String = "viper"
 const ENTRIES: Dictionary = {
 	"prototype": {"ref": "veh:prototype", "scene": "res://vehicles/prototype/prototype_car.tscn",
 		"special": "", "charges": 1, "name": "VEH_PROTOTYPE"},
 	"crusher": {"ref": "veh:crusher", "scene": "res://vehicles/crusher/crusher_car.tscn",
 		"special": "spc:compactor", "charges": 1, "name": "VEH_CRUSHER"},
+	"interceptor": {"ref": "veh:interceptor", "scene": "res://vehicles/interceptor/interceptor_car.tscn",
+		"special": "spc:twin_plasma", "charges": 2, "name": "VEH_INTERCEPTOR"},
+	"bruiser": {"ref": "veh:bruiser", "scene": "res://vehicles/bruiser/bruiser_car.tscn",
+		"special": "spc:bass_quake", "charges": 2, "name": "VEH_BRUISER"},
+	"viper": {"ref": "veh:viper", "scene": "res://vehicles/viper/viper_car.tscn",
+		"special": "spc:swarm_storm", "charges": 2, "name": "VEH_VIPER"},
 }
 
 
