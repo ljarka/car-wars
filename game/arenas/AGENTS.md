@@ -8,7 +8,7 @@ every arena folder except `prefabs/`).
 ## Files
 - `prefabs/` — `ramp.tscn` (low edge at origin, rises 2.5 m over 10 m along -Z, 8 m wide),
   `wall.tscn` (40 x 3 x 1 m), `pillar.tscn` (r 1.2 m, 5 m), `crate_pad.tscn` (visual pad +
-  `CrateSpawn` marker, no collision yet), `barn.tscn` (ADR 0017: 10 x 14 m drive-through barn,
+  `CrateSpawn` marker, no crate of its own — `PickupPad` shows it; no collision yet), `barn.tscn` (ADR 0017: 10 x 14 m drive-through barn,
   6 m lane door to door, box colliders), `water_pool.tscn` (`WaterZone` r 5.4 m + pond visual).
   Visuals from `assets/generated/arena_kit|farm_kit/`; shapes on layer `world`.
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
