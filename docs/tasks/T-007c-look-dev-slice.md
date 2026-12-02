@@ -1,6 +1,6 @@
 # T-007c — Look-Dev Slice: Shared Environment, Surface Shader, Juice & Look Target (Owner Gate)
 
-- **Status:** done (2026-12-02) — look approved by the owner (round 2: 1970s desert car combat remake, captures `.captures/r2_*.png`).
+- **Status:** done (2026-12-02) — look approved by the owner (round 2: 1970s desert car combat remake, captures committed to `docs/screenshots/look-target/`).
 - **Read first (context budget):** [ADR 0016](../decisions/0016-visual-identity-and-look-dev-gate.md), [ADR 0003](../decisions/0003-cc0-glb-and-audio-kits.md), [specs/game-design.md](../../specs/game-design.md) (§4.2, §7, §10), `game/assets/AGENTS.md`, `game/arenas/AGENTS.md` (sandbox), `game/sim/chassis/AGENTS.md`
 - **Touch ONLY:** `game/assets/look/` (`world_environment_base.tres`, `sandbox_palette.tres`, `world_surface.gdshader`, `blob_shadow.*`, `AGENTS.md`), `game/assets/` (new CC0 textures / particle flipbooks / fonts / icons + `LICENSE-ASSETS.md`), `game/assets/generated/`, `tools/assets/`, `scripts/build-assets.sh`, `game/sim/vfx/` (dust, skid marks, exhaust flame, explosion sample), `game/ui/theme/carwars_theme.tres`, `game/arenas/sandbox/` (apply the look), `game/vehicles/prototype/` (rim term, brake lights), `scripts/check-boundaries.sh` (ADR 0016 checks), `docs/screenshots/look-target/`, shared files (`camera.*`, `vfx.*` local tuning keys)
 

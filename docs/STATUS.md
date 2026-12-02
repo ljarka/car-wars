@@ -136,8 +136,9 @@ T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-026a & T-026b done** (nex
   `ramp`, `wall`, textures/flipbooks, and **5 combat-upgraded car GLBs** (`prototype`, `crusher`,
   `interceptor`, `bruiser`, `viper`) in `game/assets/generated/cars/`.
 - Captures ready in `.captures/` (`look_boost_upgraded.png`, `cars_showcase.png`, `look_wide.png`,
-  `look_explosion.png`, `look_low_sun.png`, `look_ui.png`). Pending owner look approval -> commit
-  to `docs/screenshots/look-target/` and tag `v0.1.0`. Netcode (`T-008a`–`T-009`) proceeds in parallel.
+  `look_explosion.png`, `look_low_sun.png`, `look_ui.png`). Round 2 (`r2_*`) approved by the owner
+  2026-12-02 and committed as `docs/screenshots/look-target/{boost,car,cars_showcase,explosion,wide}.png`;
+  owner tags `v0.1.0`. Netcode (`T-008a`–`T-009`) proceeds in parallel.
 
 ## T-007b Live TUNE panel (done 2026-11-30)
 
@@ -361,7 +362,7 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 - T-003: 3 GitHub secrets — **set by the owner 2026-11-30**; first tag `v0.1.0-alpha.1` is the owner's.
 - ~~T-002: install the debug APK once (rotation readout + vibration).~~ Confirmed 2026-12-02.
 - T-007a: tilt sanity check in both landscape orientations (`v0.1.0-alpha.1`).
-- ~~T-007c: approve the look-target captures.~~ Approved 2026-12-02.
+- ~~T-007c: approve the look-target captures.~~ Approved 2026-12-02 → `docs/screenshots/look-target/`.
 - T-008c: 2P driving checklist over LAN (rams, `IMPULSE`, `SLOW-MO`).
 - ~~T-009: two-phone Nearby probe + driving spike feedback (go/no-go gate 1).~~ Confirmed 2026-12-02.
 - T-013b: two-device combat slice checklist (go/no-go gate 2).
