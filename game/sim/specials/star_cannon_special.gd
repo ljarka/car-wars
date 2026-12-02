@@ -41,6 +41,7 @@ func setup(car: ChassisPhysics, slot: int, cars: Array[ChassisPhysics], hulls: A
 		_loadout.loadout_changed.connect(_on_loadout_changed)
 	if _cannon != null:
 		_cannon.visible = _loadout != null and _loadout.special_charges > 0
+		_sync_cannon_pose()
 
 
 func teardown() -> void:
@@ -61,6 +62,7 @@ func teardown() -> void:
 func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
 	if p_slot != _slot or _cannon == null or not is_instance_valid(_cannon):
 		return
+	_sync_cannon_pose()
 	if charges > 0:
 		_hide_after_s = -1.0
 		_cannon.visible = true
@@ -69,6 +71,18 @@ func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> vo
 	else:
 		_hide_after_s = -1.0
 		_cannon.visible = false
+
+
+func _sync_cannon_pose() -> void:
+	if _cannon == null or not is_instance_valid(_cannon):
+		return
+	var has_salvo: bool = false
+	if _loadout != null:
+		for entry: Dictionary in _loadout.inventory:
+			if int(entry.get("id", WeaponRegistry.NONE)) == WeaponRegistry.ROCKET_SALVO:
+				has_salvo = true
+				break
+	_cannon.position = Vector3(0.0, -0.025, -0.34) if has_salvo else Vector3.ZERO
 
 
 func cancel(_why: String) -> void:
@@ -93,10 +107,10 @@ func try_activate() -> bool:
 		var to_foe: Vector3 = (foe.global_position + Vector3.UP * 0.45) - (_car.global_position + Vector3.UP * 0.75)
 		if to_foe.length() <= 65.0 and fwd.angle_to(to_foe.normalized()) <= deg_to_rad(10.0):
 			dir = to_foe.normalized()
-	var origin: Vector3 = _barrel.global_position - _barrel.global_basis.z * 0.75 \
-		if _barrel != null and is_instance_valid(_barrel) \
+	var origin: Vector3 = _cannon.global_transform * Vector3(0.0, 0.13, -0.68) \
+		if _cannon != null and is_instance_valid(_cannon) \
 		else _car.global_position + fwd * 1.6 + Vector3.UP * 0.85
-	_recoil = 0.28
+	_recoil = 0.18
 	var node: Node3D = _spawn_star_node(origin, dir)
 	_shots.append({"node": node, "pos": origin, "vel": dir * SPEED_MPS, "age": 0.0, "foe": other_slot})
 	HapticsDirector.play(&"weapon_recoil")
@@ -159,48 +173,9 @@ func _mount_cannon() -> void:
 	var mount: Node3D = _car.get_node_or_null("HoodMount") as Node3D
 	if mount == null:
 		return
-	_cannon = Node3D.new()
-	_cannon.name = "StarCannonPod"
-	_cannon.position = Vector3(0.0, 0.0, 0.06)
+	_cannon = WeaponBase.load_pod("StarCannonPod", "star_cannon.glb")
 	mount.add_child(_cannon)
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.18, 0.19, 0.21)
-	steel.metallic = 0.85
-	steel.roughness = 0.35
-	var chrome := StandardMaterial3D.new()
-	chrome.albedo_color = Color(0.92, 0.86, 0.62)
-	chrome.metallic = 0.92
-	chrome.roughness = 0.22
-	var base := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.36, 0.24, 0.56)
-	bmesh.material = steel
-	base.mesh = bmesh
-	base.position = Vector3(0.0, 0.04, 0.05)
-	_cannon.add_child(base)
-	_barrel = Node3D.new()
-	_barrel.position = Vector3(0.0, 0.12, 0.0)
-	_cannon.add_child(_barrel)
-	var tube := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.11
-	cyl.bottom_radius = 0.13
-	cyl.height = 1.05
-	cyl.material = steel
-	tube.mesh = cyl
-	tube.rotation_degrees.x = 90.0
-	tube.position = Vector3(0.0, 0.0, -0.45)
-	_barrel.add_child(tube)
-	var muzzle := MeshInstance3D.new()
-	var mmesh := CylinderMesh.new()
-	mmesh.top_radius = 0.15
-	mmesh.bottom_radius = 0.12
-	mmesh.height = 0.18
-	mmesh.material = chrome
-	muzzle.mesh = mmesh
-	muzzle.rotation_degrees.x = 90.0
-	muzzle.position = Vector3(0.0, 0.0, -0.96)
-	_barrel.add_child(muzzle)
+	_barrel = _cannon.find_child("barrel", true, false) as Node3D
 
 
 func _spawn_star_node(pos: Vector3, dir: Vector3) -> Node3D:
