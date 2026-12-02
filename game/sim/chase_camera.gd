@@ -7,6 +7,9 @@
 ## back behind the car. Public: `target` (Node3D; a ChassisPhysics enables the boost FOV),
 ## `add_trauma(amount)`, `snap()` (jump to the follow pose), `camera` (the Camera3D child),
 ## `orbit(relative)`, `can_orbit()`, `orbit_yaw_deg` / `orbit_pitch_deg` (0 = classic chase).
+## Slow-mo (T-012): on `SlowMoDirector.started` the look point swings toward the focus (wreck /
+## impact) by `camera.slowmo_focus_weight` for the real-time window; a KO adds `vfx.ko_trauma`.
+## `focus_blend()` reports the current swing (0..1).
 class_name ChaseCamera
 extends Node3D
 
@@ -22,6 +25,9 @@ var orbit_pitch_deg: float = 0.0
 var _trauma: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _snap_next: bool = true
+var _focus: Vector3 = Vector3.ZERO
+var _focus_start_ms: float = 0.0
+var _focus_end_ms: float = 0.0
 
 
 func _ready() -> void:
@@ -34,6 +40,41 @@ func _ready() -> void:
 	camera.far = CAMERA_FAR_M
 	camera.fov = Tuning.get_float("camera.base_fov_deg")
 	add_child(camera)
+	SlowMoDirector.started.connect(_on_slow_mo_started)
+	SlowMoDirector.ended.connect(_on_slow_mo_ended)
+
+
+func _exit_tree() -> void:
+	if SlowMoDirector.started.is_connected(_on_slow_mo_started):
+		SlowMoDirector.started.disconnect(_on_slow_mo_started)
+	if SlowMoDirector.ended.is_connected(_on_slow_mo_ended):
+		SlowMoDirector.ended.disconnect(_on_slow_mo_ended)
+
+
+## How far the look point is swung toward the slow-mo focus right now (0..1).
+func focus_blend() -> float:
+	var now: float = RealClock.now_ms()
+	if now >= _focus_end_ms:
+		return 0.0
+	var span: float = maxf(_focus_end_ms - _focus_start_ms, 1.0)
+	var t_in: float = clampf((now - _focus_start_ms) / minf(150.0, span * 0.5), 0.0, 1.0)
+	var t_out: float = clampf((_focus_end_ms - now) / minf(300.0, span * 0.5), 0.0, 1.0)
+	return smoothstep(0.0, 1.0, minf(t_in, t_out))
+
+
+func _on_slow_mo_started(reason: StringName, focus_pos: Vector3, _scale: float, duration_ms: int) -> void:
+	_focus = focus_pos
+	_focus_start_ms = RealClock.now_ms()
+	_focus_end_ms = _focus_start_ms + float(duration_ms)
+	if reason == &"ko":
+		add_trauma(Tuning.get_float("vfx.ko_trauma"))
+
+
+func _on_slow_mo_ended(_reason: StringName) -> void:
+	var now: float = RealClock.now_ms()
+	if _focus_end_ms > now + 300.0:
+		_focus_end_ms = now + 300.0
+		_focus_start_ms = minf(_focus_start_ms, now - 300.0)
 
 
 ## Adds screen-shake trauma (0..1, squared for the offset), decays in real time.
@@ -67,6 +108,9 @@ func _process(delta: float) -> void:
 	# Look slightly ahead/above the car so the view pitches down by ~camera.pitch_deg.
 	var look_drop: float = tan(deg_to_rad(Tuning.get_float("camera.pitch_deg"))) * distance
 	var look_at_point: Vector3 = car.origin + Vector3.UP * (height - look_drop)
+	var blend: float = focus_blend() * Tuning.get_float("camera.slowmo_focus_weight")
+	if blend > 0.0:
+		look_at_point = look_at_point.lerp(_focus + Vector3.UP * 0.8, blend)
 	if global_position.distance_to(look_at_point) > 0.01:
 		look_at(look_at_point, Vector3.UP)
 	_update_fov(real_delta)

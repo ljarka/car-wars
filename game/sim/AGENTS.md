@@ -1,19 +1,19 @@
 # game/sim
 
 ## Scope
-Authoritative simulation: `Authority` (+ snapshot hooks), `HapticsDirector`, audio,
-`SlowMoDirector`, chase camera. Sub-folders have their own `AGENTS.md` (ADR 0008 item 6).
-Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
+Authoritative simulation: `Authority` (+ snapshot hooks), `HapticsDirector`, audio, `SlowMoDirector`,
+damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, control modes).
 
 ## Files
-- `chase_camera.gd` (`ChaseCamera`) — chase rig, see Public API.
-- `authority.gd` — autoload `Authority` (ADR 0015); `flight_log.gd` — autoload `FlightLog`.
-- `haptics_director.gd` — autoload `HapticsDirector`.
+- `chase_camera.gd` (`ChaseCamera`); autoloads `authority.gd` (`Authority`, ADR 0015),
+  `flight_log.gd` (`FlightLog`), `haptics_director.gd` (`HapticsDirector`).
 - `dummy_driver.gd` (`DummyDriver`: `IDLE` / `CIRCLE`, `bot.dummy_*`), `audio_director.gd`
   (`AudioDirector`, minimal engine loop + boost whoosh, `audio.*`; full mix T-025).
 - `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) — T-010 HP & dual slots.
-- Sub-folders: `chassis/`, `weapons/`, `pickups/` (read their `AGENTS.md`); later `specials/`,
-  `props/`, `vfx/`, `match/`, `bot/`.
+- T-012: autoload `slow_mo_director.gd` (`SlowMoDirector`); `damage_vfx.gd` (`DamageVfx`: hit flash,
+  smoke / flames by HP share), `wreck.gd` (`Wreck`: blackened chassis, 4 wheels + 3–5 scrap,
+  pooled, `debris` layer), `vfx_prewarm.gd` (`VfxPrewarm`); `CombatRig` creates them per arena.
+- Sub-folders (own `AGENTS.md`): `chassis/`, `weapons/`, `pickups/`, `props/`, `vfx/`.
 
 ## Public API
 - `Authority`: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`; signals
@@ -30,20 +30,30 @@ Physics rules: ADR 0002 (time-scale safety, collision layers, control modes).
   `add_trauma(amount 0..1)`, `snap()`, `camera` (`Camera3D` child, made current). Follows the
   target's interpolated transform; physics interpolation OFF; collision ray (mask `world`,
   excluding the car) + smoothing in `_process` with **unscaled** delta (real-time during
-  slow-mo). Live `camera.*` tuning. Look-around: `orbit(relative)` swings the camera around a
-  stopped target (`can_orbit()`; `orbit_yaw_deg` / `orbit_pitch_deg`, 0 = classic chase); the
-  orbit eases back once the target moves again.
+  slow-mo). Live `camera.*`. Slow-mo: look swings to the focus (`focus_blend()`), KO trauma.
+  Look-around: `orbit(relative)` around a stopped target (`can_orbit()`, `orbit_yaw_deg` /
+  `orbit_pitch_deg`, 0 = classic chase), eases back once it moves.
 - `HapticsDirector.play(effect) -> bool` — `gear_tick`, `denied_blip`, `boost_kick`,
-  `weapon_recoil`, `landing_thud`, `ram_thud`; priority guard on RealClock (a weaker effect never
+  `weapon_recoil`, `landing_thud`, `ram_thud`, `ko_rumble`; priority guard on RealClock (a weaker effect never
   interrupts a stronger running one), amplitudes x `haptics.master_strength` x category strength;
   `sink` Callable replaceable in tests. Listens to `Authority.sim_event` (ram/hit/boost/denied).
+- `SlowMoDirector` (real time, Host/Solo decide): `request(reason, focus_pos) -> bool` (authority;
+  `ko` always + overrides, others `slowmo.cooldown_ms`), `cancel(why)`, `is_active()`,
+  `is_takedown_active()` (match flow waits before `round_over`), `current_time_scale_percent()`,
+  `bind_authority(auth)`; signals `started(reason, focus, scale, ms)` / `ended(reason)`. Auto: KO on
+  `hit_confirmed.hp_after == 0`, Heavy Impact on a burst `>= slowmo.min_damage`; restores `1.0` on
+  pause, scene / match / authority change, `round_start`, arena teardown, `_exit_tree`. Guest: only
+  presents `slow_mo_trigger`; `GuestSession` applies snapshot `time_scale_percent`.
+- `DamageVfx.setup(car, hull, slot, explosions, auth)`: `stage`, `wreck`, `flash_left_ms()`,
+  `smoke_emitting()`, `fire_emitting()`; driven by `hp_changed` + `hit_confirmed` only (Guest-safe).
+  `Wreck`: `active`, `trigger()`, `restore()`, `active_debris()`, static `car_meshes(car)`.
 - `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)` (sets `car.drive_scale`).
-- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`, `impacts_played`;
-  boost whoosh fades out with `car.boosting`/`boost_duration_s`; plays metallic impact SFX on
-  `car.impact_detected`; silent on headless `Dummy` driver.
-- Chassis: see `chassis/AGENTS.md`.
+- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`; engine loop, boost
+  whoosh, impact SFX (`impacts_played`), hit / explosion / KO boom (`hits_played`,
+  `explosions_played`, `kos_played`); silent on the headless `Dummy` driver.
 
 ## Tests
-- `tests/sim/` (+ `test_loopback_<feature>.gd` per feature, ADR 0015); `tests/unit/test_haptics.gd`, `test_authority_hooks.gd`,
-  `test_flight_recorder.gd`. Camera is exercised by `tests/sim/test_orbit_camera.gd` (look-around
-  orbit) and `tests/capture/chassis_ramp_capture.tscn` (look at it with `capture-scene.sh`).
+- `tests/sim/` (+ `test_loopback_<feature>.gd`, ADR 0015; T-012 `test_slow_mo_and_damage.gd`,
+  `test_loopback_slowmo_damage.gd`, captures `tests/capture/damage_{smoke,fire,wreck}.tscn`);
+  `tests/unit/test_haptics.gd`, `test_authority_hooks.gd`, `test_flight_recorder.gd`;
+  camera: `tests/sim/test_orbit_camera.gd`, `tests/capture/chassis_ramp_capture.tscn`.

@@ -1,7 +1,10 @@
 ## Per-arena combat coordinator (ADR 0015, T-010): owns per-slot `DamageHull` and `WeaponLoadout`,
 ## `ProjectilePool`, `ProjectileView`, and `PickupManager`. Runs identically on Solo, Host, and Guest
 ## (on Guest only snapshot readers and cosmetic presentation run).
+## T-012: one `DamageVfx` per car (smoke / fire / Total Wreck), a shared `ExplosionPool` and a
+## one-shot `VfxPrewarm` at setup.
 ## Public: `hulls`, `loadouts`, `pool`, `view`, `fx` (`OrdnanceFx`: mortar rings, blasts), `pickups`,
+## `damage_vfx`, `explosions`,
 ## `setup(cars, meters, pad_specs, seed)`,
 ## `teardown()`, `step_slot(slot, input, prev_input, sim_delta)`, `cycle_weapon(slot)`, `reset_round()`.
 class_name CombatRig
@@ -20,6 +23,8 @@ var pool: ProjectilePool = null
 var view: ProjectileView = null
 var fx: OrdnanceFx = null
 var pickups: PickupManager = null
+var damage_vfx: Array[DamageVfx] = []
+var explosions: ExplosionPool = null
 
 var _cars: Array[ChassisPhysics] = []
 var _auth: Node = null
@@ -60,9 +65,32 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	for spec: Dictionary in pad_specs:
 		pickups.add_pad(str(spec["kind"]), spec["pos"] as Vector3)
 	pickups.setup(cars, hulls, loadouts, meters, match_seed, _auth)
+	explosions = ExplosionPool.new()
+	explosions.name = "ExplosionPool"
+	add_child(explosions)
+	explosions.setup(2)
+	for i: int in cars.size():
+		var dv := DamageVfx.new()
+		cars[i].add_child(dv)
+		dv.setup(cars[i], hulls[i], i, explosions, _auth)
+		damage_vfx.append(dv)
+	var warm := VfxPrewarm.new()
+	warm.name = "VfxPrewarm"
+	add_child(warm)
+	warm.run()
 
 
 func teardown() -> void:
+	if not hulls.is_empty():
+		SlowMoDirector.cancel(&"arena_freed")  # freeing the arena mid slow-mo restores 1.0
+	for dv: DamageVfx in damage_vfx:
+		if is_instance_valid(dv):
+			dv.teardown()
+			dv.queue_free()
+	damage_vfx.clear()
+	if explosions != null and is_instance_valid(explosions):
+		explosions.queue_free()
+	explosions = null
 	for h: DamageHull in hulls:
 		if is_instance_valid(h):
 			h.teardown()

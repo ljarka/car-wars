@@ -1675,5 +1675,185 @@
     "unit": "m/s",
     "label_en": "Boost pad speed kick",
     "label_pl": "Impuls prędkości pola dopalacza"
+  },
+  "slowmo.ko_scale": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "x",
+    "label_en": "KO slow-mo speed",
+    "label_pl": "Szybkość slow-mo przy KO"
+  },
+  "slowmo.ko_ms": {
+    "type": "int",
+    "min": 200,
+    "max": 4000,
+    "step": 50,
+    "unit": "ms",
+    "label_en": "KO slow-mo length (real)",
+    "label_pl": "Długość slow-mo przy KO (realna)"
+  },
+  "slowmo.impact_scale": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "x",
+    "label_en": "Heavy impact slow-mo speed",
+    "label_pl": "Szybkość slow-mo przy mocnym trafieniu"
+  },
+  "slowmo.impact_ms": {
+    "type": "int",
+    "min": 100,
+    "max": 3000,
+    "step": 50,
+    "unit": "ms",
+    "label_en": "Heavy impact slow-mo length (real)",
+    "label_pl": "Długość slow-mo przy mocnym trafieniu"
+  },
+  "slowmo.cooldown_ms": {
+    "type": "int",
+    "min": 0,
+    "max": 30000,
+    "step": 250,
+    "unit": "ms",
+    "label_en": "Heavy impact slow-mo cooldown (real)",
+    "label_pl": "Przerwa między slow-mo (realna)"
+  },
+  "slowmo.min_damage": {
+    "type": "int",
+    "min": 1,
+    "max": 200,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Damage that triggers slow-mo",
+    "label_pl": "Obrażenia włączające slow-mo"
+  },
+  "slowmo.burst_window_ms": {
+    "type": "int",
+    "min": 0,
+    "max": 2000,
+    "step": 10,
+    "unit": "ms",
+    "label_en": "Damage burst window (sim)",
+    "label_pl": "Okno sumowania obrażeń (sym.)"
+  },
+  "slowmo.ease_out_ms": {
+    "type": "int",
+    "min": 0,
+    "max": 1000,
+    "step": 10,
+    "unit": "ms",
+    "label_en": "Slow-mo ease back to normal",
+    "label_pl": "Powrót ze slow-mo"
+  },
+  "driving.wreck_pop_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 15.0,
+    "step": 0.1,
+    "unit": "m/s",
+    "label_en": "Wreck pop-up speed",
+    "label_pl": "Wyrzut wraku w górę"
+  },
+  "driving.wreck_spin": {
+    "type": "float",
+    "min": 0.0,
+    "max": 10.0,
+    "step": 0.1,
+    "unit": "rad/s",
+    "label_en": "Wreck tumble spin",
+    "label_pl": "Obrót wraku"
+  },
+  "camera.slowmo_focus_weight": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Slow-mo camera turn to the action",
+    "label_pl": "Obrót kamery do akcji w slow-mo"
+  },
+  "vfx.smoke_hp_ratio": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Grey smoke from HP share",
+    "label_pl": "Szary dym od udziału HP"
+  },
+  "vfx.fire_hp_ratio": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Black smoke + fire from HP share",
+    "label_pl": "Czarny dym i ogień od udziału HP"
+  },
+  "vfx.hit_flash_ms": {
+    "type": "int",
+    "min": 0,
+    "max": 500,
+    "step": 10,
+    "unit": "ms",
+    "label_en": "Hit flash length",
+    "label_pl": "Długość błysku trafienia"
+  },
+  "vfx.debris_lifetime_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 15.0,
+    "step": 0.1,
+    "unit": "s",
+    "label_en": "Wreck debris lifetime",
+    "label_pl": "Czas życia szczątków"
+  },
+  "vfx.debris_launch_mps": {
+    "type": "float",
+    "min": 0.0,
+    "max": 25.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Wreck debris launch speed",
+    "label_pl": "Prędkość wyrzutu szczątków"
+  },
+  "vfx.ko_explosion_scale": {
+    "type": "float",
+    "min": 0.5,
+    "max": 4.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "KO explosion size",
+    "label_pl": "Wielkość wybuchu KO"
+  },
+  "vfx.ko_trauma": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "KO camera shake",
+    "label_pl": "Wstrząs kamery przy KO"
+  },
+  "vfx.slowmo_vignette": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Slow-mo vignette strength",
+    "label_pl": "Siła winiety slow-mo"
+  },
+  "haptics.ko_rumble_strength": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "KO rumble",
+    "label_pl": "Wibracja przy KO"
   }
 }

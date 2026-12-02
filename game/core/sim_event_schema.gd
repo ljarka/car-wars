@@ -37,6 +37,10 @@ const KINDS: Dictionary = {
 	## T-011: a pooled projectile detonated (hit, ground, timeout). `owner_slot` (not `player_slot`)
 	## so a Guest presents it at the interpolation playhead, never before the shell arrives.
 	&"projectile_exploded": {"owner_slot": T_INT, "proj_id": T_INT, "type": T_INT, "pos": T_VEC3},
+	## T-012: the Host started slow-mo (`reason`: impact|special|compactor|barrels|ko). Presentation
+	## only on Guest (camera, vignette, SFX, haptics); `time_scale_percent` in snapshots is the truth.
+	&"slow_mo_trigger": {"time_scale": T_FLOAT, "duration_real_ms": T_INT, "focus_pos": T_VEC3,
+		"reason": T_STRING},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -50,6 +54,7 @@ const CATEGORY: Dictionary = {
 	&"weapon_fired": "WPN",
 	&"pickup_collected": "WPN",
 	&"projectile_exploded": "WPN",
+	&"slow_mo_trigger": "VFX",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

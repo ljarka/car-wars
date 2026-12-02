@@ -82,6 +82,7 @@ func _ready() -> void:
 			func() -> void: combat.cycle_weapon(PLAYER_SLOT))
 	Tuning.register_sandbox_action("dummy_mode", "TUNE_ACT_DUMMY", _cycle_target_mode)
 	Tuning.register_sandbox_action("explode_barrel", "TUNE_ACT_EXPLODE", explode_ahead)
+	Tuning.register_sandbox_action("hit_target", "TUNE_ACT_HIT_TARGET", _hit_target)
 	combat = CombatRig.new()
 	combat.name = "CombatRig"
 	add_child(combat)
@@ -102,6 +103,7 @@ func _exit_tree() -> void:
 	Tuning.unregister_sandbox_action("cycle_weapon")
 	Tuning.unregister_sandbox_action("dummy_mode")
 	Tuning.unregister_sandbox_action("explode_barrel")
+	Tuning.unregister_sandbox_action("hit_target")
 
 
 func get_car(slot: int) -> ChassisPhysics:
@@ -291,3 +293,8 @@ func _debug_snapshot() -> Dictionary:
 			"details": "`pos=(%.1f, %.1f, %.1f)` `vel=(%.1f, %.1f, %.1f)` `speed=%.1f` `boost=%d` `tilt=%.0f°`"
 			% [p.x, p.y, p.z, v.x, v.y, v.z, car.forward_speed(), roundi(_meters[slot].value), car.tilt_deg()]})
 	return {"screen": "ui:sandbox", "arena": REF_ID, "players": players}
+
+
+## `HIT TARGET` (T-012): 25 dmg to the target -> smoke, fire, KO Takedown (`Reset cars` undoes).
+func _hit_target() -> void:
+	if Authority.is_authority: combat.hulls[TARGET_SLOT].apply_damage(25, "debug")

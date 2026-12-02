@@ -123,6 +123,7 @@ func _invoke(test: TestCase, method: String, state: Dictionary) -> void:
 
 
 func _reset_engine_state() -> void:
+	SlowMoDirector.cancel(&"test_reset")
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 

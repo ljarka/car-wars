@@ -1,7 +1,9 @@
 ## Layered barrel-style explosion (T-007c, ADR 0016 item 2): flash (light + additive sprite) ->
-## fireball -> smoke -> debris -> scorch decal that fades out, then the node frees itself. Timing
-## on real time so slow-mo stretches the simulation, not the presentation spacing. Low preset
-## (`vfx.low_quality`) halves particle counts. Public: `play()`, signal `finished`.
+## shockwave ring (T-012) -> fireball -> smoke -> debris -> scorch decal that fades out, then the
+## node frees itself (or, with `pooled`, hides for reuse by `ExplosionPool`). Timing on real time
+## so slow-mo stretches the simulation, not the presentation spacing. Low preset
+## (`vfx.low_quality`) halves particle counts. Public: `play(size = 1.0)`, `pooled`, `busy`,
+## signal `finished`.
 ## Usage: `var e = preload(SCENE).instantiate(); parent.add_child(e); e.global_position = p; e.play()`.
 class_name Explosion
 extends Node3D
@@ -16,6 +18,9 @@ const SCORCH_IN_S: float = 0.1
 const SCORCH_HOLD_S: float = 5.0
 const SCORCH_OUT_S: float = 2.0
 const LOW_AMOUNT_RATIO: float = 0.5
+const SHOCK_RADIUS_M: float = 5.0
+const SHOCK_S: float = 0.35
+const SHOCK_FLAT: float = 0.12
 const FIRE: Dictionary = {
 	"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.6,
 	"direction": Vector3(0, 1, 0), "spread": 75.0, "initial_velocity_min": 2.5,
@@ -46,6 +51,14 @@ const DEBRIS: Dictionary = {
 @onready var _smoke: GPUParticles3D = $Smoke
 @onready var _debris: GPUParticles3D = $Debris
 @onready var _scorch: Decal = $Scorch
+@onready var _shock: MeshInstance3D = $Shockwave
+
+## Reused by `ExplosionPool`: hides instead of freeing when done.
+var pooled: bool = false
+## Playing right now (a pool skips busy instances).
+var busy: bool = false
+var _tween: Tween = null
+var _shock_mat: StandardMaterial3D = null
 
 
 func _ready() -> void:
@@ -53,15 +66,30 @@ func _ready() -> void:
 	_fire.process_material = ParticlePresets.build(FIRE)
 	_smoke.process_material = ParticlePresets.build(SMOKE)
 	_debris.process_material = ParticlePresets.build(DEBRIS)
+	_shock_mat = (_shock.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	_shock.material_override = _shock_mat
 
 
-func play() -> void:
+func play(size: float = 1.0) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	busy = true
+	visible = true
+	scale = Vector3.ONE * maxf(size, 0.1)
+	_scorch.modulate.a = 0.0
 	var ratio: float = LOW_AMOUNT_RATIO if Tuning.get_bool("vfx.low_quality") else 1.0
 	for p: GPUParticles3D in [_fire, _smoke, _debris]:
 		p.amount_ratio = ratio
 	_fire.restart()
 	_debris.restart()
+	_shock.visible = true
+	_shock.scale = Vector3(0.2, SHOCK_FLAT, 0.2)
+	_shock_mat.albedo_color.a = 0.6
 	var t: Tween = create_tween().set_ignore_time_scale(true)
+	_tween = t
+	t.parallel().tween_property(_shock, "scale", Vector3(SHOCK_RADIUS_M, SHOCK_FLAT, SHOCK_RADIUS_M), SHOCK_S) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(_shock_mat, "albedo_color:a", 0.0, SHOCK_S).set_ease(Tween.EASE_IN)
 	_light.light_energy = Tuning.get_float("vfx.explosion_flash_energy")
 	t.parallel().tween_property(_light, "light_energy", 0.0, FLASH_S * 2.0)
 	t.parallel().tween_property(_flash, "scale", Vector3.ONE, FLASH_S * 0.4)
@@ -70,6 +98,14 @@ func play() -> void:
 	t.parallel().tween_property(_scorch, "modulate:a", SCORCH_ALPHA, SCORCH_IN_S)
 	t.tween_interval(SCORCH_HOLD_S)
 	t.tween_property(_scorch, "modulate:a", 0.0, SCORCH_OUT_S)
-	t.tween_callback(func() -> void:
-		finished.emit()
-		queue_free())
+	t.tween_callback(_done)
+
+
+func _done() -> void:
+	busy = false
+	_shock.visible = false
+	finished.emit()
+	if pooled:
+		visible = false
+	else:
+		queue_free()

@@ -31,7 +31,10 @@ half_width_m, body_height_m, com_offset_y_m); `camera.*` (distance, height, pitc
 boost FOV, shake, collision margin); `controls.*` (tilt_enabled, debug_gestures, gyro_*,
 tilt_invert, touch_split_x, top_strip_frac, special_*, throttle_* slider, stick_*,
 tilt_indicator_dp); `haptics.*` (master, gesture tick, throttle rumble, slider notches, hard launch/brake
-thresholds, boost kick, weapon recoil, impacts).
+thresholds, boost kick, weapon recoil, impacts, `ko_rumble_strength`); T-012: `slowmo.*` (ko/impact
+scale + ms, cooldown, min_damage, burst_window_ms, ease_out_ms), `driving.wreck_pop_mps` /
+`wreck_spin`, `camera.slowmo_focus_weight`, `vfx.*` (smoke/fire HP ratios, hit flash, debris
+lifetime/launch, KO explosion scale + trauma, slow-mo vignette).
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

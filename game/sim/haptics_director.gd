@@ -7,7 +7,8 @@
 ## `(timings_ms: PackedInt32Array, amplitudes: PackedInt32Array) -> void`, tests replace it).
 ## Reacts to `Authority.sim_event` (ADR 0015): any `hit_confirmed` with `source == "ram"` -> `ram_thud`
 ## (both cars feel a ram), other hits on `local_slot` -> `landing_thud`; own `boost_activated` ->
-## `boost_kick`, own `boost_denied` / `special_denied` -> `denied_blip`.
+## `boost_kick`, own `boost_denied` / `special_denied` -> `denied_blip`. `SlowMoDirector` plays
+## `ko_rumble` (KO Takedown) / `ram_thud` (Heavy Impact) on every `slow_mo_trigger`.
 extends Node
 
 const EFFECTS: Dictionary = {
@@ -31,6 +32,9 @@ const EFFECTS: Dictionary = {
 		"strength": "haptics.impact_and_explosion_strength"},
 	&"ram_thud": {"timings": [0, 80, 60], "amps": [0, 255, 100], "priority": 4,
 		"strength": "haptics.impact_and_explosion_strength"},
+	## T-012 KO Takedown (`SlowMoDirector`): boom, then a fading low rumble.
+	&"ko_rumble": {"timings": [0, 140, 50, 220, 60, 320], "amps": [0, 255, 40, 190, 30, 110],
+		"priority": 5, "strength": "haptics.ko_rumble_strength"},
 }
 
 var sink: Callable = _default_sink

@@ -12,9 +12,14 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 - `skid_marks.gd` (`SkidMarks`) — ring-buffered tyre-mark ribbon mesh.
 - `mortar_warning_ring.tscn` / `.gd` (`MortarWarningRing`) — pulsing Sky Mortar ground ring (T-011).
 - `ordnance_fx.gd` (`OrdnanceFx`) — rings from `weapon_fired`, blasts from `projectile_exploded`.
+- `explosion_pool.gd` (`ExplosionPool`, T-012) — reusable `Explosion`s for KOs (cap `MAX_SIZE`).
+- `slow_mo_vignette.gd` (`SlowMoVignette`, T-012) — real-time screen vignette owned by `SlowMoDirector`.
 
 ## Public API
-- `Explosion`: `SCENE`, `play()`, signal `finished`.
+- `Explosion`: `SCENE`, `play(size = 1.0)` (flash, shockwave ring, fireball, smoke, debris, scorch),
+  `pooled` (hide instead of free), `busy`, signal `finished`.
+- `ExplosionPool`: `setup(capacity)`, `spawn(pos, size) -> Explosion`, `size()`, `busy_count()`.
+- `SlowMoVignette`: `pulse(strength, ms)`, `clear()`, `strength()`, static `shader()`.
 - `ParticlePresets.build(spec: Dictionary) -> ParticleProcessMaterial`.
 - `SkidMarks.track(slot: int, world_pos: Vector3, active: bool)`.
 - `MortarWarningRing`: `SCENE`, `setup(show_after_s, impact_after_s, radius_m)`, `finish()`, `shown`.
@@ -24,5 +29,5 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 ## Tests
 - `tests/unit/test_look_vfx.gd` (`test_particle_presets_*`, `test_skid_marks_*`,
   `test_explosion_plays_and_frees_itself`, `test_sandbox_explosion_hook`); `tests/sim/test_guided_weapons.gd`,
-  `tests/sim/test_loopback_guided.gd`. Gotcha (4.6.3): set a runtime `GPUParticles3D.process_material`
+  `tests/sim/test_loopback_guided.gd`, `tests/sim/test_slow_mo_and_damage.gd` (pool, vignette). Gotcha (4.6.3): set a runtime `GPUParticles3D.process_material`
   only once the node is in the tree, or a particle shader leaks at exit.

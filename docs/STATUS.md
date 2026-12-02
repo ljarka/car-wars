@@ -6,8 +6,33 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-026a & T-026b done** (next: **T-012**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-026a & T-026b done** (next: **T-013**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-012 Debris explosions, damage VFX & `SlowMoDirector` (done 2026-12-02)
+
+- **`SlowMoDirector` autoload** (real time): KO Takedown `0.22x` / `1.6 s` on any `hit_confirmed`
+  with `hp_after == 0` (always, overrides, never shortened); Heavy Impact `0.35x` / `0.6 s` on a hit or
+  `300 ms` sim burst `>= 40` with an `8 s` cooldown; `request(reason, pos)` for Specials / Compactor /
+  barrels later. Eases back over `slowmo.ease_out_ms`; never `0`. Restores `1.0` on pause, scene
+  change, match / authority change (disconnect), `round_start`, arena teardown and `_exit_tree`.
+  New event `slow_mo_trigger` drives vignette, camera swing to the focus, `ko_rumble` / `ram_thud`;
+  a Guest only presents it (snapshot `time_scale_percent` stays the single source).
+  `is_takedown_active()` lets the match flow (T-015/T-017) hold `round_over` until the Takedown ends.
+- **Damage presentation** (`DamageVfx`, per car, from `hp_changed` + `hit_confirmed` only, so the
+  Guest matches): `100 ms` white hit flash, grey hood smoke + sparks at `<= 60 %`, black smoke +
+  flames at `<= 30 %`; **Total Wreck** (`Wreck`): blackened chassis, the model's 4 wheels + 3–5
+  paint-tinted scrap pieces flying (pooled, `debris` layer vs `world`, gone after `4 s` sim), pooled
+  KO explosion (`ExplosionPool`, `x1.7`, new shockwave ring), Host pops + spins the chassis.
+- `VfxPrewarm` draws every explosion / smoke / fire / spark / char / vignette material for 4 frames at
+  arena load. `AudioDirector`: weapon-hit, explosion crunch, KO bass boom. All numbers in `TUNE`
+  (`slowmo.*`, `vfx.*`, `driving.wreck_*`, `camera.slowmo_focus_weight`, `haptics.ko_rumble_strength`).
+- Sandbox `TUNE → HIT TARGET −25` (smoke → fire → KO). Test runner cancels slow-mo between tests.
+- Tests: `test_slow_mo_and_damage.gd` (14) + `test_loopback_slowmo_damage.gd` (Guest `time_scale` follows
+  the snapshot to `0.22` and back to `1.0`, Guest wreck from snapshot HP). Captures
+  `.captures/t012-{smoke,fire,wreck-a,wreck-b}.png` (`tests/capture/damage_*.tscn`). Emulator: 4× `HIT
+  TARGET` → smoke, fire, KO, 0 script errors.
+- `waiting for owner:` phone feel check (KO slow-mo length, smoke/fire readability at distance).
 
 ## T-011 Sky Mortar, Homing Missile & Rocket Salvo (done 2026-12-01)
 
@@ -370,4 +395,4 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 ## Next Up
 
 1. **Owner:** push tag `v0.1.0-alpha.1` (secrets are set) → signed APK on GitHub Releases / Obtainium; tilt check in both landscape sides.
-2. **[T-012](tasks/T-012-debris-explosions-and-burnout-slowmo.md)** (`ready`) — debris explosions, damage VFX & `SlowMoDirector`.
+2. **[T-013](tasks/T-013-vehicle-registry-and-crusher-garbage-truck.md)** (`ready`) — `VehicleRegistry`, Golden Crate & Crusher Compactor (`→ v0.2.0`).

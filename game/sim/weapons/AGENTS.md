@@ -21,7 +21,8 @@ coordinator (`CombatRig`). Specs: game-design §2.3, §6.1; networking §3 (proj
   `homing_missile.gd` (`wpn:homing_missile`, sticky `±45°` lock), `rocket_salvo.gd`
   (`wpn:rocket_salvo`, 3 micro-homing rockets) — T-011.
 - `projectile_pool.gd` (`ProjectilePool`), `projectile_view.gd` (`ProjectileView`),
-  `combat_rig.gd` (`CombatRig`: hulls, loadouts, pool, view, `OrdnanceFx`, pickups).
+  `combat_rig.gd` (`CombatRig`: hulls, loadouts, pool, view, `OrdnanceFx`, pickups; T-012
+  `damage_vfx` per car, `explosions` pool, one `VfxPrewarm`; teardown cancels slow-mo).
 
 ## Public API
 - `WeaponRegistry`: `NONE` 0, `AUTOCANNON` 1, `MINE` 2, `SKY_MORTAR` 3, `HOMING_MISSILE` 4,

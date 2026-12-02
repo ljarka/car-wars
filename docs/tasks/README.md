@@ -66,8 +66,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-009 Minimal Nearby path, permission gate & RTT probe (go/no-go)](T-009-nearby-minimal-and-rtt-probe.md) | 1b.4 (`→ v0.1.1`) | `android-plugin/`, `game/net/` | done (2-phone Nearby check: owner confirmed 2026-12-02) |
 | [T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD](T-010-weapon-registry-crates-and-base-weapons.md) | 2.1 | `game/sim/`, `game/ui/hud/` | done (Antigravity + Claude Code, 2026-12-01); owner: phone combat check |
 | [T-011 Sky Mortar, Homing Missile & Rocket Salvo](T-011-sky-mortar-and-guided-rockets.md) | 2.2 | `game/sim/weapons/` | done (Claude Code, 2026-12-01); owner: phone combat check |
-| [T-012 Debris explosions, damage VFX & `SlowMoDirector`](T-012-debris-explosions-and-burnout-slowmo.md) | 2.3 | `game/sim/` | in progress (Claude Code, 2026-12-02) |
-| [T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor](T-013-vehicle-registry-and-crusher-garbage-truck.md) | 2.4 (`→ v0.2.0`) | `game/vehicles/`, `game/sim/specials/` | queued (after T-012) |
+| [T-012 Debris explosions, damage VFX & `SlowMoDirector`](T-012-debris-explosions-and-burnout-slowmo.md) | 2.3 | `game/sim/` | done (2026-12-02; waiting for owner: phone feel check) |
+| [T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor](T-013-vehicle-registry-and-crusher-garbage-truck.md) | 2.4 (`→ v0.2.0`) | `game/vehicles/`, `game/sim/specials/` | ready |
 | [T-013b 2P combat vertical slice (second 2P gate)](T-013b-2p-combat-slice.md) | 2.5 (`→ v0.2.1`) | `game/net/`, `game/ui/` | queued (after T-013) |
 | [T-014 Interceptor, Bruiser, Viper & Specials](T-014-interceptor-bruiser-and-viper.md) | 3.1 | `game/vehicles/`, `game/sim/specials/` | queued (after T-013b) |
 | [T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon](T-015-arena-builder-props-and-desert-canyon.md) | 3.2 | `game/sim/props/`, `game/arenas/` | queued (after T-014) |
