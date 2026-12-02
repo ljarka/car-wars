@@ -22,6 +22,7 @@ from _blender_common import out_dir, reset_scene
 from _body import build_body, keep_materials_used
 from _buggy import BUGGIES
 from _damage import add_dent_shape_keys, split_detachables
+from _livery import build_livery_decals
 from _mg import build_builtin_mg
 from _muscle import MUSCLES
 from _trucks import TRUCKS
@@ -41,6 +42,10 @@ def build_car(car_id, out):
     keep_parts, detached = split_detachables(car_id, parts)
     mk.bake_transforms(shell + keep_parts)
     body = mk.join(shell + keep_parts, "body")
+    decals = build_livery_decals(car_id, body)
+    if decals:
+        mk.bake_transforms(decals)
+        body = mk.join([body] + decals, "body")
     mk.shade_sharp(body, 38.0)
     keep_materials_used(body)
     add_dent_shape_keys(body, car_id)
