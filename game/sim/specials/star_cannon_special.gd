@@ -8,7 +8,7 @@ const SPEED_MPS: float = 48.0
 const MAX_LIFE_S: float = 1.8
 const DAMAGE: int = 52
 const KNOCKBACK_MPS: float = 10.0
-const HIT_MASK: int = 3  # world (1) + vehicles (2)
+const HIT_MASK: int = 7  # world (1) + vehicles (2) + props (4: barrels, guardrails)
 const FIRE_TEX: String = "res://assets/generated/textures/fire_flipbook.png"
 
 var _car: ChassisPhysics = null

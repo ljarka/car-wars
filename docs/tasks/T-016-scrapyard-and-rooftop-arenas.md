@@ -1,6 +1,6 @@
 # T-016 — *Scrapyard Ring* & *Rooftop Helipad* Arenas
 
-- **Status:** queued (after T-015)
+- **Status:** ready
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§7), `game/arenas/AGENTS.md`, `game/arenas/desert_canyon/layout.json` (as a template)
 - **Touch ONLY:** `game/arenas/scrapyard_ring/`, `game/arenas/rooftop_helipad/`, `game/arenas/arena_registry.gd`, `game/tests/sim/test_all_arenas.gd`
 

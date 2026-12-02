@@ -6,9 +6,34 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-026a & T-026b done** (next: **T-015**;
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-026a & T-026b done** (next: **T-016**;
 **ready to tag `v0.2.0` and `v0.2.1`**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon (done 2026-12-02)
+
+- **Data-driven arenas:** `arenas/layout_schema.gd` (`LayoutSchema`: §7.1 contract validation —
+  size, 2 spawns, pad counts / ids, ≤ 48 unique props, terrain, prefabs, scenery, ≥ 16 waypoints,
+  ramp + jump links, strongly connected graph), `arenas/arena_builder.gd` (`ArenaBuilder`: ground,
+  box / ramp wedge / cylinder terrain on `world`, prefabs, visual scenery; spawns, pad / prop specs,
+  waypoints; graph debug draw), `arenas/arena_registry.gd` (`ArenaRegistry`).
+- **`arena:desert_canyon`:** central rock plateau (Golden Crate) with N / S ramps and E / W drop-off
+  jumps, 4 sandstone pillars, 2 rock blocks, 16 barrels in clusters, 2 gas pumps hiding pads,
+  4 crate / 2 repair / 2 boost pads, point-symmetric for fair spawns; mesas / buttes / spires around.
+  Playable once T-017a's battle scene loads arenas from `ArenaRegistry` (no menu entry yet).
+- **Props:** barrels now sit on `props` only — a car drives *into* one and any touch detonates it
+  (never a wall); gas pumps stay solid. New `BreakableGuardrail` (solid when slow, broken before
+  contact at `weapons.guardrail_break_speed_mps`, or by damage) and `FallOffZone` (-35 HP, nearest
+  spawn, 1 s invulnerability, event `fall_off_respawn`). `CombatRig.setup(..., prop_specs)` builds
+  any arena's props. Twin Plasma / Star Cannon now hit barrels and rails (`props` in their mask).
+- **Guest fix:** a late snapshot older than a `prop_destroyed` event can no longer resurrect the prop
+  for a moment (and replay its blast).
+- **Bots:** `sim/bot/waypoint_path.gd` (A*) + `waypoint_follower.gd`; a sim test drives **every
+  directed edge** (52) of Desert Canyon with the prototype and is proven to fail on an impossible edge.
+- **Tests:** `test_desert_and_props.gd` (contract + validation, every edge, barrel touch without
+  slowing, chain AoE, Bass Quake, guardrail slow / fast, fall-off incl. KO and Crusher with victim,
+  reset), `test_loopback_props.gd`. Look: `tests/capture/desert_canyon_{overview,spawn,plateau,waypoints}.tscn`
+  — reads as a desert canyon (mesas on the horizon, container walls, striped sandstone).
 
 ## T-014 Interceptor, Bruiser, Viper & Specials (done 2026-12-02; waiting for owner: phone feel)
 

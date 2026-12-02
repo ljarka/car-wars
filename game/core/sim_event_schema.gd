@@ -50,6 +50,8 @@ const KINDS: Dictionary = {
 	&"prop_destroyed": {"prop_id": T_INT, "kind": T_STRING, "pos": T_VEC3},
 	## A one-shot Special went off (`special` = its `REF_ID`, e.g. `spc:bass_quake`): presentation.
 	&"special_fired": {"player_slot": T_INT, "special": T_STRING, "pos": T_VEC3},
+	## A car fell off the arena (T-015 `FallOffZone`) and was put back at `pos` (nearest spawn).
+	&"fall_off_respawn": {"player_slot": T_INT, "pos": T_VEC3},
 }
 
 ## kind -> FlightRecorder category tag (docs/debug-protocol.md §3).
@@ -67,6 +69,7 @@ const CATEGORY: Dictionary = {
 	&"compactor_grab": "WPN",
 	&"prop_destroyed": "WPN",
 	&"special_fired": "WPN",
+	&"fall_off_respawn": "PHY",
 }
 
 const ENVELOPE_FIELDS: PackedStringArray = ["match_id", "event_seq", "sim_tick", "kind", "data"]

@@ -10,7 +10,7 @@ extends Node3D
 
 const REF_ID: String = "spc:twin_plasma"
 const BEAM_DURATION_S: float = 0.28
-const HIT_MASK: int = 3  # world (1) + vehicles (2)
+const HIT_MASK: int = 7  # world (1) + vehicles (2) + props (4: barrels, guardrails)
 const MUZZLE_LOCAL: Vector3 = Vector3(0.0, 0.089, -0.39)
 
 var _car: ChassisPhysics = null

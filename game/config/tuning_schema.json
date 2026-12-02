@@ -2672,6 +2672,51 @@
     "label_en": "Bass Quake full-damage radius",
     "label_pl": "Bass Quake: zasięg pełnych obrażeń"
   },
+  "weapons.guardrail_hp": {
+    "type": "int",
+    "min": 1,
+    "max": 200,
+    "step": 1,
+    "unit": "hp",
+    "label_en": "Guardrail HP",
+    "label_pl": "Barierka: HP"
+  },
+  "weapons.guardrail_break_speed_mps": {
+    "type": "float",
+    "min": 2.0,
+    "max": 40.0,
+    "step": 0.5,
+    "unit": "m/s",
+    "label_en": "Guardrail break speed",
+    "label_pl": "Barierka: prędkość przebicia"
+  },
+  "weapons.guardrail_sensor_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 4.0,
+    "step": 0.1,
+    "unit": "m",
+    "label_en": "Guardrail break look-ahead",
+    "label_pl": "Barierka: wyprzedzenie przebicia"
+  },
+  "weapons.rooftop_fall_damage": {
+    "type": "int",
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "unit": "dmg",
+    "label_en": "Fall-off damage",
+    "label_pl": "Spadnięcie: obrażenia"
+  },
+  "weapons.fall_invuln_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 5.0,
+    "step": 0.1,
+    "unit": "s",
+    "label_en": "Fall-off respawn invulnerability",
+    "label_pl": "Spadnięcie: nietykalność po odrodzeniu"
+  },
   "weapons.twin_plasma_damage": {
     "type": "int",
     "min": 0,

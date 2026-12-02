@@ -1,8 +1,8 @@
 # game/sim/props
 
 ## Scope
-Static arena hazards and props with gameplay effect (specs/game-design.md §7.1). Barrels and
-guardrails arrive in T-015; shallow water since ADR 0017.
+Static arena hazards and props with gameplay effect (specs/game-design.md §7.1): barrels, gas
+pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are never pushed.
 
 ## Files
 - `water_zone.gd` (`WaterZone`) — `Area3D` (layer `hazards`, mask `vehicles`) that calls
@@ -11,6 +11,11 @@ guardrails arrive in T-015; shallow water since ADR 0017.
 - `destructible_prop.gd` (`DestructibleProp`) — tactical `"fuel_barrel"` and `"gas_pump"` props:
   hitscan/projectile/ram damage, blast + impulse, staggered chain explosions, hidden pickup reveal
   (`weapons.barrel_*` / `pump_*` / `prop_*` / `blast_*`, `sim`). `prop_visual.gd` (`PropVisual`) — meshes.
+  Barrels sit on `props` only (cars pass into them; any touch detonates), pumps are solid.
+- `breakable_guardrail.gd` (`BreakableGuardrail`) — rail on `barriers` + `props`; breaks before contact
+  at `weapons.guardrail_break_speed_mps` (sensor `guardrail_sensor_m`) or by damage (`guardrail_hp`).
+- `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest spawn,
+  `fall_invuln_s`, event `fall_off_respawn`; keep its top below `weapons.compactor_fall_y`.
 
 ## Public API
 - `WaterZone.cars_inside() -> int`. Effect lives in the chassis (`driving.water_speed_mult`,
@@ -20,9 +25,12 @@ guardrails arrive in T-015; shallow water since ADR 0017.
   `reset_round()`, `apply_prop_damage(amount, source)` / `trigger_chain(delay_s)` (authority only),
   `destroyed`, `is_presented_destroyed()`, static `blast_falloff(...)`, `blast_velocity(diff, mag)`.
   Event `prop_destroyed` (`prop_id` = index, `kind`, `pos`) drives the blast on every peer; snapshot
-  `intact_props_mask` bit `prop_index` is the Guest's truth (revives props on round reset).
+  `intact_props_mask` bit `prop_index` is the Guest's truth (revives props on round reset; a snapshot
+  no newer than the one seen at the event never revives). `BreakableGuardrail`: same interface + mask.
+- `FallOffZone`: `setup(cars, hulls, spawns, size, auth)`, `nearest_spawn(pos)`, `respawns`.
 
 ## Tests
 - `tests/sim/test_water.gd` (slows > 20 %, capped top speed, recovery, zone bookkeeping).
 - `tests/sim/test_loopback_water.gd` (Guest prediction through water, 80 ms RTT profile).
 - `tests/sim/test_loopback_blasts.gd` (Host prop chain + round reset and Bass Quake seen on the Guest).
+- `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015).

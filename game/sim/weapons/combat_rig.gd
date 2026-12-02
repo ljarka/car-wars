@@ -36,7 +36,7 @@ var pool: ProjectilePool = null
 var view: ProjectileView = null
 var fx: OrdnanceFx = null
 var pickups: PickupManager = null
-var props: Array[DestructibleProp] = []
+var props: Array[Node] = []  # DestructibleProp / BreakableGuardrail, index = prop_id order
 var damage_vfx: Array[DamageVfx] = []
 ## Per slot: the car's Special node (`CompactorSpecial`) or null.
 var specials: Array[Node] = []
@@ -49,7 +49,7 @@ var _auth: Node = null
 
 func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 		pad_specs: Array[Dictionary] = [], match_seed: int = 1337,
-		authority: Node = null) -> void:
+		authority: Node = null, prop_specs: Array[Dictionary] = []) -> void:
 	teardown()
 	_auth = authority if authority != null else Authority
 	_cars = cars.duplicate()
@@ -81,24 +81,21 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	add_child(pickups)
 	for spec: Dictionary in pad_specs:
 		pickups.add_pad(str(spec["kind"]), spec["pos"] as Vector3)
+	var specs: Array[Dictionary] = prop_specs
+	if specs.is_empty() and pad_specs == SANDBOX_PADS:
+		specs = SANDBOX_PROPS
 	var hidden_pads: Array[PickupPad] = []
-	if pad_specs == SANDBOX_PADS:
-		for ps: Dictionary in SANDBOX_PROPS:
-			var drop_kind: String = str(ps.get("drop", ""))
-			hidden_pads.append(pickups.add_pad(drop_kind, ps["pos"] as Vector3) if not drop_kind.is_empty() else null)
+	for ps: Dictionary in specs:
+		var drop_kind: String = str(ps.get("drop", ""))
+		hidden_pads.append(pickups.add_pad(drop_kind, ps["pos"] as Vector3) if not drop_kind.is_empty() else null)
 	pickups.setup(cars, hulls, loadouts, meters, match_seed, _auth)
 	explosions = ExplosionPool.new()
 	explosions.name = "ExplosionPool"
 	add_child(explosions)
 	explosions.setup(4)
 	fx.explosions = explosions
-	if pad_specs == SANDBOX_PADS:
-		for i: int in SANDBOX_PROPS.size():
-			var ps: Dictionary = SANDBOX_PROPS[i]
-			var p := DestructibleProp.new()
-			add_child(p)
-			p.setup(str(ps["kind"]), i, ps["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pads[i])
-			props.append(p)
+	for i: int in specs.size():
+		props.append(_make_prop(specs[i], int(specs[i].get("id", i)), hidden_pads[i]))
 	for i: int in cars.size():
 		var dv := DamageVfx.new()
 		cars[i].add_child(dv)
@@ -120,7 +117,7 @@ func teardown() -> void:
 			sp.call("teardown")
 			sp.queue_free()
 	specials.clear()
-	for p: DestructibleProp in props:
+	for p: Node in props:
 		if is_instance_valid(p):
 			p.queue_free()
 	props.clear()
@@ -209,13 +206,26 @@ func reset_round() -> void:
 		pool.reset_round()
 	if pickups != null:
 		pickups.reset_round()
-	for p: DestructibleProp in props:
+	for p: Node in props:
 		if is_instance_valid(p):
-			p.reset_round()
+			p.call("reset_round")
 
 
 func set_spawn_points(points: Array[Transform3D]) -> void:
 	spawn_points = points
+
+
+## A layout prop spec (`ArenaBuilder.prop_specs`): guardrail segment or barrel / gas pump.
+func _make_prop(spec: Dictionary, id: int, hidden_pad: PickupPad) -> Node:
+	if str(spec["kind"]) == "guardrail":
+		var g := BreakableGuardrail.new()
+		add_child(g)
+		g.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), float(spec.get("length_m", 4.0)), _cars, _auth)
+		return g
+	var p := DestructibleProp.new()
+	add_child(p)
+	p.setup(str(spec["kind"]), id, spec["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pad)
+	return p
 
 
 ## Slot 2: no charge -> `special_denied`; a Special that misses (Compactor whiff) keeps the charge.

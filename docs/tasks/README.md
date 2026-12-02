@@ -70,8 +70,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor](T-013-vehicle-registry-and-crusher-garbage-truck.md) | 2.4 (`→ v0.2.0`) | `game/vehicles/`, `game/sim/specials/` | done (2026-12-02; ready to tag `v0.2.0`; waiting for owner: phone Crusher check) |
 | [T-013b 2P combat vertical slice (second 2P gate)](T-013b-2p-combat-slice.md) | 2.5 (`→ v0.2.1`) | `game/net/`, `game/ui/` | done (2026-12-02; ready to tag `v0.2.1`; waiting for owner: two-phone checklist) |
 | [T-014 Interceptor, Bruiser, Viper & Specials](T-014-interceptor-bruiser-and-viper.md) | 3.1 | `game/vehicles/`, `game/sim/specials/` | done (2026-12-02; waiting for owner: phone feel of the 3 Specials) |
-| [T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon](T-015-arena-builder-props-and-desert-canyon.md) | 3.2 | `game/sim/props/`, `game/arenas/` | in progress (Claude Code, 2026-12-02) |
-| [T-016 Scrapyard Ring & Rooftop Helipad](T-016-scrapyard-and-rooftop-arenas.md) | 3.3 | `game/arenas/` | queued (after T-015) |
+| [T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon](T-015-arena-builder-props-and-desert-canyon.md) | 3.2 | `game/sim/props/`, `game/arenas/` | done (2026-12-02; waiting for owner: none blocking — arena reachable from T-017a) |
+| [T-016 Scrapyard Ring & Rooftop Helipad](T-016-scrapyard-and-rooftop-arenas.md) | 3.3 | `game/arenas/` | ready |
 | [T-016b Prairie Farm arena (barns, shallow water)](T-016b-prairie-farm-arena.md) | 3.3b | `game/arenas/` | queued (after T-016) |
 | [T-017a Best-of-3 `MatchController`, round rules & battle scene](T-017a-match-controller-and-battle-scene.md) | 3.4a | `game/sim/match/` | queued (after T-016) |
 | [T-017b Battle HUD & Pause menu](T-017b-battle-hud-and-pause.md) | 3.4b | `game/ui/` | queued (after T-017a) |

@@ -4,7 +4,11 @@
 ## starts a staggered chain (`weapons.prop_chain_delay_ms`, SimClock) on adjacent props of the
 ## same world and makes its hidden pickup pad available. Every peer presents the blast (explosion,
 ## scorch, no collider, hidden pad shown) from the `prop_destroyed` sim_event; the Guest also
-## follows `SnapshotState.intact_props_mask` (bit `prop_index`), which revives props on round reset.
+## follows `SnapshotState.intact_props_mask` (bit `prop_index`), which revives props on round reset
+## (never from a snapshot no newer than the one seen when the event blew it). T-015: a barrel sits
+## on `props` only — cars drive into it, never against it — and any car touch detonates it; a gas
+## pump is solid (`world` + `props`) and needs `weapons.prop_ram_speed_mps`. Chains of 2+ barrels
+## hitting a car trip `SlowMoDirector`'s Heavy Impact burst. Joins `destructible_props`.
 ## Public: `prop_kind`, `prop_index`, `hp`, `max_hp`, `destroyed`, `hidden_pad`,
 ## `setup(kind, index, pos, cars, hulls, explosions, authority, reveal_pad)`, `teardown()`,
 ## `reset_round()`, `apply_prop_damage(amount, source)`, `trigger_chain(delay_s)`,
@@ -14,6 +18,7 @@ class_name DestructibleProp
 extends StaticBody3D
 
 const LAYER_WORLD: int = 1
+const LAYER_PROPS: int = 4
 const LAYER_HAZARDS: int = 16
 const MASK_VEHICLES: int = 2
 const MASK_BITS: int = 64
@@ -39,6 +44,8 @@ var _chain_left_s: float = -1.0
 var _shown_destroyed: bool = false
 var _writer_cb: Callable = Callable()
 var _reader_cb: Callable = Callable()
+var _last_tick: int = -1
+var _guard_tick: int = -1
 
 
 func setup(kind: String, index: int, pos: Vector3, cars: Array[ChassisPhysics],
@@ -56,7 +63,7 @@ func setup(kind: String, index: int, pos: Vector3, cars: Array[ChassisPhysics],
 	_auth = authority if authority != null else Authority
 	hidden_pad = reveal_pad
 	position = pos
-	collision_layer = LAYER_WORLD
+	collision_layer = LAYER_WORLD | LAYER_PROPS if prop_kind == "gas_pump" else LAYER_PROPS
 	collision_mask = 0
 	add_to_group(&"destructible_props")
 	if _visual == null:
@@ -203,6 +210,7 @@ func _set_solid(on: bool) -> void:
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if kind == &"prop_destroyed" and int(data.get("prop_id", -1)) == prop_index:
+		_guard_tick = _last_tick
 		present_destroyed()
 
 
@@ -219,7 +227,10 @@ func _write_snapshot(state: SnapshotState) -> void:
 func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
 	if newest == null or _auth == null or _auth.is_authority or prop_index >= MASK_BITS:
 		return
+	_last_tick = newest.sim_tick
 	var intact: bool = ((newest.intact_props_mask >> prop_index) & 1) == 1
+	if intact and newest.sim_tick <= _guard_tick:
+		return  # older than the blast we already presented: never resurrect from it
 	destroyed = not intact
 	if intact and _shown_destroyed:
 		present_intact()
@@ -230,7 +241,8 @@ func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
 func _on_body_entered(body: Node) -> void:
 	if destroyed or not (body is ChassisPhysics):
 		return
-	if (body as ChassisPhysics).linear_velocity.length() >= Tuning.get_float("weapons.prop_ram_speed_mps"):
+	if prop_kind != "gas_pump" \
+			or (body as ChassisPhysics).linear_velocity.length() >= Tuning.get_float("weapons.prop_ram_speed_mps"):
 		apply_prop_damage(max_hp, "ram")
 
 

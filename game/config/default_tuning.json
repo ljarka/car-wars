@@ -318,5 +318,10 @@
   "weapons.pump_impulse": 8.5,
   "weapons.prop_min_falloff": 0.35,
   "weapons.prop_ram_speed_mps": 8.0,
+  "weapons.guardrail_hp": 30,
+  "weapons.guardrail_break_speed_mps": 14.0,
+  "weapons.guardrail_sensor_m": 1.4,
+  "weapons.rooftop_fall_damage": 35,
+  "weapons.fall_invuln_s": 1.0,
   "weapons.prop_chain_delay_ms": 140
 }

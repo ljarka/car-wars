@@ -1,0 +1,142 @@
+## `layout.json` schema (T-015, specs/game-design.md §7.1, ADR 0008 item 2): validation of an arena
+## layout against the common arena contract, plus typed readers used by `ArenaBuilder`.
+## Layout keys: `id` (`arena:*`), `size_m` [w, d], `ground` {size_m, material}, `spawns`
+## [{slot, pos, yaw_deg}], `pads` [{id, kind: crate|repair|boost|special, pos}], `props`
+## [{id, kind: fuel_barrel|gas_pump|guardrail, pos, yaw_deg?, length_m?, drop?}], `terrain`
+## [{type: box|ramp|cylinder, pos, size, yaw_deg?, material}], `prefabs` [{scene, pos, yaw_deg?}],
+## `scenery` [{scene, pos, yaw_deg?, scale?}] (visual only), `waypoints` {nodes [{id, pos}],
+## edges [{a, b, type: drive|ramp|jump, oneway?}]}. Ramp `pos` = centre of the low edge, rising
+## `size.y` over `size.z` along local -Z.
+## Public (static): `MATERIALS`, `PREFABS`, `validate(layout, contract := true) -> PackedStringArray`,
+## `vec3(value) -> Vector3`, `load_file(path) -> Dictionary` (empty on a parse error).
+class_name LayoutSchema
+extends RefCounted
+
+const MATERIALS: Dictionary = {
+	"ground": "res://assets/look/surface_ground.tres", "rock": "res://assets/look/surface_rock.tres",
+	"concrete": "res://assets/look/surface_concrete.tres", "ramp": "res://assets/look/surface_ramp.tres",
+	"metal": "res://assets/look/surface_metal.tres", "accent": "res://assets/look/surface_accent.tres",
+}
+const PREFABS: Dictionary = {
+	"wall": "res://arenas/prefabs/wall.tscn", "pillar": "res://arenas/prefabs/pillar.tscn",
+	"mound": "res://arenas/prefabs/ramp.tscn", "barn": "res://arenas/prefabs/barn.tscn",
+	"water_pool": "res://arenas/prefabs/water_pool.tscn",
+}
+const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special"]
+const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail"]
+const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder"]
+const EDGE_TYPES: PackedStringArray = ["drive", "ramp", "jump"]
+const MAX_PADS: int = 16
+const MAX_PROPS: int = 48
+const MIN_WAYPOINTS: int = 16
+## Contract counts per pad kind: [min, max] (§7.1; `special` = the Golden Crate hotspot).
+const PAD_COUNTS: Dictionary = {"crate": [4, 6], "special": [1, 1], "repair": [2, 2], "boost": [2, 4]}
+
+
+static func load_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+static func vec3(value: Variant) -> Vector3:
+	if value is Array and (value as Array).size() == 3:
+		return Vector3(float(value[0]), float(value[1]), float(value[2]))
+	return Vector3.ZERO
+
+
+## Problems found (empty = valid). `contract` adds the §7.1 counts (off for the test sandbox).
+static func validate(layout: Dictionary, contract: bool = true) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	if not str(layout.get("id", "")).begins_with("arena:"):
+		out.append("id must start with arena:")
+	var size: Array = layout.get("size_m", [])
+	if size.size() != 2:
+		out.append("size_m must be [w, d]")
+	elif contract and (float(size[0]) < 110.0 or float(size[0]) > 140.0 or float(size[1]) < 110.0 or float(size[1]) > 140.0):
+		out.append("size_m %s outside the 110-140 m contract" % str(size))
+	_check_spawns(layout.get("spawns", []), out)
+	_check_pads(layout.get("pads", []), contract, out)
+	_check_props(layout.get("props", []), out)
+	for t: Variant in layout.get("terrain", []):
+		var d: Dictionary = t if t is Dictionary else {}
+		if not TERRAIN_TYPES.has(str(d.get("type", ""))) or not MATERIALS.has(str(d.get("material", ""))) \
+				or (d.get("size", []) as Array).size() != 3:
+			out.append("bad terrain entry %s" % str(t))
+	for p: Variant in layout.get("prefabs", []):
+		if not (p is Dictionary) or not PREFABS.has(str((p as Dictionary).get("scene", ""))):
+			out.append("unknown prefab %s" % str(p))
+	for s: Variant in layout.get("scenery", []):
+		if not (s is Dictionary) or not ResourceLoader.exists(str((s as Dictionary).get("scene", ""))):
+			out.append("missing scenery %s" % str(s))
+	if contract or layout.has("waypoints"):
+		_check_waypoints(layout.get("waypoints", {}), out)
+	return out
+
+
+static func _check_spawns(spawns: Array, out: PackedStringArray) -> void:
+	var slots: Array[int] = []
+	for s: Variant in spawns:
+		slots.append(int((s as Dictionary).get("slot", -1)) if s is Dictionary else -1)
+	slots.sort()
+	if slots != [0, 1]:
+		out.append("spawns must be slots 0 and 1 (got %s)" % str(slots))
+
+
+static func _check_pads(pads: Array, contract: bool, out: PackedStringArray) -> void:
+	var ids: Dictionary = {}
+	var counts: Dictionary = {}
+	for p: Variant in pads:
+		var d: Dictionary = p if p is Dictionary else {}
+		var id: int = int(d.get("id", -1))
+		var kind: String = str(d.get("kind", ""))
+		if id < 0 or id >= MAX_PADS or ids.has(id):
+			out.append("pad id %d not unique in 0..%d" % [id, MAX_PADS - 1])
+		if not PAD_KINDS.has(kind):
+			out.append("pad %d has unknown kind %s" % [id, kind])
+		ids[id] = true
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	if contract:
+		for kind: String in PAD_COUNTS:
+			var n: int = int(counts.get(kind, 0))
+			if n < int(PAD_COUNTS[kind][0]) or n > int(PAD_COUNTS[kind][1]):
+				out.append("%d %s pads, contract %s" % [n, kind, str(PAD_COUNTS[kind])])
+
+
+static func _check_props(props: Array, out: PackedStringArray) -> void:
+	if props.size() > MAX_PROPS:
+		out.append("%d props > %d (u64 bitmask)" % [props.size(), MAX_PROPS])
+	var ids: Dictionary = {}
+	for p: Variant in props:
+		var d: Dictionary = p if p is Dictionary else {}
+		var id: int = int(d.get("id", -1))
+		if id < 0 or id >= MAX_PROPS or ids.has(id):
+			out.append("prop id %d not unique in 0..%d" % [id, MAX_PROPS - 1])
+		if not PROP_KINDS.has(str(d.get("kind", ""))):
+			out.append("prop %d has unknown kind %s" % [id, str(d.get("kind", ""))])
+		ids[id] = true
+
+
+static func _check_waypoints(wp: Variant, out: PackedStringArray) -> void:
+	var d: Dictionary = wp if wp is Dictionary else {}
+	var nodes: Array = d.get("nodes", [])
+	if nodes.size() < MIN_WAYPOINTS:
+		out.append("%d waypoint nodes < %d" % [nodes.size(), MIN_WAYPOINTS])
+	var ids: Dictionary = {}
+	for n: Variant in nodes:
+		var id: int = int((n as Dictionary).get("id", -1)) if n is Dictionary else -1
+		if id < 0 or ids.has(id):
+			out.append("waypoint id %d not unique" % id)
+		ids[id] = true
+	var types: Dictionary = {}
+	for e: Variant in d.get("edges", []):
+		var ed: Dictionary = e if e is Dictionary else {}
+		if not ids.has(int(ed.get("a", -1))) or not ids.has(int(ed.get("b", -1))) \
+				or not EDGE_TYPES.has(str(ed.get("type", ""))):
+			out.append("bad waypoint edge %s" % str(e))
+		types[str(ed.get("type", ""))] = true
+	if not (types.has("ramp") and types.has("jump")):
+		out.append("waypoint graph needs ramp and jump links")
+	if nodes.size() >= 2 and not WaypointPath.from_layout(d).is_strongly_connected():
+		out.append("waypoint graph not strongly connected")

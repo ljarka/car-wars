@@ -1,6 +1,6 @@
 # T-015 — Arena Builder, Static Barrels, Rails, `ArenaRegistry` & *Desert Canyon*
 
-- **Status:** in progress (Claude Code, 2026-12-02)
+- **Status:** done (2026-12-02)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§7), [specs/networking.md](../../specs/networking.md) §3.5 (props), [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/arenas/AGENTS.md`, `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/props/`, `game/sim/bot/waypoint_path.gd`, `game/sim/bot/waypoint_follower.gd`, `game/arenas/arena_builder.gd`, `game/arenas/layout_schema.gd`, `game/arenas/arena_registry.gd`, `game/arenas/prefabs/`, `game/arenas/desert_canyon/`, `game/tests/sim/test_desert_and_props.gd`, `game/tests/sim/test_loopback_props.gd`, shared files
 
@@ -16,8 +16,10 @@ props that never diverge between phones, `ArenaRegistry`, and the first full are
    **cars never collide with it** — an authority-side `Area3D` (mask `vehicles`) detonates it on
    any car touch (ADR 0002 item 4); detonates on weapon hit too
    (`weapons.barrel_damage` AoE, falloff, blast via `apply_external_impulse`), chain-detonates neighbours after `0.15 s` (`SimClock`),
-   emits `prop_destroyed` with `round_index`; chains of 2+ hitting a car request slow-mo; joins group
-   `explosive_props` using the T-014 contract (`detonate(source_slot, match_tick)`, used by Bass Quake);
+   emits `prop_destroyed` (a Guest never revives a prop from a snapshot no newer than the one seen at
+   the event — replaces `round_index`); chains of 2+ hitting a car trip the Heavy Impact burst slow-mo;
+   joins group `destructible_props` with the T-014 contract (`apply_prop_damage(amount, source)`);
+   gas pumps (built before T-015) stay solid and need `weapons.prop_ram_speed_mps`;
    destruction spawns cosmetic debris only; resets per round.
    Snapshot writer/reader for the props bitmask (Guest view: hide destroyed props, play the
    explosion once on `prop_destroyed`).
