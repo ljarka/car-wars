@@ -13,29 +13,30 @@ def star_cannon(m):
     p = [
         plate("foot", (0.0, -0.02, -0.045), (0.20, 0.28, 0.09), m, "gunmetal"),
         plate("base", (0.0, -0.02, 0.012), (0.24, 0.32, 0.024), m, "steel"),
-        mk.box("breech", (0.0, -0.04, 0.095), (0.20, 0.34, 0.13), m, "gunmetal", 0.016),
-        mk.box("top_rail", (0.0, -0.04, 0.168), (0.11, 0.28, 0.022), m, "steel", 0.005),
-        mk.box("rear_cap", (0.0, -0.215, 0.095), (0.16, 0.025, 0.10), m, "trim_black", 0.006),
+        mk.box("neck", (0.0, -0.03, 0.048), (0.15, 0.22, 0.052), m, "steel", 0.008),
+        mk.box("breech", (0.0, -0.04, 0.125), (0.20, 0.34, 0.13), m, "gunmetal", 0.016),
+        mk.box("top_rail", (0.0, -0.04, 0.198), (0.11, 0.28, 0.022), m, "steel", 0.005),
+        mk.box("rear_cap", (0.0, -0.215, 0.125), (0.16, 0.025, 0.10), m, "trim_black", 0.006),
     ]
     p += bolts("bolt", [(sx * 0.095, -0.02 + sy * 0.125) for sx in (-1, 1) for sy in (-1, 1)],
                m, radius=0.013, z=0.024)
-    p += hazard_band("haz", -0.075, 0.075, -0.229, 0.06, 0.125, m, n=6)
+    p += hazard_band("haz", -0.075, 0.075, -0.229, 0.09, 0.155, m, n=6)
     # Side cooling ribs + gold accent plates + twin hydraulic recoil sleeves.
     for sx in (-1, 1):
-        p.append(mk.box(f"cheek{sx}", (sx * 0.106, -0.03, 0.095), (0.016, 0.26, 0.085), m,
+        p.append(mk.box(f"cheek{sx}", (sx * 0.106, -0.03, 0.125), (0.016, 0.26, 0.085), m,
                         "olive", 0.004))
-        p.append(mk.box(f"stripe{sx}", (sx * 0.115, -0.03, 0.095), (0.005, 0.18, 0.022), m,
+        p.append(mk.box(f"stripe{sx}", (sx * 0.115, -0.03, 0.125), (0.005, 0.18, 0.022), m,
                         "paint_yellow", 0.0))
         for ry in (-0.12, -0.05, 0.02, 0.09):
-            p.append(mk.box(f"rib{sx}_{ry}", (sx * 0.102, ry, 0.145), (0.016, 0.016, 0.03), m,
+            p.append(mk.box(f"rib{sx}_{ry}", (sx * 0.102, ry, 0.175), (0.016, 0.016, 0.03), m,
                             "trim_black", 0.002))
-        p.append(mk.cylinder(f"sleeve{sx}", (sx * 0.088, 0.15, 0.072), 0.020, 0.16, m,
+        p.append(mk.cylinder(f"sleeve{sx}", (sx * 0.088, 0.15, 0.102), 0.020, 0.16, m,
                              "gunmetal", axis="Y", segments=12))
-        p.append(mk.cylinder(f"rod{sx}", (sx * 0.088, 0.25, 0.072), 0.011, 0.14, m,
+        p.append(mk.cylinder(f"rod{sx}", (sx * 0.088, 0.25, 0.102), 0.011, 0.14, m,
                              "chrome", axis="Y", segments=10))
 
     # Recoiling hollow barrel assembly (`barrel`).
-    bz = 0.112
+    bz = 0.145
     # Hollow lathe profile: outer wall -> flared muzzle rim -> inner bore wall -> deep back wall.
     prof = [
         (0.0, 0.10),

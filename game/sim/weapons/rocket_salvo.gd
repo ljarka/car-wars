@@ -8,7 +8,7 @@ extends WeaponBase
 
 const WORLD_MASK: int = 1
 ## Front of the middle tube row of `rocket_salvo.glb`, in `HoodMount` space.
-const MUZZLE: Vector3 = Vector3(0.0, 0.31, -0.19)
+const MUZZLE: Vector3 = Vector3(0.0, 0.36, -0.19)
 const SIDE_OFFSET_M: float = 0.14
 
 

@@ -38,7 +38,7 @@ PODS = {
     "sky_mortar": (sky_mortar, 1.15),
     "homing_missile": (homing_missile, 1.3),
     "rocket_salvo": (rocket_salvo, 0.85),
-    "star_cannon": (star_cannon, 1.15),
+    "star_cannon": (star_cannon, 1.30),
     "landmine": (landmine, 3.0),  # dropped Proximity Mine (radius 0.3 m), drawn by ProjectileView
 }
 

@@ -82,7 +82,7 @@ func _sync_cannon_pose() -> void:
 			if int(entry.get("id", WeaponRegistry.NONE)) == WeaponRegistry.ROCKET_SALVO:
 				has_salvo = true
 				break
-	_cannon.position = Vector3(0.0, -0.02, -0.28) if has_salvo else Vector3.ZERO
+	_cannon.position = Vector3(0.0, 0.0, -0.32) if has_salvo else Vector3.ZERO
 
 
 func cancel(_why: String) -> void:
@@ -107,7 +107,7 @@ func try_activate() -> bool:
 		var to_foe: Vector3 = (foe.global_position + Vector3.UP * 0.45) - (_car.global_position + Vector3.UP * 0.75)
 		if to_foe.length() <= 65.0 and fwd.angle_to(to_foe.normalized()) <= deg_to_rad(10.0):
 			dir = to_foe.normalized()
-	var origin: Vector3 = _cannon.global_transform * Vector3(0.0, 0.13, -0.68) \
+	var origin: Vector3 = _cannon.global_transform * Vector3(0.0, 0.19, -0.74) \
 		if _cannon != null and is_instance_valid(_cannon) \
 		else _car.global_position + fwd * 1.6 + Vector3.UP * 0.85
 	_recoil = 0.18
