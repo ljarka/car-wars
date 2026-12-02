@@ -22,6 +22,7 @@ from _blender_common import out_dir, reset_scene
 from _body import build_body, keep_materials_used
 from _buggy import BUGGIES
 from _damage import add_dent_shape_keys, split_detachables
+from _mg import build_builtin_mg
 from _muscle import MUSCLES
 from _trucks import TRUCKS
 from _wheels import place_wheels
@@ -45,8 +46,11 @@ def build_car(car_id, out):
     add_dent_shape_keys(body, car_id)
     for d in detached:
         keep_materials_used(d)
+    mg = build_builtin_mg(car_id, mats)
+    if mg is not None:
+        keep_materials_used(mg)
     wheels = place_wheels(spec, mats)
-    all_objs = [body] + detached + wheels
+    all_objs = [body] + detached + ([mg] if mg is not None else []) + wheels
     tris = sum(mk.triangle_count(o) for o in all_objs)
     if tris > CAR_TRI_BUDGET:
         raise SystemExit(f"{car_id}: {tris} triangles > budget {CAR_TRI_BUDGET}")
