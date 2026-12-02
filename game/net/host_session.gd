@@ -4,9 +4,14 @@
 ## reliable JSON, publishes `StateSnapshotPacket` at `net.snapshot_send_hz` (30 Hz real time) via
 ## `Authority.collect_snapshot`, tracks `external_impulse` ticks, and installs `PositionHistory`.
 ## Public: `setup(...)`, `teardown()`, `apply_external_impulse(slot, imp, torque)`, `set_host_input`,
-## `input_queue`, `position_history`, `sim_tick`, `snapshot_seq`, `snapshots_sent`, `guest_boosts_applied`.
+## `input_queue`, `position_history`, `sim_tick`, `snapshot_seq`, `snapshots_sent`, `guest_boosts_applied`,
+## signal `guest_input_applied(input, prev_input, sim_delta)` (T-013b: feed `CombatRig.step_slot(1, ...)`).
 class_name HostSession
 extends Node
+
+## Emitted every Host tick with the Guest input just applied to its car, so the arena can run the
+## Guest's weapons / Special / weapon cycle (`CombatRig.step_slot`) from the same input.
+signal guest_input_applied(input: PlayerInput, prev_input: PlayerInput, sim_delta: float)
 
 var match_id: String = "1"
 var match_id_hash: int = 1
@@ -27,6 +32,7 @@ var _ram_callbacks: Array[Callable] = []
 var _last_snapshot_ms: float = -1e9
 var _active: bool = false
 var _writer_cb: Callable = Callable()
+var _guest_prev_input: PlayerInput = null
 
 
 func _ready() -> void:
@@ -50,6 +56,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	snapshot_seq = 0
 	snapshots_sent = 0
 	guest_boosts_applied = 0
+	_guest_prev_input = null
 	_impulse_ticks = PackedInt32Array([0, 0])
 	_steer_visual = PackedInt32Array([0, 0])
 	_ram_callbacks.clear()
@@ -157,6 +164,8 @@ func _step_guest_input(delta: float) -> void:
 			else:
 				_authority.call("emit", &"boost_denied", {"player_slot": 1})
 	_step_boost(1, delta)
+	guest_input_applied.emit(res.input, _guest_prev_input, delta)
+	_guest_prev_input = res.input.copy()
 
 
 func _step_boost(slot: int, delta: float) -> void:

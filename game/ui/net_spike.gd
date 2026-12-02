@@ -1,7 +1,10 @@
 ## 2P Wireless screen (T-008c + T-009 + T-026b): 1-tap Nearby Connections + LAN UDP discovery
 ## (zero IP typing) plus manual IP fallback. Connects two phones onto `arena:sandbox` with live
 ## telemetry, Host debug buttons (`IMPULSE`, `SLOW-MO`), and 2P Face-Cam stream.
-## Public: `REF_ID`, `transport`, `sandbox`, `is_host`.
+## T-013b combat sandbox: `CarBtn` cycles the player's car (`SandboxVehicles.player_vehicle`); picks
+## swap as reliable `car_pick` messages, the sandbox starts on the peer's pick. The Host runs the
+## Guest's weapons / Special (`HostSession.guest_input_applied`); the Guest HUD shows slot 1.
+## Public: `REF_ID`, `transport`, `sandbox`, `is_host`, `peer_car`.
 class_name NetSpike
 extends Node
 
@@ -10,10 +13,12 @@ const SANDBOX_SCENE: String = "res://arenas/sandbox/sandbox.tscn"
 const LAST_IP_PATH: String = "user://last_lan_ip.txt"
 const MATCH_ID: String = "wireless_01"
 const DEBUG_IMPULSE: Vector3 = Vector3(0.0, 5.5, -12.0)
+const MSG_CAR_PICK: String = "car_pick"
 
 var transport: MatchTransport = null
 var sandbox: Sandbox = null
 var is_host: bool = false
+var peer_car: String = ""
 
 var _lan: LanMatchTransport = null
 var _nearby: NearbyMatchTransport = null
@@ -32,6 +37,7 @@ var _last_log_ms: int = 0
 @onready var _status: Label = $UiLayer/SetupPanel/Box/Status
 @onready var _hosts_list: VBoxContainer = $UiLayer/SetupPanel/Box/HostsList
 @onready var _ip_edit: LineEdit = $UiLayer/SetupPanel/Box/ManualRow/IpEdit
+@onready var _car_btn: Button = $UiLayer/SetupPanel/Box/CarBtn
 @onready var _hud_bar: HBoxContainer = $UiLayer/HudBar
 @onready var _telemetry: Label = $UiLayer/HudBar/Telemetry
 @onready var _impulse_btn: Button = $UiLayer/HudBar/ImpulseBtn
@@ -63,6 +69,8 @@ func _ready() -> void:
 	_slowmo_btn.pressed.connect(func() -> void:
 		if is_host: Engine.time_scale = 0.35; _slowmo_until_ms = RealClock.now_ms() + 600)
 	leave_btn.pressed.connect(_disconnect_to_setup)
+	_car_btn.pressed.connect(func() -> void: SandboxVehicles.cycle(); _show_car())
+	_show_car()
 	_finder.changed.connect(_rebuild_host_buttons)
 	_lan_disc.host_found.connect(_finder.add_lan)
 	_lan_disc.host_lost.connect(_finder.remove_lan)
@@ -179,25 +187,48 @@ func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	transport.peer_disconnected.connect(func(_id: String, r: String) -> void:
 		_log_net("disconnected", {"reason": r}); _disconnect_to_setup(); _status.text = tr("NET_DISCONNECTED") % r)
 	_log_net("connected", {"transport": transport.transport_name(), "role": "host" if is_host else "guest", "peer": peer_id})
-	_launch_sandbox_2p()
+	transport.packet_received.connect(_on_pick_packet)
+	transport.send_reliable(NetCodecReliable.encode_message(MSG_CAR_PICK, {"veh": SandboxVehicles.player_vehicle}))
+	_status.text = tr("NET_WAITING_PICK"); _car_btn.disabled = true
+
+func _show_car() -> void:
+	_car_btn.text = tr("NET_CAR_PICK") % tr(VehicleRegistry.name_key(SandboxVehicles.player_vehicle))
+
+func _on_pick_packet(bytes: PackedByteArray, reliable: bool) -> void:
+	if sandbox != null or not reliable or NetCodec.packet_type(bytes) != NetCodec.PacketType.RELIABLE_JSON:
+		return
+	var msg: Dictionary = NetCodecReliable.decode_message(bytes)
+	if str(msg.get("type", "")) == MSG_CAR_PICK and VehicleRegistry.ids().has(str(msg.get("veh", ""))):
+		peer_car = str(msg["veh"]); _log_net("car_pick", {"mine": SandboxVehicles.player_vehicle, "peer": peer_car})
+		_launch_sandbox_2p()
+
+func _on_guest_input(inp: PlayerInput, prev: PlayerInput, dt: float) -> void:
+	if sandbox != null and sandbox.combat != null and sandbox.combat.hulls[1].is_alive():
+		sandbox.combat.step_slot(1, inp, prev, dt)
 
 func _launch_sandbox_2p() -> void:
 	_setup_bg.visible = false; _setup_panel.visible = false; _hud_bar.visible = true
 	_impulse_btn.visible = is_host; _slowmo_btn.visible = is_host
+	var solo_cars: Array[String] = [SandboxVehicles.player_vehicle, SandboxVehicles.target_vehicle]
+	SandboxVehicles.player_vehicle = solo_cars[0] if is_host else peer_car
+	SandboxVehicles.target_vehicle = peer_car if is_host else solo_cars[0]
 	sandbox = (load(SANDBOX_SCENE) as PackedScene).instantiate() as Sandbox
 	sandbox.net_mode = Sandbox.NetMode.HOST if is_host else Sandbox.NetMode.GUEST
 	_arena_slot.add_child(sandbox)
+	SandboxVehicles.player_vehicle = solo_cars[0]; SandboxVehicles.target_vehicle = solo_cars[1]
 	var car0: ChassisPhysics = sandbox.get_car(0)
 	var car1: ChassisPhysics = sandbox.get_car(1)
 	if is_host:
 		sandbox.set_car_driver(1, null)
 		_host_session = HostSession.new(); add_child(_host_session)
 		_host_session.setup(transport, car0, car1, MATCH_ID, Authority, sandbox.boost_meter(0), sandbox.boost_meter(1))
+		_host_session.guest_input_applied.connect(_on_guest_input)
 	else:
 		sandbox.set_car_driver(0, null); sandbox.set_car_driver(1, null)
 		sandbox.camera.target = car1; sandbox.camera.snap(); sandbox.follow_audio_slot(1)
 		_guest_session = GuestSession.new(); add_child(_guest_session)
 		_guest_session.setup(transport, car0, car1, MATCH_ID, Authority)
+		sandbox.hud.call("bind_combat", sandbox.combat, 1)
 	_wire_face_cam_2p()
 
 func _wire_face_cam_2p() -> void:
@@ -240,7 +271,7 @@ func _update_telemetry() -> void:
 	if is_host and _host_session != null:
 		_telemetry.text = "%s HOST | snaps:%d | starv:%d" % [tname, _host_session.snapshots_sent, _host_session.input_queue.starved_ticks]
 	elif _guest_session != null:
-		_telemetry.text = "%s GUEST | RTT:%dms | corr:%.2fm" % [tname, int(roundf(_guest_session.rtt_ms)), _guest_session.prediction.last_error_m]
+		_telemetry.text = "%s GUEST | RTT:%dms | corr:%.2fm" % [tname, int(roundf(_guest_session.rtt_ms)), _guest_session.prediction.last_pos_error]
 	if RealClock.now_ms() - _last_log_ms >= 2000:
 		_last_log_ms = RealClock.now_ms(); _log_net("telemetry", {"text": _telemetry.text})
 
@@ -263,6 +294,7 @@ func _teardown_net() -> void:
 	if _lan != null: _lan.close(); _lan = null
 	if _nearby != null: _nearby.close(); _nearby = null
 	Authority.is_authority = true; Authority.local_slot = 0
+	peer_car = ""; _car_btn.disabled = false
 
 func _log_net(event: String, data: Dictionary) -> void:
-	if FlightLog != null: FlightLog.record(FlightRecorder.Category.NET, event, data)
+	if FlightLog != null: FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [event, JSON.stringify(data)])

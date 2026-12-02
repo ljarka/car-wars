@@ -91,6 +91,7 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	explosions.name = "ExplosionPool"
 	add_child(explosions)
 	explosions.setup(4)
+	fx.explosions = explosions
 	if pad_specs == SANDBOX_PADS:
 		for i: int in SANDBOX_PROPS.size():
 			var ps: Dictionary = SANDBOX_PROPS[i]

@@ -11,7 +11,8 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 - `particle_presets.gd` (`ParticlePresets`) — runtime `ParticleProcessMaterial` builder.
 - `skid_marks.gd` (`SkidMarks`) — ring-buffered tyre-mark ribbon mesh.
 - `mortar_warning_ring.tscn` / `.gd` (`MortarWarningRing`) — pulsing Sky Mortar ground ring (T-011).
-- `ordnance_fx.gd` (`OrdnanceFx`) — rings from `weapon_fired`, blasts from `projectile_exploded`.
+- `ordnance_fx.gd` (`OrdnanceFx`) — rings from `weapon_fired`, blasts from `projectile_exploded`
+  (from the rig's `ExplosionPool` via `explosions`; no scene instantiated per shell, T-013b).
 - `explosion_pool.gd` (`ExplosionPool`, T-012) — reusable `Explosion`s for KOs (cap `MAX_SIZE`).
 - `slow_mo_vignette.gd` (`SlowMoVignette`, T-012) — real-time screen vignette owned by `SlowMoDirector`.
 
@@ -23,7 +24,7 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 - `ParticlePresets.build(spec: Dictionary) -> ParticleProcessMaterial`.
 - `SkidMarks.track(slot: int, world_pos: Vector3, active: bool)`.
 - `MortarWarningRing`: `SCENE`, `setup(show_after_s, impact_after_s, radius_m)`, `finish()`, `shown`.
-- `OrdnanceFx`: `setup(authority)`, `teardown()`, `ring_node(proj_id)`, `explosions_presented`,
+- `OrdnanceFx`: `setup(authority)`, `teardown()`, `ring_node(proj_id)`, `explosions` (pool), `explosions_presented`,
   signal `explosion_presented(proj_id, type, pos)` (Guest: at the playhead, never early).
 
 ## Tests

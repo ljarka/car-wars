@@ -1,6 +1,6 @@
 # T-013b — 2P Combat Vertical Slice (Weapons, Compactor & Slow-Mo over LAN)
 
-- **Status:** in progress (Claude Code, 2026-12-02) — **second 2P gate, `v0.2.1`**
+- **Status:** done (2026-12-02; waiting for owner: two-phone checklist) — **second 2P gate, `v0.2.1`**
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§3.2, §3.5), [ADR 0012](../decisions/0012-netcode-prediction-clocks-and-early-spike.md), `game/net/AGENTS.md`, `game/sim/AGENTS.md`, `game/sim/specials/AGENTS.md`, `game/ui/AGENTS.md`
 - **Touch ONLY:** `game/net/` (fixes only), `game/ui/net_spike.tscn` (+ `.gd`: car picker, "combat sandbox" mode), `game/tests/sim/test_loopback_combat_slice.gd`, `docs/playbooks/2p-combat-slice.md`, small Guest-view fixes in the feature files named by failing tests (list them in the commit)
 
@@ -10,7 +10,8 @@ plays them **together** on two devices right after the first combat content exis
 roster, arenas, bot and menus are built on top — so combat-sync problems cost one task, not ten.
 
 ## Requirements
-1. `net_spike` "combat sandbox": both players in the sandbox with `mini_hud`, each picks
+1. `net_spike` "combat sandbox": both players in the sandbox with the HUD (`ui/hud/hud_sample`; no
+   separate `mini_hud`), each picks
    prototype or Crusher; pickups, all 5 Standard Weapons, Golden Crate, Compactor and slow-mo
    active. Works over LAN (and Nearby when T-009 is accepted).
 2. `test_loopback_combat_slice.gd` (`80 ms` RTT, `20 ms` jitter, `5%` drop): scripted duel —

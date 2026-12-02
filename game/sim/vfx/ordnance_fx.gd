@@ -2,8 +2,11 @@
 ## look the same. `weapon_fired` of `wpn:sky_mortar` -> `MortarWarningRing` on `target_pos`
 ## (shown `sky_mortar_warning_s` before impact); `projectile_exploded` -> `Explosion` (a Guest gets
 ## it at the interpolation playhead, never before the shell arrives) and clears that shell's ring.
+## Blasts come from `explosions` (the rig's `ExplosionPool`, T-013b) when set: a fresh `Explosion`
+## per shell builds three new particle process materials mid-fight (hitch on phones, and on 4.6.3
+## headless one particle shader leaks at exit). Without a pool it instantiates one per blast.
 ## Public: `setup(authority := null)`, `teardown()`, `ring_node(proj_id) -> MortarWarningRing`,
-## `explosions_presented`, signal `explosion_presented(proj_id, type, pos)`.
+## `explosions`, `explosions_presented`, signal `explosion_presented(proj_id, type, pos)`.
 class_name OrdnanceFx
 extends Node3D
 
@@ -14,6 +17,7 @@ const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
 const FLASH_LIFE_S: float = 0.36
 
 var explosions_presented: int = 0
+var explosions: ExplosionPool = null
 
 var _rings: Dictionary = {}  # proj_id -> MortarWarningRing
 var _flashes: Array[Dictionary] = []
@@ -142,11 +146,13 @@ func _present_blast(proj_id: int, type: int, pos: Vector3) -> void:
 	if ring != null:
 		ring.finish()
 	_rings.erase(proj_id)
-	var boom: Node3D = (load(Explosion.SCENE) as PackedScene).instantiate() as Node3D
-	add_child(boom)
-	boom.global_position = pos
-	if type == WeaponRegistry.PROJ_ROCKET:
-		boom.scale = Vector3.ONE * SMALL_BLAST_SCALE
-	boom.call("play")
+	var size: float = SMALL_BLAST_SCALE if type == WeaponRegistry.PROJ_ROCKET else 1.0
+	if explosions != null and is_instance_valid(explosions):
+		explosions.spawn(pos, size)
+	else:
+		var boom: Explosion = (load(Explosion.SCENE) as PackedScene).instantiate() as Explosion
+		add_child(boom)
+		boom.global_position = pos
+		boom.play(size)
 	explosions_presented += 1
 	explosion_presented.emit(proj_id, type, pos)

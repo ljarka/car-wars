@@ -16,6 +16,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live
   telemetry, Host `IMPULSE`/`SLOW-MO` debug buttons. Opened from Sandbox Pause -> `2P Wi-Fi (LAN)`.
+  T-013b combat sandbox: `CarBtn` picks the player's car, picks swap as reliable `car_pick`, the
+  Host runs the Guest's weapons (`guest_input_applied`), the Guest HUD binds slot 1.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

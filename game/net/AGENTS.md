@@ -26,7 +26,9 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
   `tick`, `reset`, `state_name`, `on_log`.
 - `HostInputQueue`: `push_batch(newest_seq, inputs)`, `pop_tick() -> TickResult`, `depth`, `reset`.
 - `HostSession`: `setup(transport, host_car, guest_car, match_id, auth, ...)`, `teardown()`,
-  `apply_external_impulse(slot, imp, torque)`, `set_host_input`, `input_queue`, `position_history`.
+  `apply_external_impulse(slot, imp, torque)`, `set_host_input`, `input_queue`, `position_history`,
+  signal `guest_input_applied(input, prev_input, sim_delta)` — the arena feeds it to
+  `CombatRig.step_slot(1, ...)` so the Guest's fire / Special / weapon cycle run on the Host (T-013b).
 - `GuestSession`: `setup(transport, host_car, guest_car, match_id, auth)`, `teardown()`,
   `set_local_input`, `prediction`, `interpolator`, `rtt_ms`, `synced_time_scale`.
 - `GuestPrediction`: `record(seq, state)`, `reconcile(car, host_car, ack_seq, newest, ts, now_ms)`.
@@ -36,6 +38,8 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 ## Tests
 - `tests/unit/test_{loopback_transport,connection_fsm,host_input_queue,net_codec}.gd`.
 - `tests/sim/test_loopback_driving.gd` (fixture `tests/support/loopback_harness.gd`).
+- `tests/sim/test_loopback_combat_slice.gd` — T-013b scripted 2P duel (all weapons, Compactor both
+  roles, KO slow-mo); owner checklist `docs/playbooks/2p-combat-slice.md`.
 
 ## Gotchas
 - Godot 4.6 leaks scripts at exit ("N resources still in use", fails `verify.sh`) when a subclass

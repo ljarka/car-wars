@@ -6,9 +6,39 @@ Updated: 2026-12-02
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-026a & T-026b done** (next: **T-013b**;
-**ready to tag `v0.2.0`**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-026a & T-026b done** (next: **T-014**;
+**ready to tag `v0.2.0` and `v0.2.1`**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-013b 2P combat vertical slice (done 2026-12-02, ready to tag `v0.2.1`; waiting for owner: two-phone checklist)
+
+- **Combat sandbox over LAN / Nearby** (`ui/net_spike`): each player picks a car (`YOUR CAR ▸`, any
+  `VehicleRegistry` id, mirror allowed); picks swap as reliable `car_pick` and the sandbox starts on
+  the peer's pick. Pickups, all 5 Standard Weapons, Golden Crate, Compactor and slow-mo are live.
+- **Fixed — the Guest could not shoot:** the Host never ran slot 1's fire / Special / weapon cycle
+  (`Sandbox` skips slot 1 in HOST mode). `HostSession` now emits `guest_input_applied(input, prev,
+  dt)` and NetSpike feeds it to `CombatRig.step_slot(1, ...)`.
+- **Fixed — Guest HUD showed P1's card:** the sandbox binds the HUD before `GuestSession` sets
+  `local_slot = 1`; NetSpike rebinds it to slot 1.
+- **Fixed — script errors in every 2P session:** `_log_net` called a non-existent
+  `FlightLog.record` (NET lines never reached `COPY FOR AI`) and the Guest telemetry read a
+  non-existent `prediction.last_error_m` (an error every frame). Now `FlightLog.note` /
+  `last_pos_error`.
+- **Fixed — blasts instantiated a fresh `Explosion` per shell** (`OrdnanceFx`): three new particle
+  process materials mid-fight (hitch risk on phones; on 4.6.3 headless one particle shader leaked at
+  exit after the duel). Blasts now come from the rig's `ExplosionPool`.
+- **Tests:** `tests/sim/test_loopback_combat_slice.gd` (80 ms RTT, 20 ms jitter, 5 % drop) —
+  pickup, Guest-fired Auto-Cannon over its net input, Homing knockback (< 0.5 m after 300 ms),
+  Sky Mortar + Rocket Salvo nodes appear / disappear, mine, Compactor with the Guest as Crusher
+  (Special pressed on the Guest) and as victim (bay gap < 0.3 m, eject followed, re-converged),
+  KO Takedown mirrored and back to 1.0, HP / ammo / HUD equal, no world event before its
+  `sim_tick`. Desktop two-instance LAN run (localhost): Guest Crusher's Auto-Cannon + Compactor
+  KO'd the Host prototype with HP / ammo / charges equal on both, no script errors.
+- **Owner step:** `docs/playbooks/2p-combat-slice.md` on two phones (each weapon both ways,
+  Compactor both roles, slow-mo, ramming, backgrounding) → `COPY FOR AI` on both. If Guest combat
+  feels wrong, an ADR (prediction replay, event timing, snapshot rate) comes before T-014.
+- **Gap noted:** no auto-respawn after a KO in the 2P sandbox — the Host uses **PAUSE → Reset**
+  (match flow arrives with T-017a).
 
 ## T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor (done 2026-12-02, ready to tag `v0.2.0`)
 
