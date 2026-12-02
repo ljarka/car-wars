@@ -370,4 +370,3 @@ what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocati
 
 1. **Owner:** push tag `v0.1.0-alpha.1` (secrets are set) → signed APK on GitHub Releases / Obtainium; tilt check in both landscape sides.
 2. **[T-012](tasks/T-012-debris-explosions-and-burnout-slowmo.md)** (`ready`) — debris explosions, damage VFX & `SlowMoDirector`.
-3. **Owner:** 3 release secrets → first tag (`v0.1.0-alpha.1` after T-007a).
