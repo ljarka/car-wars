@@ -35,6 +35,15 @@ func _ready() -> void:
 	_anim.play(&"jaws/open")
 	_sparks = DamageVfx.build_sparks(self)
 	_sparks.position = SPARKS_POS
+	var axle := MeshInstance3D.new()
+	var abox := BoxMesh.new()
+	abox.size = Vector3(1.62, 0.12, 0.12)
+	abox.material = ($ArmL as MeshInstance3D).mesh.surface_get_material(0)
+	axle.mesh = abox
+	axle.layers = 2
+	axle.position = Vector3(0.0, 2.0, -1.9)
+	add_child(axle)
+	_arm_parts.append(axle)
 	_sync_arm_visibility()
 
 

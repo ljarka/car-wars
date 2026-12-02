@@ -64,7 +64,7 @@ size = Vector3(0.78, 0.1, 0.36)
 
 [sub_resource type="BoxMesh" id="arm"]
 material = SubResource("steel")
-size = Vector3(0.12, 0.4, 0.14)
+size = Vector3(0.14, 0.16, 0.88)
 
 [sub_resource type="BoxMesh" id="tooth"]
 material = SubResource("steel")
@@ -190,12 +190,12 @@ layers = 2
 mesh = SubResource("ram")
 
 [node name="ArmL" type="MeshInstance3D" parent="Visual/CrusherJaws"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.82, -1.85)
+transform = Transform3D(1, 0, 0, 0, 0.796, -0.605, 0, 0.605, 0.796, -0.72, 1.78, -1.61)
 layers = 2
 mesh = SubResource("arm")
 
 [node name="ArmR" type="MeshInstance3D" parent="Visual/CrusherJaws"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.82, -1.85)
+transform = Transform3D(1, 0, 0, 0, 0.796, -0.605, 0, 0.605, 0.796, 0.72, 1.78, -1.61)
 layers = 2
 mesh = SubResource("arm")
 
