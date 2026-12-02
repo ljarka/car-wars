@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import socket
 import subprocess
 import sys
@@ -38,7 +39,25 @@ def tool(url: str, req_id: int, name: str, args: dict[str, Any] | None = None) -
     return json.loads(res["result"]["content"][0]["text"])
 
 
-def decide_action(st: dict[str, Any], slot: int, turn: int) -> dict[str, Any]:
+EXPLORE_WAYPOINTS: list[tuple[float, float]] = [
+    (22.0, -18.0), (-22.0, -18.0), (-22.0, 18.0), (22.0, 18.0),
+]
+
+
+def _bearing_to(me: dict[str, Any], wx: float, wz: float) -> tuple[float, float]:
+    px, _, pz = me["pos"]
+    fwd = me.get("forward", [0.0, 0.0, -1.0])
+    dx, dz = wx - px, wz - pz
+    dist = math.hypot(dx, dz)
+    if dist < 0.01:
+        return 0.0, 0.0
+    fx, fz = float(fwd[0]), float(fwd[2])
+    dot = (fx * dx + fz * dz) / max(math.hypot(fx, fz) * dist, 1e-6)
+    cross = fx * dz - fz * dx
+    return math.degrees(math.atan2(cross, max(-1.0, min(1.0, dot)))), dist
+
+
+def decide_action(st: dict[str, Any], slot: int, turn: int, explore_s: float = 0.0) -> dict[str, Any]:
     me = st["cars"][slot]
     tac = st["tactical"]
     lidar = tac.get("lidar_m", {})
@@ -46,14 +65,19 @@ def decide_action(st: dict[str, Any], slot: int, turn: int) -> dict[str, Any]:
     fl = float(lidar.get("front_left", 25.0))
     fr = float(lidar.get("front_right", 25.0))
 
-    # Goal selection: repair if low HP, else crates until >= 2 secondary weapons, else fight
+    exploring = float(st.get("sim_time_s", 0.0)) < explore_s
+    # Goal selection: explore sandbox waypoints first, then repair / crates / fight
     target_bearing = float(tac["opponent_bearing_deg"])
     target_dist = float(tac["opponent_distance_m"])
     repair = tac.get("nearest_repair") or {}
     crate = tac.get("nearest_crate") or {}
     special = tac.get("nearest_special") or {}
 
-    if me["hp"] < me["max_hp"] * 0.6 and repair and float(repair["distance_m"]) < 35.0:
+    if exploring:
+        wp_idx = (int(float(st.get("sim_time_s", 0.0)) / 3.5) + slot * 2) % len(EXPLORE_WAYPOINTS)
+        wx, wz = EXPLORE_WAYPOINTS[wp_idx]
+        target_bearing, target_dist = _bearing_to(me, wx, wz)
+    elif me["hp"] < me["max_hp"] * 0.6 and repair and float(repair["distance_m"]) < 35.0:
         target_bearing = float(repair["bearing_deg"])
         target_dist = float(repair["distance_m"])
     elif special and me["special_charges"] < me["special_max"] and float(special["distance_m"]) < 30.0:
@@ -64,7 +88,7 @@ def decide_action(st: dict[str, Any], slot: int, turn: int) -> dict[str, Any]:
         target_dist = float(crate["distance_m"])
 
     # Obstacle avoidance via 5-ray lidar
-    throttle = 0.95
+    throttle = 0.85 if exploring else 0.95
     if front < 4.5:
         throttle = -0.8
         steer = -1.0 if fl > fr else 1.0
@@ -77,15 +101,15 @@ def decide_action(st: dict[str, Any], slot: int, turn: int) -> dict[str, Any]:
 
     foe_bearing = abs(float(tac["opponent_bearing_deg"]))
     foe_dist = float(tac["opponent_distance_m"])
-    fire_held = foe_bearing < 28.0 and foe_dist < 50.0
-    if me["active_weapon"] == "wpn:mine":
+    fire_held = (not exploring) and foe_bearing < 28.0 and foe_dist < 50.0
+    if not exploring and me["active_weapon"] == "wpn:mine":
         fire_held = foe_dist < 16.0
-    elif me["active_weapon"] == "wpn:sky_mortar":
+    elif not exploring and me["active_weapon"] == "wpn:sky_mortar":
         fire_held = foe_dist < 70.0
 
     use_boost = me["boost"] >= 40.0 and front > 14.0 and abs(target_bearing) < 20.0 and target_dist > 12.0
-    use_special = me["special_charges"] > 0 and foe_dist < 9.5 and foe_bearing < 28.0
-    cycle_weapon = len(me["inventory"]) >= 2 and turn % 16 == 15
+    use_special = (not exploring) and me["special_charges"] > 0 and foe_dist < 9.5 and foe_bearing < 28.0
+    cycle_weapon = (not exploring) and len(me["inventory"]) >= 2 and turn % 16 == 15
 
     return {
         "slot": slot,
@@ -102,7 +126,7 @@ def decide_action(st: dict[str, Any], slot: int, turn: int) -> dict[str, Any]:
 
 def run_round(
     url: str, round_idx: int, car_p1: str, car_p2: str, seed: int,
-    max_s: float = 45.0, realtime: bool = False,
+    max_s: float = 55.0, realtime: bool = False, explore_s: float = 0.0,
 ) -> dict[str, Any]:
     max_turns = int(max_s / (0.08 if realtime else 0.25))
     start = tool(url, 10 + round_idx * 1000, "start_match", {
@@ -129,7 +153,7 @@ def run_round(
             for turn in range(max_turns):
                 if stop_flag.is_set():
                     break
-                act = decide_action(st, slot, turn)
+                act = decide_action(st, slot, turn, explore_s=explore_s)
                 if realtime:
                     act["step_ticks"] = 0
                     act["wait_for_opponent"] = False
@@ -220,6 +244,10 @@ def run_round(
 
 def main() -> None:
     watch = "--watch" in sys.argv
+    explore_s = 0.0
+    if "--explore" in sys.argv:
+        idx = sys.argv.index("--explore")
+        explore_s = float(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else 12.0
     port = pick_port()
     url = f"http://127.0.0.1:{port}/mcp"
     mcp_cmd = [sys.executable, str(MCP_SCRIPT), "--http", f"127.0.0.1:{port}"]
@@ -243,7 +271,10 @@ def main() -> None:
             ("prototype", "prototype", 303),
             ("crusher", "crusher", 404),
         ]
-        results = [run_round(url, i, c1, c2, sd, realtime=watch) for i, (c1, c2, sd) in enumerate(matchups)]
+        results = [
+            run_round(url, i, c1, c2, sd, realtime=watch, explore_s=explore_s)
+            for i, (c1, c2, sd) in enumerate(matchups)
+        ]
         report_dir = ROOT / "build/duel_reports"
         report_dir.mkdir(parents=True, exist_ok=True)
         report_path = report_dir / "latest_duel.md"

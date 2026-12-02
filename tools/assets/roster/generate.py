@@ -22,6 +22,7 @@ from _blender_common import out_dir, reset_scene
 from _body import build_body, keep_materials_used
 from _buggy import BUGGIES
 from _damage import add_dent_shape_keys, split_detachables
+from _exhaust import build_exhausts
 from _livery import build_livery_decals
 from _mg import build_builtin_mg
 from _muscle import MUSCLES
@@ -40,6 +41,8 @@ def build_car(car_id, out):
     shell = build_body(spec, mats)
     parts = details(spec, mats)
     keep_parts, detached = split_detachables(car_id, parts)
+    exhaust_parts, exhaust_markers = build_exhausts(car_id, mats)
+    keep_parts = keep_parts + exhaust_parts
     mk.bake_transforms(shell + keep_parts)
     body = mk.join(shell + keep_parts, "body")
     decals = build_livery_decals(car_id, body)
@@ -55,8 +58,8 @@ def build_car(car_id, out):
     if mg is not None:
         keep_materials_used(mg)
     wheels = place_wheels(spec, mats)
-    all_objs = [body] + detached + ([mg] if mg is not None else []) + wheels
-    tris = sum(mk.triangle_count(o) for o in all_objs)
+    all_objs = [body] + detached + ([mg] if mg is not None else []) + exhaust_markers + wheels
+    tris = sum(mk.triangle_count(o) for o in all_objs if o.type == "MESH")
     if tris > CAR_TRI_BUDGET:
         raise SystemExit(f"{car_id}: {tris} triangles > budget {CAR_TRI_BUDGET}")
     bpy.ops.object.select_all(action="DESELECT")

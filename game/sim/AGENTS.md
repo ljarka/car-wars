@@ -9,7 +9,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
   `flight_log.gd` (`FlightLog`), `haptics_director.gd` (`HapticsDirector`).
 - `dummy_driver.gd` (`DummyDriver`: `IDLE` / `CIRCLE`, `bot.dummy_*`), `audio_director.gd`
   (`AudioDirector`, minimal engine loop + boost whoosh, `audio.*`; full mix T-025).
-- `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) — HP, infinite default MG + 3-slot secondary inventory (stack/cycle/replace) & Special slot.
+- `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) + `weapon_pod_rack.gd` (`WeaponPodRack`) — HP, infinite built-in MG + 3-slot inventory (all carried pods visible simultaneously) & Special slot.
 - T-012: autoload `slow_mo_director.gd` (`SlowMoDirector`); `damage_vfx.gd` (`DamageVfx`: hit flash,
   smoke / flames by HP share), `wreck.gd` (`Wreck`: blackened chassis, 4 wheels + 3–5 scrap,
   pooled, `debris` layer), `vfx_prewarm.gd` (`VfxPrewarm`); `CombatRig` creates them per arena.

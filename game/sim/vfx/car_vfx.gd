@@ -28,9 +28,9 @@ const SPRAY: Dictionary = {
 	"ramp": [[0.0, Color(SPRAY_TINT, 0.0)], [0.1, Color(SPRAY_TINT, 0.85)], [1.0, Color(SPRAY_TINT, 0.0)]],
 }
 const FLAME: Dictionary = {
-	"direction": Vector3(0, 0.1, 1), "spread": 8.0, "initial_velocity_min": 4.0,
-	"initial_velocity_max": 6.5, "gravity": Vector3(0, 0.5, 0), "scale_min": 0.5,
-	"scale_max": 0.9, "angle_min": -180.0, "angle_max": 180.0, "anim_speed_min": 1.0,
+	"direction": Vector3(0, 0.04, 1), "spread": 6.0, "initial_velocity_min": 4.5,
+	"initial_velocity_max": 7.5, "gravity": Vector3(0, 0.3, 0), "scale_min": 0.35,
+	"scale_max": 0.72, "angle_min": -180.0, "angle_max": 180.0, "anim_speed_min": 1.0,
 	"anim_speed_max": 1.0,
 }
 
@@ -40,6 +40,8 @@ var _car: ChassisPhysics
 var _visual: Node
 var _wet: bool = false
 var _landing_dust_s: float = 0.0
+var _exhausts: Array[GPUParticles3D] = []
+var _exhaust_markers: Array[Node3D] = []
 @onready var _dust: Array[GPUParticles3D] = [$DustL, $DustR]
 @onready var _exhaust: GPUParticles3D = $Exhaust
 @onready var _boost_light: OmniLight3D = $BoostLight
@@ -54,11 +56,34 @@ func _ready() -> void:
 	var dust: ParticleProcessMaterial = ParticlePresets.build(DUST)
 	for d: GPUParticles3D in _dust:
 		d.process_material = dust
-	_exhaust.process_material = ParticlePresets.build(FLAME)
+	_bind_exhausts()
 	_apply_quality()
 	Tuning.tuning_changed.connect(func(key: String, _v: Variant) -> void:
 		if key == "vfx.low_quality":
 			_apply_quality())
+
+
+func _bind_exhausts() -> void:
+	var flame_mat: ParticleProcessMaterial = ParticlePresets.build(FLAME)
+	_exhaust.process_material = flame_mat
+	var found: Array[Node3D] = []
+	if _car != null:
+		for mname: String in ["exhaust_l", "exhaust_r"]:
+			var m: Node3D = _car.find_child(mname, true, false) as Node3D
+			if m != null:
+				found.append(m)
+	if found.is_empty():
+		_exhausts = [_exhaust]
+		_exhaust_markers = []
+		return
+	_exhaust_markers = found
+	_exhausts = [_exhaust]
+	for i: int in range(1, found.size()):
+		var dup: GPUParticles3D = _exhaust.duplicate() as GPUParticles3D
+		dup.name = "Exhaust_%d" % i
+		add_child(dup)
+		dup.process_material = flame_mat
+		_exhausts.append(dup)
 
 
 func _physics_process(delta: float) -> void:
@@ -78,7 +103,9 @@ func _physics_process(delta: float) -> void:
 	var kicking: bool = grounded and (speed > min_speed or _car.drifting or _landing_dust_s > 0.0)
 	for d: GPUParticles3D in _dust:
 		d.emitting = kicking
-	_exhaust.emitting = _car.boosting
+	_sync_exhaust_positions()
+	for ex: GPUParticles3D in _exhausts:
+		ex.emitting = _car.boosting
 	_boost_light.light_energy = BOOST_LIGHT_ENERGY if _car.boosting else 0.0
 	var braking: bool = _visual != null and bool(_visual.get("braking"))
 	var skidding: bool = grounded and not wet and speed > Tuning.get_float("vfx.skid_min_speed_mps") \
@@ -87,6 +114,21 @@ func _physics_process(delta: float) -> void:
 	var xf: Transform3D = _car.global_transform
 	skid_marks.track(0, xf * Vector3(-REAR_CONTACT_X, ground_y, REAR_CONTACT_Z), skidding)
 	skid_marks.track(1, xf * Vector3(REAR_CONTACT_X, ground_y, REAR_CONTACT_Z), skidding)
+
+
+func _sync_exhaust_positions() -> void:
+	if _exhaust_markers.is_empty():
+		return
+	var avg: Vector3 = Vector3.ZERO
+	var count: int = 0
+	for i: int in _exhaust_markers.size():
+		var m: Node3D = _exhaust_markers[i]
+		if m != null and is_instance_valid(m) and i < _exhausts.size():
+			_exhausts[i].global_position = m.global_position
+			avg += m.global_position
+			count += 1
+	if count > 0:
+		_boost_light.global_position = avg / float(count) + _car.global_transform.basis.z * 0.35
 
 
 func _ride_height() -> float:
@@ -98,4 +140,5 @@ func _apply_quality() -> void:
 	var ratio: float = LOW_AMOUNT_RATIO if Tuning.get_bool("vfx.low_quality") else 1.0
 	for d: GPUParticles3D in _dust:
 		d.amount_ratio = ratio
-	_exhaust.amount_ratio = ratio
+	for ex: GPUParticles3D in _exhausts:
+		ex.amount_ratio = ratio

@@ -22,10 +22,7 @@ var active_index: int = -1
 var _car: ChassisPhysics = null
 var _weapon: WeaponBase = null
 var _cooldown_s: float = 0.0
-var _mg_pod_node: Node3D = null
-var _mg_is_builtin: bool = false
-var _pod_node: Node3D = null
-var _pod_weapon_id: int = WeaponRegistry.NONE
+var _rack: WeaponPodRack = WeaponPodRack.new()
 var _active: bool = false
 var _auth: Node = null
 var _writer_cb: Callable = Callable()
@@ -184,11 +181,15 @@ func consume_special(presses: int) -> bool:
 
 
 func pod_node() -> Node3D:
-	return _mg_pod_node if WeaponRegistry.is_infinite(standard_id) else _pod_node
+	return _rack.pod_for(standard_id)
+
+
+func all_pod_nodes() -> Array[Node3D]:
+	return _rack.all_nodes()
 
 
 func mg_pod_node() -> Node3D:
-	return _mg_pod_node
+	return _rack.mg_node()
 
 
 func _find_in_inventory(weapon_id: int) -> int:
@@ -218,45 +219,11 @@ func _apply_active(reset_cd: bool) -> void:
 
 
 func _sync_pod_mesh() -> void:
-	if (_mg_pod_node == null or not is_instance_valid(_mg_pod_node)) and _car != null and is_instance_valid(_car):
-		_mg_pod_node = _car.find_child("builtin_mg", true, false) as Node3D
-		_mg_is_builtin = _mg_pod_node != null
-		if not _mg_is_builtin:
-			var mg_m: Node3D = _car.get_node_or_null(WeaponRegistry.mount_name(WeaponRegistry.DEFAULT_WEAPON)) as Node3D
-			var mg_w: WeaponBase = WeaponRegistry.create(WeaponRegistry.DEFAULT_WEAPON) if mg_m != null else null
-			if mg_w != null:
-				_mg_pod_node = mg_w.build_pod_mesh()
-				mg_m.add_child(_mg_pod_node)
-	var sec_id: int = WeaponRegistry.NONE if WeaponRegistry.is_infinite(standard_id) else standard_id
-	if sec_id == _pod_weapon_id:
-		return
-	if _pod_node != null and is_instance_valid(_pod_node):
-		_pod_node.queue_free()
-	_pod_node = null
-	_pod_weapon_id = sec_id
-	if _car == null or not is_instance_valid(_car) or sec_id == WeaponRegistry.NONE:
-		return
-	var mount: Node3D = _car.get_node_or_null(WeaponRegistry.mount_name(sec_id)) as Node3D
-	var wpn: WeaponBase = (_weapon if (_weapon != null and _weapon.weapon_id == sec_id)
-		else WeaponRegistry.create(sec_id)) if mount != null else null
-	if wpn == null:
-		return
-	_pod_node = wpn.build_pod_mesh()
-	mount.add_child(_pod_node)
-	var spinner: PodSpinner = _pod_node.get_node_or_null("Spinner") as PodSpinner
-	if spinner != null:
-		spinner.setup(_auth, slot, sec_id)
+	_rack.sync(_car, inventory, _auth, slot)
 
 
 func _clear_pod_mesh() -> void:
-	if _pod_node != null and is_instance_valid(_pod_node):
-		_pod_node.queue_free()
-	if not _mg_is_builtin and _mg_pod_node != null and is_instance_valid(_mg_pod_node):
-		_mg_pod_node.queue_free()
-	_pod_node = null
-	_mg_pod_node = null
-	_mg_is_builtin = false
-	_pod_weapon_id = WeaponRegistry.NONE
+	_rack.clear()
 
 
 func _write_snapshot(state: SnapshotState) -> void:
