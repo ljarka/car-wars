@@ -20,6 +20,9 @@ const CRATE_HOVER_M: float = 1.2
 const CRATE_TILT_DEG: float = 12.0
 const CRATE_SCALE: float = 1.25
 
+## Base disc stays clearly below arena drop pads (`crate_pad.glb`, top at 0.08 m): equal heights
+## z-fight (flicker), worst on phones' lower depth precision.
+const BASE_HEIGHT_M: float = 0.04
 var pad_index: int = 0
 var kind: String = "crate"
 var available: bool = true
@@ -68,12 +71,12 @@ func _build_nodes() -> void:
 	var bmesh := CylinderMesh.new()
 	bmesh.top_radius = 1.65
 	bmesh.bottom_radius = 1.8
-	bmesh.height = 0.08
+	bmesh.height = BASE_HEIGHT_M
 	var bmat := StandardMaterial3D.new()
 	bmat.albedo_color = Color(0.18, 0.16, 0.14)
 	bmesh.material = bmat
 	base.mesh = bmesh
-	base.position = Vector3(0.0, 0.04, 0.0)
+	base.position = Vector3(0.0, BASE_HEIGHT_M * 0.5, 0.0)
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(base)
 
