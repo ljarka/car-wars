@@ -26,9 +26,11 @@ var _armed: bool = false
 var _hide_after_s: float = -1.0
 var _pitch_deg: float = 0.0
 var _pitch_vel: float = 0.0
+var _dip_m: float = 0.0
+var _dip_vel: float = 0.0
 var _grind_t: float = 0.0
+var _sprung: Array[Dictionary] = []
 
-@onready var _visual: Node3D = get_parent() as Node3D
 @onready var _anim: AnimationPlayer = $JawAnim
 @onready var _arm_parts: Array[Node3D] = [$Hinge, $ArmL, $ArmR]
 @onready var _strobes: Array[OmniLight3D] = [$StrobeL, $StrobeR]
@@ -41,7 +43,20 @@ func _ready() -> void:
 	_sparks.position = SPARKS_POS
 	_apply_tread_plate()
 	_build_gantry()
+	_cache_sprung_body()
 	_sync_arm_visibility()
+
+
+## Caches the sprung body parts (excluding wheels) so suspension compression never lifts tyres.
+func _cache_sprung_body() -> void:
+	_sprung.clear()
+	var model: Node3D = get_parent().get_node_or_null("Model") as Node3D
+	if model == null:
+		return
+	for ch: Node in model.get_children():
+		if ch is Node3D and not ch.name.begins_with("wheel"):
+			var n: Node3D = ch as Node3D
+			_sprung.append({"node": n, "y": n.position.y, "rx": n.rotation_degrees.x})
 
 
 ## Applies a procedural diamond-plate (anti-slip steel) albedo + normal texture to the jaw's
@@ -157,19 +172,33 @@ func _process(delta: float) -> void:
 		if _hide_after_s <= 0.0:
 			_hide_after_s = -1.0
 			_sync_arm_visibility()
-	# Damped suspension pitch spring so the heavy steel arm rocks the truck as it swings.
-	if absf(_pitch_deg) > 0.01 or absf(_pitch_vel) > 0.01 or phase == "crush":
-		var accel: float = -115.0 * _pitch_deg - 9.5 * _pitch_vel
-		_pitch_vel += accel * delta
-		_pitch_deg = clampf(_pitch_deg + _pitch_vel * delta, -6.5, 6.5)
+	# Damped suspension spring on the sprung body only (wheels stay planted on the ground).
+	if absf(_pitch_deg) > 0.01 or absf(_pitch_vel) > 0.01 or absf(_dip_m) > 0.001 \
+			or absf(_dip_vel) > 0.001 or phase == "crush":
+		_pitch_vel += (-125.0 * _pitch_deg - 11.0 * _pitch_vel) * delta
+		_pitch_deg = clampf(_pitch_deg + _pitch_vel * delta, -3.2, 3.2)
+		_dip_vel += (-140.0 * _dip_m - 12.0 * _dip_vel) * delta
+		_dip_m = clampf(_dip_m + _dip_vel * delta, -0.14, 0.04)
 		var rumble: float = 0.0
 		if phase == "crush":
-			_grind_t += delta * 34.0
-			rumble = sin(_grind_t) * 0.75
-		if _visual != null and is_instance_valid(_visual):
-			_visual.rotation_degrees.x = _pitch_deg + rumble
-	elif _visual != null and is_instance_valid(_visual) and _visual.rotation_degrees.x != 0.0:
-		_visual.rotation_degrees.x = 0.0
+			_grind_t += delta * 36.0
+			rumble = sin(_grind_t) * 0.55
+		var p: float = _pitch_deg + rumble
+		rotation_degrees.x = p
+		position.y = _dip_m
+		for s: Dictionary in _sprung:
+			var n: Node3D = s["node"] as Node3D
+			if n != null and is_instance_valid(n):
+				n.position.y = float(s["y"]) + _dip_m / 1.1
+				n.rotation_degrees.x = float(s["rx"]) - p  # Model is turned 180 deg in Y
+	elif rotation_degrees.x != 0.0 or position.y != 0.0:
+		rotation_degrees.x = 0.0
+		position.y = 0.0
+		for s: Dictionary in _sprung:
+			var n: Node3D = s["node"] as Node3D
+			if n != null and is_instance_valid(n):
+				n.position.y = float(s["y"])
+				n.rotation_degrees.x = float(s["rx"])
 	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 2) else STROBE_SLOW_HZ)
 	for i: int in _strobes.size():
 		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
@@ -185,23 +214,27 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	phase = str(data.get("phase", ""))
 	match phase:
 		"whiff":
-			_pitch_vel -= 28.0
+			_pitch_vel -= 18.0
+			_dip_vel -= 0.75
 			_anim.play(&"jaws/snap")
 			_anim.queue(&"jaws/open")
 		"grab":
 			busy = true
 			_hide_after_s = -1.0
-			_pitch_vel -= 34.0
+			_pitch_vel -= 22.0
+			_dip_vel -= 1.05
 			_sync_arm_visibility()
 			_anim.play(&"jaws/close")
 		"crush":
-			_pitch_vel -= 14.0
+			_pitch_vel -= 10.0
+			_dip_vel -= 0.55
 			_anim.play(&"jaws/grind")
 			_sparks.emitting = true
 		"eject", "cancel", "release":
 			busy = false
 			_sparks.emitting = false
-			_pitch_vel += 32.0
+			_pitch_vel += 20.0
+			_dip_vel -= 0.70
 			_anim.play(&"jaws/release")
 			_anim.queue(&"jaws/open")
 			if not _armed:
