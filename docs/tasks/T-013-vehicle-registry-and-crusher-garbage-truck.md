@@ -1,6 +1,6 @@
 # T-013 — `VehicleRegistry`, Golden Crate & **Crusher** Garbage Truck Compactor
 
-- **Status:** ready — **completes `v0.2.0` Obtainium Playtest Milestone!**
+- **Status:** in progress (Claude Code, 2026-12-02) — **completes `v0.2.0` Obtainium Playtest Milestone!**
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§5 & §5.1), [specs/networking.md](../../specs/networking.md) §3.5, [ADR 0008](../decisions/0008-context-hygiene-and-plugin-registries.md), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/sim/AGENTS.md`, `game/vehicles/AGENTS.md`
 - **Touch ONLY:** `game/vehicles/vehicle_registry.gd`, `game/vehicles/paint_trim.gd`, `game/vehicles/crusher/`, `game/sim/specials/compactor_special.gd`, `game/sim/specials/compactor_grab.gd`, `game/sim/pickups/golden_special_crate.*`, `game/arenas/sandbox/` (golden pad + vehicle select), `game/tests/sim/test_crusher_compactor.gd`, `game/tests/sim/test_loopback_compactor.gd`, shared files
 

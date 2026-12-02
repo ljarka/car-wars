@@ -11,13 +11,14 @@ the complete Solo navigation loop. (Cut-line item #1: a static car list is accep
 ## Requirements
 1. `ui:garage`: `SubViewport` turntable for all 4 cars (P1 trim), stat bars from the active
    `TuningConfig`, Special description, `TUNE` icon.
-2. `ui:arena_select`: 3 arena cards + bot difficulty (`Easy / Normal / Hard`).
+2. `ui:arena_select`: one card per arena registered in `ArenaRegistry` (MVP: 4 — Desert Canyon,
+   Scrapyard Ring, Rooftop Helipad, Prairie Farm; game-design §7.2) + bot difficulty (`Easy / Normal / Hard`).
 3. `scene_router.gd` (autoload): Title → Garage → Arena Select → Battle → Results → Rematch/Title;
    resets `Engine.time_scale` and unpauses on every transition; zero orphan nodes.
 4. Test: scripted Solo flow from Title to Rematch;
    `Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)` is unchanged after a full loop.
 
-5. Capture Garage (each car) and Arena Select with `capture-scene.sh`; inspect.
+5. Capture Garage (each car) and Arena Select (all 4 cards) with `capture-scene.sh`; inspect.
 
 ## Done when
 - `./scripts/verify.sh` green; Solo flow works end-to-end from Title to Rematch on the phone.
