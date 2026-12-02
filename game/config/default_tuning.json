@@ -35,6 +35,7 @@
   "driving.turn_full_speed_mps": 8.0,
   "driving.yaw_response": 10.0,
   "driving.throttle_taper": 0.15,
+  "driving.uphill_speed_loss": 1.5,
   "driving.air_drag": 0.05,
   "driving.angular_drag": 2.0,
   "driving.water_speed_mult": 0.55,

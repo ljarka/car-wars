@@ -115,6 +115,26 @@ func test_ramp_jump() -> void:
 	assert_true(car.global_transform.basis.y.y > 0.7, "lands on its wheels")
 
 
+## Full throttle up a long 15° slope: the car loses speed (gravity beats the engine near the
+## lowered uphill target) instead of holding or gaining it (`driving.uphill_speed_loss`).
+func test_uphill_slows_down() -> void:
+	tick_budget = 2000
+	ChassisFixture.build_ramp(_world, Vector3(0, 0, -60), 80.0, 21.0, 12.0)
+	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0), 0.0, "viper")
+	await _settle(car)
+	ChassisFixture.drive(car, DRIVE)
+	while car.global_position.z > -64.0:
+		await get_tree().physics_frame
+	var at_foot: float = car.forward_speed()
+	while car.global_position.z > -110.0:
+		await get_tree().physics_frame
+	var on_slope: float = car.forward_speed()
+	print("uphill: %.2f m/s at the foot -> %.2f m/s up the slope" % [at_foot, on_slope])
+	assert_eq(car.grounded_corners(), 4, "stays on the slope")
+	assert_true(on_slope < at_foot - 3.0, "slows down on the climb")
+	assert_true(on_slope > 10.0, "still climbs")
+
+
 func test_auto_righting() -> void:
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.0, 0))
 	car.rotation_degrees = Vector3(0, 0, 180)

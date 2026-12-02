@@ -6,10 +6,15 @@
 ## impulses); scaled by the grounded share of the four corners. The drive force acts at the tyres,
 ## below the centre of mass: a pitch torque (`driving.pitch_transfer_height_m`) lifts the nose
 ## under throttle and dips it under braking, and the springs absorb it (load transfer).
+## Uphill the target speed drops with the grade (`driving.uphill_speed_loss`), so the car slows
+## on a climb instead of the engine holding (or still raising) its speed.
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult) -> void`,
 ## `drifting`, `forward_speed`.
 class_name DriveModel
 extends RefCounted
+
+## Steepest climbs still keep this share of the target speed (the car never stalls on a hill).
+const MIN_CLIMB_MULT: float = 0.25
 
 var drifting: bool = false
 var forward_speed: float = 0.0
@@ -31,20 +36,28 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	if grounded_ratio <= 0.0:
 		return
 	var mass: float = body.mass
+	var drive_forward: Vector3 = forward.slide(ground_normal)
+	drive_forward = drive_forward.normalized() if drive_forward.length_squared() > 0.0001 else forward
+	# Climbing costs top speed: the target drops by `uphill_speed_loss` x sin(grade) of the way the
+	# car drives (forward or in reverse); only gravity slows it down to that target, never the engine.
+	var climb: float = maxf(drive_forward.y * signf(throttle), 0.0)
+	var climb_mult: float = maxf(1.0 - cfg.get_float("driving.uphill_speed_loss") * climb, MIN_CLIMB_MULT)
 	# Longitudinal: taper toward the target speed so the car settles at it.
 	var force: float = 0.0
 	if throttle > 0.0:
 		var top: float = cfg.get_float(prefix + "max_speed") * speed_mult
-		force = cfg.get_float(prefix + "engine_force") * _taper(top * throttle - forward_speed, top, cfg)
+		var engine: float = cfg.get_float(prefix + "engine_force")
+		force = maxf(engine * _taper(top * throttle * climb_mult - forward_speed, top, cfg),
+				minf(engine * _taper(top * throttle - forward_speed, top, cfg), 0.0))
 	elif throttle < 0.0 and forward_speed > cfg.get_float("driving.brake_to_reverse_speed_mps"):
 		force = -cfg.get_float(prefix + "brake_force") * -throttle
 	elif throttle < 0.0:
 		var rev: float = cfg.get_float(prefix + "reverse_speed")
-		force = -cfg.get_float(prefix + "engine_force") * _taper(forward_speed + rev * -throttle, rev, cfg)
+		var engine: float = cfg.get_float(prefix + "engine_force")
+		force = -maxf(engine * _taper(forward_speed + rev * -throttle * climb_mult, rev, cfg),
+				minf(engine * _taper(forward_speed + rev * -throttle, rev, cfg), 0.0))
 	else:
 		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
-	var drive_forward: Vector3 = forward.slide(ground_normal)
-	drive_forward = drive_forward.normalized() if drive_forward.length_squared() > 0.0001 else forward
 	state.apply_central_force(drive_forward * force * grounded_ratio)
 	state.apply_torque(right * force * grounded_ratio * cfg.get_float("driving.pitch_transfer_height_m"))
 	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).

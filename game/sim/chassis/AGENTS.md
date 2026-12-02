@@ -10,7 +10,8 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
 - `suspension.gd` (`Suspension`) — rays in `_integrate_forces`, mask `world`, from the body's
   centre height (a bottomed-out car still lifts itself), under the wheels (`wheel_half_*`), spring +
   damper per wheel + predictive inelastic bump stop (`driving.bump_*`).
-- `drive_model.gd` (`DriveModel`) — throttle taper to target speed, STOP brake/hold, reverse cap,
+- `drive_model.gd` (`DriveModel`) — throttle taper to target speed (lowered uphill:
+  `driving.uphill_speed_loss` x sin grade), STOP brake/hold, reverse cap,
   lateral grip / drift grip, speed-scaled yaw torque.
 - `ram_detector.gd` (`RamDetector`) — closing speed from start-of-previous-tick velocities.
 - `auto_righting.gd` (`AutoRighting`) — PD torque after `auto_right_angle_deg` for `delay_s`.

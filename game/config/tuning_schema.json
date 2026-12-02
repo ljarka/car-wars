@@ -317,6 +317,15 @@
     "label_en": "Top-speed taper band",
     "label_pl": "Pasmo dochodzenia do v-max"
   },
+  "driving.uphill_speed_loss": {
+    "type": "float",
+    "min": 0.0,
+    "max": 4.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Uphill top-speed loss (x sin grade)",
+    "label_pl": "Spadek v-max pod górę (x sin nachylenia)"
+  },
   "driving.air_drag": {
     "type": "float",
     "min": 0.0,
