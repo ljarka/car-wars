@@ -28,6 +28,7 @@ var kos_played: int = 0
 var _car: ChassisPhysics
 var _slot: int = 0
 var _engine_vehicle: String = ""
+var _music_track: int = -1
 var _engine: AudioStreamPlayer = AudioStreamPlayer.new()
 var _boost: AudioStreamPlayer = AudioStreamPlayer.new()
 var _music: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -53,7 +54,7 @@ func _ready() -> void:
 	_engine.stream = AudioCatalog.load_stream(AudioCatalog.engine_for("prototype"), true)
 	_engine_vehicle = "prototype"
 	_boost.stream = AudioCatalog.load_stream(AudioCatalog.BOOST_IGNITE)
-	_music.stream = AudioCatalog.load_stream(AudioCatalog.MUSIC_ARENA, true)
+	_sync_music_track()
 	_ko_player.stream = AudioCatalog.load_stream(AudioCatalog.KO_BOOM)
 	for p: AudioStreamPlayer in [_engine, _boost, _music, _ko_player]:
 		add_child(p)
@@ -91,8 +92,7 @@ func follow(car: ChassisPhysics, slot: int) -> void:
 	if _audible:
 		if not _engine.playing:
 			_engine.play()
-		if not _music.playing:
-			_music.play()
+		_sync_music_track()
 
 
 func engine_pitch() -> float:
@@ -113,6 +113,7 @@ func _process(delta: float) -> void:
 	var paused: bool = get_tree().paused
 	_engine.volume_db = Tuning.get_float("audio.engine_volume_db")
 	_engine.pitch_scale = engine_pitch()
+	_sync_music_track()
 	_music.volume_db = Tuning.get_float("audio.music_volume_db")
 	for p: AudioStreamPlayer in _all_players():
 		p.stream_paused = paused
@@ -270,6 +271,20 @@ func _all_players() -> Array[AudioStreamPlayer]:
 	all.append_array(_explosion_players)
 	all.append_array(_oneshot_pool)
 	return all
+
+
+func _sync_music_track() -> void:
+	var enabled: bool = Tuning.get_bool("audio.music_enabled")
+	var idx: int = posmod(Tuning.get_int("audio.music_track"), AudioCatalog.MUSIC_TRACKS.size())
+	if idx != _music_track:
+		_music_track = idx
+		_music.stop()
+		_music.stream = AudioCatalog.load_stream(AudioCatalog.MUSIC_TRACKS[idx], true)
+	if not enabled:
+		if _music.playing:
+			_music.stop()
+	elif _audible and _car != null and not _music.playing:
+		_music.play()
 
 
 func _disconnect_car() -> void:

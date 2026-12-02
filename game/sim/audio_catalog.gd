@@ -7,7 +7,12 @@ class_name AudioCatalog
 extends RefCounted
 
 const SFX_DIR: String = "res://assets/generated/sfx/"
-const MUSIC_ARENA: String = SFX_DIR + "music_arena.mp3"
+const MUSIC_TRACKS: PackedStringArray = [
+	SFX_DIR + "music_arena.mp3",
+	SFX_DIR + "music_arena_1.mp3",
+	SFX_DIR + "music_arena_2.mp3",
+	SFX_DIR + "music_arena_3.mp3",
+]
 const BOOST_IGNITE: String = SFX_DIR + "boost_ignite.mp3"
 const KO_BOOM: String = SFX_DIR + "ko_boom.mp3"
 const PICKUP_CRATE: String = SFX_DIR + "pickup_crate.mp3"

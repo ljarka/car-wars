@@ -1022,6 +1022,21 @@
     "label_en": "Boost whoosh volume",
     "label_pl": "Głośność dopalacza"
   },
+  "audio.music_enabled": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Background music",
+    "label_pl": "Muzyka w tle"
+  },
+  "audio.music_track": {
+    "type": "int",
+    "min": 0,
+    "max": 3,
+    "step": 1,
+    "unit": "",
+    "label_en": "Music track (0-3)",
+    "label_pl": "Utwór muzyczny (0-3)"
+  },
   "audio.music_volume_db": {
     "type": "float",
     "min": -60.0,

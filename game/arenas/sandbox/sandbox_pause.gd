@@ -31,6 +31,8 @@ const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT"
 @onready var _reset: Button = $Panel/Box/Reset
 @onready var _screen: Button = $Panel/Box/Screen
 @onready var _tune: Button = $Panel/Box/Tune
+@onready var _music: Button = $Panel/Box/MusicRow/Music
+@onready var _track: Button = $Panel/Box/MusicRow/Track
 @onready var _lan: Button = $Panel/Box/Lan2p
 
 
@@ -53,12 +55,17 @@ func _ready() -> void:
 	_target.pressed.connect(target_mode_requested.emit)
 	_reset.pressed.connect(reset_requested.emit)
 	_screen.pressed.connect(screen_requested.emit)
+	_music.pressed.connect(_on_music_pressed)
+	_track.pressed.connect(_on_track_pressed)
+	_refresh_music()
 	show_panel(false)
 
 
 func show_panel(on: bool) -> void:
 	_panel.visible = on
 	_pause_button.visible = not on
+	if on:
+		_refresh_music()
 
 
 func set_target_label(mode_name: String) -> void:
@@ -73,3 +80,24 @@ func set_screen_choice(choice: int) -> void:
 func set_tilt_enabled(enabled: bool) -> void:
 	_tilt.text = tr("SANDBOX_STEER") % tr("SANDBOX_STEER_TILT" if enabled else "SANDBOX_STEER_STICK")
 	_recenter.disabled = not enabled
+
+
+func _on_music_pressed() -> void:
+	Tuning.set_value("audio.music_enabled", not Tuning.get_bool("audio.music_enabled"))
+	_refresh_music()
+
+
+func _on_track_pressed() -> void:
+	var n: int = AudioCatalog.MUSIC_TRACKS.size()
+	Tuning.set_value("audio.music_track", (Tuning.get_int("audio.music_track") + 1) % n)
+	if not Tuning.get_bool("audio.music_enabled"):
+		Tuning.set_value("audio.music_enabled", true)
+	_refresh_music()
+
+
+func _refresh_music() -> void:
+	var on: bool = Tuning.get_bool("audio.music_enabled")
+	_music.text = tr("PAUSE_MUSIC_ON" if on else "PAUSE_MUSIC_OFF")
+	var n: int = AudioCatalog.MUSIC_TRACKS.size()
+	var idx: int = posmod(Tuning.get_int("audio.music_track"), n) + 1
+	_track.text = tr("PAUSE_TRACK") % [idx, n]

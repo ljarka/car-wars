@@ -37,10 +37,10 @@ MANIFEST: list[dict[str, object]] = [
      "prompt": "Cinematic deep sub-bass slow-motion car takedown explosion impact with shattering metal wreck"},
     {"name": "wpn_machine_gun", "dur": 0.5, "inf": 0.5,
      "prompt": "Single crisp punchy heavy vehicle roof-mounted machine gun shot, immediate attack, arcade game SFX"},
-    {"name": "wpn_autocannon", "dur": 0.5, "inf": 0.5,
-     "prompt": "Single heavy rotary gatling autocannon thump shot with metallic bolt clack, immediate attack"},
-    {"name": "wpn_sky_mortar", "dur": 1.2, "inf": 0.5,
-     "prompt": "Deep hollow mortar tube thump launch followed by brief rising whistling shell, arcade game SFX"},
+    {"name": "wpn_autocannon", "dur": 0.5, "inf": 0.55,
+     "prompt": "Heavy realistic 20mm vehicle-mounted Vulcan rotary autocannon single punchy low-mid gunshot bark with mechanical bolt clank, gritty military action movie sound, no laser, no toy click"},
+    {"name": "wpn_sky_mortar", "dur": 1.6, "inf": 0.6,
+     "prompt": "Large firework mortar shell launching from a steel tube: deep explosive thump bang first, immediately followed by a loud roaring rising rocket whoosh and fiery crackle ascending into the sky, realistic pyrotechnics, no cartoon whistle"},
     {"name": "wpn_homing_missile", "dur": 1.1, "inf": 0.5,
      "prompt": "Vehicle homing missile launch whoosh and sharp rocket motor ignition hiss, immediate attack"},
     {"name": "wpn_rocket_salvo", "dur": 1.0, "inf": 0.5,
@@ -59,16 +59,16 @@ MANIFEST: list[dict[str, object]] = [
      "prompt": "Bright punchy retro arcade weapon crate pickup chime with crisp wooden latch click"},
     {"name": "guardrail_break", "dur": 1.0, "inf": 0.5,
      "prompt": "Loud steel roadside guardrail snapping and tearing apart as a speeding car smashes through"},
-    # Per-car seamless engine loops (crossfaded in ffmpeg)
-    {"name": "engine_prototype", "dur": 4.5, "inf": 0.6, "loop": 0.45,
-     "prompt": "Steady continuous 1970s V8 muscle sedan engine hum at constant cruising RPM, smooth texture, no revving"},
-    {"name": "engine_crusher", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+    # Per-car seamless engine loops (crossfaded in ffmpeg, mid-range growl audible on phone speakers)
+    {"name": "engine_prototype", "dur": 4.5, "inf": 0.65, "loop": 0.45, "engine_eq": True,
+     "prompt": "Loud raw 1970s V8 muscle sedan exhaust growl and throaty mid-range engine purr at steady cruising RPM, audible raspy tailpipe rumble, close microphone recording, no silence"},
+    {"name": "engine_crusher", "dur": 4.5, "inf": 0.6, "loop": 0.45, "engine_eq": True,
      "prompt": "Steady continuous heavy diesel garbage truck turbo V8 engine low rumble at constant RPM, no revving"},
-    {"name": "engine_interceptor", "dur": 4.5, "inf": 0.6, "loop": 0.45,
-     "prompt": "Steady continuous aggressive throaty American muscle car V8 exhaust purr at constant cruising RPM"},
-    {"name": "engine_bruiser", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+    {"name": "engine_interceptor", "dur": 4.5, "inf": 0.65, "loop": 0.45, "engine_eq": True,
+     "prompt": "Aggressive loud American V8 muscle coupe dual-exhaust roar and raspy mid-range camshaft growl at steady high-idle cruising RPM, close exhaust mic recording, powerful and gritty"},
+    {"name": "engine_bruiser", "dur": 4.5, "inf": 0.6, "loop": 0.45, "engine_eq": True,
      "prompt": "Steady continuous powerful lifted off-road V8 pickup truck deep throbbing engine rumble at constant RPM"},
-    {"name": "engine_viper", "dur": 4.5, "inf": 0.6, "loop": 0.45,
+    {"name": "engine_viper", "dur": 4.5, "inf": 0.6, "loop": 0.45, "engine_eq": True,
      "prompt": "Steady continuous high-revving nimble desert combat buggy turbocharged engine hum at constant RPM"},
     # Realistic car body impacts & suspension landing
     {"name": "impact_light_0", "dur": 0.7, "inf": 0.5,
@@ -85,9 +85,15 @@ MANIFEST: list[dict[str, object]] = [
      "prompt": "Off-road vehicle chassis suspension bottoming out with pneumatic shock hiss and metallic frame creak"},
     {"name": "water_splash", "dur": 1.0, "inf": 0.5,
      "prompt": "Fast car tires splashing hard through a shallow muddy pond with energetic water spray"},
-    # Atmospheric 1970s funk-rock arena background music loop (stereo, crossfaded)
+    # Atmospheric 1970s arena background music loops (4 distinct tracks, stereo, crossfaded)
     {"name": "music_arena", "dur": 20.0, "inf": 0.5, "loop": 1.2, "stereo": True,
      "prompt": "Energetic 1970s desert funk-rock instrumental soundtrack loop, gritty wah-wah electric guitar riff, punchy bassline, tight drums, retro vehicular combat arcade vibe, no vocals"},
+    {"name": "music_arena_1", "dur": 20.0, "inf": 0.55, "loop": 1.2, "stereo": True,
+     "prompt": "Gritty 1970s southern hard-rock instrumental car chase soundtrack loop, overdriven electric guitar power riff, heavy bass groove, driving rock drums, retro vehicular combat vibe, no vocals"},
+    {"name": "music_arena_2", "dur": 20.0, "inf": 0.55, "loop": 1.2, "stereo": True,
+     "prompt": "Tense dusk 1970s highway pursuit instrumental synth-rock loop, pulsing analog bass, gritty fuzz guitar lead, crisp snare and hi-hat beat, retro arcade action vibe, no vocals"},
+    {"name": "music_arena_3", "dur": 20.0, "inf": 0.55, "loop": 1.2, "stereo": True,
+     "prompt": "Upbeat dusty 1970s outlaw desert rock instrumental soundtrack loop, twangy slide electric guitar, groovy slapped bass, stomping rock drums, Vigilante 8 demolition derby vibe, no vocals"},
 ]
 
 
@@ -136,15 +142,16 @@ def fetch_mp3(api_key: str, prompt: str, dur: float, inf: float) -> bytes:
 
 
 def process_to_mp3(mp3_bytes: bytes, out_path: pathlib.Path, loop_s: float = 0.0,
-                   stereo: bool = False) -> None:
+                   stereo: bool = False, engine_eq: bool = False) -> None:
     with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tmp:
         tmp.write(mp3_bytes)
         tmp_path = pathlib.Path(tmp.name)
     try:
         ch = "2" if stereo else "1"
         br = "160k" if stereo else "128k"
+        eq = "highpass=f=110,equalizer=f=420:t=q:w=1.0:g=5," if engine_eq else ""
         if loop_s > 0.0:
-            # Make a seamless loop: skip initial 0.2s attack, crossfade tail into head.
+            # Make a seamless loop: skip initial 0.15s attack, crossfade tail into head.
             probe = subprocess.check_output([
                 "ffprobe", "-v", "error", "-show_entries", "format=duration",
                 "-of", "default=noprint_wrappers=1:nokey=1", str(tmp_path),
@@ -154,7 +161,7 @@ def process_to_mp3(mp3_bytes: bytes, out_path: pathlib.Path, loop_s: float = 0.0
             fc = (
                 f"[0:a]atrim=start=0.15:end={body_end:.3f},asetpts=PTS-STARTPTS[body];"
                 f"[0:a]atrim=start={body_end:.3f}:end={total:.3f},asetpts=PTS-STARTPTS[tail];"
-                f"[tail][body]acrossfade=d={loop_s:.3f}:c1=tri:c2=tri,loudnorm=I=-16:TP=-1.5:LRA=11[out]"
+                f"[tail][body]acrossfade=d={loop_s:.3f}:c1=tri:c2=tri,{eq}loudnorm=I=-14:TP=-1.5:LRA=11[out]"
             )
             cmd = [
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
@@ -162,7 +169,7 @@ def process_to_mp3(mp3_bytes: bytes, out_path: pathlib.Path, loop_s: float = 0.0
                 "-ac", ch, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", br, str(out_path),
             ]
         else:
-            af = "silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,loudnorm=I=-16:TP=-1.5:LRA=11"
+            af = f"silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,{eq}loudnorm=I=-16:TP=-1.5:LRA=11"
             cmd = [
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                 "-i", str(tmp_path), "-af", af, "-ac", ch, "-ar", "44100",
@@ -192,7 +199,8 @@ def main() -> int:
             continue
         print(f"[gen]  {name}.mp3 ({item['dur']}s)...", flush=True)
         mp3 = fetch_mp3(api_key, str(item["prompt"]), float(item["dur"]), float(item["inf"]))
-        process_to_mp3(mp3, out_path, float(item.get("loop", 0.0)), bool(item.get("stereo", False)))
+        process_to_mp3(mp3, out_path, float(item.get("loop", 0.0)),
+                       bool(item.get("stereo", False)), bool(item.get("engine_eq", False)))
         size_kb = out_path.stat().st_size / 1024.0
         print(f"[ok]   {name}.mp3 ({size_kb:.1f} KB)", flush=True)
         generated += 1
