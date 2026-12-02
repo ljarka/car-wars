@@ -55,6 +55,21 @@ func bind_combat(rig: CombatRig, local_slot: int = 0) -> void:
 		if not l.loadout_changed.is_connected(_on_loadout_changed):
 			l.loadout_changed.connect(_on_loadout_changed)
 		_on_loadout_changed(l.slot, l.standard_id, l.standard_ammo, l.special_charges)
+	_update_name_labels()
+
+
+func _update_name_labels() -> void:
+	if _combat == null or _combat.pool == null:
+		return
+	var other_slot: int = 1 - _local_slot
+	var me: ChassisPhysics = _combat.pool.car(_local_slot)
+	var foe: ChassisPhysics = _combat.pool.car(other_slot)
+	var p1_lbl: Label = $Root/P1/Name as Label
+	if p1_lbl != null and me != null and is_instance_valid(me):
+		p1_lbl.text = "%s (%s)" % [tr("HUD_P1"), tr(VehicleRegistry.name_key(me.vehicle_id))]
+	var p2_lbl: Label = $Root/P2/Name as Label
+	if p2_lbl != null and foe != null and is_instance_valid(foe):
+		p2_lbl.text = "%s (%s)" % [tr("HUD_P2"), tr(VehicleRegistry.name_key(foe.vehicle_id))]
 
 
 func _on_hp_changed(slot: int, hp: int, max_hp: int) -> void:
