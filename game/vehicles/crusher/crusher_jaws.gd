@@ -41,14 +41,14 @@ func _ready() -> void:
 
 func _build_gantry() -> void:
 	var mat: Material = ($ArmL as MeshInstance3D).mesh.surface_get_material(0)
-	_add_gantry_part(Vector3(1.80, 0.12, 0.12), Vector3(0.0, 2.0, -1.9), Vector3.ZERO, mat)
+	_add_gantry_part(Vector3(1.74, 0.12, 0.12), Vector3(0.0, 2.0, -1.9), Vector3.ZERO, mat)
 	for sx: float in [-1.0, 1.0]:
-		# Bolted steel mounting plate on the outer cab side wall (clear of windshield).
-		_add_gantry_part(Vector3(0.10, 0.56, 0.56), Vector3(sx * 0.80, 1.46, -1.08), Vector3.ZERO, mat)
-		# Vertical gantry post from cab-side plate up to the horizontal rail.
-		_add_gantry_part(Vector3(0.12, 0.56, 0.14), Vector3(sx * 0.83, 1.66, -1.08), Vector3.ZERO, mat)
-		# Diagonal reinforcement strut from lower cab-side plate up-forward to the hinge pivot.
-		_add_gantry_part(Vector3(0.11, 0.11, 1.02), Vector3(sx * 0.83, 1.63, -1.55), Vector3(0.76, 0.0, 0.0), mat)
+		# Heavy steel tower bolted onto the front of the cargo container behind the cab (clear of all glass).
+		_add_gantry_part(Vector3(0.16, 1.05, 0.24), Vector3(sx * 0.82, 1.48, -0.58), Vector3.ZERO, mat)
+		# Low roof-edge saddle bracket on the outer top edge of the cab roof (above window line).
+		_add_gantry_part(Vector3(0.12, 0.28, 0.24), Vector3(sx * 0.78, 1.79, -1.24), Vector3.ZERO, mat)
+		# Short angled roof gusset from roof saddle up-forward to the boom tip (above windshield).
+		_add_gantry_part(Vector3(0.09, 0.09, 0.54), Vector3(sx * 0.80, 1.84, -1.56), Vector3(0.46, 0.0, 0.0), mat)
 
 
 func _add_gantry_part(sz: Vector3, pos: Vector3, rot: Vector3, mat: Material) -> void:
