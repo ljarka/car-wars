@@ -139,40 +139,27 @@ def _tex_star():
 
 
 def _tex_flames():
-    """Interceptor: classic 3-tone hot-rod flames sweeping front-to-back (+u is rear)."""
+    """Interceptor: crisp 1970s black-and-gold Bandit/Trans-Am twin speed stripes + rear slashes."""
     u, v = _grid()
     rgba = np.zeros((TEX_SIZE, TEX_SIZE, 4), dtype=np.float32)
-    # 3 flame tongues licking along +u from u=-0.95
-    wave = (
-        0.26 * np.sin(v * 5.2 + 0.5)
-        + 0.16 * np.sin(v * 11.5 - 0.8)
-        + 0.08 * np.cos(v * 19.0)
-    )
-    # Taper envelope so flames peak near center and fade at top/bottom
-    env = 1.0 - 0.65 * (v ** 2)
-    tip = -0.20 + 0.98 * env + wave * env
-    flame_d = (u - tip) * 0.7
-    flame_d = np.maximum(flame_d, np.abs(v) - 0.86)
-    flame_d = np.maximum(flame_d, -(u + 0.96))
-
-    # Dark outline -> orange-red outer -> gold mid -> bright yellow core
-    _blend(rgba, _smooth(flame_d - 0.045, 0.015), (0.08, 0.04, 0.02))
-    _blend(rgba, _smooth(flame_d, 0.015), (0.95, 0.24, 0.03))
-    _blend(rgba, _smooth(flame_d + 0.11, 0.015), (1.00, 0.62, 0.04))
-    _blend(rgba, _smooth(flame_d + 0.24, 0.015), (1.00, 0.93, 0.35))
-
-    # Classic racing number roundel on the rear half ("7"), aspect-corrected for 1.38 x 0.36 quad
-    cx, cy, asp = 0.48, 0.0, 1.38 / 0.36
-    du = (u - cx) * asp
-    dv = v - cy
-    disc = np.sqrt(du * du + dv * dv) - 0.64
-    _blend(rgba, _smooth(disc - 0.05), (0.06, 0.06, 0.06))
-    _blend(rgba, _smooth(disc), (0.96, 0.95, 0.88))
-    # Bold "7" in aspect-corrected local coordinates
-    top_bar = _sd_box(du, dv, 0.0, 0.27, 0.28, 0.085)
-    diag = _sd_box(du * 0.92 - dv * 0.38 - 0.03, dv, 0.0, -0.03, 0.09, 0.34)
-    seven = np.minimum(top_bar, diag)
-    _blend(rgba, _smooth(seven), (0.08, 0.08, 0.10))
+    gold = (0.94, 0.72, 0.22)
+    gold_hi = (1.00, 0.88, 0.48)
+    # Main wide lower gold speed stripe + thin upper pinstripe along the flank
+    main_bar = _sd_box(u, v, -0.04, -0.06, 0.88, 0.14)
+    pin_bar = _sd_box(u, v, -0.04, 0.22, 0.86, 0.055)
+    # Three crisp angled rear speed slashes (///) in aspect-corrected coordinates
+    asp = 1.38 / 0.36
+    slashes = np.full_like(u, 10.0)
+    for ox in (0.52, 0.66, 0.80):
+        du = (u - ox) * asp
+        su = du * 0.86 - v * 0.50
+        sv = du * 0.50 + v * 0.86
+        slashes = np.minimum(slashes, _sd_box(su, sv, 0.0, 0.06, 0.13, 0.62))
+    shape = np.minimum(np.minimum(main_bar, pin_bar), slashes)
+    _blend(rgba, _smooth(shape, 0.010), gold)
+    # Bright gold inner highlight on main bar
+    inner = _sd_box(u, v, -0.04, -0.06, 0.82, 0.045)
+    _blend(rgba, _smooth(inner, 0.010), gold_hi)
     return rgba
 
 

@@ -38,12 +38,24 @@ MUSCLE = {
 
 def muscle_details(spec, mats):
     p = []
-    # Nose: dark grille with chrome surround and quad round headlights.
+    # Nose: Interceptor gets twin sleek rectangular split headlights + chin splitter; Nova gets quad rounds.
     p.append(mk.box("grille", (0.0, -1.315, 0.47), (1.12, 0.06, 0.17), mats, "trim_black", 0.02))
-    p.append(mk.box("grille_bar", (0.0, -1.345, 0.47), (0.50, 0.02, 0.025), mats, "chrome", 0.008))
-    for x in (0.30, 0.47):
+    if spec.get("blower"):
+        p.append(mk.box("grille_split", (0.0, -1.345, 0.47), (0.08, 0.03, 0.16), mats, "paint", 0.01))
         for sx in (1.0, -1.0):
-            p += round_light("headlight", sx * x, -1.335, 0.47, 0.058, mats)
+            p.append(mk.box("hl_bezel", (sx * 0.40, -1.340, 0.47), (0.28, 0.025, 0.105), mats,
+                            "chrome", 0.008))
+            p.append(mk.box("headlight", (sx * 0.40, -1.352, 0.47), (0.24, 0.018, 0.075), mats,
+                            "headlight", 0.004))
+            p.append(mk.box("turn_sig", (sx * 0.40, -1.350, 0.39), (0.16, 0.018, 0.028), mats,
+                            "amber", 0.004))
+        p.append(mk.box("chin_splitter", (0.0, -1.37, 0.255), (1.28, 0.14, 0.03), mats,
+                        "trim_black", 0.008))
+    else:
+        p.append(mk.box("grille_bar", (0.0, -1.345, 0.47), (0.50, 0.02, 0.025), mats, "chrome", 0.008))
+        for x in (0.30, 0.47):
+            for sx in (1.0, -1.0):
+                p += round_light("headlight", sx * x, -1.335, 0.47, 0.058, mats)
     p += chrome_bumper("bumper_f", -1.38, 0.33, 0.62, mats, front=True)
     # Hood: raised power bulge with a scoop.
     p.append(mk.box("bulge", (0.0, -0.80, 0.70), (0.46, 0.80, 0.06), mats, "paint", 0.03,
