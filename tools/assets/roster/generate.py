@@ -21,6 +21,7 @@ import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
 from _body import build_body, keep_materials_used
 from _buggy import BUGGIES
+from _damage import add_dent_shape_keys, split_detachables
 from _muscle import MUSCLES
 from _trucks import TRUCKS
 from _wheels import place_wheels
@@ -36,20 +37,25 @@ def build_car(car_id, out):
     mats = mk.make_materials({"paint": spec["paint"], **spec.get("colors", {})})
     shell = build_body(spec, mats)
     parts = details(spec, mats)
-    mk.bake_transforms(shell + parts)
-    body = mk.join(shell + parts, "body")
+    keep_parts, detached = split_detachables(car_id, parts)
+    mk.bake_transforms(shell + keep_parts)
+    body = mk.join(shell + keep_parts, "body")
     mk.shade_sharp(body, 38.0)
     keep_materials_used(body)
+    add_dent_shape_keys(body, car_id)
+    for d in detached:
+        keep_materials_used(d)
     wheels = place_wheels(spec, mats)
-    tris = mk.triangle_count(body) + sum(mk.triangle_count(w) for w in wheels)
+    all_objs = [body] + detached + wheels
+    tris = sum(mk.triangle_count(o) for o in all_objs)
     if tris > CAR_TRI_BUDGET:
         raise SystemExit(f"{car_id}: {tris} triangles > budget {CAR_TRI_BUDGET}")
     bpy.ops.object.select_all(action="DESELECT")
-    for o in [body] + wheels:
+    for o in all_objs:
         o.select_set(True)
     path = os.path.join(out, f"{car_id}.glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
-                              export_apply=True, export_yup=True, export_extras=False)
+                              export_apply=False, export_yup=True, export_extras=False)
     print(f"generated {path} ({tris} triangles)")
     preview = os.environ.get("CARWARS_PREVIEW")
     if preview:

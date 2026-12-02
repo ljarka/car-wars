@@ -17,7 +17,8 @@
   `prototype_visual.gd` moves every car-root `Marker3D` with the tuned ride height.
 - `prototype/prototype_visual.gd` — ride height from tuning, wheel spin, front-wheel steer
   (`vfx.wheel_steer_max_deg` / `vfx.wheel_steer_response`; PUPPET cars estimate it from their
-  yaw rate), P1/P2 paint slot.
+  yaw rate), P1/P2 paint slot, delegates 5-stage physical hull damage to `prototype/damage_rig.gd`
+  (`VehicleDamageRig`: `dmg_1..4` morph targets, `detach_1..3` bend/tear-off, paint wear, sag).
 - `prototype/vehicle_info.gd` (`PrototypeCarInfo`: `REF_ID`, `SCENE`, `TUNING_PREFIX`).
 
 - `vehicle_registry.gd` (`VehicleRegistry`, T-013) — id → scene, `veh:` id, tuning prefix, Special

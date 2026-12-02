@@ -1793,6 +1793,15 @@
     "label_en": "Slow-mo camera turn to the action",
     "label_pl": "Obrót kamery do akcji w slow-mo"
   },
+  "vfx.light_hp_ratio": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.01,
+    "unit": "",
+    "label_en": "Light dents from HP share",
+    "label_pl": "Lekkie wgniecenia od udziału HP"
+  },
   "vfx.smoke_hp_ratio": {
     "type": "float",
     "min": 0.0,

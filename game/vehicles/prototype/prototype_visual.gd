@@ -60,6 +60,7 @@ var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
 var _reverse_material: StandardMaterial3D = StandardMaterial3D.new()
 var _paint_material: BaseMaterial3D = null
 var _base_paint_color: Color = Color.WHITE
+var _damage_rig: VehicleDamageRig = VehicleDamageRig.new()
 var _last_speed: float = 0.0
 var _puppet_speed: float = 0.0
 ## Marker3D -> its position relative to the model's ground (see `_capture_markers`).
@@ -75,6 +76,7 @@ func _ready() -> void:
 			_wheels.append(wheel)
 			_wheel_rest.append(wheel.basis)
 			_wheel_front.append(wheel_name.begins_with("wheel-front"))
+	_damage_rig.bind(_model)
 	set_paint(PaintTrim.color(paint_slot))
 	_set_layers(_model)
 	_build_brake_lights()
@@ -90,28 +92,9 @@ func ride_height() -> float:
 	return _ride_height(func(key: String) -> float: return Tuning.get_float(key))
 
 
-## Per-vehicle visual damage hook called by `DamageVfx` (0=CLEAN, 1=SMOKING, 2=BURNING, 3=WRECKED).
+## Per-vehicle 5-stage visual damage hook (0=CLEAN, 1=LIGHT, 2=SMOKING, 3=BURNING, 4=WRECKED).
 func apply_damage_stage(stage: int) -> void:
-	if _model != null:
-		var sag_deg: float = 0.0 if stage <= 0 else (-2.5 if stage == 1 else -5.0)
-		_model.rotation_degrees.z = sag_deg
-	if _paint_material != null:
-		match stage:
-			0:
-				_paint_material.albedo_color = _base_paint_color
-				_paint_material.roughness = 0.28
-				_paint_material.metallic = 0.25
-				_paint_material.rim = RIM
-			1:
-				_paint_material.albedo_color = _base_paint_color.darkened(0.32)
-				_paint_material.roughness = 0.82
-				_paint_material.metallic = 0.08
-				_paint_material.rim = 0.1
-			_:
-				_paint_material.albedo_color = _base_paint_color.darkened(0.65)
-				_paint_material.roughness = 0.98
-				_paint_material.metallic = 0.02
-				_paint_material.rim = 0.0
+	_damage_rig.apply(stage, _paint_material, _base_paint_color)
 	for ch: Node in get_children():
 		if ch.has_method(&"apply_damage_stage"):
 			ch.call(&"apply_damage_stage", stage)
@@ -180,21 +163,21 @@ func _build_reverse_lights() -> void:
 		_model.add_child(lens)
 
 
-## Duplicates every surface material named `material_name` on the body, lets `edit` change it
-## and installs it as a surface override (shared by all matching surfaces).
+## Duplicates every surface material named `material_name` on body + detachable parts, lets `edit`
+## change it and installs it as a surface override (shared by all matching surfaces).
 func _override_material(material_name: String, edit: Callable) -> void:
-	var body: MeshInstance3D = _model.find_child(BODY_NODE, true, false) as MeshInstance3D
-	if body == null or body.mesh == null:
-		return
 	var shared: BaseMaterial3D = null
-	for i: int in body.mesh.get_surface_count():
-		var source: BaseMaterial3D = body.mesh.surface_get_material(i) as BaseMaterial3D
-		if source == null or source.resource_name != material_name:
+	for mesh_node: MeshInstance3D in _damage_rig.mesh_nodes():
+		if mesh_node.mesh == null:
 			continue
-		if shared == null:
-			shared = source.duplicate() as BaseMaterial3D
-			edit.call(shared)
-		body.set_surface_override_material(i, shared)
+		for i: int in mesh_node.mesh.get_surface_count():
+			var source: BaseMaterial3D = mesh_node.mesh.surface_get_material(i) as BaseMaterial3D
+			if source == null or source.resource_name != material_name:
+				continue
+			if shared == null:
+				shared = source.duplicate() as BaseMaterial3D
+				edit.call(shared)
+			mesh_node.set_surface_override_material(i, shared)
 
 
 func _physics_process(delta: float) -> void:

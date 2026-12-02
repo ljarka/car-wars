@@ -49,13 +49,13 @@ func _exit_tree() -> void:
 
 func apply_damage_stage(stage: int) -> void:
 	_damage_stage = stage
-	rotation_degrees.z = 0.0 if stage <= 0 else (4.0 if stage == 1 else 8.0)
+	rotation_degrees.z = 0.0 if stage <= 0 else (2.5 if stage == 1 else (5.0 if stage == 2 else 9.0))
 	if _sparks != null and not busy:
-		_sparks.emitting = stage == 2
+		_sparks.emitting = stage == 3
 
 
 func _process(delta: float) -> void:
-	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 1) else STROBE_SLOW_HZ)
+	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 2) else STROBE_SLOW_HZ)
 	for i: int in _strobes.size():
 		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
 		var pulse: float = pow(maxf(0.0, sin((_blink_t + 0.5 * i) * TAU)), 2.0)

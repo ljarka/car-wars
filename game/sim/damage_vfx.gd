@@ -1,13 +1,12 @@
-## Progressive hull damage presentation (specs/game-design.md §4.2, T-012), driven only by
-## replicated data (Host = Guest): `CLEAN` > 60%, `SMOKING` <= 60% (wear overlay + grey smoke),
-## `BURNING` <= 30% (char overlay + fire light + flames), `WRECKED` 0 HP (`Wreck`). Calls optional
-## `Visual.apply_damage_stage(stage)` and reads optional `DamageAnchor` marker per vehicle.
+## Progressive 5-stage hull damage presentation (T-012): `CLEAN` > 75%, `LIGHT` <= 75% (dents),
+## `SMOKING` <= 60% (wear + grey smoke), `BURNING` <= 30% (char + fire), `WRECKED` 0 HP (`Wreck`).
+## Calls `Visual.apply_damage_stage(stage)` and reads optional `DamageAnchor` marker per vehicle.
 ## Public: `stage`, `wreck`, `flash_left_ms`, `setup`, `teardown`, `smoke_emitting`,
 ## `fire_emitting`, `sparks_fired`, `Stage`, `HOOD_OFFSET`, `build_emitters`, `build_sparks`.
 class_name DamageVfx
 extends Node3D
 
-enum Stage { CLEAN, SMOKING, BURNING, WRECKED }
+enum Stage { CLEAN, LIGHT, SMOKING, BURNING, WRECKED }
 
 ## Chassis-local hood point (forward = -Z).
 const HOOD_OFFSET: Vector3 = Vector3(0.0, 0.25, -0.95)
@@ -200,6 +199,8 @@ func _stage_for(hp: int, max_hp: int) -> Stage:
 		return Stage.BURNING
 	if share <= Tuning.get_float("vfx.smoke_hp_ratio"):
 		return Stage.SMOKING
+	if share <= Tuning.get_float("vfx.light_hp_ratio"):
+		return Stage.LIGHT
 	return Stage.CLEAN
 
 

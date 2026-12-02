@@ -201,6 +201,7 @@
   "driving.wreck_pop_mps": 4.5,
   "driving.wreck_spin": 2.5,
   "camera.slowmo_focus_weight": 0.45,
+  "vfx.light_hp_ratio": 0.75,
   "vfx.smoke_hp_ratio": 0.6,
   "vfx.fire_hp_ratio": 0.3,
   "vfx.hit_flash_ms": 60,
