@@ -135,6 +135,24 @@ func test_uphill_slows_down() -> void:
 	assert_true(on_slope > 10.0, "still climbs")
 
 
+## Full throttle down a long 15° slope: gravity and the raised downhill target carry the car
+## past its flat top speed (`driving.downhill_speed_gain`).
+func test_downhill_exceeds_top_speed() -> void:
+	tick_budget = 2000
+	ChassisFixture.build_ramp(_world, Vector3(0, 0, -20), 120.0, 32.0, 12.0)
+	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 32.0, -137.0), 180.0, "viper")
+	await _settle(car)
+	ChassisFixture.drive(car, DRIVE)
+	var peak: float = 0.0
+	while car.global_position.z < -24.0:
+		await get_tree().physics_frame
+		peak = maxf(peak, car.forward_speed())
+	var top: float = Tuning.get_float("vehicles.viper.max_speed")
+	print("downhill: peak %.2f m/s on the slope (flat top %.1f)" % [peak, top])
+	assert_true(peak > top + 2.0, "runs faster than the flat top speed downhill")
+	assert_true(peak < top * DriveModel.MAX_SLOPE_MULT + 1.0, "stays under the capped target")
+
+
 func test_auto_righting() -> void:
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.0, 0))
 	car.rotation_degrees = Vector3(0, 0, 180)

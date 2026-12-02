@@ -7,7 +7,8 @@
 ## below the centre of mass: a pitch torque (`driving.pitch_transfer_height_m`) lifts the nose
 ## under throttle and dips it under braking, and the springs absorb it (load transfer).
 ## Uphill the target speed drops with the grade (`driving.uphill_speed_loss`), so the car slows
-## on a climb instead of the engine holding (or still raising) its speed.
+## on a climb instead of the engine holding (or still raising) its speed; downhill it rises
+## (`driving.downhill_speed_gain`, capped at `MAX_SLOPE_MULT`), so the car runs faster down a hill.
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult) -> void`,
 ## `drifting`, `forward_speed`.
 class_name DriveModel
@@ -15,6 +16,8 @@ extends RefCounted
 
 ## Steepest climbs still keep this share of the target speed (the car never stalls on a hill).
 const MIN_CLIMB_MULT: float = 0.25
+## Steepest descents raise the target speed at most this much.
+const MAX_SLOPE_MULT: float = 1.5
 
 var drifting: bool = false
 var forward_speed: float = 0.0
@@ -38,23 +41,25 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	var mass: float = body.mass
 	var drive_forward: Vector3 = forward.slide(ground_normal)
 	drive_forward = drive_forward.normalized() if drive_forward.length_squared() > 0.0001 else forward
-	# Climbing costs top speed: the target drops by `uphill_speed_loss` x sin(grade) of the way the
-	# car drives (forward or in reverse); only gravity slows it down to that target, never the engine.
-	var climb: float = maxf(drive_forward.y * signf(throttle), 0.0)
-	var climb_mult: float = maxf(1.0 - cfg.get_float("driving.uphill_speed_loss") * climb, MIN_CLIMB_MULT)
+	# Grade of the way the car drives (forward or in reverse; + = climbing). Climbing lowers the
+	# target by `uphill_speed_loss` x sin(grade) and only gravity slows the car to it, never the
+	# engine; descending raises it by `downhill_speed_gain` x sin(grade).
+	var grade: float = drive_forward.y * signf(throttle)
+	var slope_mult: float = clampf(1.0 - cfg.get_float("driving.uphill_speed_loss") * maxf(grade, 0.0)
+			+ cfg.get_float("driving.downhill_speed_gain") * maxf(-grade, 0.0), MIN_CLIMB_MULT, MAX_SLOPE_MULT)
 	# Longitudinal: taper toward the target speed so the car settles at it.
 	var force: float = 0.0
 	if throttle > 0.0:
 		var top: float = cfg.get_float(prefix + "max_speed") * speed_mult
 		var engine: float = cfg.get_float(prefix + "engine_force")
-		force = maxf(engine * _taper(top * throttle * climb_mult - forward_speed, top, cfg),
+		force = maxf(engine * _taper(top * throttle * slope_mult - forward_speed, top, cfg),
 				minf(engine * _taper(top * throttle - forward_speed, top, cfg), 0.0))
 	elif throttle < 0.0 and forward_speed > cfg.get_float("driving.brake_to_reverse_speed_mps"):
 		force = -cfg.get_float(prefix + "brake_force") * -throttle
 	elif throttle < 0.0:
 		var rev: float = cfg.get_float(prefix + "reverse_speed")
 		var engine: float = cfg.get_float(prefix + "engine_force")
-		force = -maxf(engine * _taper(forward_speed + rev * -throttle * climb_mult, rev, cfg),
+		force = -maxf(engine * _taper(forward_speed + rev * -throttle * slope_mult, rev, cfg),
 				minf(engine * _taper(forward_speed + rev * -throttle, rev, cfg), 0.0))
 	else:
 		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
