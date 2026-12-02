@@ -254,6 +254,12 @@ func _make_special(slot: int) -> Node:
 			add_child(tp)
 			tp.setup(_cars[slot], slot, _cars, hulls, _auth)
 			return tp
+		StarCannonSpecial.REF_ID:
+			var sc := StarCannonSpecial.new()
+			sc.name = "StarCannon_%d" % slot
+			add_child(sc)
+			sc.setup(_cars[slot], slot, _cars, hulls, explosions, _auth)
+			return sc
 	return null
 
 

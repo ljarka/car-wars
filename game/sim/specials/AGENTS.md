@@ -14,6 +14,7 @@ snapshot flags; presentation lives with the car (`vehicles/<id>/`). T-013: Crush
   prop detonation + expanding rings.
 - `swarm_storm_special.gd` (`SwarmStormSpecial`, `spc:swarm_storm`) — Viper 6-rocket homing salvo.
 - `twin_plasma_special.gd` (`TwinPlasmaSpecial`, `spc:twin_plasma`) — Interceptor twin cyan beams.
+- `star_cannon_special.gd` (`StarCannonSpecial`, `spc:star_cannon`) — Prototype heavy hood cannon firing a spinning 3D glowing star projectile.
 
 ## Public API
 - `CompactorSpecial`: `REF_ID`, `grab`, `setup(crusher, slot, cars, hulls, authority)`,
