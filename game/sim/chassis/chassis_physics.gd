@@ -138,11 +138,6 @@ func grounded_corners() -> int:
 	return _suspension.grounded
 
 
-## Last tick's spring compression (m) of corner 0..3 (FL, FR, BL, BR; 0 = wheel in the air).
-func corner_compression(corner: int) -> float:
-	return _suspension.corner_compression[corner]
-
-
 func tilt_deg() -> float:
 	return _righting.tilt_deg
 

@@ -1,5 +1,5 @@
-## Four corner suspension rays (ADR 0002 items 1-2): queried only inside `_integrate_forces`
-## through `state.get_space_state()`, masking the `world` layer. Rays start at the body's centre
+## Four suspension rays under the wheels (ADR 0002 items 1-2; `wheel_half_track_m` / `_base_m`):
+## queried only inside `_integrate_forces` through `state.get_space_state()`, masking `world`. Rays start at the body's centre
 ## height (never below the ground after a hard landing) and reach the mount + rest + wheel radius.
 ## Each grounded corner applies a spring + damper force at its mount (continuous, time-scale safe).
 ## Bump stop: a corner closing faster than it can before reaching static sag + `driving.bump_travel_m`
@@ -31,11 +31,12 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 	# Time-scale safe (ADR 0002): horizon and decay are in sim time (one 60 Hz tick), not `state.step`.
 	var horizon: float = 1.0 / float(Engine.physics_ticks_per_second)
 	var step: float = maxf(state.step, 0.00001)
+	var bump_rate: float = cfg.get_float("driving.bump_stop_rate")
 	var stop_rate: float = (1.0 - pow(1.0 - cfg.get_float("driving.bump_stop_strength"),
 		step / horizon)) / step
 	var share: float = body.mass / float(CORNERS.size())
-	var half_w: float = cfg.get_float(prefix + "half_width_m")
-	var half_l: float = cfg.get_float(prefix + "half_length_m")
+	var half_w: float = cfg.get_float(prefix + "wheel_half_track_m")
+	var half_l: float = cfg.get_float(prefix + "wheel_half_base_m")
 	var xform: Transform3D = state.transform
 	var up: Vector3 = xform.basis.y
 	var space: PhysicsDirectSpaceState3D = state.get_space_state()
@@ -62,9 +63,9 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		var offset: Vector3 = from - up * half_h - xform.origin
 		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(up)
 		var spring: float = stiffness * compression
-		if compression > rest_m:
-			# Progressive bump-stop when the chassis squashes past rest travel on hard landings.
-			spring += stiffness * 2.2 * (compression - rest_m)
+		if compression > stop_at:
+			# Stiff bump-stop spring past the arch clearance (holds the body up on slopes and landings).
+			spring += stiffness * bump_rate * (compression - stop_at)
 		var damp_scale: float = 1.35 if point_velocity > 0.0 \
 			else clampf(compression / maxf(rest_m, 0.05), 0.25, 1.0)
 		var magnitude: float = (spring - damping * damp_scale * point_velocity) * share

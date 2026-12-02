@@ -236,6 +236,15 @@
     "label_en": "Bump stop hardness",
     "label_pl": "Twardość odboju"
   },
+  "driving.bump_stop_rate": {
+    "type": "float",
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "x",
+    "label_en": "Bump stop spring (x stiffness)",
+    "label_pl": "Sprężyna odboju (x sztywność)"
+  },
   "driving.lateral_grip": {
     "type": "float",
     "min": 0.0,
@@ -451,6 +460,24 @@
     "unit": "m",
     "label_en": "Prototype body height",
     "label_pl": "Prototyp: wysokość nadwozia"
+  },
+  "vehicles.prototype.wheel_half_track_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Prototype wheel half track",
+    "label_pl": "Prototyp: pół rozstawu kół"
+  },
+  "vehicles.prototype.wheel_half_base_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Prototype wheel half base",
+    "label_pl": "Prototyp: pół rozstawu osi"
   },
   "vehicles.prototype.com_offset_y_m": {
     "type": "float",
@@ -1018,6 +1045,15 @@
     "unit": "1/s",
     "label_en": "Wheel suspension travel speed",
     "label_pl": "Szybkość ruchu kół na zawieszeniu"
+  },
+  "vfx.wheel_arch_extra_m": {
+    "type": "float",
+    "min": 0.0,
+    "max": 0.3,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Wheel tuck past the bump stop",
+    "label_pl": "Wjazd koła w nadkole ponad odbój"
   },
   "vfx.explosion_trauma": {
     "type": "float",
@@ -2009,6 +2045,24 @@
     "label_en": "Crusher body height",
     "label_pl": "Crusher: wysokość nadwozia"
   },
+  "vehicles.crusher.wheel_half_track_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Crusher wheel half track",
+    "label_pl": "Crusher: pół rozstawu kół"
+  },
+  "vehicles.crusher.wheel_half_base_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Crusher wheel half base",
+    "label_pl": "Crusher: pół rozstawu osi"
+  },
   "vehicles.crusher.com_offset_y_m": {
     "type": "float",
     "min": -2.0,
@@ -2276,6 +2330,24 @@
     "label_en": "Interceptor body height",
     "label_pl": "Interceptor: wysokość nadwozia"
   },
+  "vehicles.interceptor.wheel_half_track_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Interceptor wheel half track",
+    "label_pl": "Interceptor: pół rozstawu kół"
+  },
+  "vehicles.interceptor.wheel_half_base_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Interceptor wheel half base",
+    "label_pl": "Interceptor: pół rozstawu osi"
+  },
   "vehicles.interceptor.com_offset_y_m": {
     "type": "float",
     "min": -2.0,
@@ -2375,6 +2447,24 @@
     "label_en": "Bruiser body height",
     "label_pl": "Bruiser: wysokość nadwozia"
   },
+  "vehicles.bruiser.wheel_half_track_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Bruiser wheel half track",
+    "label_pl": "Bruiser: pół rozstawu kół"
+  },
+  "vehicles.bruiser.wheel_half_base_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Bruiser wheel half base",
+    "label_pl": "Bruiser: pół rozstawu osi"
+  },
   "vehicles.bruiser.com_offset_y_m": {
     "type": "float",
     "min": -2.0,
@@ -2473,6 +2563,24 @@
     "unit": "m",
     "label_en": "Viper body height",
     "label_pl": "Viper: wysokość nadwozia"
+  },
+  "vehicles.viper.wheel_half_track_m": {
+    "type": "float",
+    "min": 0.2,
+    "max": 2.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Viper wheel half track",
+    "label_pl": "Viper: pół rozstawu kół"
+  },
+  "vehicles.viper.wheel_half_base_m": {
+    "type": "float",
+    "min": 0.3,
+    "max": 3.0,
+    "step": 0.01,
+    "unit": "m",
+    "label_en": "Viper wheel half base",
+    "label_pl": "Viper: pół rozstawu osi"
   },
   "vehicles.viper.com_offset_y_m": {
     "type": "float",

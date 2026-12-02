@@ -10,7 +10,7 @@
 ## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
 ## (remote / Guest view) estimate steer and speed from their placed transforms.
 ## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
-## Wheels ride their corner's spring (`corner_compression`, `vfx.wheel_*`): droop in the air, tuck in.
+## Wheels stand on the ground under their hubs (`WheelTravel`): droop in the air, tuck in on bumps.
 ## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `set_paint(color)`,
 ## `ride_height() -> float`, `default_ride_height()`, `set_wheel_bias(wheel, dy)`, `braking`, `reversing`.
 extends Node3D
@@ -54,10 +54,7 @@ var _model: Node3D
 var _wheels: Array[Node3D] = []
 var _wheel_rest: Array[Basis] = []
 var _wheel_front: Array[bool] = []
-var _wheel_rest_y: Array[float] = []
-var _wheel_corner: Array[int] = []  # suspension corner 0..3 = FL, FR, BL, BR
-var _wheel_lift: Array[float] = []  # smoothed spring travel (m, + = up)
-var _wheel_bias: Dictionary = {}  # wheel -> extra model-space y from another rig (Crusher pitch)
+var _travel: WheelTravel = WheelTravel.new()
 var _wheel_angle: float = 0.0
 ## Smoothed visual steer (-1..1, +1 = right) of the front wheels.
 var _steer: float = 0.0
@@ -86,10 +83,7 @@ func _ready() -> void:
 			_wheels.append(wheel)
 			_wheel_rest.append(wheel.basis)
 			_wheel_front.append(wheel_name.begins_with("wheel-front"))
-			_wheel_rest_y.append(wheel.position.y)
-			_wheel_lift.append(0.0)
-			var at: Vector3 = _model.transform * wheel.position  # wheels are direct model children
-			_wheel_corner.append((1 if at.x > 0.0 else 0) + (2 if at.z > 0.0 else 0))
+			_travel.add(wheel)
 	_damage_rig.bind(_model)
 	set_paint(fixed_paint if fixed_paint.a > 0.0 else PaintTrim.color(paint_slot))
 	_set_layers(_model)
@@ -108,7 +102,7 @@ func ride_height() -> float:
 
 ## Extra model-space height for `wheel` on top of its suspension travel (0 clears it).
 func set_wheel_bias(wheel: Node3D, dy: float) -> void:
-	_wheel_bias[wheel] = dy
+	_travel.set_bias(wheel, dy)
 
 
 ## Per-vehicle 5-stage visual damage hook (0=CLEAN, 1=LIGHT, 2=SMOKING, 3=BURNING, 4=WRECKED).
@@ -256,20 +250,10 @@ func _process(delta: float) -> void:
 	# Steer +1 = right = negative yaw about the car's up axis (the model's 180° turn keeps Y).
 	var steer_basis: Basis = Basis(Vector3.UP, -_steer * deg_to_rad(Tuning.get_float("vfx.wheel_steer_max_deg")))
 	var spin_basis: Basis = Basis(Vector3.RIGHT, _wheel_angle)
-	# Travel vs the static sag (g / stiffness), - = droop; arch clearance caps it (tyre squashes past).
-	var sag: float = ProjectSettings.get_setting("physics/3d/default_gravity") \
-		/ Tuning.get_float("driving.suspension_stiffness")
-	var max_up: float = minf(Tuning.get_float("driving.bump_travel_m"),
-		maxf(Tuning.get_float("driving.suspension_rest_m") - sag, 0.0))
-	var follow: float = 1.0 - exp(-Tuning.get_float("vfx.wheel_suspension_response") * delta)
 	for i: int in _wheels.size():
 		var outer: Basis = steer_basis if _wheel_front[i] else Basis.IDENTITY
 		_wheels[i].basis = outer * _wheel_rest[i] * spin_basis
-		var travel: float = 0.0 if puppet \
-			else clampf(_car.corner_compression(_wheel_corner[i]) - sag, -sag, max_up)
-		_wheel_lift[i] = lerpf(_wheel_lift[i], travel, follow)
-		_wheels[i].position.y = _wheel_rest_y[i] + _wheel_lift[i] / _model.scale.y \
-			+ float(_wheel_bias.get(_wheels[i], 0.0))
+	_travel.update(self, _model, _car, radius, delta)
 
 
 ## PUPPET bodies run no drive model: forward speed and yaw rate come from the placed transforms.
