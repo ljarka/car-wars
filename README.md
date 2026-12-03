@@ -11,20 +11,19 @@ salvos, crush rivals inside the **Crusher** garbage truck's hydraulic compactor 
 slow motion**, and duel a friend wirelessly in the same room with 1 tap — no server, no internet,
 no router required.
 
-> **Status:** active development — playable 3D driving sandbox, 1-tap Nearby + LAN 2P wireless play,
-> 2P Face-Cam PiP, and live `TUNE` / `DBG` tooling.
+> **Status:** `v0.3.0` playable milestone — full Solo loop (Title, 3D Garage, 4 Arenas, AI Bot Easy/Normal/Hard, Best-of-3 Battle HUD & Results), 1-tap Nearby + LAN 2P wireless play, 2P Face-Cam PiP, and live `TUNE` / `DBG` tooling.
 
 ## Screenshots
 
-*(Captured directly from the game's 3D scenes & UI via `./scripts/capture-scene.sh`.)*
+*(Captured deterministically from the game's real 3D scenes & UI via `./scripts/capture-screenshots.sh`.)*
 
-| Desert Sandbox & HUD (Face-Cam, Boost & Special) | 3D Vehicle Roster | Explosion VFX |
+| Title Screen (EN + PL) | 3D Vehicle Garage (Crusher) | Desert Canyon · Sky Mortar |
 |---|---|---|
-| ![Desert Sandbox & HUD](docs/screenshots/01-sandbox-hud.png) | ![3D Vehicle Roster](docs/screenshots/02-vehicle-roster.png) | ![Explosion VFX](docs/screenshots/03-explosion-vfx.png) |
+| <img src="docs/screenshots/01-title-menu.png" alt="Title Screen" width="400"/> | <img src="docs/screenshots/02-garage-crusher.png" alt="3D Garage Crusher" width="400"/> | <img src="docs/screenshots/03-desert-sky-mortar.png" alt="Desert Canyon Sky Mortar" width="400"/> |
 
-| Farm Arena (Barn & Shallow Water) | Boost & Drift Action | Live `TUNE` & AI Debug (`COPY FOR AI`) |
+| Rooftop Helipad · Compactor Slow-Mo | Scrapyard Ring · Bass Quake | Live `TUNE` & AI Debug (`COPY FOR AI`) |
 |---|---|---|
-| ![Farm Arena](docs/screenshots/04-farm-arena.png) | ![Boost & Drift Action](docs/screenshots/05-boost-drift.png) | ![Live TUNE & DBG](docs/screenshots/06-tuning-and-debug.png) |
+| <img src="docs/screenshots/04-rooftop-compactor-slowmo.png" alt="Rooftop Compactor Slow-Mo" width="400"/> | <img src="docs/screenshots/05-scrapyard-bass-quake.png" alt="Scrapyard Bass Quake" width="400"/> | <img src="docs/screenshots/06-tuning-and-debug.png" alt="Live TUNE and DBG" width="400"/> |
 
 ## Install & Update (Obtainium)
 

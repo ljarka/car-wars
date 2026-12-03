@@ -1,6 +1,6 @@
 # T-021 — Automated `README.md` Screenshots (`scripts/capture-screenshots.sh`)
 
-- **Status:** queued (after T-020) — **completes `v0.3.0` Obtainium Playtest Milestone!**
+- **Status:** done (Antigravity, 2026-12-03; `v0.3.0`)
 - **Read first (context budget):** [ADR 0007](../decisions/0007-ai-flight-recorder-and-screenshots.md), [ADR 0013](../decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md), `README.md`, `game/ui/AGENTS.md`
 - **Touch ONLY:** `game/tests/capture/` (`capture_readme_screenshots.tscn` + `.gd`), `scripts/capture-screenshots.sh`, `docs/screenshots/`, `README.md`
 

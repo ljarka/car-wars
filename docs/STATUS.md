@@ -6,8 +6,19 @@ Updated: 2026-12-03
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-026a & T-026b done** (next: **T-021**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-026a & T-026b done** (next: **T-022**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-021 Automated `README.md` Screenshots (`v0.3.0` milestone) (done 2026-12-03)
+
+- **`capture_readme_screenshots.tscn` + `.gd`** (`game/tests/capture/`) and
+  **`scripts/capture-screenshots.sh`**: deterministic windowed (`1280x720`, `--rendering-method mobile`,
+  `--fixed-fps 60`) generator producing all 6 README screenshots (`01-title-menu.png`,
+  `02-garage-crusher.png`, `03-desert-sky-mortar.png`, `04-rooftop-compactor-slowmo.png`,
+  `05-scrapyard-bass-quake.png`, `06-tuning-and-debug.png`) with size (≥ 20 KB) and single-color
+  validation.
+- Updated `README.md` screenshot table with `<img>` tags for all 6 generated PNGs; visually
+  inspected every PNG. Completes Phase 4 (`v0.3.0`).
 
 ## T-020 3D Turntable Vehicle Garage, Arena Select & Scene Router (done 2026-12-03)
 
