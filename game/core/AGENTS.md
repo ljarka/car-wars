@@ -17,6 +17,7 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 - `net_codec.gd`, `net_codec_{input,snapshot,reliable,facecam}.gd`; `face_cam_mode.gd` (`FaceCamMode`).
 - `aim_assist.gd` (`AimAssist`, T-010 cones); `mortar_math.gd` (`MortarMath`, T-011 lead/scatter/path).
+- `profile_store.gd` (`ProfileStore`, T-019): `user://profile.json` atomic save, schema migration, corruption recovery.
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,
@@ -55,5 +56,4 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `from_transform()`, `transform()`, `copy()`, `lerp_to()`, `distance_to()`.
 
 ## Tests
-- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`,
-  `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`, `test_mortar_math.gd`.
+- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`, `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`, `test_mortar_math.gd`, `test_profile_and_i18n.gd`.

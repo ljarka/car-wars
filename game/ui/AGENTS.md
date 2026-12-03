@@ -24,7 +24,10 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   T-013b combat sandbox: `CarBtn` picks the player's car, picks swap as reliable `car_pick`, the
   Host runs the Guest's weapons (`guest_input_applied`), the Guest HUD binds slot 1.
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
-  `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `hud_sample` and Pause.
+  `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
+- `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.
+- `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — edits `ProfileStore` + local `Tuning` keys, live EN/PL switch.
+- `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

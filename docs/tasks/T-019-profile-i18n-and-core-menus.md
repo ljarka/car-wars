@@ -1,6 +1,6 @@
 # T-019 — `ProfileStore`, EN+PL `strings.csv`, Title, Settings & Results UI
 
-- **Status:** queued (after T-018)
+- **Status:** done (Antigravity, 2026-12-03)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§1, §2.1, §10), [docs/debug-protocol.md](../debug-protocol.md) §1, `game/ui/AGENTS.md`, `game/translations/strings.csv`
 - **Touch ONLY:** `game/core/profile_store.gd`, `game/translations/strings.csv`, `game/ui/title_screen.*`, `game/ui/settings_screen.*`, `game/ui/results_screen.*`, `game/tests/unit/test_profile_and_i18n.gd`, shared files
 

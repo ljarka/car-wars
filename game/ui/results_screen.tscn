@@ -1,0 +1,116 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/results_screen.gd" id="1_results"]
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="card_bg"]
+bg_color = Color(0.09, 0.06, 0.05, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.62, 0.12, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 44.0
+content_margin_top = 34.0
+content_margin_right = 44.0
+content_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxFlat" id="primary_btn"]
+bg_color = Color(0.92, 0.45, 0.09, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.84, 0.42, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[node name="ResultsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_results")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.11, 0.07, 0.06, 1)
+
+[node name="Safe" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 28
+
+[node name="Center" type="CenterContainer" parent="Safe"]
+layout_mode = 2
+
+[node name="Card" type="PanelContainer" parent="Safe/Center"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("card_bg")
+
+[node name="Box" type="VBoxContainer" parent="Safe/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="OutcomeLabel" type="Label" parent="Safe/Center/Card/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+
+[node name="RoundsLabel" type="Label" parent="Safe/Center/Card/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+
+[node name="DamageLabel" type="Label" parent="Safe/Center/Card/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.62, 0.92)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="RecordLabel" type="Label" parent="Safe/Center/Card/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.36, 0.95)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="BtnRow" type="HBoxContainer" parent="Safe/Center/Card/Box"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="RematchBtn" type="Button" parent="Safe/Center/Card/Box/BtnRow"]
+custom_minimum_size = Vector2(280, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("primary_btn")
+
+[node name="BackBtn" type="Button" parent="Safe/Center/Card/Box/BtnRow"]
+custom_minimum_size = Vector2(280, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25

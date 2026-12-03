@@ -6,8 +6,25 @@ Updated: 2026-12-03
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-026a & T-026b done** (next: **T-019**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-026a & T-026b done** (next: **T-020**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-019 `ProfileStore`, EN+PL `strings.csv`, Title, Settings & Results UI (done 2026-12-03)
+
+- **`ProfileStore`** (`game/core/profile_store.gd`, pure `RefCounted`): atomic save (`*.tmp` +
+  rename) to `user://profile.json`, `schema_version = 1` + `migrate()` (v0 → v1), corrupted-file
+  recovery to defaults, `apply_locale()` (`auto`/`en`/`pl`), win/loss stats, and single-source-of-truth
+  helpers writing local `TuningConfig` keys (`controls.gyro_max_tilt_deg`, `controls.tilt_enabled`,
+  `controls.debug_gestures`) with zero duplication.
+- **Complete EN + PL `strings.csv`** (`game/translations/strings.csv`): menus, vehicles, weapons,
+  Specials (`SPC_*`), arenas, bot difficulties, HUD, `TUNE`/`DBG` chrome, permission/disconnect/reject
+  messages (100% EN+PL coverage).
+- **Screens (`game/ui/`):** `TitleScreen` (`ui:title`), `SettingsScreen` (`ui:settings`),
+  `ResultsScreen` (`ui:results`) — safe-area aware, live EN/PL refresh, consistent `carwars_theme.tres`
+  look. Captured and visually inspected in both `en` and `pl` with `capture-scene.sh` (zero clipped
+  Polish strings).
+- **Tests:** `test_profile_and_i18n.gd` (6 unit: defaults & atomic roundtrip, corruption recovery,
+  v0→v1 migration, single-source-of-truth tuning helpers, 100% EN/PL CSV coverage, screen translations).
 
 ## T-018 Waypoint Solo AI Bot (`Easy / Normal / Hard`) (done 2026-12-03)
 

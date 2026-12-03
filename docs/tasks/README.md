@@ -76,8 +76,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-017a Best-of-3 `MatchController`, round rules & battle scene](T-017a-match-controller-and-battle-scene.md) | 3.4a | `game/sim/match/` | done (Antigravity, 2026-12-03) |
 | [T-017b Battle HUD & Pause menu](T-017b-battle-hud-and-pause.md) | 3.4b | `game/ui/` | done (Antigravity, 2026-12-03) |
 | [T-018 Waypoint AI bot (Easy / Normal / Hard)](T-018-ai-bot.md) | 3.5 | `game/sim/bot/` | done (Antigravity, 2026-12-03) |
-| [T-019 `ProfileStore`, EN+PL, Title, Settings & Results](T-019-profile-i18n-and-core-menus.md) | 4.1 | `game/core/`, `game/ui/` | in progress (Antigravity, 2026-12-03) |
-| [T-020 3D Garage, Arena Select & scene router](T-020-3d-garage-and-arena-select.md) | 4.2 | `game/ui/` | queued (after T-019) |
+| [T-019 `ProfileStore`, EN+PL, Title, Settings & Results](T-019-profile-i18n-and-core-menus.md) | 4.1 | `game/core/`, `game/ui/` | done (Antigravity, 2026-12-03) |
+| [T-020 3D Garage, Arena Select & scene router](T-020-3d-garage-and-arena-select.md) | 4.2 | `game/ui/` | ready |
 | [T-021 Automated README screenshots](T-021-automated-readme-screenshots.md) | 4.3 (`→ v0.3.0`) | `game/tests/`, `scripts/` | queued (after T-020) |
 | [T-022 Full 2P match integration (handshake, session tuning, full match)](T-022-full-2p-combat-sync.md) | 5.1 | `game/net/`, `game/core/net_codec_reliable.gd` | queued (after T-021) |
 | [T-023 LAN discovery + 2P Lobby UI](T-023-lan-discovery-and-2p-lobby.md) | 5.2 | `game/net/`, `game/ui/` | queued (after T-022) |

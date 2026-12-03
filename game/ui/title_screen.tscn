@@ -1,0 +1,186 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/title_screen.gd" id="1_title"]
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="card_bg"]
+bg_color = Color(0.09, 0.06, 0.05, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.62, 0.12, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 36.0
+content_margin_top = 28.0
+content_margin_right = 36.0
+content_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxFlat" id="primary_btn"]
+bg_color = Color(0.92, 0.45, 0.09, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.84, 0.42, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="pill_bg"]
+bg_color = Color(0.16, 0.11, 0.09, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.56, 0.24, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_title")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.11, 0.07, 0.06, 1)
+
+[node name="HorizonGlow" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -340.0
+color = Color(0.42, 0.17, 0.07, 0.35)
+
+[node name="Safe" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TopBar" type="HBoxContainer" parent="Safe/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ProfilePill" type="PanelContainer" parent="Safe/VBox/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("pill_bg")
+
+[node name="ProfileRow" type="HBoxContainer" parent="Safe/VBox/TopBar/ProfilePill"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="NicknameEdit" type="LineEdit" parent="Safe/VBox/TopBar/ProfilePill/ProfileRow"]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+max_length = 16
+
+[node name="StatsLabel" type="Label" parent="Safe/VBox/TopBar/ProfilePill/ProfileRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.36, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Spacer" type="Control" parent="Safe/VBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DbgBtn" type="Button" parent="Safe/VBox/TopBar"]
+custom_minimum_size = Vector2(110, 64)
+layout_mode = 2
+
+[node name="TuneBtn" type="Button" parent="Safe/VBox/TopBar"]
+custom_minimum_size = Vector2(124, 64)
+layout_mode = 2
+
+[node name="Center" type="CenterContainer" parent="Safe/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Card" type="PanelContainer" parent="Safe/VBox/Center"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("card_bg")
+
+[node name="CardBox" type="VBoxContainer" parent="Safe/VBox/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="Safe/VBox/Center/Card/CardBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 76
+horizontal_alignment = 1
+
+[node name="TaglineLabel" type="Label" parent="Safe/VBox/Center/Card/CardBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.62, 0.9)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="PrimaryRow" type="HBoxContainer" parent="Safe/VBox/Center/Card/CardBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="SoloBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox/PrimaryRow"]
+custom_minimum_size = Vector2(310, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("primary_btn")
+
+[node name="MultiplayerBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox/PrimaryRow"]
+custom_minimum_size = Vector2(310, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+
+[node name="SecondaryRow" type="HBoxContainer" parent="Safe/VBox/Center/Card/CardBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="SettingsBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox/SecondaryRow"]
+custom_minimum_size = Vector2(240, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+
+[node name="SandboxBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox/SecondaryRow"]
+custom_minimum_size = Vector2(240, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
