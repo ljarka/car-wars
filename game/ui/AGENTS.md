@@ -28,6 +28,9 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.
 - `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — edits `ProfileStore` + local `Tuning` keys, live EN/PL switch.
 - `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
+- `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 4 cars, live Tuning stats, Special desc.
+- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty (`Easy/Normal/Hard`).
+- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; resets time_scale & pause.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

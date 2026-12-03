@@ -6,8 +6,24 @@ Updated: 2026-12-03
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-026a & T-026b done** (next: **T-020**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-026a & T-026b done** (next: **T-021**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-020 3D Turntable Vehicle Garage, Arena Select & Scene Router (done 2026-12-03)
+
+- **`GarageScreen`** (`game/ui/garage_screen.tscn` + `.gd`, `ui:garage`): `SubViewport` 3D rotating
+  turntable showing all 4 roster cars (`crusher`, `interceptor`, `bruiser`, `viper`) in P1 trim,
+  live stat bars from active `TuningConfig` (Armor, Speed, Handling, Weight), Special name &
+  description, `TUNE` button.
+- **`ArenaSelectScreen`** (`game/ui/arena_select_screen.tscn` + `.gd`, `ui:arena_select`): one card
+  per `ArenaRegistry` arena (Desert Canyon, Scrapyard Ring, Rooftop Helipad, Prairie Farm) + bot
+  difficulty selector (`Easy / Normal / Hard`).
+- **`SceneRouter`** (autoload `game/ui/scene_router.gd`): complete Solo navigation loop
+  (`Title → Garage → Arena Select → Battle → Results → Rematch / Title`), plus Settings, Sandbox
+  and 2P Wireless; resets `Engine.time_scale`, cancels slow-mo and unpauses on every transition;
+  `run/main_scene` set to `res://ui/title_screen.tscn`.
+- **Tests & captures:** `test_solo_flow.gd` (full Title → Rematch loop verifying zero orphan nodes);
+  captured and visually inspected all 4 cars in Garage and all 4 cards in Arena Select.
 
 ## T-019 `ProfileStore`, EN+PL `strings.csv`, Title, Settings & Results UI (done 2026-12-03)
 

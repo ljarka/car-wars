@@ -1,6 +1,6 @@
 # T-020 — 3D Turntable Vehicle Garage, Arena Select & Scene Router
 
-- **Status:** queued (after T-019)
+- **Status:** done (Antigravity, 2026-12-03)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§1 & §5), `game/vehicles/AGENTS.md`, `game/arenas/AGENTS.md`, `game/ui/AGENTS.md`
 - **Touch ONLY:** `game/ui/garage_screen.*`, `game/ui/arena_select_screen.*`, `game/ui/scene_router.gd`, `game/tests/sim/test_solo_flow.gd`, shared files
 

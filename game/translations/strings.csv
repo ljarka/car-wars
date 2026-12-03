@@ -182,3 +182,21 @@ NET_REJECT_BUSY,Host is currently in a match,Host jest w trakcie meczu
 NET_DISCONNECT_TIMEOUT,Connection timed out,Przekroczono czas połączenia
 NET_DISCONNECT_PEER,Opponent left the match,Przeciwnik opuścił mecz
 NET_DISCONNECT_BG,App moved to background,Aplikacja przeszła w tło
+GARAGE_TITLE,GARAGE · CHOOSE YOUR RIDE,GARAŻ · WYBIERZ AUTO
+GARAGE_NEXT,NEXT: ARENA ▸,DALEJ: ARENA ▸
+GARAGE_STAT_HP,ARMOR,PANCERZ
+GARAGE_STAT_SPEED,SPEED,PRĘDKOŚĆ
+GARAGE_STAT_HANDLING,HANDLING,ZWROTNOŚĆ
+GARAGE_STAT_WEIGHT,WEIGHT,MASA
+GARAGE_SPECIAL_PREFIX,SPECIAL: %s,SPECJAL: %s
+SPC_DESC_COMPACTOR,Grabs rival in hydraulic jaws and crushes for heavy damage,Chwyta rywala w szczęki zgniatarki i miażdży go
+SPC_DESC_TWIN_PLASMA,Rapid twin plasma bolts with high velocity,Szybka seria podwójnych pocisków plazmowych
+SPC_DESC_BASS_QUAKE,Shockwave blast that launches nearby cars and barrels,Fala uderzeniowa odrzucająca auta i beczki
+SPC_DESC_SWARM_STORM,Launches a salvo of 4 homing micro-missiles,Wystrzeliwuje salwę 4 samonaprowadzających mikrorakiet
+ARENA_SELECT_TITLE,CHOOSE ARENA & DIFFICULTY,WYBIERZ ARENĘ I POZIOM
+ARENA_DIFFICULTY,BOT DIFFICULTY:,POZIOM BOTA:
+ARENA_FIGHT,FIGHT!,WALCZ!
+ARENA_DESC_DESERT_CANYON,Red-rock mesas · central jump plateau · explosive barrels,Czerwone skały · środkowy płaskowyż ze skoczniami · beczki
+ARENA_DESC_SCRAPYARD_RING,Sunken pit with 4 ramps · raised boost-pad ring,Zagłębiona arena z 4 rampami · górny pierścień z dopalaczami
+ARENA_DESC_ROOFTOP_HELIPAD,Dusk skyscraper roof · breakable guardrails · drop-off hazard,Dach wieżowca o zmierzchu · łamliwe barierki · przepaść
+ARENA_DESC_PRAIRIE_FARM,Drive-through barns · shallow ponds · 70s Midwest farm,Przejezdne stodoły · płytkie stawy · farma z lat 70.

@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Car Wars"
-run/main_scene="res://arenas/sandbox/sandbox.tscn"
+run/main_scene="res://ui/title_screen.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/quit_on_go_back=false
 run/flush_stdout_on_print=true
@@ -32,6 +32,7 @@ FlightLog="*res://sim/flight_log.gd"
 SlowMoDirector="*res://sim/slow_mo_director.gd"
 DebugOverlay="*res://ui/debug_overlay.tscn"
 TuningPanel="*res://ui/tuning_panel.tscn"
+SceneRouter="*res://ui/scene_router.gd"
 
 [debug]
 
