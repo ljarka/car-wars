@@ -166,8 +166,10 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 		&"projectile_exploded":
 			_play_explosion(EXPLOSION_DB - 4.0)
 		&"weapon_fired":
-			var wp: String = AudioCatalog.weapon_for(int(data.get("weapon_id", 0)))
-			var db: float = -6.0 if int(data.get("weapon_id", 0)) in [WeaponRegistry.MACHINE_GUN, WeaponRegistry.AUTOCANNON] else -2.0
+			var wid: int = int(data.get("weapon_id", 0))
+			var wp: String = AudioCatalog.weapon_for(wid)
+			var db: float = -4.5 if wid == WeaponRegistry.MACHINE_GUN \
+					else (-2.5 if wid == WeaponRegistry.AUTOCANNON else -2.0)
 			_play_oneshot(wp, db, _rng.randf_range(0.94, 1.08))
 		&"special_fired":
 			_play_oneshot(AudioCatalog.special_for(str(data.get("special", ""))), 0.0, 1.0)
