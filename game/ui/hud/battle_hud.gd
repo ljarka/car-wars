@@ -59,7 +59,11 @@ func bind(host: Node) -> void:
 	_controller = host.get("controller") as PlayerInputController
 	_controls.bind(_controller, meter)
 	if face_cam != null:
-		face_cam.bind_controller(_controller)
+		if host.get("is_networked") != null and not bool(host.get("is_networked")):
+			face_cam.queue_free()
+			face_cam = null
+		else:
+			face_cam.bind_controller(_controller)
 	bind_combat(host.get("combat") as CombatRig, _local_slot)
 	var mc: MatchController = host.get("match_controller") as MatchController
 	if mc != null:

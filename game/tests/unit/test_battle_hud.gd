@@ -44,6 +44,15 @@ func test_hud_reflects_hp_loadout_pips_warnings_and_banners() -> void:
 	var drain_bar: ProgressBar = _hud.top_bar.get_node("P1/BarWrap/Drain") as ProgressBar
 	assert_near(hp_bar.value, 40.0, 0.1, "HP bar drops immediately")
 	assert_true(drain_bar.value > 40.0, "drain bar trails behind")
+	# TopBar spans the full viewport so Timer is centered with P1 left and P2 right.
+	var vw: float = _hud.get_viewport().get_visible_rect().size.x
+	assert_near(_hud.top_bar.size.x, vw, 1.0, "TopBar fills viewport width")
+	var p1_rect: Rect2 = (_hud.top_bar.get_node("P1") as Control).get_global_rect()
+	var p2_rect: Rect2 = (_hud.top_bar.get_node("P2") as Control).get_global_rect()
+	var t_rect: Rect2 = (_hud.top_bar.get_node("Timer") as Control).get_global_rect()
+	assert_near(t_rect.get_center().x, vw * 0.5, 2.0, "Timer centered horizontally")
+	assert_true(p1_rect.position.x > 0.0 and p1_rect.end.x < vw * 0.5, "P1 HP bar on left of center")
+	assert_true(p2_rect.position.x > vw * 0.5 and p2_rect.end.x < vw, "P2 HP bar on right of center")
 	# Loadout + Special charge pips.
 	_hud.apply_loadout(0, WeaponRegistry.SKY_MORTAR, 3, 1, 2)
 	assert_true((_hud.get_node("Root/Card/Box/Text") as Label).text.ends_with("· 3"), "ammo shown")
