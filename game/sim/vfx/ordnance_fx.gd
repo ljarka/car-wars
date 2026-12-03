@@ -15,12 +15,14 @@ signal explosion_presented(proj_id: int, type: int, pos: Vector3)
 const SMALL_BLAST_SCALE: float = 0.55
 const SMOKE_TEX: String = "res://assets/generated/textures/smoke_flipbook.png"
 const FLASH_LIFE_S: float = 0.36
+const FLASH_POOL_SIZE: int = 2
 
 var explosions_presented: int = 0
 var explosions: ExplosionPool = null
 
 var _rings: Dictionary = {}  # proj_id -> MortarWarningRing
-var _flashes: Array[Dictionary] = []
+var _flash_pool: Array[Dictionary] = []
+var _flash_next: int = 0
 var _auth: Node = null
 
 
@@ -28,6 +30,8 @@ func setup(authority: Node = null) -> void:
 	teardown()
 	_auth = authority if authority != null else Authority
 	_auth.sim_event.connect(_on_sim_event)
+	if is_inside_tree():
+		_ensure_flash_pool()
 
 
 func teardown() -> void:
@@ -38,11 +42,12 @@ func teardown() -> void:
 		if is_instance_valid(ring):
 			(ring as Node).queue_free()
 	_rings.clear()
-	for f: Dictionary in _flashes:
+	for f: Dictionary in _flash_pool:
 		var n: Node = f.get("node") as Node
 		if n != null and is_instance_valid(n):
 			n.queue_free()
-	_flashes.clear()
+	_flash_pool.clear()
+	_flash_next = 0
 
 
 func _exit_tree() -> void:
@@ -64,50 +69,33 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	var i: int = _flashes.size() - 1
-	while i >= 0:
-		var f: Dictionary = _flashes[i]
-		var left: float = float(f["left"]) - delta
+	for f: Dictionary in _flash_pool:
+		var left: float = float(f["left"])
+		if left <= 0.0:
+			continue
+		left -= delta
 		f["left"] = left
 		var root: Node3D = f["node"] as Node3D
-		if left <= 0.0 or not is_instance_valid(root):
-			if is_instance_valid(root):
-				root.queue_free()
-			_flashes.remove_at(i)
-		else:
-			var t: float = clampf((left - (FLASH_LIFE_S - 0.12)) / 0.12, 0.0, 1.0)
-			var orb: Node3D = f["orb"] as Node3D
-			if orb != null and is_instance_valid(orb):
-				orb.visible = t > 0.0
-				orb.scale = Vector3.ONE * maxf(0.15, t * 1.05)
-			var light: OmniLight3D = f["light"] as OmniLight3D
-			if light != null and is_instance_valid(light):
-				light.light_energy = 3.5 * t
-		i -= 1
+		if left <= 0.0:
+			root.visible = false
+			continue
+		var t: float = clampf((left - (FLASH_LIFE_S - 0.12)) / 0.12, 0.0, 1.0)
+		var orb: Node3D = f["orb"] as Node3D
+		orb.visible = t > 0.0
+		orb.scale = Vector3.ONE * maxf(0.15, t * 1.05)
 
 
-func _spawn_mortar_muzzle_flash(origin: Vector3) -> void:
-	var root := Node3D.new()
-	add_child(root)
-	root.global_position = origin
-	var orb := MeshInstance3D.new()
+func _ensure_flash_pool() -> void:
+	if not _flash_pool.is_empty():
+		return
 	var sm := SphereMesh.new()
-	sm.radius = 0.20; sm.height = 0.40; sm.radial_segments = 12; sm.rings = 6
+	sm.radius = 0.20; sm.height = 0.40; sm.radial_segments = 10; sm.rings = 5
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.albedo_color = Color(1.0, 0.78, 0.25, 0.88)
 	sm.material = mat
-	orb.mesh = sm
-	root.add_child(orb)
-	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.68, 0.22)
-	light.omni_range = 4.5
-	light.light_energy = 3.5
-	root.add_child(light)
-	var puff := GPUParticles3D.new()
-	puff.amount = 8; puff.lifetime = 0.30; puff.one_shot = true; puff.explosiveness = 0.9
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3.UP; pm.spread = 32.0
 	pm.initial_velocity_min = 1.2; pm.initial_velocity_max = 3.2
@@ -123,11 +111,37 @@ func _spawn_mortar_muzzle_flash(origin: Vector3) -> void:
 	smat.albedo_texture = load(SMOKE_TEX) as Texture2D
 	var qm := QuadMesh.new()
 	qm.size = Vector2(0.42, 0.42); qm.material = smat
-	puff.draw_pass_1 = qm
-	root.add_child(puff)
-	puff.process_material = pm  # set in-tree (4.6.3 particle-shader leak)
-	puff.emitting = true
-	_flashes.append({"node": root, "orb": orb, "light": light, "left": FLASH_LIFE_S})
+	for _i: int in FLASH_POOL_SIZE:
+		var root := Node3D.new()
+		root.visible = false
+		add_child(root)
+		var orb := MeshInstance3D.new()
+		orb.mesh = sm
+		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(orb)
+		var puff := GPUParticles3D.new()
+		puff.amount = 6; puff.lifetime = 0.30; puff.one_shot = true; puff.explosiveness = 0.9
+		puff.emitting = false
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		puff.draw_pass_1 = qm
+		root.add_child(puff)
+		puff.process_material = pm  # set in-tree (4.6.3 particle-shader leak)
+		_flash_pool.append({"node": root, "orb": orb, "puff": puff, "left": 0.0})
+
+
+func _spawn_mortar_muzzle_flash(origin: Vector3) -> void:
+	_ensure_flash_pool()
+	var f: Dictionary = _flash_pool[_flash_next % _flash_pool.size()]
+	_flash_next += 1
+	var root: Node3D = f["node"] as Node3D
+	root.global_position = origin
+	root.reset_physics_interpolation()
+	root.visible = true
+	var orb: Node3D = f["orb"] as Node3D
+	orb.visible = true
+	orb.scale = Vector3.ONE * 1.05
+	(f["puff"] as GPUParticles3D).restart()
+	f["left"] = FLASH_LIFE_S
 
 
 func _spawn_ring(proj_id: int, pos: Vector3) -> void:

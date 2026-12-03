@@ -207,16 +207,12 @@ func _make_node(pid: int, type: int) -> Node3D:
 		root.add_child(halo)
 		var fire := GPUParticles3D.new()
 		fire.name = "FireTrail"
-		fire.amount = 42
-		fire.lifetime = 0.45
+		fire.amount = 20
+		fire.lifetime = 0.40
 		fire.local_coords = false
+		fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		fire.draw_pass_1 = _fire_quad
 		root.add_child(fire)
-		var glow := OmniLight3D.new()
-		glow.light_color = Color(1.0, 0.52, 0.12)
-		glow.omni_range = 11.0
-		glow.light_energy = 3.6
-		root.add_child(glow)
 	return root
 
 
