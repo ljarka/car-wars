@@ -53,7 +53,7 @@ func _ready() -> void:
 	var back_btn: Button = $UiLayer/SetupPanel/Box/BackBtn as Button
 	var leave_btn: Button = $UiLayer/HudBar/LeaveBtn as Button
 	host_btn.text = tr("NET_HOST_P1"); scan_btn.text = tr("NET_FIND_HOSTS")
-	join_btn.text = tr("NET_JOIN_IP_BTN"); back_btn.text = tr("NET_BACK_SOLO")
+	join_btn.text = tr("NET_JOIN_IP_BTN"); back_btn.text = tr("SETTINGS_BACK")
 	_impulse_btn.text = tr("NET_BTN_IMPULSE"); _slowmo_btn.text = tr("NET_BTN_SLOWMO")
 	leave_btn.text = tr("NET_BTN_LEAVE")
 	_ip_edit.placeholder_text = tr("NET_IP_PLACEHOLDER")
@@ -63,7 +63,7 @@ func _ready() -> void:
 	host_btn.pressed.connect(func() -> void: _request_and_run("host"))
 	scan_btn.pressed.connect(func() -> void: _request_and_run("scan"))
 	join_btn.pressed.connect(_start_manual_join)
-	back_btn.pressed.connect(func() -> void: _teardown_net(); get_tree().change_scene_to_file(SANDBOX_SCENE))
+	back_btn.pressed.connect(func() -> void: _teardown_net(); SceneRouter.goto_title())
 	_impulse_btn.pressed.connect(func() -> void:
 		if _host_session != null: _host_session.apply_external_impulse(1, DEBUG_IMPULSE, Vector3(0.0, 4.0, 0.0)))
 	_slowmo_btn.pressed.connect(func() -> void:
