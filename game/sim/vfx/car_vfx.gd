@@ -106,6 +106,7 @@ func _physics_process(delta: float) -> void:
 	_sync_exhaust_positions()
 	for ex: GPUParticles3D in _exhausts:
 		ex.emitting = _car.boosting
+	_boost_light.visible = _car.boosting
 	_boost_light.light_energy = BOOST_LIGHT_ENERGY if _car.boosting else 0.0
 	var braking: bool = _visual != null and bool(_visual.get("braking"))
 	var skidding: bool = grounded and not wet and speed > Tuning.get_float("vfx.skid_min_speed_mps") \

@@ -90,8 +90,9 @@ func setup(car: ChassisPhysics, hull: DamageHull, slot: int, explosions: Explosi
 	_burn_mat = _damage_overlay(Color(0.03, 0.025, 0.02, 0.88), 1.0, 0.65)
 	_fire_light = OmniLight3D.new()
 	_fire_light.light_color = Color(1.0, 0.45, 0.1)
-	_fire_light.omni_range = 4.5
+	_fire_light.omni_range = 3.2
 	_fire_light.light_energy = 0.0
+	_fire_light.visible = false
 	_fire_light.position = Vector3(0.0, 0.4, 0.0)
 	add_child(_fire_light)
 	var emitters: Array[GPUParticles3D] = build_emitters(self)
@@ -145,11 +146,8 @@ func flash_left_ms() -> float:
 
 
 func _process(_delta: float) -> void:
-	if _fire_light != null:
-		if stage == Stage.BURNING or stage == Stage.WRECKED:
-			_fire_light.light_energy = 1.6 + 0.6 * sin(RealClock.now_ms() * 0.028)
-		else:
-			_fire_light.light_energy = 0.0
+	if _fire_light != null and _fire_light.visible:
+		_fire_light.light_energy = 1.6 + 0.6 * sin(RealClock.now_ms() * 0.028)
 	if not _flashing:
 		return
 	var left: float = _flash_until_ms - RealClock.now_ms()
@@ -212,6 +210,9 @@ func _apply_stage(next: Stage) -> void:
 	_grey.emitting = next == Stage.SMOKING
 	_black.emitting = next == Stage.BURNING or next == Stage.WRECKED
 	_fire.emitting = next == Stage.BURNING or next == Stage.WRECKED
+	if _fire_light != null:
+		_fire_light.visible = _fire.emitting
+		_fire_light.light_energy = _fire_light.light_energy if _fire.emitting else 0.0
 	if _car != null and is_instance_valid(_car):
 		var vis: Node = _car.get_node_or_null("Visual")
 		if vis != null and vis.has_method(&"apply_damage_stage"):
@@ -254,16 +255,16 @@ static func _damage_overlay(tint: Color, rough: float, uv_scale: float) -> Stand
 ## Grey smoke, black smoke, flames, sparks under `parent` (also used by `VfxPrewarm`).
 static func build_emitters(parent: Node) -> Array[GPUParticles3D]:
 	return [
-		_emitter(parent, "GreySmoke", SMOKE_TEX, 2.0, 26, 2.8, GREY_SMOKE, false),
-		_emitter(parent, "BlackSmoke", SMOKE_TEX, 2.4, 34, 3.2, BLACK_SMOKE, false),
-		_emitter(parent, "Flames", FIRE_TEX, 1.3, 22, 0.8, FLAMES, true),
-		_emitter(parent, "Sparks", "", 0.08, 24, 0.5, SPARKS, true),
+		_emitter(parent, "GreySmoke", SMOKE_TEX, 1.6, 14, 2.0, GREY_SMOKE, false),
+		_emitter(parent, "BlackSmoke", SMOKE_TEX, 1.8, 16, 2.2, BLACK_SMOKE, false),
+		_emitter(parent, "Flames", FIRE_TEX, 1.1, 14, 0.7, FLAMES, true),
+		_emitter(parent, "Sparks", "", 0.08, 16, 0.5, SPARKS, true),
 	]
 
 
 ## A looping spark spray (Crusher jaws, T-013).
 static func build_sparks(parent: Node) -> GPUParticles3D:
-	return _emitter(parent, "Sparks", "", 0.08, 24, 0.5, SPARKS, true)
+	return _emitter(parent, "Sparks", "", 0.08, 16, 0.5, SPARKS, true)
 
 
 static func _emitter(parent: Node, node_name: String, tex_path: String, quad_m: float, amount: int,
@@ -277,6 +278,7 @@ static func _emitter(parent: Node, node_name: String, tex_path: String, quad_m: 
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := StandardMaterial3D.new()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	if tex_path != "":
@@ -285,12 +287,10 @@ static func _emitter(parent: Node, node_name: String, tex_path: String, quad_m: 
 		mat.particles_anim_v_frames = 4
 		mat.particles_anim_loop = false
 	else:
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.albedo_texture = load(SPARK_TEX) as Texture2D
 		mat.albedo_color = Color(1.6, 1.1, 0.5)
 	if additive:
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var quad := QuadMesh.new()
 	quad.size = Vector2(quad_m, quad_m)
 	quad.material = mat

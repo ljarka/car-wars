@@ -64,6 +64,7 @@ draw_pass_1 = SubResource("flame_quad")
 
 [node name="BoostLight" type="OmniLight3D" parent="."]
 position = Vector3(0, -0.3, 1.9)
+visible = false
 light_color = Color(1, 0.55, 0.15, 1)
 light_energy = 0.0
 omni_range = 5.0
