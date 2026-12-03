@@ -46,8 +46,20 @@ func test_solo_flow_title_to_rematch_leaves_zero_orphan_nodes() -> void:
 	await await_process_frames(2)
 	assert_true(SceneRouter.current_screen is GarageScreen, "navigated to GarageScreen")
 
-	# 2. Garage: inspect all 4 cars, pick Viper -> Arena Select
+	# 2. Garage: inspect all 5 cars (incl. Nova), verify carousel arrows, pick Viper -> Arena Select
 	var garage: GarageScreen = SceneRouter.current_screen as GarageScreen
+	assert_eq(GarageScreen.ROSTER.size(), 5, "all 5 cars in Garage roster")
+	assert_true(VehicleRegistry.PROTOTYPE in GarageScreen.ROSTER, "Nova (prototype) in Garage roster")
+	var strip: HBoxContainer = garage.get_node("Safe/VBox/Body/LeftCol/CarouselRow/CarouselScroll/CarStrip") as HBoxContainer
+	assert_eq(strip.get_child_count(), GarageScreen.ROSTER.size(), "one carousel card per car")
+	var start_car: String = garage.selected_car
+	garage.step_car(1)
+	assert_true(garage.selected_car != start_car, "right arrow advances selection")
+	assert_true(garage._drop_anim.is_falling(), "switching car drops it from above")
+	await await_process_frames(35)
+	assert_true(not garage._drop_anim.is_falling(), "dropped car lands on the pedestal")
+	garage.step_car(-1)
+	assert_eq(garage.selected_car, start_car, "left arrow returns to previous car")
 	for car_id: String in GarageScreen.ROSTER:
 		garage.select_car(car_id)
 		await await_process_frames(1)

@@ -5,12 +5,7 @@ extends Control
 
 const REF_ID: String = "ui:arena_select"
 
-const ARENA_ACCENTS: Dictionary = {
-	"desert_canyon": Color(0.84, 0.38, 0.16, 1.0),
-	"scrapyard_ring": Color(0.62, 0.44, 0.28, 1.0),
-	"rooftop_helipad": Color(0.36, 0.42, 0.72, 1.0),
-	"prairie_farm": Color(0.76, 0.58, 0.18, 1.0),
-}
+const ARENA_TEX_DIR: String = "res://assets/generated/textures/"
 const ARENA_DESC_KEYS: Dictionary = {
 	"desert_canyon": "ARENA_DESC_DESERT_CANYON",
 	"scrapyard_ring": "ARENA_DESC_SCRAPYARD_RING",
@@ -68,30 +63,37 @@ func _build_arena_cards() -> void:
 		var panel: PanelContainer = PanelContainer.new()
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		panel.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed \
+					and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				select_arena(id))
 		var vbox: VBoxContainer = VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 10)
-		var stripe: ColorRect = ColorRect.new()
-		stripe.custom_minimum_size = Vector2(0, 14)
-		stripe.color = ARENA_ACCENTS.get(id, Color(0.85, 0.5, 0.15, 1.0)) as Color
+		vbox.add_theme_constant_override("separation", 8)
+		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var img: TextureRect = TextureRect.new()
+		img.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		img.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		img.clip_contents = true
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		img.texture = load(ARENA_TEX_DIR + "arena_%s.png" % id) as Texture2D
 		var name_lbl: Label = Label.new()
-		name_lbl.add_theme_font_size_override("font_size", 30)
-		name_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42, 1.0))
+		name_lbl.add_theme_font_size_override("font_size", 26)
+		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var desc_lbl: Label = Label.new()
-		desc_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.add_theme_font_size_override("font_size", 20)
-		desc_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.78, 0.9))
-		var pick_btn: Button = Button.new()
-		pick_btn.custom_minimum_size = Vector2(0, 50)
-		pick_btn.add_theme_font_size_override("font_size", 19)
-		pick_btn.pressed.connect(func() -> void: select_arena(id))
-		vbox.add_child(stripe)
+		desc_lbl.add_theme_font_size_override("font_size", 17)
+		desc_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.78, 0.88))
+		desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_child(img)
 		vbox.add_child(name_lbl)
 		vbox.add_child(desc_lbl)
-		vbox.add_child(pick_btn)
 		panel.add_child(vbox)
 		_grid.add_child(panel)
-		_cards[id] = {"panel": panel, "name": name_lbl, "desc": desc_lbl, "btn": pick_btn}
+		_cards[id] = {"panel": panel, "name": name_lbl, "desc": desc_lbl}
 
 
 func _build_difficulty_buttons() -> void:
@@ -113,30 +115,48 @@ func refresh_labels() -> void:
 	for id: String in ArenaRegistry.ids():
 		var c: Dictionary = _cards[id] as Dictionary
 		var is_sel: bool = (id == selected_arena)
-		(c["name"] as Label).text = tr(ArenaRegistry.name_key(id))
+		var name_lbl: Label = c["name"] as Label
+		name_lbl.text = tr(ArenaRegistry.name_key(id))
+		name_lbl.add_theme_color_override("font_color",
+				Color(1.0, 0.86, 0.38, 1.0) if is_sel else Color(0.95, 0.88, 0.80, 0.92))
 		(c["desc"] as Label).text = tr(str(ARENA_DESC_KEYS.get(id, "")))
-		var btn: Button = c["btn"] as Button
-		btn.text = "✓ " + tr(ArenaRegistry.name_key(id)) if is_sel else tr(ArenaRegistry.name_key(id))
-		btn.disabled = is_sel
 		(c["panel"] as PanelContainer).add_theme_stylebox_override("panel", _card_style(is_sel))
 	for val: int in _diff_btns.keys():
 		var d: Dictionary = _diff_btns[val] as Dictionary
 		var btn: Button = d["btn"] as Button
+		var is_sel: bool = (val == selected_difficulty)
 		btn.text = tr(str(d["key"]))
-		btn.disabled = (val == selected_difficulty)
+		btn.disabled = false
+		var sb: StyleBoxFlat = _diff_style(is_sel)
+		for st: String in ["normal", "hover", "pressed", "focus"]:
+			btn.add_theme_stylebox_override(st, sb)
+		btn.add_theme_color_override("font_color",
+				Color(1.0, 0.88, 0.42, 1.0) if is_sel else Color(0.76, 0.69, 0.63, 0.85))
+		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.92, 0.60, 1.0))
+
+
+static func _diff_style(selected: bool) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.20, 0.12, 0.07, 0.98) if selected else Color(0.11, 0.07, 0.06, 0.90)
+	sb.border_width_bottom = 4 if selected else 0
+	sb.border_color = Color(1.0, 0.58, 0.12, 1.0)
+	sb.skew = Vector2(0.14, 0.0)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 18.0
+	sb.content_margin_right = 18.0
+	return sb
 
 
 static func _card_style(selected: bool) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.14, 0.09, 0.06, 0.96) if selected else Color(0.09, 0.06, 0.05, 0.92)
-	sb.border_color = Color(1.0, 0.72, 0.14, 1.0) if selected else Color(0.45, 0.3, 0.2, 0.7)
-	var bw: int = 4 if selected else 2
-	sb.set_border_width_all(bw)
+	sb.bg_color = Color(0.16, 0.10, 0.06, 0.96) if selected else Color(0.09, 0.06, 0.05, 0.92)
+	sb.border_color = Color(1.0, 0.56, 0.10, 1.0) if selected else Color(0.42, 0.28, 0.19, 0.72)
+	sb.set_border_width_all(4 if selected else 2)
 	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 22.0
-	sb.content_margin_right = 22.0
-	sb.content_margin_top = 18.0
-	sb.content_margin_bottom = 18.0
+	sb.content_margin_left = 14.0
+	sb.content_margin_right = 14.0
+	sb.content_margin_top = 14.0
+	sb.content_margin_bottom = 12.0
 	return sb
 
 

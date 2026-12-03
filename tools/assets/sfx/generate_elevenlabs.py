@@ -85,6 +85,10 @@ MANIFEST: list[dict[str, object]] = [
      "prompt": "Heavy car shock absorber suspension compression thud and metal spring clunk landing from a jump"},
     {"name": "suspension_land_1", "dur": 0.7, "inf": 0.5,
      "prompt": "Off-road vehicle chassis suspension bottoming out with pneumatic shock hiss and metallic frame creak"},
+    {"name": "garage_drop_0", "dur": 1.2, "inf": 0.65,
+     "prompt": "Close microphone recording of a heavy 1970s muscle car dropping straight down onto a concrete garage floor on all four tires: deep punchy rubber tire thump, heavy steel chassis rattle and sheet-metal body clunk, immediately followed by hydraulic shock absorber compression hiss and stiff coil spring creak settling, realistic automotive foley, no glass breaking, no crash"},
+    {"name": "garage_drop_1", "dur": 1.2, "inf": 0.65,
+     "prompt": "Close microphone recording of a heavy off-road truck landing squarely on its four wheels on a concrete workshop floor: solid deep rubber tire slam, heavy steel coilover springs compressing with metallic clunk, hydraulic damper shock absorber hiss and heavy metal car body creaking as it settles, realistic mechanical automotive foley, no glass, no explosion"},
     {"name": "water_splash", "dur": 1.0, "inf": 0.5,
      "prompt": "Fast car tires splashing hard through a shallow muddy pond with energetic water spray"},
     # Atmospheric 1970s arena background music loops (4 distinct tracks, stereo, crossfaded)

@@ -177,7 +177,7 @@ func test_title_settings_and_results_screens_translate_en_and_pl() -> void:
 	TranslationServer.set_locale("pl")
 	title.refresh_labels()
 	assert_eq(title.REF_ID, "ui:title", "Title REF_ID")
-	var solo_btn: Button = title.get_node("Safe/VBox/Center/Card/CardBox/PrimaryRow/SoloBtn") as Button
+	var solo_btn: Button = title.get_node("Safe/VBox/Center/Card/CardBox/SoloBtn") as Button
 	assert_eq(solo_btn.text, "SOLO Z BOTEM", "Title translates to PL")
 	title.queue_free()
 

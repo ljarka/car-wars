@@ -1,7 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://ui/garage_screen.gd" id="1_garage"]
 [ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://assets/look/garage_turntable.gdshader" id="3_turntable_shader"]
+[ext_resource type="Texture2D" path="res://assets/generated/textures/surface_noise.png" id="4_noise"]
 
 [sub_resource type="StyleBoxFlat" id="card_bg"]
 bg_color = Color(0.09, 0.06, 0.05, 0.94)
@@ -37,22 +39,30 @@ content_margin_bottom = 12.0
 
 [sub_resource type="Environment" id="garage_env"]
 background_mode = 1
-background_color = Color(0.14, 0.09, 0.07, 1)
+background_color = Color(0.08, 0.06, 0.055, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 0.88, 0.74, 1)
 ambient_light_energy = 0.65
 tonemap_mode = 2
 
 [sub_resource type="CylinderMesh" id="turntable_mesh"]
-top_radius = 3.1
-bottom_radius = 3.4
-height = 0.24
-radial_segments = 32
+top_radius = 2.65
+bottom_radius = 2.65
+height = 0.01
+radial_segments = 48
 
-[sub_resource type="StandardMaterial3D" id="turntable_mat"]
-albedo_color = Color(0.22, 0.17, 0.14, 1)
-metallic = 0.35
-roughness = 0.55
+[sub_resource type="ShaderMaterial" id="turntable_mat"]
+shader = ExtResource("3_turntable_shader")
+shader_parameter/noise_tex = ExtResource("4_noise")
+shader_parameter/is_turntable = true
+
+[sub_resource type="PlaneMesh" id="floor_mesh"]
+size = Vector2(7, 7)
+
+[sub_resource type="ShaderMaterial" id="floor_mat"]
+shader = ExtResource("3_turntable_shader")
+shader_parameter/noise_tex = ExtResource("4_noise")
+shader_parameter/is_turntable = false
 
 [sub_resource type="World3D" id="garage_world"]
 environment = SubResource("garage_env")
@@ -104,7 +114,7 @@ theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
 theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
 
-[node name="TuneBtn" type="Button" parent="Safe/VBox/Header"]
+[node name="DbgBtn" type="Button" parent="Safe/VBox/Header"]
 custom_minimum_size = Vector2(140, 62)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
@@ -114,46 +124,89 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 24
 
-[node name="ViewportFrame" type="PanelContainer" parent="Safe/VBox/Body"]
+[node name="LeftCol" type="VBoxContainer" parent="Safe/VBox/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.35
+theme_override_constants/separation = 14
+
+[node name="ViewportFrame" type="PanelContainer" parent="Safe/VBox/Body/LeftCol"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/panel = SubResource("card_bg")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="Safe/VBox/Body/ViewportFrame"]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="Safe/VBox/Body/LeftCol/ViewportFrame"]
 layout_mode = 2
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer"]
+[node name="SubViewport" type="SubViewport" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer"]
 own_world_3d = true
 world_3d = SubResource("garage_world")
 handle_input_locally = false
 msaa_3d = 1
-size = Vector2i(960, 620)
+size = Vector2i(960, 500)
 render_target_update_mode = 4
 
-[node name="Sun" type="DirectionalLight3D" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer/SubViewport"]
+[node name="Sun" type="DirectionalLight3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport"]
 transform = Transform3D(0.82, -0.35, 0.45, 0, 0.79, 0.61, -0.57, -0.5, 0.65, 5, 7, 6)
 light_color = Color(1, 0.92, 0.78, 1)
 light_energy = 1.45
 
-[node name="Rim" type="DirectionalLight3D" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer/SubViewport"]
+[node name="Rim" type="DirectionalLight3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport"]
 transform = Transform3D(-0.85, 0.2, -0.48, 0, 0.92, 0.39, 0.52, 0.33, -0.78, -5, 4, -5)
 light_color = Color(1, 0.66, 0.32, 1)
 light_energy = 0.65
 
-[node name="Camera3D" type="Camera3D" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer/SubViewport"]
+[node name="Camera3D" type="Camera3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport"]
 transform = Transform3D(0.866, -0.171, 0.47, 0, 0.94, 0.342, -0.5, -0.296, 0.814, 3.1, 2.55, 5.2)
 fov = 42.0
 
-[node name="Turntable" type="Node3D" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer/SubViewport"]
+[node name="GarageRoom" type="Node3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 0, 0, 0)
 
-[node name="Pedestal" type="MeshInstance3D" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer/SubViewport/Turntable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+[node name="GarageFloor" type="MeshInstance3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport/GarageRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, 0)
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = SubResource("floor_mat")
+
+[node name="Turntable" type="Node3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport"]
+
+[node name="Pedestal" type="MeshInstance3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport/Turntable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0)
 mesh = SubResource("turntable_mesh")
 surface_material_override/0 = SubResource("turntable_mat")
 
-[node name="CarMount" type="Node3D" parent="Safe/VBox/Body/ViewportFrame/SubViewportContainer/SubViewport/Turntable"]
+[node name="CarMount" type="Node3D" parent="Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer/SubViewport/Turntable"]
+
+[node name="CarouselRow" type="HBoxContainer" parent="Safe/VBox/Body/LeftCol"]
+custom_minimum_size = Vector2(0, 146)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrevCarBtn" type="Button" parent="Safe/VBox/Body/LeftCol/CarouselRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "◀"
+
+[node name="CarouselScroll" type="ScrollContainer" parent="Safe/VBox/Body/LeftCol/CarouselRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+
+[node name="CarStrip" type="HBoxContainer" parent="Safe/VBox/Body/LeftCol/CarouselRow/CarouselScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="NextCarBtn" type="Button" parent="Safe/VBox/Body/LeftCol/CarouselRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "▶"
 
 [node name="InfoCard" type="PanelContainer" parent="Safe/VBox/Body"]
 layout_mode = 2
@@ -184,10 +237,6 @@ size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.95, 0.86, 0.78, 0.92)
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
-
-[node name="CarChips" type="HBoxContainer" parent="Safe/VBox/Body/InfoCard/InfoBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
 
 [node name="NextBtn" type="Button" parent="Safe/VBox/Body/InfoCard/InfoBox"]
 custom_minimum_size = Vector2(0, 74)

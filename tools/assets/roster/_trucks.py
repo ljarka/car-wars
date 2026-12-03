@@ -51,8 +51,6 @@ def bruiser_details(spec, mats):
         p.append(mk.box("side_stripe", (sx * 0.757, 0.0, 0.92), (0.01, 2.6, 0.05), mats, "stripe"))
         for y in (spec["front_axle_y"], spec["rear_axle_y"]):
             p.append(arch_flare(sx, y, spec, mats, "trim_black", 0.08))
-            p.append(mk.tube("shock", (sx * 0.48, y + 0.12, 0.30), (sx * 0.58, y + 0.18, 0.66),
-                             0.035, mats, "paint_yellow", 8))
     p.append(mk.box("bumper_f", (0.0, -1.47, 0.52), (1.56, 0.12, 0.16), mats, "steel", 0.02))
     for sx in (1.0, -1.0):
         p.append(mk.tube("bull_up", (sx * 0.36, -1.56, 0.45), (sx * 0.36, -1.50, 1.04), 0.04,

@@ -27,6 +27,7 @@ from _livery import build_livery_decals
 from _mg import build_builtin_mg
 from _mounts import build_mount_markers
 from _muscle import MUSCLES
+from _suspension import build_suspension
 from _trucks import TRUCKS
 from _wheels import place_wheels
 
@@ -43,7 +44,8 @@ def build_car(car_id, out):
     parts = details(spec, mats)
     keep_parts, detached, fixed_parts = split_detachables(car_id, parts)
     exhaust_parts, exhaust_markers = build_exhausts(car_id, mats)
-    keep_parts = keep_parts + exhaust_parts
+    susp_parts = build_suspension(car_id, spec, mats)
+    keep_parts = keep_parts + exhaust_parts + susp_parts
     mk.bake_transforms(shell + keep_parts)
     body = mk.join(shell + keep_parts, "body")
     decals = build_livery_decals(car_id, body)

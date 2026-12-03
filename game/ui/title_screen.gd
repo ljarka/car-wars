@@ -17,13 +17,12 @@ var profile: ProfileStore = null
 @onready var _nick_edit: LineEdit = $Safe/VBox/TopBar/ProfilePill/ProfileRow/NicknameEdit
 @onready var _stats_lbl: Label = $Safe/VBox/TopBar/ProfilePill/ProfileRow/StatsLabel
 @onready var _dbg_btn: Button = $Safe/VBox/TopBar/DbgBtn
-@onready var _tune_btn: Button = $Safe/VBox/TopBar/TuneBtn
 @onready var _title_lbl: Label = $Safe/VBox/Center/Card/CardBox/TitleLabel
 @onready var _tagline_lbl: Label = $Safe/VBox/Center/Card/CardBox/TaglineLabel
-@onready var _solo_btn: Button = $Safe/VBox/Center/Card/CardBox/PrimaryRow/SoloBtn
-@onready var _mp_btn: Button = $Safe/VBox/Center/Card/CardBox/PrimaryRow/MultiplayerBtn
-@onready var _settings_btn: Button = $Safe/VBox/Center/Card/CardBox/SecondaryRow/SettingsBtn
-@onready var _sandbox_btn: Button = $Safe/VBox/Center/Card/CardBox/SecondaryRow/SandboxBtn
+@onready var _solo_btn: Button = $Safe/VBox/Center/Card/CardBox/SoloBtn
+@onready var _mp_btn: Button = $Safe/VBox/Center/Card/CardBox/MultiplayerBtn
+@onready var _settings_btn: Button = $Safe/VBox/Center/Card/CardBox/SettingsBtn
+@onready var _sandbox_btn: Button = $Safe/VBox/Center/Card/CardBox/SandboxBtn
 
 
 func _ready() -> void:
@@ -36,7 +35,6 @@ func _ready() -> void:
 	_settings_btn.pressed.connect(func() -> void: settings_pressed.emit())
 	_sandbox_btn.pressed.connect(func() -> void: sandbox_pressed.emit())
 	_dbg_btn.pressed.connect(DebugOverlay.toggle)
-	_tune_btn.pressed.connect(TuningPanel.open)
 	_nick_edit.text_submitted.connect(_on_nickname_commit)
 	_nick_edit.focus_exited.connect(func() -> void: _on_nickname_commit(_nick_edit.text))
 	refresh_labels()
@@ -56,7 +54,6 @@ func refresh_labels() -> void:
 	_settings_btn.text = tr("TITLE_SETTINGS")
 	_sandbox_btn.text = tr("TITLE_SANDBOX")
 	_dbg_btn.text = tr("TITLE_DBG")
-	_tune_btn.text = tr("TITLE_TUNE")
 	_nick_edit.placeholder_text = tr("TITLE_NICKNAME_HINT")
 	if profile != null:
 		_nick_edit.text = profile.nickname

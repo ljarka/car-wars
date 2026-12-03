@@ -27,13 +27,11 @@ const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT"
 @onready var _resume: Button = $Panel/Box/Resume
 @onready var _tilt: Button = $Panel/Box/Tilt
 @onready var _recenter: Button = $Panel/Box/Recenter
-@onready var _target: Button = $Panel/Box/Target
 @onready var _reset: Button = $Panel/Box/Reset
 @onready var _screen: Button = $Panel/Box/Screen
-@onready var _tune: Button = $Panel/Box/Tune
 @onready var _music: Button = $Panel/Box/MusicRow/Music
 @onready var _track: Button = $Panel/Box/MusicRow/Track
-@onready var _lan: Button = $Panel/Box/Lan2p
+@onready var _quit: Button = $Panel/Box/Quit
 
 
 func _ready() -> void:
@@ -43,16 +41,15 @@ func _ready() -> void:
 	_resume.text = tr("SANDBOX_RESUME")
 	_recenter.text = tr("SANDBOX_RECENTER")
 	_reset.text = tr("SANDBOX_RESET")
-	_tune.text = tr("SANDBOX_TUNE")
-	_lan.text = tr("SANDBOX_LAN_2P")
-	_tune.pressed.connect(tune_requested.emit)
-	_lan.pressed.connect(lan_requested.emit)
+	_quit.text = tr("RESULTS_BACK")
+	_quit.pressed.connect(func() -> void:
+		get_tree().paused = false
+		SceneRouter.call_deferred("goto_title"))
 	_pause_button.pressed.connect(pause_requested.emit)
 	_debug_button.pressed.connect(debug_requested.emit)
 	_resume.pressed.connect(resume_requested.emit)
 	_tilt.pressed.connect(tilt_requested.emit)
 	_recenter.pressed.connect(recenter_requested.emit)
-	_target.pressed.connect(target_mode_requested.emit)
 	_reset.pressed.connect(reset_requested.emit)
 	_screen.pressed.connect(screen_requested.emit)
 	_music.pressed.connect(_on_music_pressed)
@@ -68,8 +65,8 @@ func show_panel(on: bool) -> void:
 		_refresh_music()
 
 
-func set_target_label(mode_name: String) -> void:
-	_target.text = tr("SANDBOX_TARGET") % mode_name
+func set_target_label(_mode_name: String) -> void:
+	pass
 
 
 ## `OrientationLock.Choice` value -> button label.

@@ -21,7 +21,6 @@ signal quit_requested
 @onready var _title: Label = $Root/Backdrop/Panel/Box/Title
 @onready var _resume: Button = $Root/Backdrop/Panel/Box/ResumeBtn
 @onready var _recenter: Button = $Root/Backdrop/Panel/Box/RecenterBtn
-@onready var _tune: Button = $Root/Backdrop/Panel/Box/TuneBtn
 @onready var _copy_ai: Button = $Root/Backdrop/Panel/Box/CopyAiBtn
 @onready var _music: Button = $Root/Backdrop/Panel/Box/MusicRow/MusicBtn
 @onready var _track: Button = $Root/Backdrop/Panel/Box/MusicRow/TrackBtn
@@ -34,14 +33,12 @@ func _ready() -> void:
 	_title.text = tr("SANDBOX_PAUSED")
 	_resume.text = tr("SANDBOX_RESUME")
 	_recenter.text = tr("SANDBOX_RECENTER")
-	_tune.text = tr("SANDBOX_TUNE")
 	_copy_ai.text = tr("DBG_COPY_FOR_AI")
-	_quit.text = tr("PAUSE_QUIT")
+	_quit.text = tr("RESULTS_BACK")
 	_debug_btn.pressed.connect(func() -> void: debug_requested.emit())
 	_pause_btn.pressed.connect(func() -> void: pause_requested.emit())
 	_resume.pressed.connect(func() -> void: resume_requested.emit())
 	_recenter.pressed.connect(func() -> void: recenter_requested.emit())
-	_tune.pressed.connect(func() -> void: tune_requested.emit())
 	_copy_ai.pressed.connect(func() -> void: DebugOverlay.export_report())
 	_music.pressed.connect(_toggle_music)
 	_track.pressed.connect(_next_track)

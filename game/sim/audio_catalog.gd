@@ -32,6 +32,10 @@ const SUSPENSION: PackedStringArray = [
 	SFX_DIR + "suspension_land_0.mp3",
 	SFX_DIR + "suspension_land_1.mp3",
 ]
+const GARAGE_DROP: PackedStringArray = [
+	SFX_DIR + "garage_drop_0.mp3",
+	SFX_DIR + "garage_drop_1.mp3",
+]
 const EXPLOSIONS: PackedStringArray = [
 	SFX_DIR + "explosion_0.mp3",
 	SFX_DIR + "explosion_1.mp3",

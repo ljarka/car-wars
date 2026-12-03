@@ -64,13 +64,7 @@ def viper_details(spec, mats):
                         "taillight", 0.008))
     p.append(mk.cylinder("air_filter", (0.0, 0.92, 0.97), 0.13, 0.09, mats, "chrome", "Z", 18,
                          0.01))
-    # Front suspension A-arms and yellow coil-overs on all corners.
-    for sx in (1.0, -1.0):
-        for y, top in ((spec["front_axle_y"], 0.62), (spec["rear_axle_y"], 0.68)):
-            t((sx * 0.40, y - 0.12, 0.40), (sx * 0.60, y, 0.32), 0.025, "chrome")
-            t((sx * 0.40, y + 0.12, 0.40), (sx * 0.60, y, 0.32), 0.025, "chrome")
-            p.append(mk.tube("coilover", (sx * 0.58, y, 0.36), (sx * 0.40, y + 0.05, top), 0.045,
-                             mats, "paint_yellow", 10))
+    # Suspension (A-arms + helical coil-overs) is built centrally in `_suspension.py`.
     # Swarm-storm micro-missile pod on the roof: 8 launch ports around all 4 sides of the box.
     # Ports use dedicated `swarm_port` material (black empty holes by default; glowing red when charged).
     port_mat = bpy.data.materials.new("swarm_port")

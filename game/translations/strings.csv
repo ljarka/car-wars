@@ -132,6 +132,7 @@ SPC_COMPACTOR,COMPACTOR,ZGNIATARKA
 SPC_TWIN_PLASMA,TWIN PLASMA,PODWÓJNA PLAZMA
 SPC_BASS_QUAKE,BASS QUAKE,FALA BASU
 SPC_SWARM_STORM,SWARM STORM,RÓJ RAKIET
+SPC_STAR_CANNON,STAR CANNON,DZIAŁO GWIEZDNE
 BOT_EASY,Easy,Łatwy
 BOT_NORMAL,Normal,Normalny
 BOT_HARD,Hard,Trudny
@@ -193,6 +194,7 @@ SPC_DESC_COMPACTOR,Grabs rival in hydraulic jaws and crushes for heavy damage,Ch
 SPC_DESC_TWIN_PLASMA,Rapid twin plasma bolts with high velocity,Szybka seria podwójnych pocisków plazmowych
 SPC_DESC_BASS_QUAKE,Shockwave blast that launches nearby cars and barrels,Fala uderzeniowa odrzucająca auta i beczki
 SPC_DESC_SWARM_STORM,Launches a salvo of 4 homing micro-missiles,Wystrzeliwuje salwę 4 samonaprowadzających mikrorakiet
+SPC_DESC_STAR_CANNON,Heavy hood cannon firing a spinning glowing star projectile,Ciężkie działo na masce strzelające wirującą świetlistą gwiazdą
 ARENA_SELECT_TITLE,CHOOSE ARENA & DIFFICULTY,WYBIERZ ARENĘ I POZIOM
 ARENA_DIFFICULTY,BOT DIFFICULTY:,POZIOM BOTA:
 ARENA_FIGHT,FIGHT!,WALCZ!

@@ -204,7 +204,7 @@ func _connect_pause() -> void:
 		set_paused(false))
 	_pause.quit_requested.connect(func() -> void:
 		set_paused(false)
-		get_tree().change_scene_to_file("res://arenas/sandbox/sandbox.tscn"))
+		SceneRouter.call_deferred("goto_title"))
 
 
 func _debug_snapshot() -> Dictionary:
