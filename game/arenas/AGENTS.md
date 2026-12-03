@@ -14,19 +14,19 @@ every arena folder except `prefabs/`).
 - `layout_schema.gd` (`LayoutSchema`, T-015) — `layout.json` keys + validation against the §7.1
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
 - `arena_builder.gd` (`ArenaBuilder`) — builds ground, terrain primitives (box / ramp wedge /
-  cylinder on `world`), prefabs and visual-only scenery from a layout; reads spawns, pad and prop
-  specs (for `CombatRig.setup(..., prop_specs)`), waypoints; `debug_draw` of the graph.
+  cylinder on `world`; optional `hidden` collider), prefabs and visual-only scenery (scalar or
+  `[x,y,z]` scale, auto shadow culling for far/small props); reads spawns, pad/prop specs, waypoints.
 - `arena_registry.gd` (`ArenaRegistry`) — id -> `arena:` id, layout, scene, name key (`DESERT_CANYON`,
   `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`).
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`
-  (plateau + 2 ramps, 4 pillars, 16 barrels, 2 pumps, 20 waypoints).
+  (164x164 m, central + 2 flanking mesas, 4 pillars, 18 barrels, 2 pumps, joshua trees & desert bushes).
 - `scrapyard_ring/` — `scrapyard_ring.tscn` + `.gd` (`ScrapyardRing`, `arena:scrapyard_ring`) + `layout.json`
-  (sunken pit + 4 ramps + 8 pit barrels, raised ring + 4 Boost Pads, shipping containers, 25 waypoints).
+  (164x164 m, sunken pit + 4 ramps, raised ring + 4 Boost Pads, 3D containers, gantries, cranes, trees/bushes).
 - `rooftop_helipad/` — `rooftop_helipad.tscn` + `.gd` (`RooftopHelipad`, `arena:rooftop_helipad`,
-  `fall_off_zone`, `setup_hazards`) + `layout.json` (dusk open roof, `H` pad, 4 corner ramps, HVACs,
-  28 breakable guardrails, 12 barrels, 21 waypoints).
+  `fall_off_zone`, `setup_hazards`) + `layout.json` (148x148 m dusk roof, bordered `H` pad, 2 side decks,
+  4 corner ramps, solar HVACs, rooftop planters, 28 guardrails, 14 barrels, dense skyline).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
-  (2 drive-through barns, 3 shallow ponds, 2 jump berms, silos/windmill/hay/ranch fences, 24 waypoints).
+  (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
   `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel),
   `sandbox_vehicles.gd` (`SandboxVehicles`, T-013: `TUNE → CAR` cycles the player's roster car +

@@ -1,1091 +1,229 @@
 {
- "id": "arena:desert_canyon",
- "name_key": "ARENA_DESERT_CANYON",
- "size_m": [
-  124,
-  124
- ],
- "notes": "T-015 Desert Canyon (game-design 7.2): red-rock canyon floor, central rock plateau (Golden Crate) reached by two opposing jump ramps (N/S), drop-off jumps E/W, 4 sandstone pillars, barrel clusters, 2 gas pumps hiding pads. Point-symmetric about the centre so both spawns are fair.",
- "ground": {
-  "size_m": 1600,
-  "material": "ground"
- },
- "spawns": [
-  {
-   "slot": 0,
-   "pos": [
-    0,
-    1.2,
-    50
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "slot": 1,
-   "pos": [
-    0,
-    1.2,
-    -50
-   ],
-   "yaw_deg": 180
-  }
- ],
- "pads": [
-  {
-   "id": 0,
-   "kind": "special",
-   "pos": [
-    0,
-    2.4,
-    0
-   ]
-  },
-  {
-   "id": 1,
-   "kind": "crate",
-   "pos": [
-    -40,
-    0,
-    -12
-   ]
-  },
-  {
-   "id": 2,
-   "kind": "crate",
-   "pos": [
-    40,
-    0,
-    12
-   ]
-  },
-  {
-   "id": 3,
-   "kind": "crate",
-   "pos": [
-    -24,
-    0,
-    40
-   ]
-  },
-  {
-   "id": 4,
-   "kind": "crate",
-   "pos": [
-    24,
-    0,
-    -40
-   ]
-  },
-  {
-   "id": 5,
-   "kind": "repair",
-   "pos": [
-    -50,
-    0,
-    28
-   ]
-  },
-  {
-   "id": 6,
-   "kind": "repair",
-   "pos": [
-    50,
-    0,
-    -28
-   ]
-  },
-  {
-   "id": 7,
-   "kind": "boost",
-   "pos": [
-    30,
-    0,
-    50
-   ]
-  },
-  {
-   "id": 8,
-   "kind": "boost",
-   "pos": [
-    -30,
-    0,
-    -50
-   ]
-  }
- ],
- "props": [
-  {
-   "id": 0,
-   "kind": "fuel_barrel",
-   "pos": [
-    -13,
-    0,
-    24
-   ]
-  },
-  {
-   "id": 1,
-   "kind": "fuel_barrel",
-   "pos": [
-    -11.7,
-    0,
-    23.3
-   ]
-  },
-  {
-   "id": 2,
-   "kind": "fuel_barrel",
-   "pos": [
-    -12.6,
-    0,
-    22.2
-   ]
-  },
-  {
-   "id": 3,
-   "kind": "fuel_barrel",
-   "pos": [
-    13,
-    0,
-    -24
-   ]
-  },
-  {
-   "id": 4,
-   "kind": "fuel_barrel",
-   "pos": [
-    11.7,
-    0,
-    -23.3
-   ]
-  },
-  {
-   "id": 5,
-   "kind": "fuel_barrel",
-   "pos": [
-    12.6,
-    0,
-    -22.2
-   ]
-  },
-  {
-   "id": 6,
-   "kind": "fuel_barrel",
-   "pos": [
-    24,
-    0,
-    13
-   ]
-  },
-  {
-   "id": 7,
-   "kind": "fuel_barrel",
-   "pos": [
-    25.3,
-    0,
-    12.3
-   ]
-  },
-  {
-   "id": 8,
-   "kind": "fuel_barrel",
-   "pos": [
-    24.4,
-    0,
-    11.2
-   ]
-  },
-  {
-   "id": 9,
-   "kind": "fuel_barrel",
-   "pos": [
-    -24,
-    0,
-    -13
-   ]
-  },
-  {
-   "id": 10,
-   "kind": "fuel_barrel",
-   "pos": [
-    -25.3,
-    0,
-    -12.3
-   ]
-  },
-  {
-   "id": 11,
-   "kind": "fuel_barrel",
-   "pos": [
-    -24.4,
-    0,
-    -11.2
-   ]
-  },
-  {
-   "id": 12,
-   "kind": "fuel_barrel",
-   "pos": [
-    -54,
-    0,
-    54
-   ]
-  },
-  {
-   "id": 13,
-   "kind": "fuel_barrel",
-   "pos": [
-    -52.6,
-    0,
-    54.6
-   ]
-  },
-  {
-   "id": 14,
-   "kind": "fuel_barrel",
-   "pos": [
-    54,
-    0,
-    -54
-   ]
-  },
-  {
-   "id": 15,
-   "kind": "fuel_barrel",
-   "pos": [
-    52.6,
-    0,
-    -54.6
-   ]
-  },
-  {
-   "id": 16,
-   "kind": "gas_pump",
-   "pos": [
-    -50,
-    0,
-    8
-   ],
-   "yaw_deg": 90,
-   "drop": "repair"
-  },
-  {
-   "id": 17,
-   "kind": "gas_pump",
-   "pos": [
-    50,
-    0,
-    -8
-   ],
-   "yaw_deg": 270,
-   "drop": "crate"
-  }
- ],
- "terrain": [
-  {
-   "type": "box",
-   "pos": [
-    0,
-    1.2,
-    0
-   ],
-   "size": [
-    20,
-    2.4,
-    20
-   ],
-   "material": "rock"
-  },
-  {
-   "type": "ramp",
-   "pos": [
-    0,
-    0,
-    26
-   ],
-   "size": [
-    8,
-    2.4,
-    16
-   ],
-   "yaw_deg": 0,
-   "material": "ramp"
-  },
-  {
-   "type": "ramp",
-   "pos": [
-    0,
-    0,
-    -26
-   ],
-   "size": [
-    8,
-    2.4,
-    16
-   ],
-   "yaw_deg": 180,
-   "material": "ramp"
-  },
-  {
-   "type": "box",
-   "pos": [
-    -44,
-    1.6,
-    -20
-   ],
-   "size": [
-    10,
-    3.2,
-    14
-   ],
-   "yaw_deg": 20,
-   "material": "rock"
-  },
-  {
-   "type": "box",
-   "pos": [
-    44,
-    1.6,
-    20
-   ],
-   "size": [
-    10,
-    3.2,
-    14
-   ],
-   "yaw_deg": 20,
-   "material": "rock"
-  },
-  {
-   "type": "box",
-   "pos": [
-    -44,
-    3.9,
-    -21
-   ],
-   "size": [
-    6,
-    1.4,
-    9
-   ],
-   "yaw_deg": 20,
-   "material": "rock"
-  },
-  {
-   "type": "box",
-   "pos": [
-    44,
-    3.9,
-    21
-   ],
-   "size": [
-    6,
-    1.4,
-    9
-   ],
-   "yaw_deg": 20,
-   "material": "rock"
-  },
-  {
-   "type": "cylinder",
-   "pos": [
-    20,
-    0,
-    20
-   ],
-   "size": [
-    3.2,
-    7.5,
-    3.2
-   ],
-   "material": "rock"
-  },
-  {
-   "type": "cylinder",
-   "pos": [
-    -20,
-    0,
-    20
-   ],
-   "size": [
-    3.2,
-    7.5,
-    3.2
-   ],
-   "material": "rock"
-  },
-  {
-   "type": "cylinder",
-   "pos": [
-    20,
-    0,
-    -20
-   ],
-   "size": [
-    3.2,
-    7.5,
-    3.2
-   ],
-   "material": "rock"
-  },
-  {
-   "type": "cylinder",
-   "pos": [
-    -20,
-    0,
-    -20
-   ],
-   "size": [
-    3.2,
-    7.5,
-    3.2
-   ],
-   "material": "rock"
-  }
- ],
- "prefabs": [
-  {
-   "scene": "wall",
-   "pos": [
-    -40,
-    0,
-    -62
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    -40,
-    0,
-    62
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    0,
-    0,
-    -62
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    0,
-    0,
-    62
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    40,
-    0,
-    -62
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    40,
-    0,
-    62
-   ],
-   "yaw_deg": 0
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    -62,
-    0,
-    -40
-   ],
-   "yaw_deg": 90
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    62,
-    0,
-    -40
-   ],
-   "yaw_deg": 90
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    -62,
-    0,
-    0
-   ],
-   "yaw_deg": 90
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    62,
-    0,
-    0
-   ],
-   "yaw_deg": 90
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    -62,
-    0,
-    40
-   ],
-   "yaw_deg": 90
-  },
-  {
-   "scene": "wall",
-   "pos": [
-    62,
-    0,
-    40
-   ],
-   "yaw_deg": 90
-  }
- ],
- "scenery": [
-  {
-   "scene": "res://assets/generated/arena_kit/mesa_wide.glb",
-   "pos": [
-    10,
-    0,
-    -150
-   ],
-   "yaw_deg": 23,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/mesa_wide.glb",
-   "pos": [
-    -150,
-    0,
-    30
-   ],
-   "yaw_deg": 109,
-   "scale": 0.9
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/mesa_wide.glb",
-   "pos": [
-    150,
-    0,
-    -10
-   ],
-   "yaw_deg": 290,
-   "scale": 1.1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/mesa_tall.glb",
-   "pos": [
-    -115,
-    0,
-    -85
-   ],
-   "yaw_deg": 46,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/mesa_tall.glb",
-   "pos": [
-    85,
-    0,
-    125
-   ],
-   "yaw_deg": 149,
-   "scale": 0.85
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/mesa_tall.glb",
-   "pos": [
-    120,
-    0,
-    -110
-   ],
-   "yaw_deg": 200,
-   "scale": 0.9
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/butte.glb",
-   "pos": [
-    100,
-    0,
-    -95
-   ],
-   "yaw_deg": 63,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/butte.glb",
-   "pos": [
-    -95,
-    0,
-    115
-   ],
-   "yaw_deg": 229,
-   "scale": 1.2
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/butte.glb",
-   "pos": [
-    -140,
-    0,
-    -150
-   ],
-   "yaw_deg": 10,
-   "scale": 1.3
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/spire.glb",
-   "pos": [
-    72,
-    0,
-    -78
-   ],
-   "yaw_deg": 17,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/spire.glb",
-   "pos": [
-    -80,
-    0,
-    -66
-   ],
-   "yaw_deg": 126,
-   "scale": 0.8
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/spire.glb",
-   "pos": [
-    92,
-    0,
-    -24
-   ],
-   "yaw_deg": 292,
-   "scale": 0.65
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/spire.glb",
-   "pos": [
-    -86,
-    0,
-    70
-   ],
-   "yaw_deg": 40,
-   "scale": 0.7
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/ridge.glb",
-   "pos": [
-    135,
-    0,
-    40
-   ],
-   "yaw_deg": 80,
-   "scale": 1.3
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/ridge.glb",
-   "pos": [
-    0,
-    0,
-    160
-   ],
-   "yaw_deg": 6,
-   "scale": 1.5
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/ridge.glb",
-   "pos": [
-    -160,
-    0,
-    -60
-   ],
-   "yaw_deg": 100,
-   "scale": 1.2
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_a.glb",
-   "pos": [
-    -48,
-    0,
-    -34
-   ],
-   "yaw_deg": 40,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_b.glb",
-   "pos": [
-    47,
-    0,
-    -44
-   ],
-   "yaw_deg": 120,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_c.glb",
-   "pos": [
-    -56,
-    0,
-    40
-   ],
-   "yaw_deg": 252,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_b.glb",
-   "pos": [
-    30,
-    0,
-    57
-   ],
-   "yaw_deg": 69,
-   "scale": 0.85
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_a.glb",
-   "pos": [
-    57,
-    0,
-    -14
-   ],
-   "yaw_deg": 189,
-   "scale": 1.1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_c.glb",
-   "pos": [
-    14,
-    0,
-    -57
-   ],
-   "yaw_deg": 315,
-   "scale": 1
-  },
-  {
-   "scene": "res://assets/generated/arena_kit/saguaro_a.glb",
-   "pos": [
-    -34,
-    0,
-    57
-   ],
-   "yaw_deg": 11,
-   "scale": 0.9
-  }
- ],
- "waypoints": {
-  "nodes": [
-   {
-    "id": 0,
-    "pos": [
-     36.0,
-     0,
-     0.0
-    ]
-   },
-   {
-    "id": 1,
-    "pos": [
-     31.18,
-     0,
-     18.0
-    ]
-   },
-   {
-    "id": 2,
-    "pos": [
-     18.0,
-     0,
-     31.18
-    ]
-   },
-   {
-    "id": 3,
-    "pos": [
-     0.0,
-     0,
-     36.0
-    ]
-   },
-   {
-    "id": 4,
-    "pos": [
-     -18.0,
-     0,
-     31.18
-    ]
-   },
-   {
-    "id": 5,
-    "pos": [
-     -31.18,
-     0,
-     18.0
-    ]
-   },
-   {
-    "id": 6,
-    "pos": [
-     -36.0,
-     0,
-     0.0
-    ]
-   },
-   {
-    "id": 7,
-    "pos": [
-     -31.18,
-     0,
-     -18.0
-    ]
-   },
-   {
-    "id": 8,
-    "pos": [
-     -18.0,
-     0,
-     -31.18
-    ]
-   },
-   {
-    "id": 9,
-    "pos": [
-     -0.0,
-     0,
-     -36.0
-    ]
-   },
-   {
-    "id": 10,
-    "pos": [
-     18.0,
-     0,
-     -31.18
-    ]
-   },
-   {
-    "id": 11,
-    "pos": [
-     31.18,
-     0,
-     -18.0
-    ]
-   },
-   {
-    "id": 12,
-    "pos": [
-     0,
-     2.4,
-     5
-    ]
-   },
-   {
-    "id": 13,
-    "pos": [
-     0,
-     2.4,
-     -5
-    ]
-   },
-   {
-    "id": 14,
-    "pos": [
-     6,
-     2.4,
-     0
-    ]
-   },
-   {
-    "id": 15,
-    "pos": [
-     -6,
-     2.4,
-     0
-    ]
-   },
-   {
-    "id": 16,
-    "pos": [
-     0,
-     0,
-     48
-    ]
-   },
-   {
-    "id": 17,
-    "pos": [
-     0,
-     0,
-     -48
-    ]
-   },
-   {
-    "id": 18,
-    "pos": [
-     -48,
-     0,
-     48
-    ]
-   },
-   {
-    "id": 19,
-    "pos": [
-     48,
-     0,
-     -48
-    ]
-   }
+  "id": "arena:desert_canyon",
+  "name_key": "ARENA_DESERT_CANYON",
+  "size_m": [164, 164],
+  "notes": "Expanded Desert Canyon (164x164 m): central red-rock mesa (Golden Crate) with N/S ramps & E/W drop-off jumps, two flanking elevated mesas (NW/SE) with ramps & jump-offs, sandstone pillars & boulder clusters, gas station outpost, billboards, saguaros and a full 360-degree layered canyon horizon. Point-symmetric.",
+  "ground": {
+    "size_m": 1600,
+    "material": "ground"
+  },
+  "spawns": [
+    {"slot": 0, "pos": [0, 1.2, 52], "yaw_deg": 0},
+    {"slot": 1, "pos": [0, 1.2, -52], "yaw_deg": 180}
   ],
-  "edges": [
-   {
-    "a": 0,
-    "b": 1,
-    "type": "drive"
-   },
-   {
-    "a": 1,
-    "b": 2,
-    "type": "drive"
-   },
-   {
-    "a": 2,
-    "b": 3,
-    "type": "drive"
-   },
-   {
-    "a": 3,
-    "b": 4,
-    "type": "drive"
-   },
-   {
-    "a": 4,
-    "b": 5,
-    "type": "drive"
-   },
-   {
-    "a": 5,
-    "b": 6,
-    "type": "drive"
-   },
-   {
-    "a": 6,
-    "b": 7,
-    "type": "drive"
-   },
-   {
-    "a": 7,
-    "b": 8,
-    "type": "drive"
-   },
-   {
-    "a": 8,
-    "b": 9,
-    "type": "drive"
-   },
-   {
-    "a": 9,
-    "b": 10,
-    "type": "drive"
-   },
-   {
-    "a": 10,
-    "b": 11,
-    "type": "drive"
-   },
-   {
-    "a": 11,
-    "b": 0,
-    "type": "drive"
-   },
-   {
-    "a": 3,
-    "b": 12,
-    "type": "ramp"
-   },
-   {
-    "a": 9,
-    "b": 13,
-    "type": "ramp"
-   },
-   {
-    "a": 12,
-    "b": 14,
-    "type": "drive"
-   },
-   {
-    "a": 12,
-    "b": 15,
-    "type": "drive"
-   },
-   {
-    "a": 13,
-    "b": 14,
-    "type": "drive"
-   },
-   {
-    "a": 13,
-    "b": 15,
-    "type": "drive"
-   },
-   {
-    "a": 12,
-    "b": 13,
-    "type": "drive"
-   },
-   {
-    "a": 14,
-    "b": 0,
-    "type": "jump",
-    "oneway": true
-   },
-   {
-    "a": 15,
-    "b": 6,
-    "type": "jump",
-    "oneway": true
-   },
-   {
-    "a": 16,
-    "b": 3,
-    "type": "drive"
-   },
-   {
-    "a": 17,
-    "b": 9,
-    "type": "drive"
-   },
-   {
-    "a": 16,
-    "b": 18,
-    "type": "drive"
-   },
-   {
-    "a": 18,
-    "b": 5,
-    "type": "drive"
-   },
-   {
-    "a": 17,
-    "b": 19,
-    "type": "drive"
-   },
-   {
-    "a": 19,
-    "b": 11,
-    "type": "drive"
-   }
-  ]
- }
+  "pads": [
+    {"id": 0, "kind": "special", "pos": [0, 2.6, 0]},
+    {"id": 1, "kind": "crate", "pos": [-52, 2.4, -34]},
+    {"id": 2, "kind": "crate", "pos": [52, 2.4, 34]},
+    {"id": 3, "kind": "crate", "pos": [-24, 0, 42]},
+    {"id": 4, "kind": "crate", "pos": [24, 0, -42]},
+    {"id": 5, "kind": "crate", "pos": [-58, 0, 16]},
+    {"id": 6, "kind": "crate", "pos": [58, 0, -16]},
+    {"id": 7, "kind": "repair", "pos": [-68, 0, 36]},
+    {"id": 8, "kind": "repair", "pos": [68, 0, -36]},
+    {"id": 9, "kind": "boost", "pos": [32, 0, 64]},
+    {"id": 10, "kind": "boost", "pos": [-32, 0, -64]},
+    {"id": 11, "kind": "boost", "pos": [-52, 0, 2]},
+    {"id": 12, "kind": "boost", "pos": [52, 0, -2]}
+  ],
+  "props": [
+    {"id": 0, "kind": "fuel_barrel", "pos": [-21, 0, 26]},
+    {"id": 1, "kind": "fuel_barrel", "pos": [-21.8, 0, 24.6]},
+    {"id": 2, "kind": "fuel_barrel", "pos": [-22.6, 0, 26.2]},
+    {"id": 3, "kind": "fuel_barrel", "pos": [21, 0, -26]},
+    {"id": 4, "kind": "fuel_barrel", "pos": [21.8, 0, -24.6]},
+    {"id": 5, "kind": "fuel_barrel", "pos": [22.6, 0, -26.2]},
+    {"id": 6, "kind": "fuel_barrel", "pos": [26, 0, 14]},
+    {"id": 7, "kind": "fuel_barrel", "pos": [27.4, 0, 13.2]},
+    {"id": 8, "kind": "fuel_barrel", "pos": [26.5, 0, 12.0]},
+    {"id": 9, "kind": "fuel_barrel", "pos": [-26, 0, -14]},
+    {"id": 10, "kind": "fuel_barrel", "pos": [-27.4, 0, -13.2]},
+    {"id": 11, "kind": "fuel_barrel", "pos": [-26.5, 0, -12.0]},
+    {"id": 12, "kind": "fuel_barrel", "pos": [-68, 0, 64]},
+    {"id": 13, "kind": "fuel_barrel", "pos": [-66.5, 0, 64.8]},
+    {"id": 14, "kind": "fuel_barrel", "pos": [68, 0, -64]},
+    {"id": 15, "kind": "fuel_barrel", "pos": [66.5, 0, -64.8]},
+    {"id": 16, "kind": "fuel_barrel", "pos": [-38, 0, -54]},
+    {"id": 17, "kind": "fuel_barrel", "pos": [38, 0, 54]},
+    {"id": 18, "kind": "gas_pump", "pos": [-68, 0, 12], "yaw_deg": 90, "drop": "repair"},
+    {"id": 19, "kind": "gas_pump", "pos": [68, 0, -12], "yaw_deg": 270, "drop": "crate"}
+  ],
+  "terrain": [
+    {"type": "box", "pos": [0, 1.3, 0], "size": [26, 2.6, 26], "material": "rock"},
+    {"type": "ramp", "pos": [0, 0, 31], "size": [10, 2.6, 18], "yaw_deg": 0, "material": "ramp"},
+    {"type": "ramp", "pos": [0, 0, -31], "size": [10, 2.6, 18], "yaw_deg": 180, "material": "ramp"},
+    {"type": "box", "pos": [-52, 1.2, -34], "size": [16, 2.4, 18], "material": "rock"},
+    {"type": "ramp", "pos": [-52, 0, -11], "size": [9, 2.4, 14], "yaw_deg": 0, "material": "ramp"},
+    {"type": "box", "pos": [52, 1.2, 34], "size": [16, 2.4, 18], "material": "rock"},
+    {"type": "ramp", "pos": [52, 0, 11], "size": [9, 2.4, 14], "yaw_deg": 180, "material": "ramp"},
+    {"type": "box", "pos": [48, 2.0, -44], "size": [12, 4.0, 14], "yaw_deg": 24, "material": "rock"},
+    {"type": "box", "pos": [48, 4.8, -45], "size": [7, 1.8, 9], "yaw_deg": 24, "material": "rock"},
+    {"type": "box", "pos": [-48, 2.0, 44], "size": [12, 4.0, 14], "yaw_deg": 24, "material": "rock"},
+    {"type": "box", "pos": [-48, 4.8, 45], "size": [7, 1.8, 9], "yaw_deg": 24, "material": "rock"},
+    {"type": "cylinder", "pos": [30, 0, 30], "size": [3.8, 9.0, 3.8], "material": "rock"},
+    {"type": "cylinder", "pos": [-30, 0, 30], "size": [3.8, 9.0, 3.8], "material": "rock"},
+    {"type": "cylinder", "pos": [30, 0, -30], "size": [3.8, 9.0, 3.8], "material": "rock"},
+    {"type": "cylinder", "pos": [-30, 0, -30], "size": [3.8, 9.0, 3.8], "material": "rock"},
+    {"type": "cylinder", "pos": [68, 0, 62], "size": [6.5, 6.5, 6.5], "material": "rock"},
+    {"type": "cylinder", "pos": [-68, 0, -62], "size": [6.5, 6.5, 6.5], "material": "rock"}
+  ],
+  "prefabs": [
+    {"scene": "wall", "pos": [-60, 0, -82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [-20, 0, -82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [20, 0, -82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [60, 0, -82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [-60, 0, 82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [-20, 0, 82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [20, 0, 82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [60, 0, 82], "yaw_deg": 0},
+    {"scene": "wall", "pos": [-82, 0, -60], "yaw_deg": 90},
+    {"scene": "wall", "pos": [-82, 0, -20], "yaw_deg": 90},
+    {"scene": "wall", "pos": [-82, 0, 20], "yaw_deg": 90},
+    {"scene": "wall", "pos": [-82, 0, 60], "yaw_deg": 90},
+    {"scene": "wall", "pos": [82, 0, -60], "yaw_deg": 90},
+    {"scene": "wall", "pos": [82, 0, -20], "yaw_deg": 90},
+    {"scene": "wall", "pos": [82, 0, 20], "yaw_deg": 90},
+    {"scene": "wall", "pos": [82, 0, 60], "yaw_deg": 90}
+  ],
+  "scenery": [
+    {"scene": "res://assets/generated/arena_kit/gas_station.glb", "pos": [-97, 0, 12], "yaw_deg": 90, "scale": 1.15},
+    {"scene": "res://assets/generated/arena_kit/gas_station.glb", "pos": [97, 0, -12], "yaw_deg": 270, "scale": 1.15},
+    {"scene": "res://assets/generated/arena_kit/billboard.glb", "pos": [-76, 0, -76], "yaw_deg": 45, "scale": 1.25},
+    {"scene": "res://assets/generated/arena_kit/billboard.glb", "pos": [76, 0, 76], "yaw_deg": 225, "scale": 1.25},
+    {"scene": "res://assets/generated/arena_kit/tank.glb", "pos": [-90, 0, -34], "yaw_deg": 10, "scale": 1.2},
+    {"scene": "res://assets/generated/arena_kit/tank.glb", "pos": [90, 0, 34], "yaw_deg": 190, "scale": 1.2},
+    {"scene": "res://assets/generated/arena_kit/pole_line.glb", "pos": [-92, 0, -68], "yaw_deg": 90, "scale": 1.2},
+    {"scene": "res://assets/generated/arena_kit/pole_line.glb", "pos": [92, 0, 68], "yaw_deg": 90, "scale": 1.2},
+    {"scene": "res://assets/generated/arena_kit/mesa_wide.glb", "pos": [12, 0, -175], "yaw_deg": 23, "scale": 1.25},
+    {"scene": "res://assets/generated/arena_kit/mesa_wide.glb", "pos": [-175, 0, 32], "yaw_deg": 109, "scale": 1.15},
+    {"scene": "res://assets/generated/arena_kit/mesa_wide.glb", "pos": [175, 0, -18], "yaw_deg": 290, "scale": 1.3},
+    {"scene": "res://assets/generated/arena_kit/mesa_wide.glb", "pos": [-18, 0, 180], "yaw_deg": 195, "scale": 1.2},
+    {"scene": "res://assets/generated/arena_kit/mesa_tall.glb", "pos": [-135, 0, -108], "yaw_deg": 46, "scale": 1.2},
+    {"scene": "res://assets/generated/arena_kit/mesa_tall.glb", "pos": [110, 0, 145], "yaw_deg": 149, "scale": 1.05},
+    {"scene": "res://assets/generated/arena_kit/mesa_tall.glb", "pos": [140, 0, -130], "yaw_deg": 200, "scale": 1.15},
+    {"scene": "res://assets/generated/arena_kit/mesa_tall.glb", "pos": [-132, 0, 138], "yaw_deg": 320, "scale": 1.1},
+    {"scene": "res://assets/generated/arena_kit/butte.glb", "pos": [118, 0, -110], "yaw_deg": 63, "scale": 1.15},
+    {"scene": "res://assets/generated/arena_kit/butte.glb", "pos": [-115, 0, 128], "yaw_deg": 229, "scale": 1.3},
+    {"scene": "res://assets/generated/arena_kit/butte.glb", "pos": [-160, 0, -165], "yaw_deg": 10, "scale": 1.4},
+    {"scene": "res://assets/generated/arena_kit/butte.glb", "pos": [162, 0, 118], "yaw_deg": 135, "scale": 1.25},
+    {"scene": "res://assets/generated/arena_kit/spire.glb", "pos": [94, 0, -96], "yaw_deg": 17, "scale": 1.1},
+    {"scene": "res://assets/generated/arena_kit/spire.glb", "pos": [-98, 0, -86], "yaw_deg": 126, "scale": 0.95},
+    {"scene": "res://assets/generated/arena_kit/spire.glb", "pos": [110, 0, -34], "yaw_deg": 292, "scale": 0.85},
+    {"scene": "res://assets/generated/arena_kit/spire.glb", "pos": [-104, 0, 88], "yaw_deg": 40, "scale": 0.9},
+    {"scene": "res://assets/generated/arena_kit/ridge.glb", "pos": [155, 0, 50], "yaw_deg": 80, "scale": 1.5},
+    {"scene": "res://assets/generated/arena_kit/ridge.glb", "pos": [15, 0, 185], "yaw_deg": 6, "scale": 1.7},
+    {"scene": "res://assets/generated/arena_kit/ridge.glb", "pos": [-180, 0, -70], "yaw_deg": 100, "scale": 1.4},
+    {"scene": "res://assets/generated/arena_kit/ridge.glb", "pos": [-80, 0, -175], "yaw_deg": 172, "scale": 1.5},
+    {"scene": "res://assets/generated/arena_kit/saguaro_a.glb", "pos": [-74, 0, -44], "yaw_deg": 40, "scale": 1.1},
+    {"scene": "res://assets/generated/arena_kit/saguaro_b.glb", "pos": [74, 0, -54], "yaw_deg": 120, "scale": 1.1},
+    {"scene": "res://assets/generated/arena_kit/saguaro_c.glb", "pos": [-75, 0, 52], "yaw_deg": 252, "scale": 1.1},
+    {"scene": "res://assets/generated/arena_kit/saguaro_b.glb", "pos": [38, 0, 76], "yaw_deg": 69, "scale": 0.95},
+    {"scene": "res://assets/generated/arena_kit/saguaro_a.glb", "pos": [76, 0, -18], "yaw_deg": 189, "scale": 1.15},
+    {"scene": "res://assets/generated/arena_kit/saguaro_c.glb", "pos": [18, 0, -76], "yaw_deg": 315, "scale": 1.05},
+    {"scene": "res://assets/generated/arena_kit/saguaro_a.glb", "pos": [-42, 0, 76], "yaw_deg": 11, "scale": 1.0},
+    {"scene": "res://assets/generated/arena_kit/saguaro_b.glb", "pos": [-76, 0, 18], "yaw_deg": 75, "scale": 1.05},
+    {"scene": "res://assets/generated/arena_kit/saguaro_c.glb", "pos": [62, 0, 75], "yaw_deg": 160, "scale": 1.1},
+    {"scene": "res://assets/generated/arena_kit/saguaro_a.glb", "pos": [-62, 0, -75], "yaw_deg": 210, "scale": 1.0},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [-75, 0, -70], "yaw_deg": 20, "scale": 1.2},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [75, 0, 70], "yaw_deg": 200, "scale": 1.2},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [74, 0, -68], "yaw_deg": 95, "scale": 1.1},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [-74, 0, 68], "yaw_deg": 275, "scale": 1.1},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [-92, 0, -52], "yaw_deg": 40, "scale": 1.35},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [92, 0, 52], "yaw_deg": 220, "scale": 1.35},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [52, 0, -96], "yaw_deg": 140, "scale": 1.3},
+    {"scene": "res://assets/generated/foliage/joshua_tree.glb", "pos": [-52, 0, 96], "yaw_deg": 320, "scale": 1.3},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-33, 0, -32], "yaw_deg": 15, "scale": 1.15},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [33, 0, 32], "yaw_deg": 195, "scale": 1.15},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [33, 0, -32], "yaw_deg": 80, "scale": 1.05},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-33, 0, 32], "yaw_deg": 260, "scale": 1.05},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-56, 0, 48], "yaw_deg": 30, "scale": 1.3},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [56, 0, -48], "yaw_deg": 210, "scale": 1.3},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-62, 0, -28], "yaw_deg": 120, "scale": 1.2},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [62, 0, 28], "yaw_deg": 300, "scale": 1.2},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-77, 0, -10], "yaw_deg": 45, "scale": 1.25},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [77, 0, 10], "yaw_deg": 225, "scale": 1.25},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-16, 0, -77], "yaw_deg": 10, "scale": 1.2},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [16, 0, 77], "yaw_deg": 190, "scale": 1.2},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-76, 0, 40], "yaw_deg": 65, "scale": 1.1},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [76, 0, -40], "yaw_deg": 245, "scale": 1.1},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [-15, 0, 14], "yaw_deg": 135, "scale": 0.95},
+    {"scene": "res://assets/generated/foliage/desert_bush.glb", "pos": [15, 0, -14], "yaw_deg": 315, "scale": 0.95}
+  ],
+  "waypoints": {
+    "nodes": [
+      {"id": 0, "pos": [0, 2.6, 0]},
+      {"id": 1, "pos": [0, 2.6, -11]},
+      {"id": 2, "pos": [0, 2.6, 11]},
+      {"id": 3, "pos": [-11, 2.6, 0]},
+      {"id": 4, "pos": [11, 2.6, 0]},
+      {"id": 5, "pos": [0, 0, -35]},
+      {"id": 6, "pos": [0, 0, 35]},
+      {"id": 7, "pos": [-21, 0, 0]},
+      {"id": 8, "pos": [21, 0, 0]},
+      {"id": 9, "pos": [0, 0, -60]},
+      {"id": 10, "pos": [0, 0, 60]},
+      {"id": 11, "pos": [-28, 0, -56]},
+      {"id": 12, "pos": [28, 0, -56]},
+      {"id": 13, "pos": [28, 0, 56]},
+      {"id": 14, "pos": [-28, 0, 56]},
+      {"id": 15, "pos": [-52, 0, -6]},
+      {"id": 16, "pos": [-52, 2.4, -34]},
+      {"id": 17, "pos": [-52, 0, -58]},
+      {"id": 18, "pos": [52, 0, 6]},
+      {"id": 19, "pos": [52, 2.4, 34]},
+      {"id": 20, "pos": [52, 0, 58]},
+      {"id": 21, "pos": [-66, 0, 20]},
+      {"id": 22, "pos": [66, 0, -20]},
+      {"id": 23, "pos": [-20, 0, -24]},
+      {"id": 24, "pos": [20, 0, -24]},
+      {"id": 25, "pos": [20, 0, 24]},
+      {"id": 26, "pos": [-20, 0, 24]},
+      {"id": 27, "pos": [-66, 0, 62]},
+      {"id": 28, "pos": [66, 0, -62]}
+    ],
+    "edges": [
+      {"a": 0, "b": 1, "type": "drive"},
+      {"a": 0, "b": 2, "type": "drive"},
+      {"a": 0, "b": 3, "type": "drive"},
+      {"a": 0, "b": 4, "type": "drive"},
+      {"a": 5, "b": 1, "type": "ramp"},
+      {"a": 6, "b": 2, "type": "ramp"},
+      {"a": 3, "b": 7, "type": "jump", "oneway": true},
+      {"a": 4, "b": 8, "type": "jump", "oneway": true},
+      {"a": 5, "b": 9, "type": "drive"},
+      {"a": 6, "b": 10, "type": "drive"},
+      {"a": 5, "b": 23, "type": "drive"},
+      {"a": 5, "b": 24, "type": "drive"},
+      {"a": 6, "b": 25, "type": "drive"},
+      {"a": 6, "b": 26, "type": "drive"},
+      {"a": 7, "b": 23, "type": "drive"},
+      {"a": 7, "b": 26, "type": "drive"},
+      {"a": 8, "b": 24, "type": "drive"},
+      {"a": 8, "b": 25, "type": "drive"},
+      {"a": 9, "b": 11, "type": "drive"},
+      {"a": 9, "b": 12, "type": "drive"},
+      {"a": 10, "b": 13, "type": "drive"},
+      {"a": 10, "b": 14, "type": "drive"},
+      {"a": 11, "b": 17, "type": "drive"},
+      {"a": 13, "b": 20, "type": "drive"},
+      {"a": 7, "b": 15, "type": "drive"},
+      {"a": 7, "b": 21, "type": "drive"},
+      {"a": 8, "b": 18, "type": "drive"},
+      {"a": 8, "b": 22, "type": "drive"},
+      {"a": 15, "b": 16, "type": "ramp"},
+      {"a": 16, "b": 17, "type": "jump", "oneway": true},
+      {"a": 18, "b": 19, "type": "ramp"},
+      {"a": 19, "b": 20, "type": "jump", "oneway": true},
+      {"a": 15, "b": 21, "type": "drive"},
+      {"a": 18, "b": 22, "type": "drive"},
+      {"a": 21, "b": 27, "type": "drive"},
+      {"a": 27, "b": 14, "type": "drive"},
+      {"a": 22, "b": 28, "type": "drive"},
+      {"a": 28, "b": 12, "type": "drive"},
+      {"a": 23, "b": 11, "type": "drive"},
+      {"a": 24, "b": 12, "type": "drive"},
+      {"a": 25, "b": 13, "type": "drive"},
+      {"a": 26, "b": 14, "type": "drive"}
+    ]
+  }
 }

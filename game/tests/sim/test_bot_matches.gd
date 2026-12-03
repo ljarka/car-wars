@@ -54,7 +54,7 @@ func test_bot_vs_bot_runs_on_all_three_arenas_without_getting_stuck() -> void:
 func test_hard_beats_easy_in_at_least_65_percent_of_20_seeded_matches() -> void:
 	Tuning.set_value("match.countdown_s", 0.5)
 	Tuning.set_value("match.round_over_s", 0.5)
-	Tuning.set_value("match.round_s", 14.0)
+	Tuning.set_value("match.round_s", 18.0)
 	Tuning.set_value("match.sudden_death_s", 4.0)
 	Tuning.set_value("match.wins_needed", 1)
 	var hard_wins: int = 0
@@ -63,7 +63,7 @@ func test_hard_beats_easy_in_at_least_65_percent_of_20_seeded_matches() -> void:
 		var hard_slot: int = i % 2  # alternate slots so spawns are symmetric
 		var d0: BotBrain.Difficulty = BotBrain.Difficulty.HARD if hard_slot == 0 else BotBrain.Difficulty.EASY
 		var d1: BotBrain.Difficulty = BotBrain.Difficulty.HARD if hard_slot == 1 else BotBrain.Difficulty.EASY
-		var res: Dictionary = await _run_match(ArenaRegistry.DESERT_CANYON, d0, d1, 100 + i, 1200)
+		var res: Dictionary = await _run_match(ArenaRegistry.DESERT_CANYON, d0, d1, 100 + i, 1600)
 		if int(res["winner"]) == hard_slot:
 			hard_wins += 1
 		_cleanup_battle()

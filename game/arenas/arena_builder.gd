@@ -29,13 +29,14 @@ static func build(parent: Node3D, layout: Dictionary) -> Node3D:
 		var size: Vector3 = LayoutSchema.vec3(d["size"])
 		var yaw: float = float(d.get("yaw_deg", 0.0))
 		var mat: String = str(d["material"])
+		var hidden: bool = bool(d.get("hidden", false))
 		match str(d["type"]):
 			"box":
-				_box(terrain, "Box%d" % i, pos, size, yaw, mat)
+				_box(terrain, "Box%d" % i, pos, size, yaw, mat, hidden)
 			"cylinder":
-				_cylinder(terrain, "Cylinder%d" % i, pos, size, mat)
+				_cylinder(terrain, "Cylinder%d" % i, pos, size, mat, hidden)
 			"ramp":
-				_ramp(terrain, "Ramp%d" % i, pos, size, yaw, mat)
+				_ramp(terrain, "Ramp%d" % i, pos, size, yaw, mat, hidden)
 		i += 1
 	_place(root, "Prefabs", layout.get("prefabs", []), true)
 	_place(root, "Scenery", layout.get("scenery", []), false)
@@ -123,13 +124,34 @@ static func _place(root: Node3D, group: String, items: Array, prefab: bool) -> v
 		var d: Dictionary = it
 		var path: String = LayoutSchema.PREFABS[str(d["scene"])] if prefab else str(d["scene"])
 		var node: Node3D = (load(path) as PackedScene).instantiate() as Node3D
-		node.position = LayoutSchema.vec3(d["pos"])
+		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
+		node.position = pos
 		node.rotation_degrees.y = float(d.get("yaw_deg", 0.0))
-		node.scale = Vector3.ONE * float(d.get("scale", 1.0))
+		var sc: Variant = d.get("scale", 1.0)
+		node.scale = LayoutSchema.vec3(sc) if sc is Array else Vector3.ONE * float(sc)
 		holder.add_child(node)
+		if not prefab:
+			var default_shadow: bool = Vector2(pos.x, pos.z).length() <= 85.0 and not _is_light_scenery(path)
+			if not bool(d.get("cast_shadow", default_shadow)):
+				_disable_shadows(node)
 
 
-static func _body(parent: Node3D, node_name: String, shape: Shape3D, mesh: Mesh, mat: String) -> StaticBody3D:
+static func _is_light_scenery(path: String) -> bool:
+	for token: String in ["bush_", "desert_bush", "planter_bush", "ranch_fence", "hay_bale",
+			"pole_line", "saguaro_", "solar-panel", "lightPost"]:
+		if path.contains(token):
+			return true
+	return false
+
+
+static func _disable_shadows(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child: Node in node.get_children():
+		_disable_shadows(child)
+
+
+static func _body(parent: Node3D, node_name: String, shape: Shape3D, mesh: Mesh, mat: String, hidden: bool = false) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = LAYER_WORLD
@@ -137,26 +159,27 @@ static func _body(parent: Node3D, node_name: String, shape: Shape3D, mesh: Mesh,
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	body.add_child(col)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = load(LayoutSchema.MATERIALS[mat]) as Material
-	body.add_child(mi)
+	if not hidden:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = load(LayoutSchema.MATERIALS[mat]) as Material
+		body.add_child(mi)
 	parent.add_child(body)
 	return body
 
 
-static func _box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, yaw: float, mat: String) -> void:
+static func _box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, yaw: float, mat: String, hidden: bool = false) -> void:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	var body: StaticBody3D = _body(parent, node_name, shape, mesh, mat)
+	var body: StaticBody3D = _body(parent, node_name, shape, mesh, mat, hidden)
 	body.position = pos
 	body.rotation_degrees.y = yaw
 
 
 ## `pos` = centre of the base, `size` = [diameter, height, diameter].
-static func _cylinder(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: String) -> void:
+static func _cylinder(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: String, hidden: bool = false) -> void:
 	var shape := CylinderShape3D.new()
 	shape.radius = size.x * 0.5
 	shape.height = size.y
@@ -164,12 +187,12 @@ static func _cylinder(parent: Node3D, node_name: String, pos: Vector3, size: Vec
 	mesh.top_radius = size.x * 0.5
 	mesh.bottom_radius = size.x * 0.5
 	mesh.height = size.y
-	var body: StaticBody3D = _body(parent, node_name, shape, mesh, mat)
+	var body: StaticBody3D = _body(parent, node_name, shape, mesh, mat, hidden)
 	body.position = pos + Vector3.UP * size.y * 0.5
 
 
 ## Wedge: low edge centred at `pos`, rising `size.y` over `size.z` along local -Z, `size.x` wide.
-static func _ramp(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, yaw: float, mat: String) -> void:
+static func _ramp(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, yaw: float, mat: String, hidden: bool = false) -> void:
 	var w: float = size.x * 0.5
 	var a := Vector3(-w, 0.0, 0.0)
 	var b := Vector3(w, 0.0, 0.0)
@@ -184,6 +207,6 @@ static func _ramp(parent: Node3D, node_name: String, pos: Vector3, size: Vector3
 	for v: Vector3 in [a, d, c, a, c, b, f, c, d, f, d, e, b, c, f, e, d, a]:  # clockwise = front
 		st.add_vertex(v)
 	st.generate_normals()
-	var body: StaticBody3D = _body(parent, node_name, shape, st.commit(), mat)
+	var body: StaticBody3D = _body(parent, node_name, shape, st.commit(), mat, hidden)
 	body.position = pos
 	body.rotation_degrees.y = yaw

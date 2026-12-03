@@ -54,8 +54,8 @@ static func validate(layout: Dictionary, contract: bool = true) -> PackedStringA
 	var size: Array = layout.get("size_m", [])
 	if size.size() != 2:
 		out.append("size_m must be [w, d]")
-	elif contract and (float(size[0]) < 110.0 or float(size[0]) > 140.0 or float(size[1]) < 110.0 or float(size[1]) > 140.0):
-		out.append("size_m %s outside the 110-140 m contract" % str(size))
+	elif contract and (float(size[0]) < 110.0 or float(size[0]) > 180.0 or float(size[1]) < 110.0 or float(size[1]) > 180.0):
+		out.append("size_m %s outside the 110-180 m contract" % str(size))
 	_check_spawns(layout.get("spawns", []), out)
 	_check_pads(layout.get("pads", []), contract, out)
 	_check_props(layout.get("props", []), out)

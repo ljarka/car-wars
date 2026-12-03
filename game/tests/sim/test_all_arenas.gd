@@ -76,17 +76,17 @@ func test_rooftop_guardrail_break_fall_off_and_respawn() -> void:
 	var arena: RooftopHelipad = (load(ArenaRegistry.scene_path(ArenaRegistry.ROOFTOP_HELIPAD)) as PackedScene).instantiate() as RooftopHelipad
 	_world.add_child(arena)
 	var spawns: Array[Transform3D] = ArenaBuilder.spawn_points(arena.layout)
-	var car: ChassisPhysics = _car("prototype", 0, Vector3(0.0, 1.2, -40.0), 0.0)
+	var car: ChassisPhysics = _car("prototype", 0, Vector3(0.0, 1.2, -56.0), 0.0)
 	_rig = CombatRig.new()
 	_world.add_child(_rig)
 	_rig.setup([car], [BoostMeter.new(Tuning.config)], ArenaBuilder.pad_specs(arena.layout),
 			5, null, ArenaBuilder.prop_specs(arena.layout))
 	arena.setup_hazards([car], _rig.hulls, spawns)
 	await await_physics_frames(10)
-	var north_rail: BreakableGuardrail = _rig.props[3] as BreakableGuardrail  # id 3 at (0, 0, -57.8)
+	var north_rail: BreakableGuardrail = _rig.props[3] as BreakableGuardrail  # id 3 at (0, 0, -73.8)
 	assert_true(north_rail != null and not north_rail.destroyed, "north center guardrail intact")
 	var fast: float = Tuning.get_float("weapons.guardrail_break_speed_mps") + 8.0
-	car.queue_correction(CarState.from_transform(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, -46.0)),
+	car.queue_correction(CarState.from_transform(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, -62.0)),
 			Vector3(0.0, 0.0, -fast), Vector3.ZERO), 1.0)
 	var hp0: int = _rig.hulls[0].hp
 	var inp := PlayerInput.new()
