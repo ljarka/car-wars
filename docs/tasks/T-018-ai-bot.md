@@ -1,6 +1,6 @@
 # T-018 — Waypoint Solo AI Bot (`Easy / Normal / Hard`)
 
-- **Status:** queued (after T-017b)
+- **Status:** done (Antigravity, 2026-12-03)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§9), `game/core/AGENTS.md` (`PlayerInput`), `game/sim/AGENTS.md`, `game/arenas/AGENTS.md` (waypoint graph format)
 - **Touch ONLY:** `game/sim/bot/` (`bot_brain.gd`, `bot_steering.gd`, `bot_perception.gd`; `waypoint_path.gd` exists since T-015), `game/arenas/*/layout.json` (waypoint fixes only), `game/ui/battle_scene.tscn` (bot slot wiring), `game/tests/unit/test_waypoint_path.gd`, `game/tests/sim/test_bot_matches.gd`, shared files (`bot.*` tuning keys)
 

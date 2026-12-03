@@ -986,6 +986,159 @@
     "label_en": "Sandbox target car speed",
     "label_pl": "Prędkość auta-celu w piaskownicy"
   },
+  "bot.stuck_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 5.0,
+    "step": 0.25,
+    "unit": "s",
+    "label_en": "Bot stuck recovery time",
+    "label_pl": "Czas wykrycia zablokowania bota"
+  },
+  "bot.repair_hp_ratio": {
+    "type": "float",
+    "min": 0.1,
+    "max": 0.8,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Bot repair seek HP ratio",
+    "label_pl": "Próg HP szukania naprawy (bot)"
+  },
+  "bot.easy.reaction_s": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.5,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Easy bot reaction delay",
+    "label_pl": "Czas reakcji bota (Łatwy)"
+  },
+  "bot.easy.aim_noise_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 25.0,
+    "step": 0.5,
+    "unit": "deg",
+    "label_en": "Easy bot aim noise",
+    "label_pl": "Rozrzut celowania (Łatwy)"
+  },
+  "bot.easy.special_chance": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Easy bot Special chance",
+    "label_pl": "Szansa na Specjal (Łatwy)"
+  },
+  "bot.easy.dodge_chance": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Easy bot dodge chance",
+    "label_pl": "Szansa uniku (Łatwy)"
+  },
+  "bot.easy.top_speed_scale": {
+    "type": "float",
+    "min": 0.4,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "Easy bot top speed scale",
+    "label_pl": "Prędkość maks. bota (Łatwy)"
+  },
+  "bot.normal.reaction_s": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.5,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Normal bot reaction delay",
+    "label_pl": "Czas reakcji bota (Średni)"
+  },
+  "bot.normal.aim_noise_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 25.0,
+    "step": 0.5,
+    "unit": "deg",
+    "label_en": "Normal bot aim noise",
+    "label_pl": "Rozrzut celowania (Średni)"
+  },
+  "bot.normal.special_chance": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Normal bot Special chance",
+    "label_pl": "Szansa na Specjal (Średni)"
+  },
+  "bot.normal.dodge_chance": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Normal bot dodge chance",
+    "label_pl": "Szansa uniku (Średni)"
+  },
+  "bot.normal.top_speed_scale": {
+    "type": "float",
+    "min": 0.4,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "Normal bot top speed scale",
+    "label_pl": "Prędkość maks. bota (Średni)"
+  },
+  "bot.hard.reaction_s": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.5,
+    "step": 0.05,
+    "unit": "s",
+    "label_en": "Hard bot reaction delay",
+    "label_pl": "Czas reakcji bota (Trudny)"
+  },
+  "bot.hard.aim_noise_deg": {
+    "type": "float",
+    "min": 0.0,
+    "max": 25.0,
+    "step": 0.5,
+    "unit": "deg",
+    "label_en": "Hard bot aim noise",
+    "label_pl": "Rozrzut celowania (Trudny)"
+  },
+  "bot.hard.special_chance": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Hard bot Special chance",
+    "label_pl": "Szansa na Specjal (Trudny)"
+  },
+  "bot.hard.dodge_chance": {
+    "type": "float",
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Hard bot dodge chance",
+    "label_pl": "Szansa uniku (Trudny)"
+  },
+  "bot.hard.top_speed_scale": {
+    "type": "float",
+    "min": 0.4,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "x",
+    "label_en": "Hard bot top speed scale",
+    "label_pl": "Prędkość maks. bota (Trudny)"
+  },
   "audio.engine_pitch_idle": {
     "type": "float",
     "min": 0.1,

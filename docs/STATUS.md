@@ -6,8 +6,28 @@ Updated: 2026-12-03
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-026a & T-026b done** (next: **T-018**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-026a & T-026b done** (next: **T-019**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-018 Waypoint Solo AI Bot (`Easy / Normal / Hard`) (done 2026-12-03)
+
+- **`BotPerception`** (`game/sim/bot/bot_perception.gd`): LOS raycast to opponent, nearest ready
+  pickup by kind (`repair`, `special`, `crate`), missile lock check, active Sky Mortar ring threat
+  detection (from `Authority.sim_event` `weapon_fired.target_pos`), and forward ground-probe drop
+  edge avoidance.
+- **`BotSteering`** (`game/sim/bot/bot_steering.gd`): A* waypoint pathing via `WaypointPath`,
+  inward edge avoidance, `RECOVER` reverse steering, and human-identical `PlayerInput` generation
+  (zero physics cheating).
+- **`BotBrain`** (`game/sim/bot/bot_brain.gd`): `Difficulty { EASY, NORMAL, HARD }` and state
+  machine (`SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER`) driven by `bot.*` tuning keys
+  (`bot.stuck_s`, `bot.repair_hp_ratio`, `bot.<difficulty>.{reaction_s,aim_noise_deg,special_chance,dodge_chance,top_speed_scale}`)
+  with `SimClock` reaction/stuck timers and match-seeded aim noise.
+- **Wiring:** Solo `BattleScene` uses `BotBrain` in `TARGET_SLOT` (`bot_difficulty` export,
+  default `NORMAL`); Sandbox `TUNE` bar `TOGGLE BOT AI` wired in `sandbox_vehicles.gd`.
+- **Tests:** `test_waypoint_path.gd` (3 unit: A* shortest path & one-way edges, disconnected/unknown
+  handling, all 4 arenas strongly connected); `test_bot_matches.gd` (2 sim: Bot vs Bot completes on
+  `desert_canyon`, `scrapyard_ring`, `rooftop_helipad` with no bot stuck > 5 s; Hard beats Easy in
+  **16/20 (80%)** seeded matches in ~18 s wall time).
 
 ## T-017b Battle HUD & Pause menu (done 2026-12-03)
 

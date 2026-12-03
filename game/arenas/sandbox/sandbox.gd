@@ -279,6 +279,7 @@ func _refill_boost() -> void:
 func _cycle_target_mode() -> void:
 	var next: int = (_target_driver.mode + 1) % DummyDriver.Mode.size()
 	_target_driver.mode = next as DummyDriver.Mode
+	set_car_driver(TARGET_SLOT, _target_driver)
 	_pause.set_target_label(DummyDriver.Mode.keys()[next])
 
 

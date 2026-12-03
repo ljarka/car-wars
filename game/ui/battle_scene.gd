@@ -19,6 +19,7 @@ const HUD_SCENE: String = "res://ui/hud/battle_hud.tscn"
 @export var p2_vehicle: String = VehicleRegistry.CRUSHER
 @export var match_seed: int = 1
 @export var auto_start: bool = true
+@export var bot_difficulty: BotBrain.Difficulty = BotBrain.Difficulty.NORMAL
 
 var is_networked: bool = false
 var spawn_points: Array[Transform3D] = []
@@ -28,13 +29,13 @@ var camera: ChaseCamera = null
 var combat: CombatRig = null
 var match_controller: MatchController = null
 var hud: Node = null
+var bot: BotBrain = null
 
 var _cars: Array[ChassisPhysics] = []
 var _drivers: Array[Object] = []
 var _meters: Array[BoostMeter] = []
 var _last_inputs: Array[PlayerInput] = []
 var _audio: AudioDirector = null
-var _target_driver: DummyDriver = DummyDriver.new(DummyDriver.Mode.CIRCLE)
 var _auth: Node = null
 
 @onready var _pause: PauseMenu = $Pause
@@ -73,7 +74,6 @@ func _ready() -> void:
 	controller.name = "PlayerInput"
 	add_child(controller)
 	set_car_driver(PLAYER_SLOT, LocalInputDriver.new(controller))
-	set_car_driver(TARGET_SLOT, _target_driver)
 	camera = ChaseCamera.new()
 	camera.target = _cars[PLAYER_SLOT]
 	add_child(camera)
@@ -95,6 +95,10 @@ func _ready() -> void:
 	combat.setup(_cars, _meters, ArenaBuilder.pad_specs(layout), match_seed, auth,
 			ArenaBuilder.prop_specs(layout))
 	combat.set_spawn_points(spawn_points)
+	bot = BotBrain.new()
+	bot.setup(TARGET_SLOT, _cars[PLAYER_SLOT], combat, ArenaBuilder.waypoints(layout),
+			bot_difficulty, match_seed, auth)
+	set_car_driver(TARGET_SLOT, bot)
 	if arena.has_method(&"setup_hazards"):
 		arena.call(&"setup_hazards", _cars, combat.hulls, spawn_points, auth)
 	match_controller = MatchController.new()
@@ -114,6 +118,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if bot != null:
+		bot.teardown()
 	get_tree().paused = false
 	DisplayServer.screen_set_keep_on(false)
 	DebugOverlay.extra_snapshot = Callable()

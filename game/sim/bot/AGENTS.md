@@ -1,22 +1,29 @@
 # game/sim/bot
 
 ## Scope
-Bot navigation. T-015: the waypoint graph and a minimal steer-to-node driver, proven drivable on
-every edge; the full bot brain (targeting, weapons, difficulty) arrives in T-018.
+Solo AI bot navigation & combat (`Easy / Normal / Hard`, T-018, specs/game-design.md §9): drives
+strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
 
 ## Files
 - `waypoint_path.gd` (`WaypointPath`) — `RefCounted` graph from a layout's `waypoints`: nodes,
   typed directed links (`drive` / `ramp` / `jump`, `oneway`), A*, strong connectivity.
-- `waypoint_follower.gd` (`WaypointFollower`) — driver: steers at the next route node, slows for
-  sharp turns, backs up when stuck.
+- `waypoint_follower.gd` (`WaypointFollower`) — minimal route driver (kept for arena edge tests).
+- `bot_perception.gd` (`BotPerception`) — LOS raycasts, pickup search, missile/mortar threats,
+  rooftop drop-edge ground probe.
+- `bot_steering.gd` (`BotSteering`) — A* route following, edge avoidance, `RECOVER` reverse,
+  human-identical `PlayerInput` builder.
+- `bot_brain.gd` (`BotBrain`) — `SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER` FSM, difficulty
+  tuning (`bot.<difficulty>.*`), `SimClock` reaction delay & stuck timer, seeded aim noise.
 
 ## Public API
-- `WaypointPath`: `nodes` (id -> Vector3), static `from_layout(dict)`, `add_node`, `add_edge(a, b,
-  type, oneway)`, `edges()`, `neighbours(id)`, `edge_type(a, b)`, `find_path(from, to)`,
-  `nearest_node(pos)`, `is_strongly_connected()`.
-- `WaypointFollower.new(path)`: `route`, `index`, `reach_m`, `set_route(ids)`, `current_target()`,
-  `is_done()`, `next_input(car, sim_delta) -> PlayerInput` (driver contract; `+steer` = right).
+- `WaypointPath`: `nodes`, `from_layout(dict)`, `add_node`, `add_edge`, `edges()`, `neighbours`,
+  `edge_type`, `find_path(from, to)`, `nearest_node(pos)`, `is_strongly_connected()`.
+- `BotBrain`: `Difficulty` (`EASY`, `NORMAL`, `HARD`), `State`, `difficulty`, `state`, `active`,
+  `setup(slot, foe_car, combat, path, difficulty, seed, auth)`, `teardown()`,
+  `next_input(car, sim_delta) -> PlayerInput`.
+- `BotPerception`: `has_los`, `nearest_pickup`, `is_missile_locked`, `active_mortar_threat`, `near_drop_edge`.
+- `BotSteering`: `set_path`, `set_goal`, `next_waypoint`, `build_input`.
 
 ## Tests
-- `tests/sim/test_desert_and_props.gd::test_prototype_drives_every_waypoint_edge` (every directed
-  edge of Desert Canyon, prototype car, time limit per edge; fails on an impossible edge).
+- `tests/unit/test_waypoint_path.gd` (A*, one-way edges, disconnected, all 4 arenas).
+- `tests/sim/test_bot_matches.gd` (Bot vs Bot on all 3 core arenas, Hard vs Easy ≥ 65% over 20 seeded matches, no stuck > 5 s).
