@@ -28,6 +28,7 @@ signal car_confirmed(vehicle_id: String)
 signal back_requested
 
 var selected_car: String = VehicleRegistry.CRUSHER
+var next_label_key: String = "GARAGE_NEXT"
 var profile: ProfileStore = null
 
 @onready var _safe: MarginContainer = $Safe
@@ -233,7 +234,7 @@ func refresh_labels() -> void:
 	_title_lbl.text = tr("GARAGE_TITLE")
 	_back_btn.text = tr("SETTINGS_BACK")
 	_dbg_btn.text = tr("TITLE_DBG")
-	_next_btn.text = tr("GARAGE_NEXT")
+	_next_btn.text = tr(next_label_key)
 	_car_name_lbl.text = tr(VehicleRegistry.name_key(selected_car)).to_upper()
 	var pref: String = VehicleRegistry.tuning_prefix(selected_car)
 	var hp: float = float(Tuning.get_int(pref + "max_hp"))

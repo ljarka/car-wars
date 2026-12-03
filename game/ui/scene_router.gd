@@ -66,15 +66,20 @@ func goto_settings() -> SettingsScreen:
 	return scr
 
 
-func goto_garage() -> GarageScreen:
+func goto_garage(for_2p: bool = false) -> GarageScreen:
 	var scr: GarageScreen = (load(GARAGE_SCENE) as PackedScene).instantiate() as GarageScreen
 	scr.set_profile(profile)
 	scr.selected_car = selected_car
+	scr.next_label_key = "GARAGE_NEXT_2P" if for_2p else "GARAGE_NEXT"
 	_swap_to(scr)
 	scr.back_requested.connect(func() -> void: call_deferred("goto_title"))
 	scr.car_confirmed.connect(func(car_id: String) -> void:
 		selected_car = car_id
-		call_deferred("goto_arena_select"))
+		if for_2p:
+			SandboxVehicles.player_vehicle = car_id
+			call_deferred("goto_multiplayer")
+		else:
+			call_deferred("goto_arena_select"))
 	return scr
 
 
@@ -145,7 +150,7 @@ func _wire_boot_scene() -> void:
 
 func _wire_title(scr: TitleScreen) -> void:
 	scr.solo_pressed.connect(func() -> void: call_deferred("goto_garage"))
-	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_multiplayer"))
+	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_garage", true))
 	scr.settings_pressed.connect(func() -> void: call_deferred("goto_settings"))
 	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox"))
 

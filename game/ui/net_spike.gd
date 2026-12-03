@@ -1,7 +1,7 @@
 ## 2P Wireless screen (T-008c + T-009 + T-026b): 1-tap Nearby Connections + LAN UDP discovery
 ## (zero IP typing) plus manual IP fallback. Connects two phones onto `arena:sandbox` with live
 ## telemetry, Host debug buttons (`IMPULSE`, `SLOW-MO`), and 2P Face-Cam stream.
-## T-013b combat sandbox: `CarBtn` cycles the player's car (`SandboxVehicles.player_vehicle`); picks
+## T-013b combat sandbox: picks come from `GarageScreen` (`SandboxVehicles.player_vehicle`) and
 ## swap as reliable `car_pick` messages, the sandbox starts on the peer's pick. The Host runs the
 ## Guest's weapons / Special (`HostSession.guest_input_applied`); the Guest HUD shows slot 1.
 ## Public: `REF_ID`, `transport`, `sandbox`, `is_host`, `peer_car`.
@@ -37,7 +37,6 @@ var _last_log_ms: int = 0
 @onready var _status: Label = $UiLayer/SetupPanel/Box/Status
 @onready var _hosts_list: VBoxContainer = $UiLayer/SetupPanel/Box/HostsList
 @onready var _ip_edit: LineEdit = $UiLayer/SetupPanel/Box/ManualRow/IpEdit
-@onready var _car_btn: Button = $UiLayer/SetupPanel/Box/CarBtn
 @onready var _hud_bar: HBoxContainer = $UiLayer/HudBar
 @onready var _telemetry: Label = $UiLayer/HudBar/Telemetry
 @onready var _impulse_btn: Button = $UiLayer/HudBar/ImpulseBtn
@@ -69,8 +68,6 @@ func _ready() -> void:
 	_slowmo_btn.pressed.connect(func() -> void:
 		if is_host: Engine.time_scale = 0.35; _slowmo_until_ms = RealClock.now_ms() + 600)
 	leave_btn.pressed.connect(_disconnect_to_setup)
-	_car_btn.pressed.connect(func() -> void: SandboxVehicles.cycle(); _show_car())
-	_show_car()
 	_finder.changed.connect(_rebuild_host_buttons)
 	_lan_disc.host_found.connect(_finder.add_lan)
 	_lan_disc.host_lost.connect(_finder.remove_lan)
@@ -189,10 +186,7 @@ func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	_log_net("connected", {"transport": transport.transport_name(), "role": "host" if is_host else "guest", "peer": peer_id})
 	transport.packet_received.connect(_on_pick_packet)
 	transport.send_reliable(NetCodecReliable.encode_message(MSG_CAR_PICK, {"veh": SandboxVehicles.player_vehicle}))
-	_status.text = tr("NET_WAITING_PICK"); _car_btn.disabled = true
-
-func _show_car() -> void:
-	_car_btn.text = tr("NET_CAR_PICK") % tr(VehicleRegistry.name_key(SandboxVehicles.player_vehicle))
+	_status.text = tr("NET_WAITING_PICK")
 
 func _on_pick_packet(bytes: PackedByteArray, reliable: bool) -> void:
 	if sandbox != null or not reliable or NetCodec.packet_type(bytes) != NetCodec.PacketType.RELIABLE_JSON:
@@ -294,7 +288,7 @@ func _teardown_net() -> void:
 	if _lan != null: _lan.close(); _lan = null
 	if _nearby != null: _nearby.close(); _nearby = null
 	Authority.is_authority = true; Authority.local_slot = 0
-	peer_car = ""; _car_btn.disabled = false
+	peer_car = ""
 
 func _log_net(event: String, data: Dictionary) -> void:
 	if FlightLog != null: FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [event, JSON.stringify(data)])
