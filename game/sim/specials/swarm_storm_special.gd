@@ -38,7 +38,6 @@ var _pool: ProjectilePool = null
 var _loadout: WeaponLoadout = null
 var _auth: Node = null
 var _port_mat: StandardMaterial3D = null
-var _port_light: OmniLight3D = null
 var _charged: bool = false
 var _pulse: float = 0.0
 var _queued: int = 0
@@ -68,9 +67,6 @@ func teardown() -> void:
 	if _loadout != null and is_instance_valid(_loadout) and _loadout.loadout_changed.is_connected(_on_loadout_changed):
 		_loadout.loadout_changed.disconnect(_on_loadout_changed)
 	_loadout = null
-	if _port_light != null and is_instance_valid(_port_light):
-		_port_light.queue_free()
-	_port_light = null
 	_port_mat = null
 	_charged = false
 	_car = null
@@ -97,15 +93,6 @@ func _bind_port_glow() -> void:
 						mi.set_surface_override_material(i, _port_mat)
 		for ch: Node in n.get_children():
 			stack.append(ch)
-	var model: Node3D = _car.get_node_or_null("Visual/Model") as Node3D
-	if model != null and _port_mat != null:
-		_port_light = OmniLight3D.new()
-		_port_light.position = Vector3(0.0, 1.38, -0.10)
-		_port_light.light_color = Color(1.0, 0.14, 0.06)
-		_port_light.omni_range = 2.6
-		_port_light.light_energy = 2.5
-		_port_light.visible = false
-		model.add_child(_port_light)
 
 
 func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> void:
@@ -115,8 +102,6 @@ func _on_loadout_changed(p_slot: int, _wid: int, _ammo: int, charges: int) -> vo
 
 func _set_charged(on: bool) -> void:
 	_charged = on
-	if _port_light != null and is_instance_valid(_port_light):
-		_port_light.visible = on
 	if _port_mat == null:
 		return
 	if on:
@@ -160,8 +145,6 @@ func _process(delta: float) -> void:
 		_pulse += delta
 		var wave: float = 0.5 + 0.5 * sin(_pulse * 7.5)
 		_port_mat.emission_energy_multiplier = lerpf(5.5, 10.5, wave)
-		if _port_light != null and is_instance_valid(_port_light):
-			_port_light.light_energy = lerpf(1.6, 3.4, wave)
 
 
 func _physics_process(delta: float) -> void:

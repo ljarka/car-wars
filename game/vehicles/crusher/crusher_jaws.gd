@@ -8,7 +8,6 @@ extends Node3D
 
 const STROBE_SLOW_HZ: float = 0.7
 const STROBE_FAST_HZ: float = 2.5
-const STROBE_ON_ENERGY: float = 0.9
 const LENS_ON_ENERGY: float = 2.2
 const LENS_OFF_ENERGY: float = 0.25
 ## Sparks where the jaw meets the victim (Visual space, over the `CompactorBay`).
@@ -36,7 +35,6 @@ var _visual_rest_y: float = 0.0
 @onready var _visual: Node3D = get_parent() as Node3D
 @onready var _anim: AnimationPlayer = $JawAnim
 @onready var _arm_parts: Array[Node3D] = [$Hinge, $ArmL, $ArmR]
-@onready var _strobes: Array[OmniLight3D] = [$StrobeL, $StrobeR]
 @onready var _lenses: Array[MeshInstance3D] = [$StrobeL/Lens, $StrobeR/Lens]
 
 
@@ -216,10 +214,9 @@ func _process(delta: float) -> void:
 	elif _visual != null and is_instance_valid(_visual) and _visual.rotation_degrees.x != 0.0:
 		_apply_suspension(0.0, 0.0, 0.0)
 	_blink_t += delta * (STROBE_FAST_HZ if (busy or _damage_stage >= 2) else STROBE_SLOW_HZ)
-	for i: int in _strobes.size():
+	for i: int in _lenses.size():
 		# Soft alternating pulse (no hard on/off flicker): sin² of the blink phase, half a cycle apart.
 		var pulse: float = pow(maxf(0.0, sin((_blink_t + 0.5 * i) * TAU)), 2.0)
-		_strobes[i].light_energy = STROBE_ON_ENERGY * pulse
 		(_lenses[i].material_override as StandardMaterial3D).emission_energy_multiplier = \
 				lerpf(LENS_OFF_ENERGY, LENS_ON_ENERGY, pulse)
 

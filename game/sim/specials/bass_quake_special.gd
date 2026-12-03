@@ -19,7 +19,6 @@ var _loadout: WeaponLoadout = null
 var _auth: Node = null
 var _sub_mat: StandardMaterial3D = null
 var _sub_fx: Node3D = null
-var _sub_light: OmniLight3D = null
 var _sub_halo_mat: StandardMaterial3D = null
 var _charged: bool = false
 var _pulse: float = 0.0
@@ -51,7 +50,6 @@ func teardown() -> void:
 	if _sub_fx != null and is_instance_valid(_sub_fx):
 		_sub_fx.queue_free()
 	_sub_fx = null
-	_sub_light = null
 	_sub_halo_mat = null
 	_sub_mat = null
 	_charged = false
@@ -88,12 +86,6 @@ func _bind_subwoofer_glow() -> void:
 	_sub_fx.name = "SubGlowFx"
 	_sub_fx.visible = false
 	model.add_child(_sub_fx)
-	_sub_light = OmniLight3D.new()
-	_sub_light.position = Vector3(0.0, 1.28, -1.36)
-	_sub_light.light_color = Color(1.0, 0.14, 0.06)
-	_sub_light.omni_range = 4.5
-	_sub_light.light_energy = 4.0
-	_sub_fx.add_child(_sub_light)
 	_sub_halo_mat = StandardMaterial3D.new()
 	_sub_halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_sub_halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -226,8 +218,6 @@ func _process(delta: float) -> void:
 		_pulse += delta
 		var wave: float = 0.5 + 0.5 * sin(_pulse * 7.5)
 		_sub_mat.emission_energy_multiplier = lerpf(7.0, 12.5, wave)
-		if _sub_light != null and is_instance_valid(_sub_light):
-			_sub_light.light_energy = lerpf(2.8, 5.8, wave)
 		if _sub_halo_mat != null:
 			_sub_halo_mat.albedo_color.a = lerpf(0.35, 0.72, wave)
 	var i: int = _rings.size() - 1
