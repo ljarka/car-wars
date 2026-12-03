@@ -18,6 +18,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   telemetry, Host `IMPULSE`/`SLOW-MO` debug buttons. Opened from Sandbox Pause -> `2P Wi-Fi (LAN)`.
   T-013b combat sandbox: `CarBtn` picks the player's car, picks swap as reliable `car_pick`, the
   Host runs the Guest's weapons (`guest_input_applied`), the Guest HUD binds slot 1.
+- `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
+  `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `hud_sample` and Pause.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

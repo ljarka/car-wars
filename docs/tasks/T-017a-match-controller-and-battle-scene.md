@@ -1,6 +1,6 @@
 # T-017a — Best-of-3 `MatchController`, Round Rules & Battle Scene
 
-- **Status:** queued (after T-016)
+- **Status:** done (Antigravity, 2026-12-03)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§1.1, §4.3, §8), [ADR 0015](../decisions/0015-authority-and-sim-events-from-day-one.md), `game/sim/AGENTS.md`, `game/arenas/AGENTS.md`, `game/input/AGENTS.md`
 - **Touch ONLY:** `game/sim/match/` (`match_controller.gd`, `round_rules.gd`, `AGENTS.md`), `game/ui/battle_scene.tscn` (+ `.gd`), `game/tests/unit/test_round_rules.gd`, `game/tests/sim/test_match_flow.gd`, `game/tests/sim/test_loopback_match.gd`, shared files
 

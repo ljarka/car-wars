@@ -13,7 +13,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
 - T-012: autoload `slow_mo_director.gd` (`SlowMoDirector`); `damage_vfx.gd` (`DamageVfx`: hit flash,
   smoke / flames by HP share), `wreck.gd` (`Wreck`: blackened chassis, 4 wheels + 3–5 scrap,
   pooled, `debris` layer), `vfx_prewarm.gd` (`VfxPrewarm`); `CombatRig` creates them per arena.
-- Sub-folders (own `AGENTS.md`): `chassis/`, `weapons/`, `pickups/`, `props/`, `vfx/`, `specials/`.
+- Sub-folders (own `AGENTS.md`): `chassis/`, `weapons/`, `pickups/`, `props/`, `vfx/`, `specials/`, `match/`.
 
 ## Public API
 - `Authority`: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`; signals

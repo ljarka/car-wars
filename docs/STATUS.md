@@ -1,13 +1,31 @@
 # Car Wars — Status
 
-Updated: 2026-12-02
+Updated: 2026-12-03
 
 ## Current Phase
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-026a & T-026b done** (next: **T-017a**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-026a & T-026b done** (next: **T-017b**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-017a Best-of-3 `MatchController`, round rules & battle scene (done 2026-12-03)
+
+- **`RoundRules`** (`game/sim/match/round_rules.gd`): pure `RefCounted` Best-of-3 rules — KO winner,
+  timeout by HP percentage, Sudden Death trigger (`match.sudden_death_s`, damage × `match.sudden_death_dmg_mult`),
+  drawn round (no pip), 5-round cap (`match.max_rounds`), and total-damage tiebreak.
+- **`MatchController`** (`game/sim/match/match_controller.gd`): authority-guarded state machine
+  (`IDLE → COUNTDOWN → FIGHTING → SUDDEN_DEATH / TAKEDOWN_WAIT → ROUND_OVER → MATCH_OVER`),
+  `3-2-1` on `RealClock` (cars `FROZEN`, orientation lock, tilt neutral captured at `1`), `match.round_s`
+  on `SimClock`, waits for Takedown slow-mo before `round_over`, snapshot writer/reader for
+  `match_phase`, `round_index`, `round_time_ms` and `Flag.FROZEN` (bit 10), Solo vs 2P pause,
+  and `start_from_net(match_start)` hook for T-022.
+- **`BattleScene`** (`game/ui/battle_scene.tscn` + `.gd`, `ui:battle`): hosts any `ArenaRegistry`
+  arena + 2 `VehicleRegistry` cars + `CombatRig` + `MatchController` + `hud_sample` + Pause.
+- **Tests & capture:** `test_round_rules.gd` (5 unit), `test_match_flow.gd` (3 sim: KO Takedown not
+  cut short + Best-of-3, Sudden Death ×2 damage, Solo vs 2P pause), `test_loopback_match.gd` (Guest
+  `round_start`/`round_over`, score parity, prop/pickup reset on new `round_index`); captured and
+  verified `res://ui/battle_scene.tscn` on `Desert Canyon`.
 
 ## ElevenLabs SFX & Arena Music Pipeline (2026-12-03, owner request, ADR 0022)
 

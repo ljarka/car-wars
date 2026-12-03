@@ -2300,6 +2300,69 @@
     "label_en": "Golden Crate respawn",
     "label_pl": "Złota skrzynia: odnowienie"
   },
+  "match.round_s": {
+    "type": "float",
+    "min": 5.0,
+    "max": 300.0,
+    "step": 5.0,
+    "unit": "s",
+    "label_en": "Round duration",
+    "label_pl": "Czas rundy"
+  },
+  "match.sudden_death_s": {
+    "type": "float",
+    "min": 2.0,
+    "max": 90.0,
+    "step": 1.0,
+    "unit": "s",
+    "label_en": "Sudden Death duration",
+    "label_pl": "Czas Nagłej Śmierci"
+  },
+  "match.sudden_death_dmg_mult": {
+    "type": "float",
+    "min": 1.0,
+    "max": 4.0,
+    "step": 0.5,
+    "unit": "x",
+    "label_en": "Sudden Death damage mult",
+    "label_pl": "Mnożnik obrażeń Nagłej Śmierci"
+  },
+  "match.countdown_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 5.0,
+    "step": 0.5,
+    "unit": "s",
+    "label_en": "Round countdown",
+    "label_pl": "Odliczanie rundy"
+  },
+  "match.round_over_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 6.0,
+    "step": 0.5,
+    "unit": "s",
+    "label_en": "Round-over pause",
+    "label_pl": "Pauza po rundzie"
+  },
+  "match.wins_needed": {
+    "type": "int",
+    "min": 1,
+    "max": 3,
+    "step": 1,
+    "unit": "",
+    "label_en": "Wins to take match",
+    "label_pl": "Wygrane do meczu"
+  },
+  "match.max_rounds": {
+    "type": "int",
+    "min": 3,
+    "max": 7,
+    "step": 1,
+    "unit": "",
+    "label_en": "Max rounds cap",
+    "label_pl": "Limit rund"
+  },
   "haptics.compactor_crunch_strength": {
     "type": "float",
     "min": 0.0,

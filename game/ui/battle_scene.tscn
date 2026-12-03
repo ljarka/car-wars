@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_scene.gd" id="1_battle"]
+[ext_resource type="PackedScene" path="res://arenas/sandbox/sandbox_pause.tscn" id="2_pause"]
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="3_theme"]
+
+[node name="BattleScene" type="Node3D"]
+script = ExtResource("1_battle")
+
+[node name="Pause" parent="." instance=ExtResource("2_pause")]
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 12
+
+[node name="Root" type="Control" parent="Overlay"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("3_theme")
