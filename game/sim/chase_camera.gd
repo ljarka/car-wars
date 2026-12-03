@@ -16,6 +16,8 @@ extends Node3D
 const WORLD_MASK: int = 1
 const CAMERA_NEAR_M: float = 0.25
 const CAMERA_FAR_M: float = 600.0
+const MIN_CLEAR_DIST_M: float = 3.2
+const CORNER_LIFT_M: float = 2.6
 
 @export var target: Node3D = null
 
@@ -112,7 +114,9 @@ func _process(delta: float) -> void:
 	if blend > 0.0:
 		look_at_point = look_at_point.lerp(_focus + Vector3.UP * 0.8, blend)
 	if global_position.distance_to(look_at_point) > 0.01:
-		look_at(look_at_point, Vector3.UP)
+		var dir: Vector3 = (look_at_point - global_position).normalized()
+		var up: Vector3 = flat_forward if absf(dir.dot(Vector3.UP)) > 0.98 else Vector3.UP
+		look_at(look_at_point, up)
 	_update_fov(real_delta)
 	_update_shake(real_delta)
 
@@ -163,12 +167,21 @@ func _avoid_walls(from: Vector3, to: Vector3) -> Vector3:
 	var exclude: Array[RID] = []
 	if target is CollisionObject3D:
 		exclude.append((target as CollisionObject3D).get_rid())
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var hit: Dictionary = space.intersect_ray(query)
 	if hit.is_empty():
 		return to
-	var back: Vector3 = (from - to).normalized() * Tuning.get_float("camera.collision_margin_m")
-	return (hit["position"] as Vector3) + back
+	var margin: float = Tuning.get_float("camera.collision_margin_m")
+	var safe: Vector3 = (hit["position"] as Vector3) + (from - to).normalized() * margin
+	var dist: float = from.distance_to(safe)
+	if dist < MIN_CLEAR_DIST_M:
+		var lift: float = CORNER_LIFT_M * clampf(1.0 - dist / MIN_CLEAR_DIST_M, 0.0, 1.0)
+		var lifted: Vector3 = safe + Vector3.UP * lift
+		var ceil_q := PhysicsRayQueryParameters3D.create(safe, lifted, WORLD_MASK, exclude)
+		var ceil_hit: Dictionary = space.intersect_ray(ceil_q)
+		return (ceil_hit["position"] as Vector3) - Vector3.UP * margin if not ceil_hit.is_empty() else lifted
+	return safe
 
 
 func _update_fov(real_delta: float) -> void:

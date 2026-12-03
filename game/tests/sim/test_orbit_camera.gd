@@ -64,3 +64,21 @@ func test_snap_zeroes_orbit() -> void:
 	_camera.snap()
 	assert_eq(_camera.orbit_yaw_deg, 0.0, "snap zeroes the yaw")
 	assert_eq(_camera.orbit_pitch_deg, 0.0, "snap zeroes the pitch")
+
+
+func test_wall_behind_car_lifts_camera_above_roof() -> void:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20.0, 8.0, 1.0)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = Vector3(0.0, 4.0, 1.6)
+	add_child(wall)
+	await await_physics_frames(2)
+	_camera.snap()
+	await await_process_frames(2)
+	assert_true(_camera.global_position.y > _car.global_position.y + 1.8,
+			"wall right behind the car lifts the camera above the roof instead of clipping inside")
+	wall.queue_free()
