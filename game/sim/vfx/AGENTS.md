@@ -6,20 +6,22 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 
 ## Files
 - `car_vfx.tscn` / `car_vfx.gd` — per-car dust, boost flame + glow, rear wheel `SkidMarks`.
-- `explosion.tscn` / `explosion.gd` (`Explosion`) — flash, fireball, smoke, debris, scorch decal
-  on real-time `Tween`, frees itself and emits `finished`.
+- `explosion.tscn` / `explosion.gd` (`Explosion`) — flash, fireball, unshaded smoke, debris, ground
+  scorch quad (raycast-snapped to world) on real-time `Tween`, frees itself and emits `finished`.
+  `FlashLight` hides as soon as the flash fades so it never lingers in the mobile light cluster.
 - `particle_presets.gd` (`ParticlePresets`) — runtime `ParticleProcessMaterial` builder.
 - `skid_marks.gd` (`SkidMarks`) — ring-buffered tyre-mark ribbon mesh.
 - `mortar_warning_ring.tscn` / `.gd` (`MortarWarningRing`) — pulsing Sky Mortar ground ring (T-011).
 - `ordnance_fx.gd` (`OrdnanceFx`) — rings from `weapon_fired`, blasts from `projectile_exploded`
   (from the rig's `ExplosionPool` via `explosions`; no scene instantiated per shell, T-013b).
   `ExplosionPool.spawn` resets physics interpolation (a reused blast must not start at its last spot).
-- `explosion_pool.gd` (`ExplosionPool`, T-012) — reusable `Explosion`s for KOs (cap `MAX_SIZE`).
+- `explosion_pool.gd` (`ExplosionPool`, T-012) — reusable `Explosion`s for KOs/props/ordnance
+  (cap `MAX_SIZE`, keeps at most one active `FlashLight` across concurrent blasts).
 - `slow_mo_vignette.gd` (`SlowMoVignette`, T-012) — real-time screen vignette owned by `SlowMoDirector`.
 
 ## Public API
 - `Explosion`: `SCENE`, `play(size = 1.0)` (flash, shockwave ring, fireball, smoke, debris, scorch),
-  `pooled` (hide instead of free), `busy`, signal `finished`.
+  `mute_light()`, `pooled` (hide instead of free), `busy`, signal `finished`.
 - `ExplosionPool`: `setup(capacity)`, `spawn(pos, size) -> Explosion`, `size()`, `busy_count()`.
 - `SlowMoVignette`: `pulse(strength, ms)`, `clear()`, `strength()`, static `shader()`.
 - `ParticlePresets.build(spec: Dictionary) -> ParticleProcessMaterial`.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://sim/vfx/explosion.gd" id="1_exp"]
 [ext_resource type="Texture2D" path="res://assets/generated/textures/fire_flipbook.png" id="2_fire"]
@@ -20,13 +20,13 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="fire_quad"]
 material = SubResource("fire_mat")
-size = Vector2(3.2, 3.2)
+size = Vector2(2.6, 2.6)
 
 [sub_resource type="StandardMaterial3D" id="smoke_mat"]
 transparency = 1
+shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3_smoke")
-roughness = 1.0
 billboard_mode = 3
 particles_anim_h_frames = 4
 particles_anim_v_frames = 4
@@ -34,7 +34,7 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="smoke_quad"]
 material = SubResource("smoke_mat")
-size = Vector2(4, 4)
+size = Vector2(3.2, 3.2)
 
 [sub_resource type="StandardMaterial3D" id="debris_mat"]
 albedo_color = Color(0.22, 0.18, 0.16, 1)
@@ -70,17 +70,29 @@ albedo_color = Color(1, 0.78, 0.45, 0.6)
 material = SubResource("shock_mat")
 inner_radius = 0.93
 outer_radius = 1.0
-rings = 48
+rings = 32
 ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="scorch_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0)
+albedo_texture = ExtResource("5_scorch")
+
+[sub_resource type="QuadMesh" id="scorch_quad"]
+material = SubResource("scorch_mat")
+size = Vector2(5, 5)
+orientation = 1
 
 [node name="Explosion" type="Node3D"]
 script = ExtResource("1_exp")
 
 [node name="FlashLight" type="OmniLight3D" parent="."]
 position = Vector3(0, 1.5, 0)
+visible = false
 light_color = Color(1, 0.62, 0.25, 1)
 light_energy = 0.0
-omni_range = 14.0
+omni_range = 10.0
 
 [node name="Flash" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.2, 0)
@@ -96,7 +108,7 @@ cast_shadow = 0
 [node name="Fireball" type="GPUParticles3D" parent="."]
 position = Vector3(0, 1.9, 0)
 emitting = false
-amount = 22
+amount = 16
 lifetime = 1.1
 one_shot = true
 explosiveness = 0.92
@@ -105,7 +117,7 @@ draw_pass_1 = SubResource("fire_quad")
 [node name="Smoke" type="GPUParticles3D" parent="."]
 position = Vector3(0, 2.4, 0)
 emitting = false
-amount = 14
+amount = 10
 lifetime = 2.8
 one_shot = true
 explosiveness = 0.7
@@ -114,14 +126,14 @@ draw_pass_1 = SubResource("smoke_quad")
 [node name="Debris" type="GPUParticles3D" parent="."]
 position = Vector3(0, 0.8, 0)
 emitting = false
-amount = 16
+amount = 12
 lifetime = 1.6
 one_shot = true
 explosiveness = 1.0
 draw_pass_1 = SubResource("debris_mesh")
 
-[node name="Scorch" type="Decal" parent="."]
-size = Vector3(5, 2, 5)
-texture_albedo = ExtResource("5_scorch")
-modulate = Color(1, 1, 1, 0)
-cull_mask = 1
+[node name="Scorch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+visible = false
+mesh = SubResource("scorch_quad")
+cast_shadow = 0

@@ -73,10 +73,26 @@ func test_explosion_plays_and_frees_itself() -> void:
 	await await_process_frames(2)
 	assert_true(boom.get_node("Fireball").get("emitting") as bool, "fireball emitting")
 	assert_true(boom.get_node("FlashLight").get("light_energy") as float > 0.0, "flash light on")
+	assert_true((boom.get_node("FlashLight") as Node3D).visible, "flash light visible during flash")
+	await await_process_frames(30)
+	assert_false((boom.get_node("FlashLight") as Node3D).visible, "flash light hidden after flash fades")
 	while not done["finished"]:
 		await get_tree().process_frame
 	await await_process_frames(1)
 	assert_false(is_instance_valid(boom), "explosion freed itself after the scorch faded")
+
+
+func test_explosion_pool_caps_active_flash_lights_to_one() -> void:
+	var pool: ExplosionPool = ExplosionPool.new()
+	add_child(pool)
+	pool.setup(3)
+	var e1: Explosion = pool.spawn(Vector3.ZERO)
+	var e2: Explosion = pool.spawn(Vector3(2.0, 0.0, 0.0))
+	var e3: Explosion = pool.spawn(Vector3(-2.0, 0.0, 0.0))
+	assert_false((e1.get_node("FlashLight") as Node3D).visible, "older blast light muted")
+	assert_false((e2.get_node("FlashLight") as Node3D).visible, "second blast light muted")
+	assert_true((e3.get_node("FlashLight") as Node3D).visible, "newest blast keeps the single light")
+	pool.queue_free()
 
 
 func test_sandbox_explosion_hook() -> void:
