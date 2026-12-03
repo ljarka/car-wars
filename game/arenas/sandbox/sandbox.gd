@@ -14,7 +14,7 @@ const TARGET_SLOT: int = 1
 const LABELS: PackedStringArray = ["P1", "P2"]
 ## `GyroProcessor` ignores gravity vectors shorter than this (no sensor); same threshold here.
 const MIN_GRAVITY: float = 0.1
-const HUD_SAMPLE: String = "res://ui/hud/hud_sample.tscn"
+const HUD_SAMPLE: String = "res://ui/hud/battle_hud.tscn"
 ## Sandbox-bar explosion demo: this far ahead of the player car, on the ground.
 const EXPLOSION_AHEAD_M: float = 11.0
 const NET_SPIKE_SCENE: String = "res://ui/net_spike.tscn"

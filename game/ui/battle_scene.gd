@@ -12,7 +12,7 @@ const REF_ID: String = "ui:battle"
 const PLAYER_SLOT: int = 0
 const TARGET_SLOT: int = 1
 const LABELS: PackedStringArray = ["P1", "P2"]
-const HUD_SAMPLE: String = "res://ui/hud/hud_sample.tscn"
+const HUD_SCENE: String = "res://ui/hud/battle_hud.tscn"
 
 @export var arena_id: String = ArenaRegistry.DESERT_CANYON
 @export var p1_vehicle: String = VehicleRegistry.PROTOTYPE
@@ -37,7 +37,7 @@ var _audio: AudioDirector = null
 var _target_driver: DummyDriver = DummyDriver.new(DummyDriver.Mode.CIRCLE)
 var _auth: Node = null
 
-@onready var _pause: SandboxPause = $Pause
+@onready var _pause: PauseMenu = $Pause
 
 
 ## Optional pre-tree setup (call before `add_child` to pick arena, roster cars and seed).
@@ -102,7 +102,7 @@ func _ready() -> void:
 	add_child(match_controller)
 	match_controller.setup(_cars, combat, _meters, spawn_points, controller, camera, auth)
 	match_controller.round_ended.connect(_on_round_ended)
-	hud = (load(HUD_SAMPLE) as PackedScene).instantiate()
+	hud = (load(HUD_SCENE) as PackedScene).instantiate()
 	add_child(hud)
 	hud.call("bind", self)
 	DebugOverlay.attach_input(controller)
@@ -143,7 +143,7 @@ func set_paused(on: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
-		set_paused(not get_tree().paused)
+		set_paused(not _pause.is_panel_open())
 
 
 func _process(_delta: float) -> void:
@@ -196,13 +196,9 @@ func _connect_pause() -> void:
 	_pause.recenter_requested.connect(func() -> void:
 		controller.calibrate()
 		set_paused(false))
-	_pause.reset_requested.connect(func() -> void:
+	_pause.quit_requested.connect(func() -> void:
 		set_paused(false)
-		if match_controller != null and _auth.is_authority:
-			match_controller.start_match("battle_%s_%d" % [arena_id, match_seed]))
-	_pause.tilt_requested.connect(func() -> void:
-		Tuning.set_value("controls.tilt_enabled", not Tuning.get_bool("controls.tilt_enabled")))
-	_pause.set_tilt_enabled(Tuning.get_bool("controls.tilt_enabled"))
+		get_tree().change_scene_to_file("res://arenas/sandbox/sandbox.tscn"))
 
 
 func _debug_snapshot() -> Dictionary:

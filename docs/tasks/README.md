@@ -74,8 +74,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-016 Scrapyard Ring & Rooftop Helipad](T-016-scrapyard-and-rooftop-arenas.md) | 3.3 | `game/arenas/` | done (Antigravity, 2026-12-02) |
 | [T-016b Prairie Farm arena (barns, shallow water)](T-016b-prairie-farm-arena.md) | 3.3b | `game/arenas/` | done (Antigravity, 2026-12-02) |
 | [T-017a Best-of-3 `MatchController`, round rules & battle scene](T-017a-match-controller-and-battle-scene.md) | 3.4a | `game/sim/match/` | done (Antigravity, 2026-12-03) |
-| [T-017b Battle HUD & Pause menu](T-017b-battle-hud-and-pause.md) | 3.4b | `game/ui/` | in progress (Antigravity, 2026-12-03) |
-| [T-018 Waypoint AI bot (Easy / Normal / Hard)](T-018-ai-bot.md) | 3.5 | `game/sim/bot/` | queued (after T-017b) |
+| [T-017b Battle HUD & Pause menu](T-017b-battle-hud-and-pause.md) | 3.4b | `game/ui/` | done (Antigravity, 2026-12-03) |
+| [T-018 Waypoint AI bot (Easy / Normal / Hard)](T-018-ai-bot.md) | 3.5 | `game/sim/bot/` | ready |
 | [T-019 `ProfileStore`, EN+PL, Title, Settings & Results](T-019-profile-i18n-and-core-menus.md) | 4.1 | `game/core/`, `game/ui/` | queued (after T-018) |
 | [T-020 3D Garage, Arena Select & scene router](T-020-3d-garage-and-arena-select.md) | 4.2 | `game/ui/` | queued (after T-019) |
 | [T-021 Automated README screenshots](T-021-automated-readme-screenshots.md) | 4.3 (`→ v0.3.0`) | `game/tests/`, `scripts/` | queued (after T-020) |

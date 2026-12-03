@@ -6,8 +6,27 @@ Updated: 2026-12-03
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-026a & T-026b done** (next: **T-017b**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-026a & T-026b done** (next: **T-018**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-017b Battle HUD & Pause menu (done 2026-12-03)
+
+- **`BattleHud`** (`game/ui/hud/battle_hud.tscn` + `.gd`, `hud:battle`) composed from sub-scenes:
+  - `HudTopBar` (`hud_top_bar.tscn` + `.gd`): mirrored HP bars with delayed drain + real-time
+    damage flash, live timer (red in Sudden Death), Best-of-3 round pips, flashing `INCOMING!` /
+    `RAKIETA!` warning (from `SnapshotState.Flag.MISSILE_LOCKED_WARNING` and opponent Sky Mortar
+    `weapon_fired`), and scale-punching countdown (`3-2-1-GO!`) / `K.O.!` / `SUDDEN DEATH` / round
+    outcome banners.
+  - `EdgeArrow` (`edge_arrow.gd`): off-screen opponent directional chevron + distance in metres
+    pinned inside `safe_area`.
+  - Golden Special button with charge pips (`● ○`), real-time pulse when charged, rect fed to
+    `TouchZones`; weapon card with pickup pop + `EMPTY` flash; `DriveControls` + `FaceCamPip`.
+- **`PauseMenu`** (`game/ui/pause_menu.tscn` + `.gd`, `ui:pause`): Resume, Re-center tilt, `TUNE`,
+  `COPY FOR AI`, Music toggle/track, Quit; `PROCESS_MODE_ALWAYS`, overlay-only in 2P.
+- Wired into `BattleScene` and `Sandbox`; EN + PL translations added to `strings.csv`.
+- **Tests & capture:** `test_battle_hud.gd` (3 unit: HP/drain, loadout/pips, snapshot + mortar
+  `INCOMING!`, countdown/KO banner, `TouchZones.special_rect`, PauseMenu signals, EN+PL keys);
+  captured countdown & fighting states of `battle_scene.tscn`.
 
 ## T-017a Best-of-3 `MatchController`, round rules & battle scene (done 2026-12-03)
 

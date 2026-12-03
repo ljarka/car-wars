@@ -1,6 +1,6 @@
 # T-017b — Threat Battle HUD & Pause Menu
 
-- **Status:** queued (after T-017a)
+- **Status:** done (Antigravity, 2026-12-03)
 - **Read first (context budget):** [specs/game-design.md](../../specs/game-design.md) (§2.0, §10), [ADR 0011](../decisions/0011-touch-zones-and-gravity-tilt.md) (safe area), `game/ui/AGENTS.md`, `game/ui/hud/AGENTS.md`, `game/sim/match/AGENTS.md`, `game/core/AGENTS.md` (`SnapshotState`, `TouchZones`)
 - **Touch ONLY:** `game/ui/hud/` (`battle_hud.tscn` + `.gd` and sub-scenes; removes `mini_hud`), `game/ui/pause_menu.*`, `game/ui/battle_scene.tscn` (swap HUD), `game/arenas/sandbox/sandbox.tscn` (swap HUD), `game/tests/unit/test_battle_hud.gd`, shared files (`strings.csv`)
 

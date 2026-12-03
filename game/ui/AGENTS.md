@@ -10,8 +10,13 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
 - `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
-- `hud/hud_sample.tscn` + `.gd` — themed live HUD (HP bars + weapon card via `bind` / `bind_combat`);
-  adds `hud/drive_controls.gd` (`DriveControls`) and `hud/face_cam_pip.gd` (`FaceCamPip`, ADR 0020).
+- `hud/hud_sample.tscn` + `.gd` — legacy sample HUD (kept for T-010/T-013b loopback tests).
+- `hud/battle_hud.tscn` + `.gd` (`BattleHud`, `hud:battle`, T-017b) — full Battle HUD: mirrored HP
+  bars with delayed drain + flash, timer & round pips, weapon card + pickup pop, Golden Special
+  button (charge pips, pulse, rect → `TouchZones`), `DriveControls`, `FaceCamPip`, `EdgeArrow`
+  (`hud/edge_arrow.gd`), `INCOMING!` warning, countdown/KO banners. Driven by `sim_event`/snapshots.
+- `pause_menu.tscn` + `.gd` (`PauseMenu`, `ui:pause`, T-017b) — Resume, Re-center, `TUNE`, `COPY
+  FOR AI`, Music toggle/track, Quit; overlay-only in 2P.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live
