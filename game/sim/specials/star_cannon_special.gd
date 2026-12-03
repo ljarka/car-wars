@@ -113,6 +113,7 @@ func try_activate() -> bool:
 	_recoil = 0.18
 	var node: Node3D = _spawn_star_node(origin, dir)
 	_shots.append({"node": node, "pos": origin, "vel": dir * SPEED_MPS, "age": 0.0, "foe": other_slot})
+	_auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": origin})
 	HapticsDirector.play(&"weapon_recoil")
 	return true
 

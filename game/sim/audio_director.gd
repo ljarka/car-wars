@@ -172,11 +172,11 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 					else (-2.5 if wid == WeaponRegistry.AUTOCANNON else -2.0)
 			_play_oneshot(wp, db, _rng.randf_range(0.94, 1.08))
 		&"special_fired":
-			_play_oneshot(AudioCatalog.special_for(str(data.get("special", ""))), 0.0, 1.0)
+			_play_oneshot(AudioCatalog.special_for(str(data.get("special", ""))), 1.5, 1.0)
 		&"compactor_grab":
 			var ph: String = str(data.get("phase", ""))
 			if ph == "grab" or ph == "whiff":
-				_play_oneshot(AudioCatalog.SPC_COMPACTOR, -1.0, 1.0)
+				_play_oneshot(AudioCatalog.SPC_COMPACTOR, 1.0, 1.0)
 		&"pickup_collected":
 			_play_oneshot(AudioCatalog.PICKUP_CRATE, -3.0, _rng.randf_range(0.96, 1.05))
 		&"prop_destroyed":

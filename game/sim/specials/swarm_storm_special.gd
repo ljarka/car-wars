@@ -129,6 +129,7 @@ func try_activate() -> bool:
 	_queued = ROCKET_COUNT
 	_timer_s = 0.0
 	_slowmo_pending = true
+	_auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": _car.global_position})
 	_fire_one()
 	return true
 

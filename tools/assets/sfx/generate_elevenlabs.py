@@ -55,6 +55,8 @@ MANIFEST: list[dict[str, object]] = [
      "prompt": "Massive car subwoofer ground shockwave boom with rattling seismic bass drop, arcade game SFX"},
     {"name": "spc_swarm_storm", "dur": 1.4, "inf": 0.5,
      "prompt": "Rapid volley of six micro-missiles launching vertically in quick succession with crisp whooshes"},
+    {"name": "spc_star_cannon", "dur": 1.3, "inf": 0.55,
+     "prompt": "Heavy retro 1970s arcade vehicle star cannon blast: deep thunderous artillery cannon thump fused with a bright shimmering golden cosmic energy surge and spinning metallic chime whoosh, powerful game SFX"},
     {"name": "pickup_crate", "dur": 0.7, "inf": 0.5,
      "prompt": "Bright punchy retro arcade weapon crate pickup chime with crisp wooden latch click"},
     {"name": "guardrail_break", "dur": 1.0, "inf": 0.5,

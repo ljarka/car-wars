@@ -57,6 +57,7 @@ const SPECIALS: Dictionary = {
 	"spc:twin_plasma": SFX_DIR + "spc_twin_plasma.mp3",
 	"spc:bass_quake": SFX_DIR + "spc_bass_quake.mp3",
 	"spc:swarm_storm": SFX_DIR + "spc_swarm_storm.mp3",
+	"spc:star_cannon": SFX_DIR + "spc_star_cannon.mp3",
 }
 
 
