@@ -15,8 +15,11 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   bars with delayed drain + flash, timer & round pips, weapon card + pickup pop, Golden Special
   button (charge pips, pulse, rect → `TouchZones`), `DriveControls`, `FaceCamPip`, `EdgeArrow`
   (`hud/edge_arrow.gd`), `INCOMING!` warning, countdown/KO banners. Driven by `sim_event`/snapshots.
-- `pause_menu.tscn` + `.gd` (`PauseMenu`, `ui:pause`, T-017b) — Resume, Re-center, `TUNE`, `COPY
-  FOR AI`, Music toggle/track, Quit; overlay-only in 2P.
+- `pause_menu.tscn` + `.gd` (`PauseMenu`, `ui:pause`, T-017b) — Resume, Controls ▸ (submenu page),
+  `TUNE`, `COPY FOR AI`, Music toggle/track, Quit; overlay-only in 2P.
+- `controls_submenu.tscn` + `.gd` (`ControlsSubmenu`) — shared "Change controls" page used by
+  `PauseMenu` and `SandboxPause`: tilt/stick toggle (writes `controls.tilt_enabled` via `Tuning`,
+  saved immediately) + Re-center tilt, **disabled while tilt is off**, + Back.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live
@@ -47,7 +50,10 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
 
 - `DriveControls`: `bind(controller: PlayerInputController)`; drawing only (knob grows while held).
+- `ControlsSubmenu`: signals `recenter_requested`, `back_requested`, `tilt_toggled(on)`; `refresh()`.
 
 ## Tests
 - Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.
-- `tests/unit/test_tuning_panel.gd`, `tests/unit/test_debug_overlay.gd`; `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).
+- `tests/unit/test_tuning_panel.gd`, `tests/unit/test_debug_overlay.gd`,
+  `tests/unit/test_controls_submenu.gd` (tilt toggle + gated re-center);
+  `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).

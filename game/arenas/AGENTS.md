@@ -28,7 +28,8 @@ every arena folder except `prefabs/`).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
-  `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel),
+  `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel;
+  Controls ▸ opens the shared `ui/controls_submenu.tscn` page — tilt/stick toggle + gated Re-center),
   `sandbox_vehicles.gd` (`SandboxVehicles`, T-013: `TUNE → CAR` cycles the player's roster car +
   reloads; wires `REFILL SPECIAL`),
   `local_input_driver.gd` (`LocalInputDriver`).
@@ -42,7 +43,8 @@ every arena folder except `prefabs/`).
   `combat` (`CombatRig` + 5 sandbox pads incl. Golden Crate + `cycle_weapon` TUNE action), `hud`, `reset_cars()`,
   `set_paused(on)`. Android back toggles Pause; orientation locked while driving.
 - Tilt neutral: auto-captured once the grip is plausible (|roll| <= `controls.gyro_max_tilt_deg`)
-  and held within the deadzone for `controls.auto_center_settle_ms`; Pause -> Re-center.
+  and held within the deadzone for `controls.auto_center_settle_ms`; Pause -> Controls ▸ ->
+  Re-center (enabled only while tilt steering is on).
 
 ## Tests
 - `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015),

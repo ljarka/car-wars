@@ -1,6 +1,6 @@
 # Car Wars — Status
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 
 ## Current Phase
 
@@ -8,6 +8,27 @@ Updated: 2026-12-03
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
 T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-026a & T-026b done** (next: **T-022**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## Pause "Change controls" submenu (2026-12-04, owner request)
+
+- New shared **`ControlsSubmenu`** (`game/ui/controls_submenu.tscn` + `.gd`): steering toggle
+  (`Steering: Tilt / Stick`, writes `controls.tilt_enabled` through `Tuning.set_value` + immediate
+  save, live `tuning_changed` so the controller swaps slider/stick zones) and **Re-center tilt,
+  enabled only while tilt steering is on** — re-centering a disabled tilt is meaningless.
+- Both pause menus now open it as a second page via **Controls ▸** (`PAUSE_CONTROLS`):
+  battle `PauseMenu` (its always-active Re-center button is gone) and `SandboxPause` (its inline
+  Tilt / Re-center buttons moved into the submenu; `tilt_requested` / `set_tilt_enabled` removed,
+  the submenu self-refreshes on `tuning_changed`). Back returns to the main page; re-opening the
+  panel always starts on the main page. Re-center still calibrates + resumes via the existing
+  `recenter_requested` signal.
+- EN + PL strings added (`PAUSE_CONTROLS`, `CONTROLS_TITLE`, `CONTROLS_BACK`); steering labels
+  reuse `SANDBOX_STEER*`.
+- **Tests:** `tests/unit/test_controls_submenu.gd` (4: gated re-center both ways, toggle writes
+  Tuning + `tilt_toggled`, intents, PL labels + external refresh); updated
+  `test_battle_hud.gd` (submenu navigation + gating + keys) and `test_sandbox.gd` (toggle through
+  the real submenu buttons). Captures inspected: `.captures/controls-{battle-on,battle-off,sandbox-on}.png`
+  (`tests/capture/{pause_controls,pause_controls_off,sandbox_controls}_capture.tscn`) — disabled
+  Re-center visibly greyed with tilt off, identical submenu look in both pauses.
 
 ## T-021 Automated `README.md` Screenshots (`v0.3.0` milestone) (done 2026-12-03)
 

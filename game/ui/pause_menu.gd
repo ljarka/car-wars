@@ -1,5 +1,6 @@
 ## `ui:pause` (T-017b): Battle Pause menu — top-right `DBG` + `PAUSE` buttons plus centered overlay
-## with Resume, Re-center tilt, `TUNE` (sim read-only in 2P), `COPY FOR AI`, Music toggle/track,
+## with Resume, Controls ▸ (shared `ControlsSubmenu` page: tilt/stick toggle + Re-center tilt,
+## enabled only while tilt is on), `TUNE` (sim read-only in 2P), `COPY FOR AI`, Music toggle/track,
 ## and Quit. `PROCESS_MODE_ALWAYS` so buttons respond while Solo is paused; in 2P it is overlay-only.
 ## Public: `REF_ID`, `show_panel(on)`, `is_panel_open()`, signals `pause_requested`,
 ## `resume_requested`, `recenter_requested`, `tune_requested`, `debug_requested`, `quit_requested`.
@@ -20,7 +21,9 @@ signal quit_requested
 @onready var _backdrop: ColorRect = $Root/Backdrop
 @onready var _title: Label = $Root/Backdrop/Panel/Box/Title
 @onready var _resume: Button = $Root/Backdrop/Panel/Box/ResumeBtn
-@onready var _recenter: Button = $Root/Backdrop/Panel/Box/RecenterBtn
+@onready var _controls_btn: Button = $Root/Backdrop/Panel/Box/ControlsBtn
+@onready var _main_page: VBoxContainer = $Root/Backdrop/Panel/Box
+@onready var _controls_page: ControlsSubmenu = $Root/Backdrop/Panel/ControlsPage
 @onready var _copy_ai: Button = $Root/Backdrop/Panel/Box/CopyAiBtn
 @onready var _music: Button = $Root/Backdrop/Panel/Box/MusicRow/MusicBtn
 @onready var _track: Button = $Root/Backdrop/Panel/Box/MusicRow/TrackBtn
@@ -32,13 +35,15 @@ func _ready() -> void:
 	_pause_btn.text = tr("SANDBOX_PAUSE")
 	_title.text = tr("SANDBOX_PAUSED")
 	_resume.text = tr("SANDBOX_RESUME")
-	_recenter.text = tr("SANDBOX_RECENTER")
+	_controls_btn.text = tr("PAUSE_CONTROLS")
 	_copy_ai.text = tr("DBG_COPY_FOR_AI")
 	_quit.text = tr("RESULTS_BACK")
 	_debug_btn.pressed.connect(func() -> void: debug_requested.emit())
 	_pause_btn.pressed.connect(func() -> void: pause_requested.emit())
 	_resume.pressed.connect(func() -> void: resume_requested.emit())
-	_recenter.pressed.connect(func() -> void: recenter_requested.emit())
+	_controls_btn.pressed.connect(func() -> void: _show_controls(true))
+	_controls_page.back_requested.connect(func() -> void: _show_controls(false))
+	_controls_page.recenter_requested.connect(func() -> void: recenter_requested.emit())
 	_copy_ai.pressed.connect(func() -> void: DebugOverlay.export_report())
 	_music.pressed.connect(_toggle_music)
 	_track.pressed.connect(_next_track)
@@ -49,7 +54,15 @@ func _ready() -> void:
 func show_panel(on: bool) -> void:
 	_backdrop.visible = on
 	if on:
+		_show_controls(false)
 		_sync_music_labels()
+
+
+func _show_controls(on: bool) -> void:
+	_main_page.visible = not on
+	_controls_page.visible = on
+	if on:
+		_controls_page.refresh()
 
 
 func is_panel_open() -> bool:

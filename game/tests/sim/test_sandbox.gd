@@ -68,13 +68,25 @@ func test_pause_screen_button_cycles_the_saved_orientation() -> void:
 	Tuning.set_value("controls.screen_orientation", before)
 
 
-func test_pause_tilt_button_toggles_gyro_steering() -> void:
+func test_pause_controls_submenu_toggles_gyro_steering() -> void:
 	var pause: SandboxPause = _sandbox.get_node("Pause")
 	var before: bool = Tuning.get_bool("controls.tilt_enabled")
-	pause.tilt_requested.emit()
+	pause.show_panel(true)
+	(pause.get_node("Panel/Box/ControlsBtn") as Button).pressed.emit()
+	assert_true((pause.get_node("Panel/ControlsPage") as Control).visible, "controls page opens")
+	assert_false((pause.get_node("Panel/Box") as Control).visible, "main page hidden")
+	var steer: Button = pause.get_node("Panel/ControlsPage/SteerBtn")
+	var recenter: Button = pause.get_node("Panel/ControlsPage/RecenterBtn")
+	steer.pressed.emit()
 	assert_eq(Tuning.get_bool("controls.tilt_enabled"), not before, "toggles controls.tilt_enabled")
 	assert_eq(_sandbox.controller.tilt_active(), not before, "controller reflects toggle")
+	assert_eq(recenter.disabled, before, "re-center enabled only while tilt is on")
+	steer.pressed.emit()
+	assert_eq(recenter.disabled, not before, "re-center follows the toggle back")
+	(pause.get_node("Panel/ControlsPage/BackBtn") as Button).pressed.emit()
+	assert_true((pause.get_node("Panel/Box") as Control).visible, "back returns to the main page")
 	Tuning.set_value("controls.tilt_enabled", before)
+	pause.show_panel(false)
 
 
 func test_player_drives_10s_without_anomaly() -> void:

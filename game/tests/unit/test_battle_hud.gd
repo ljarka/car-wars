@@ -9,7 +9,7 @@ const PAUSE_SCENE: String = "res://ui/pause_menu.tscn"
 const REQUIRED_KEYS: PackedStringArray = [
 	"HUD_P1", "HUD_P2", "HUD_EMPTY", "HUD_SPECIAL", "HUD_INCOMING", "HUD_GO", "HUD_KO",
 	"HUD_SUDDEN_DEATH", "HUD_ROUND_WIN", "HUD_ROUND_LOSS", "HUD_ROUND_DRAW",
-	"HUD_VICTORY", "HUD_DEFEAT", "PAUSE_QUIT",
+	"HUD_VICTORY", "HUD_DEFEAT", "PAUSE_QUIT", "PAUSE_CONTROLS", "CONTROLS_TITLE", "CONTROLS_BACK",
 ]
 
 var _hud: BattleHud = null
@@ -110,6 +110,26 @@ func test_pause_menu_and_translations_en_pl() -> void:
 	(_pause.get_node("Root/Backdrop/Panel/Box/QuitBtn") as Button).pressed.emit()
 	assert_true(got["resume"], "resume signal emitted")
 	assert_true(got["quit"], "quit signal emitted")
+	# Controls submenu: tilt toggle + re-center gated on tilt, back returns to the main page.
+	var tilt_before: bool = Tuning.get_bool("controls.tilt_enabled")
+	(_pause.get_node("Root/Backdrop/Panel/Box/ControlsBtn") as Button).pressed.emit()
+	assert_true((_pause.get_node("Root/Backdrop/Panel/ControlsPage") as Control).visible,
+		"controls page opens")
+	assert_false((_pause.get_node("Root/Backdrop/Panel/Box") as Control).visible, "main page hidden")
+	var recenter: Button = _pause.get_node("Root/Backdrop/Panel/ControlsPage/RecenterBtn")
+	assert_eq(recenter.disabled, not tilt_before, "re-center enabled only while tilt is on")
+	_pause.recenter_requested.connect(func() -> void: got["recenter"] = true)
+	if not recenter.disabled:
+		recenter.pressed.emit()
+		assert_true(got.get("recenter", false), "re-center signal forwarded")
+	(_pause.get_node("Root/Backdrop/Panel/ControlsPage/BackBtn") as Button).pressed.emit()
+	assert_true((_pause.get_node("Root/Backdrop/Panel/Box") as Control).visible,
+		"back returns to the main page")
+	_pause.show_panel(false)
+	_pause.show_panel(true)
+	assert_true((_pause.get_node("Root/Backdrop/Panel/Box") as Control).visible,
+		"re-opening starts on the main page")
+	Tuning.set_value("controls.tilt_enabled", tilt_before)
 	for loc: String in ["en", "pl"]:
 		TranslationServer.set_locale(loc)
 		for key: String in REQUIRED_KEYS:

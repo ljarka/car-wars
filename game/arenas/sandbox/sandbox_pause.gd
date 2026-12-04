@@ -1,9 +1,10 @@
-## Sandbox Pause UI (T-007a): top-strip `PAUSE` + `DBG` buttons + panel with Resume, Re-center tilt,
-## target-car mode, screen side (Auto / camera left / camera right), reset and `TUNE`. Emits intents
-## only; `Sandbox` pauses the tree and acts on them.
-## Public: signals `pause_requested`, `debug_requested`, `tune_requested`, `resume_requested`, `recenter_requested`,
-## `target_mode_requested`, `screen_requested`, `reset_requested`; `show_panel(on)`,
-## `set_target_label(mode_name)`, `set_screen_choice(choice)`.
+## Sandbox Pause UI (T-007a): top-strip `PAUSE` + `DBG` buttons + panel with Resume, Controls ▸
+## (shared `ControlsSubmenu` page: tilt/stick toggle + Re-center tilt, enabled only while tilt is
+## on), screen side (Auto / camera left / camera right), reset and `TUNE`. Emits intents only;
+## `Sandbox` pauses the tree and acts on them (the submenu writes `controls.tilt_enabled` itself).
+## Public: signals `pause_requested`, `debug_requested`, `tune_requested`, `resume_requested`,
+## `recenter_requested`, `target_mode_requested`, `screen_requested`, `reset_requested`;
+## `show_panel(on)`, `set_target_label(mode_name)`, `set_screen_choice(choice)`.
 class_name SandboxPause
 extends CanvasLayer
 
@@ -11,7 +12,6 @@ signal pause_requested
 signal debug_requested
 signal tune_requested
 signal resume_requested
-signal tilt_requested
 signal recenter_requested
 signal target_mode_requested
 signal reset_requested
@@ -25,8 +25,9 @@ const SCREEN_KEYS: Array[String] = ["SANDBOX_SCREEN_AUTO", "SANDBOX_SCREEN_LEFT"
 @onready var _panel: PanelContainer = $Panel
 @onready var _title: Label = $Panel/Box/Title
 @onready var _resume: Button = $Panel/Box/Resume
-@onready var _tilt: Button = $Panel/Box/Tilt
-@onready var _recenter: Button = $Panel/Box/Recenter
+@onready var _controls_btn: Button = $Panel/Box/ControlsBtn
+@onready var _main_page: VBoxContainer = $Panel/Box
+@onready var _controls_page: ControlsSubmenu = $Panel/ControlsPage
 @onready var _reset: Button = $Panel/Box/Reset
 @onready var _screen: Button = $Panel/Box/Screen
 @onready var _music: Button = $Panel/Box/MusicRow/Music
@@ -39,7 +40,7 @@ func _ready() -> void:
 	_debug_button.text = tr("DBG_TITLE")
 	_title.text = tr("SANDBOX_PAUSED")
 	_resume.text = tr("SANDBOX_RESUME")
-	_recenter.text = tr("SANDBOX_RECENTER")
+	_controls_btn.text = tr("PAUSE_CONTROLS")
 	_reset.text = tr("SANDBOX_RESET")
 	_quit.text = tr("RESULTS_BACK")
 	_quit.pressed.connect(func() -> void:
@@ -48,8 +49,9 @@ func _ready() -> void:
 	_pause_button.pressed.connect(pause_requested.emit)
 	_debug_button.pressed.connect(debug_requested.emit)
 	_resume.pressed.connect(resume_requested.emit)
-	_tilt.pressed.connect(tilt_requested.emit)
-	_recenter.pressed.connect(recenter_requested.emit)
+	_controls_btn.pressed.connect(func() -> void: _show_controls(true))
+	_controls_page.back_requested.connect(func() -> void: _show_controls(false))
+	_controls_page.recenter_requested.connect(recenter_requested.emit)
 	_reset.pressed.connect(reset_requested.emit)
 	_screen.pressed.connect(screen_requested.emit)
 	_music.pressed.connect(_on_music_pressed)
@@ -62,7 +64,15 @@ func show_panel(on: bool) -> void:
 	_panel.visible = on
 	_pause_button.visible = not on
 	if on:
+		_show_controls(false)
 		_refresh_music()
+
+
+func _show_controls(on: bool) -> void:
+	_main_page.visible = not on
+	_controls_page.visible = on
+	if on:
+		_controls_page.refresh()
 
 
 func set_target_label(_mode_name: String) -> void:
@@ -74,9 +84,7 @@ func set_screen_choice(choice: int) -> void:
 	_screen.text = tr("SANDBOX_SCREEN") % tr(SCREEN_KEYS[clampi(choice, 0, SCREEN_KEYS.size() - 1)])
 
 
-func set_tilt_enabled(enabled: bool) -> void:
-	_tilt.text = tr("SANDBOX_STEER") % tr("SANDBOX_STEER_TILT" if enabled else "SANDBOX_STEER_STICK")
-	_recenter.disabled = not enabled
+
 
 
 func _on_music_pressed() -> void:
