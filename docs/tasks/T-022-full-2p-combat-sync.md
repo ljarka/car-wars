@@ -1,6 +1,6 @@
 # T-022 — Full 2P Match Integration (Session Tuning, Handshake Codec & Full Match)
 
-- **Status:** queued (after T-021)
+- **Status:** in progress (opencode, 2026-12-05)
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§3.5, §4.1, §4.3), [docs/tuning-panel.md](../tuning-panel.md) §5, `game/net/AGENTS.md`, `game/sim/match/AGENTS.md`, `game/config/AGENTS.md`, the T-013b ADR/playbook notes
 - **Touch ONLY:** `game/core/net_codec_reliable.gd`, `game/net/` (`match_session.gd` + session hooks), `game/sim/match/match_controller.gd` (session hooks only), `game/tests/sim/test_multiplayer_match.gd`, `game/tests/unit/test_net_protocol_guards.gd`, shared files
 
