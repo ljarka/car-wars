@@ -106,7 +106,27 @@ func report_dir() -> String:
 
 
 func build_markdown() -> String:
-	return FlightLog.recorder.format_markdown_report(category, _snapshot())
+	var md: String = FlightLog.recorder.format_markdown_report(category, _snapshot())
+	var crash: String = _latest_crash()
+	if crash != "":
+		md += "\n\n## Last hard crash (previous session)\n\n" + crash
+	return md
+
+
+## Newest `crash_*.txt` written by the Android plugin's uncaught-exception handler before the
+## process died (empty when there was none): a hard crash survives into the next COPY FOR AI.
+func _latest_crash() -> String:
+	var dir: String = report_dir()
+	var da: DirAccess = DirAccess.open(dir)
+	if da == null:
+		return ""
+	var newest: String = ""
+	for f: String in da.get_files():
+		if f.begins_with("crash_") and f.ends_with(".txt") and f > newest:
+			newest = f
+	if newest == "":
+		return ""
+	return FileAccess.get_file_as_string(dir.path_join(newest))
 
 
 ## Copies the snippet and writes `.md` (+ `.png` when a renderer exists). Returns

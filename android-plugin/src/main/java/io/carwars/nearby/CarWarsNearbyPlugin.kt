@@ -32,6 +32,10 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     override fun getPluginName(): String = PLUGIN_NAME
 
+    override fun onMainCreate(activity: android.app.Activity?): android.view.View? {
+        activity?.let { CrashReport.install(it.applicationContext, PLUGIN_VERSION) }; return super.onMainCreate(activity)
+    }
+
     override fun getPluginSignals(): Set<SignalInfo> = setOf(
         SignalInfo(SIGNAL_CAMERA_PERMISSION, java.lang.Boolean::class.java),
         SignalInfo(SIGNAL_FACE_CAM_FRAME, ByteArray::class.java),

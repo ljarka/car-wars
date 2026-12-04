@@ -100,6 +100,8 @@ func _physics_process(_delta: float) -> void:
 	elif _guest_session != null: _guest_session.set_local_input(inp)
 
 func _request_and_run(action: String) -> void:
+	if _pending_action != "":
+		return  # a permission request is already in flight; extra taps must not stack requests
 	if AndroidBridge != null and AndroidBridge.is_available() and not AndroidBridge.has_wireless_permissions():
 		_pending_action = action
 		_status.text = tr("NET_PERM_REQUESTING")
@@ -117,6 +119,9 @@ func _on_permissions_result(granted: bool) -> void:
 	else: _start_scan()
 
 func _start_host() -> void:
+	# Second Host tap while advertising is a no-op: never teardown/re-bind the live transports.
+	if is_host and transport == null and sandbox == null and _lan != null and _lan.fsm.state == ConnectionFsm.State.ADVERTISING:
+		return
 	_teardown_net(); is_host = true
 	var inst_id: String = "%08x" % (randi() & 0x7FFFFFFF)
 	var s_ms: int = Tuning.get_int("net.stall_timeout_ms")

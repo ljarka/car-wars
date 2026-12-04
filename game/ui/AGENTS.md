@@ -21,11 +21,11 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `PauseMenu` and `SandboxPause`: tilt/stick toggle (writes `controls.tilt_enabled` via `Tuning`,
   saved immediately) + Re-center tilt, **disabled while tilt is off**, + Back.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
-  `DBG` panel + `COPY FOR AI`. Capture: `res://tests/capture/debug_overlay_capture.tscn`.
+  `DBG` panel + `COPY FOR AI` (appends the newest plugin `crash_*.txt`, §7). Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live
   telemetry, Host `IMPULSE`/`SLOW-MO` debug buttons. Opened from Sandbox Pause -> `2P Wi-Fi (LAN)`.
-  T-013b combat sandbox: `CarBtn` picks the player's car, picks swap as reliable `car_pick`, the
-  Host runs the Guest's weapons (`guest_input_applied`), the Guest HUD binds slot 1.
+  T-013b combat sandbox: picks swap as reliable `car_pick`, the Host runs the Guest's weapons
+  (`guest_input_applied`), Guest HUD binds slot 1; double Host tap = no-op (net_real test).
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.

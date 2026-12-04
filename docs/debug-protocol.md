@@ -104,3 +104,22 @@ ride height. Fix: the markers now follow the model (`_capture_markers`), and `Ch
 wakes a sleeping body on every tuning change (a resting car otherwise "floats" after a reset).
 Regression test: `tests/sim/test_mount_ride_height.gd`. Rule: anything attached to the car body
 that must sit on the visible model has to account for the tuned ride height.
+
+## 7. Hard crashes (app force-closes) — `crash_*.txt` + `pull-crash-report.sh`
+
+`COPY FOR AI` captures script errors and telemetry, but a **hard crash** kills the process before
+anything is written. Two layers cover it:
+
+1. **Java/Kotlin uncaught exceptions** — the plugin installs `CrashReport.install(...)`
+   (`android-plugin/.../CrashReport.kt`) in `onMainCreate`: before the process dies it writes
+   `crash_<epoch_ms>.txt` (thread, device, plugin version, full stack trace) into the same
+   pullable `bug_reports/` dir (newest 20 kept). Works on **release** builds. The next session's
+   `COPY FOR AI` appends the newest crash file under `## Last hard crash (previous session)`.
+2. **Native engine crashes** — tombstones. `./scripts/pull-crash-report.sh [--package …] [--serial …]`
+   collects into `.bug-reports/crash-<ts>/`: the newest `crash_*.txt`, the newest `COPY FOR AI`
+   pair, `adb logcat -b crash -d`, and `/data/tombstones` when `adb root` works (emulator). On a
+   production phone run `adb bugreport <zip>` — it contains the tombstones.
+
+Owner workflow after a force-close: relaunch the game → `COPY FOR AI` (carries the previous
+crash), or just run `./scripts/pull-crash-report.sh --package io.carwars.game.debug` with the
+phone connected and hand the folder to the agent.

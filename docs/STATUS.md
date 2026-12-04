@@ -9,6 +9,23 @@ briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete.
 T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-026a & T-026b done** (next: **T-022**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
 
+## Hard-crash collection + double-Host guard (2026-12-05, owner request)
+
+- **Owner report:** pressing **Hostuj twice** on 2P Wireless force-closes the app. Guard added in
+  `NetSpike`: a second Host press while already advertising is a **no-op** (no teardown/re-bind of
+  the live ENet/Nearby transports); extra taps during a pending permission request are ignored.
+  Regression: `tests/net_real/test_host_double_press.gd` (double press keeps the same listener;
+  after Leave a fresh press hosts again). The exact crash stack still needs a phone report (below).
+- **Crash reporting (docs/debug-protocol.md §7):** plugin `CrashReport.kt` installs an uncaught-
+  exception handler in `onMainCreate` that writes `crash_<ts>.txt` (thread, device, plugin version,
+  full stack) into the pullable `bug_reports/` dir **before the process dies** (release builds too,
+  newest 20 kept, previous handler chained). `COPY FOR AI` now appends the newest crash file under
+  `## Last hard crash (previous session)`. New **`./scripts/pull-crash-report.sh`** collects crash
+  files + newest report pair + `logcat -b crash` + tombstones (rooted emulator; production phone:
+  `adb bugreport`). JUnit: `CrashReportTest.kt` (format, null message, rotation keeps 20).
+- **Owner note:** the 2P wireless duel currently runs in the sandbox (T-013b spike); a match on the
+  **host-chosen arena** arrives with **T-022** (`match_start` carries arena + cars + seed).
+
 ## Pause "Change controls" submenu (2026-12-04, owner request)
 
 - New shared **`ControlsSubmenu`** (`game/ui/controls_submenu.tscn` + `.gd`): steering toggle
