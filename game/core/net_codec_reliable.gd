@@ -10,6 +10,17 @@ extends RefCounted
 const TYPE_PING: String = "ping"
 const TYPE_PONG: String = "pong"
 const TYPE_COMBAT_EVENT: String = "combat_event"
+const TYPE_HELLO: String = "hello"
+const TYPE_LOBBY_STATE: String = "lobby_state"
+const TYPE_MATCH_START: String = "match_start"
+const TYPE_REJECT: String = "reject"
+const TYPE_REMATCH_VOTE: String = "rematch_vote"
+const TYPE_LEAVE_LOBBY: String = "leave_lobby"
+const PROTOCOL_VERSION: int = 1
+const REJECT_REASONS: PackedStringArray = [
+	"incompatible_protocol", "incompatible_tuning_schema", "incompatible_tuning_defaults",
+	"incompatible_session_tuning", "lobby_full", "cancelled",
+]
 
 
 ## Encodes `{ "type": msg_type, ...body }` with `0x10` prefix. Returns empty if > 30 000 B.
@@ -63,6 +74,18 @@ static func decode_message(bytes: PackedByteArray) -> Dictionary:
 			return {}
 		env["type"] = TYPE_COMBAT_EVENT
 		return env
+	elif msg_type == TYPE_HELLO:
+		if not _validate_hello(msg):
+			return {}
+	elif msg_type == TYPE_MATCH_START:
+		if not _validate_match_start(msg):
+			return {}
+	elif msg_type == TYPE_LOBBY_STATE:
+		if not _validate_lobby_state(msg):
+			return {}
+	elif msg_type == TYPE_REJECT:
+		if not msg.get("reason") is String or str(msg["reason"]) == "":
+			return {}
 	return msg
 
 
@@ -90,3 +113,78 @@ static func _is_finite_number(value: Variant) -> bool:
 	if not (value is int or value is float):
 		return false
 	return is_finite(float(value))
+
+
+## `hello` (T-022): protocol + tuning hashes, checked before any lobby/match message.
+static func encode_hello(app: String, player_name: String, schema_hash: String,
+		defaults_hash: String) -> PackedByteArray:
+	return encode_message(TYPE_HELLO, {"protocol_version": PROTOCOL_VERSION, "app": app,
+		"name": player_name, "sim_schema_hash": schema_hash, "sim_defaults_hash": defaults_hash})
+
+
+## `match_start` (T-022): Host-generated non-zero hex `match_id`, arena, cars, seed, `sim`-only
+## `tuning_diff` and the Host's effective `sim_config_hash` (specs/networking.md §4.1, §4.3).
+static func encode_match_start(match_id: String, arena: String, host_car: String,
+		guest_car: String, seed: int, tuning_diff: Dictionary,
+		sim_config_hash: String) -> PackedByteArray:
+	return encode_message(TYPE_MATCH_START, {"match_id": match_id, "arena": arena,
+		"host_car": host_car, "guest_car": guest_car, "seed": seed,
+		"tuning_diff": tuning_diff, "sim_config_hash": sim_config_hash})
+
+
+static func encode_lobby_state(host_car: String, guest_car: String, arena: String,
+		host_ready: bool, guest_ready: bool) -> PackedByteArray:
+	return encode_message(TYPE_LOBBY_STATE, {"host_car": host_car, "guest_car": guest_car,
+		"arena": arena, "host_ready": host_ready, "guest_ready": guest_ready})
+
+
+static func encode_reject(reason: String) -> PackedByteArray:
+	return encode_message(TYPE_REJECT, {"reason": reason})
+
+
+## Random non-zero `u32` hex string; a fresh value on every rematch (specs/networking.md §4.1).
+static func random_match_id() -> String:
+	return "%08x" % (randi() | 1)
+
+
+static func match_id_valid(id: String) -> bool:
+	if id.is_empty() or id == "0" or id.length() > 8:
+		return false
+	for c: String in id:
+		if not "0123456789abcdef".contains(c):
+			return false
+	return true
+
+
+static func _validate_hello(msg: Dictionary) -> bool:
+	if not _is_finite_number(msg.get("protocol_version")):
+		return false
+	msg["protocol_version"] = roundi(float(msg["protocol_version"]))
+	for key: String in ["app", "name", "sim_schema_hash", "sim_defaults_hash"]:
+		if not msg.get(key) is String or str(msg[key]) == "":
+			return false
+	return true
+
+
+static func _validate_match_start(msg: Dictionary) -> bool:
+	if not msg.get("match_id") is String or not match_id_valid(str(msg["match_id"])):
+		return false
+	for key: String in ["arena", "host_car", "guest_car", "sim_config_hash"]:
+		if not msg.get(key) is String or str(msg[key]) == "":
+			return false
+	if not _is_finite_number(msg.get("seed")):
+		return false
+	msg["seed"] = roundi(float(msg["seed"]))
+	if not msg.get("tuning_diff") is Dictionary:
+		return false
+	return true
+
+
+static func _validate_lobby_state(msg: Dictionary) -> bool:
+	for key: String in ["host_car", "guest_car", "arena"]:
+		if not msg.get(key) is String:
+			return false
+	for key: String in ["host_ready", "guest_ready"]:
+		if not msg.get(key) is bool:
+			return false
+	return true
