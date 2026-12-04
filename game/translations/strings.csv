@@ -206,3 +206,12 @@ ARENA_DESC_PRAIRIE_FARM,Drive-through barns · shallow ponds · 70s Midwest farm
 PAUSE_CONTROLS,Controls ▸,Sterowanie ▸
 CONTROLS_TITLE,Change controls,Zmiana sterowania
 CONTROLS_BACK,◂ Back,◂ Wstecz
+NET_HELLO_WAIT,Handshaking…,Uzgadnianie…
+NET_LOBBY_READY_HOST,Peer ready — pick arena & start!,Gotowe — wybierz arenę i start!
+NET_LOBBY_READY_GUEST,Ready — waiting for the host to start…,Gotowe — czekam na start hosta…
+NET_ARENA,Arena: %s,Arena: %s
+NET_START_MATCH,START MATCH ▸,START MECZU ▸
+NET_REMATCH,REMATCH,REWANŻ
+NET_REMATCH_WAIT,Waiting for rematch…,Czekam na rewanż…
+NET_MATCH_OVER,Match over — rematch?,Koniec meczu — rewanż?
+NET_REJECTED,Rejected: %s,Odrzucono: %s

@@ -6,8 +6,31 @@ Updated: 2026-12-04
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-026a & T-026b done** (next: **T-022**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-022, T-026a & T-026b done** (next: **T-023**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-022 Full 2P match integration (done 2026-12-05)
+
+- **Reliable control codec** (`net_codec_reliable.gd`): typed `hello` / `lobby_state` / `match_start`
+  / `reject` / `rematch_vote` / `leave_lobby` with validation + int/bool normalization, non-zero hex
+  `match_id`, 30 000 B cap (`test_net_protocol_guards.gd`, 5 tests).
+- **`MatchSession`** (`game/net/match_session.gd`): `hello` (protocol + tuning hashes) + `lobby_state`
+  handshake, Host-chosen arena, `match_start` with `sim`-only `tuning_diff` + `sim_config_hash`.
+  BOTH sides `Tuning.begin_session(diff)` (Host: own diff = identical values + `sim` read-only;
+  Guest: defaults + Host diff in memory, overrides file untouched), hash verified, `reject` on
+  mismatch; `rematch_vote` → fresh `match_id`; teardown restores own `sim` overrides. Handshake
+  re-sent on `peer_connected` (real LAN/Nearby connect asynchronously).
+- **2P on the Host's arena (owner request):** `NetBattle` (`game/net/net_battle.gd`) launches a real
+  Best-of-3 `BattleScene` from `match_start` (replaces the T-013b sandbox duel); `NetSpike` Host picks
+  the arena (`ArenaBtn`) + `StartBtn`, Guest waits, rematch button on match over; `NetHostList` widget
+  keeps `net_spike.gd` ≤ 300 lines. New EN+PL strings (`NET_ARENA`, `NET_START_MATCH`, `NET_REMATCH`, …).
+- **Tests:** `test_multiplayer_match.gd` (lossy loopback 80 ms/20 ms/5 %: full Best-of-3, identical
+  round results, Compactor on the Guest car, mirrored KO slow-mo, session tuning + untouched overrides
+  file, rematch, wrong-hash reject / stale `event_seq` / foreign-`match_id` snapshot guards);
+  `test_lan_match_session.gd` (real localhost ENet join-by-IP: handshake, arena adoption, session
+  tuning, KO round parity, rematch). Full `verify.sh` green (136 unit + 127 sim + 4 net_real).
+- **Follow-up (T-023):** 2P lobby UI (ready toggles, both-peer car/arena pick) on `lobby_state`;
+  Guest audio re-follow to slot 1; windowed two-instance playthrough as owner/desktop smoke.
 
 ## Hard-crash collection + double-Host guard (2026-12-05, owner request)
 

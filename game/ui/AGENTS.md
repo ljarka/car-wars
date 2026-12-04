@@ -22,10 +22,10 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   saved immediately) + Re-center tilt, **disabled while tilt is off**, + Back.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI` (appends the newest plugin `crash_*.txt`, §7). Capture: `res://tests/capture/debug_overlay_capture.tscn`.
-- `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c): Host / Join-by-IP over LAN, live
-  telemetry, Host `IMPULSE`/`SLOW-MO` debug buttons. Opened from Sandbox Pause -> `2P Wi-Fi (LAN)`.
-  T-013b combat sandbox: picks swap as reliable `car_pick`, the Host runs the Guest's weapons
-  (`guest_input_applied`), Guest HUD binds slot 1; double Host tap = no-op (net_real test).
+- `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c/T-022): Host / Join-by-IP, live
+  telemetry, `IMPULSE`/`SLOW-MO`. `MatchSession` handshake; Host picks arena (`ArenaBtn`) + `StartBtn`;
+  `match_start` launches a real `BattleScene` via `NetBattle` (not sandbox); rematch; double Host tap
+  = no-op. `net_host_list.gd` (`NetHostList`) builds the discovered-host buttons (`join_requested`).
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.

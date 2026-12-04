@@ -16,6 +16,10 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
 - `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).
+- `match_session.gd` (`MatchSession`, T-022) — `hello`/`lobby_state` handshake, Host-chosen arena,
+  `match_start` session tuning (both sides `Tuning.begin_session`), `reject`/`rematch_vote`/`leave_lobby`.
+- `net_battle.gd` (`NetBattle`, T-022) — launches the networked Best-of-3 `BattleScene` on the Host
+  arena from `match_start`, wires Host/Guest sessions + Guest input + Face-Cam; `match_finished`.
 
 ## Public API
 - `MatchTransport`: signals `peer_connected`, `peer_disconnected`, `packet_received`;
@@ -34,12 +38,19 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `GuestPrediction`: `record(seq, state)`, `reconcile(car, host_car, ack_seq, newest, ts, now_ms)`.
 - `SnapshotInterpolator`: `push(snap, now_ms)`, `advance(now_ms)`, `sample()`, `playout_tick()`.
 - `PositionHistory`: `record(slot, pos, now_ms)`, `sample(slot, ago_ms) -> Vector3`, `clear()`.
+- `MatchSession`: `setup(transport, is_host, local_car, arena_id, name)`, `set_arena(id)` (Host),
+  `start_match() -> Dictionary` (Host), `vote_rematch()`, `teardown()`; signals `lobby_ready`,
+  `match_starting`, `rejected`, `peer_left`, `rematch_ready`. Re-sends handshake on `peer_connected`.
+- `NetBattle`: `launch(parent, transport, is_host, match_start)`, `teardown()`, `battle`,
+  `host_session`, `guest_session`; signal `match_finished(winner, host_wins, guest_wins)`.
 
 ## Tests
 - `tests/unit/test_{loopback_transport,connection_fsm,host_input_queue,net_codec}.gd`.
 - `tests/sim/test_loopback_driving.gd` (fixture `tests/support/loopback_harness.gd`).
 - `tests/sim/test_loopback_combat_slice.gd` — T-013b scripted 2P duel (all weapons, Compactor both
   roles, KO slow-mo); owner checklist `docs/playbooks/2p-combat-slice.md`.
+- `tests/sim/test_multiplayer_match.gd` + `tests/net_real/test_lan_match_session.gd` (T-022 full
+  match, session tuning, rematch, guards); `tests/unit/test_net_protocol_guards.gd`.
 
 ## Gotchas
 - Godot 4.6 leaks scripts at exit ("N resources still in use", fails `verify.sh`) when a subclass

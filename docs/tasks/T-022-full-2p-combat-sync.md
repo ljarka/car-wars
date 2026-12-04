@@ -1,8 +1,8 @@
 # T-022 — Full 2P Match Integration (Session Tuning, Handshake Codec & Full Match)
 
-- **Status:** in progress (opencode, 2026-12-05)
+- **Status:** done (opencode, 2026-12-05)
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§3.5, §4.1, §4.3), [docs/tuning-panel.md](../tuning-panel.md) §5, `game/net/AGENTS.md`, `game/sim/match/AGENTS.md`, `game/config/AGENTS.md`, the T-013b ADR/playbook notes
-- **Touch ONLY:** `game/core/net_codec_reliable.gd`, `game/net/` (`match_session.gd` + session hooks), `game/sim/match/match_controller.gd` (session hooks only), `game/tests/sim/test_multiplayer_match.gd`, `game/tests/unit/test_net_protocol_guards.gd`, shared files
+- **Touch ONLY:** `game/core/net_codec_reliable.gd`, `game/net/` (`match_session.gd`, `net_battle.gd` + session hooks), `game/ui/net_spike.gd` + `net_host_list.gd` (2P flow → real arena, owner request), `game/sim/match/match_controller.gd` (session hooks only), `game/tests/sim/test_multiplayer_match.gd`, `game/tests/net_real/test_lan_match_session.gd`, `game/tests/unit/test_net_protocol_guards.gd`, shared files
 
 ## Goal
 Combat sync was proven in T-013b and every later feature (T-014 → T-018) shipped its own Guest
@@ -30,3 +30,23 @@ and runs a complete Best-of-3 on a real arena over lossy loopback and LAN.
 
 ## Done when
 - `./scripts/verify.sh` green; two desktop instances play a full match over LAN (join by IP).
+
+## Done note (2026-12-05)
+- **Codec:** typed `hello` / `lobby_state` / `match_start` / `reject` / `rematch_vote` / `leave_lobby`
+  with validation + int/bool normalization, non-zero hex `match_id`, 30 000 B cap
+  (`test_net_protocol_guards.gd`).
+- **`MatchSession`** (`game/net/`): handshake + Host-chosen arena + session tuning. BOTH sides call
+  `Tuning.begin_session(diff)` (Host: its own diff = identical values + `sim` read-only; Guest:
+  defaults + Host diff in memory, overrides file untouched), verify `sim_config_hash`, `reject` on
+  mismatch; `rematch_vote` → fresh `match_id`; teardown restores own `sim` overrides. Re-sends the
+  handshake on `peer_connected` (real LAN/Nearby connect asynchronously).
+- **Owner request — 2P on the Host's arena:** `NetBattle` launches a real Best-of-3 `BattleScene`
+  (not the sandbox) from `match_start`; `NetSpike` Host picks the arena (`ArenaBtn`) + `StartBtn`,
+  Guest waits; rematch button on match over. `NetHostList` widget keeps `net_spike.gd` ≤ 300 lines.
+- **Tests:** `test_multiplayer_match.gd` (lossy loopback full Best-of-3: identical round results,
+  Compactor on the Guest car, mirrored KO slow-mo, session tuning + untouched overrides file,
+  rematch, wrong-hash reject / stale `event_seq` / foreign-`match_id` snapshot guards);
+  `test_lan_match_session.gd` (real localhost ENet: handshake, arena adoption, session tuning,
+  KO round parity, rematch).
+- **Follow-up for T-023:** the 2P lobby UI (ready toggles, car/arena pick for both peers) builds on
+  `lobby_state`; the Guest audio still follows slot 0 (re-follow to slot 1 is a T-023 polish item).

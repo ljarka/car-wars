@@ -1,0 +1,111 @@
+## T-022: launches the networked Best-of-3 `BattleScene` on the Host-chosen arena from a
+## `match_start` message (owner request: 2P plays on a real arena, not the sandbox). Wires the
+## Host/Guest sessions (they set `Authority` roles), the Guest's net input into the Host's
+## `CombatRig`, the Face-Cam stream, and forwards `match_finished`. `NetSpike` owns the lobby,
+## `MatchSession` (handshake / session tuning / rematch) and this node's lifecycle.
+## Public: `launch(parent, transport, is_host, match_start)`, `teardown()`, `battle`,
+## `host_session`, `guest_session`; signal `match_finished(match_winner, host_wins, guest_wins)`.
+class_name NetBattle
+extends Node
+
+signal match_finished(match_winner: int, host_wins: int, guest_wins: int)
+
+const BATTLE_SCENE: String = "res://ui/battle_scene.tscn"
+
+var battle: BattleScene = null
+var host_session: HostSession = null
+var guest_session: GuestSession = null
+
+var _transport: MatchTransport = null
+var _face_cam_stream: FaceCamStream = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func launch(parent: Node, transport: MatchTransport, p_is_host: bool, msg: Dictionary) -> void:
+	_transport = transport
+	Authority.is_authority = p_is_host
+	Authority.local_slot = 0 if p_is_host else 1
+	battle = (load(BATTLE_SCENE) as PackedScene).instantiate() as BattleScene
+	battle.configure(str(msg["arena"]), str(msg["host_car"]), str(msg["guest_car"]),
+		int(msg["seed"]), false)
+	battle.is_networked = true
+	parent.add_child(battle)
+	var car0: ChassisPhysics = battle.get_car(0)
+	var car1: ChassisPhysics = battle.get_car(1)
+	if p_is_host:
+		battle.set_car_driver(1, null)
+		host_session = HostSession.new()
+		add_child(host_session)
+		host_session.setup(transport, car0, car1, str(msg["match_id"]), Authority,
+			battle.boost_meter(0), battle.boost_meter(1))
+		host_session.guest_input_applied.connect(_on_guest_input)
+	else:
+		battle.set_car_driver(0, null)
+		battle.set_car_driver(1, null)
+		battle.camera.target = car1
+		battle.camera.snap()
+		guest_session = GuestSession.new()
+		add_child(guest_session)
+		guest_session.setup(transport, car0, car1, str(msg["match_id"]), Authority)
+	battle.match_controller.start_from_net(msg)
+	battle.match_controller.match_finished.connect(
+		func(w: int, hw: int, gw: int) -> void: match_finished.emit(w, hw, gw))
+	_wire_face_cam(str(msg["match_id"]))
+
+
+func teardown() -> void:
+	if AndroidBridge != null and AndroidBridge.face_cam_frame.is_connected(_on_local_face_cam):
+		AndroidBridge.face_cam_frame.disconnect(_on_local_face_cam)
+	if Tuning != null and Tuning.tuning_changed.is_connected(_on_tuning_changed):
+		Tuning.tuning_changed.disconnect(_on_tuning_changed)
+	if _face_cam_stream != null:
+		_face_cam_stream.teardown()
+		_face_cam_stream.queue_free()
+		_face_cam_stream = null
+	if host_session != null:
+		host_session.teardown()
+		host_session.queue_free()
+		host_session = null
+	if guest_session != null:
+		guest_session.teardown()
+		guest_session.queue_free()
+		guest_session = null
+	if battle != null:
+		battle.queue_free()
+		battle = null
+	_transport = null
+
+
+func _on_guest_input(inp: PlayerInput, prev: PlayerInput, dt: float) -> void:
+	if battle != null and battle.combat != null and battle.combat.hulls[1].is_alive():
+		battle.combat.step_slot(1, inp, prev, dt)
+
+
+func _wire_face_cam(match_id: String) -> void:
+	_face_cam_stream = FaceCamStream.new()
+	add_child(_face_cam_stream)
+	_face_cam_stream.setup(_transport, match_id, func() -> float:
+		return guest_session.rtt_ms if guest_session != null else 0.0)
+	var pip: FaceCamPip = battle.hud.face_cam if battle != null and battle.hud != null else null
+	if pip != null:
+		pip.set_opponent_available(true)
+		_face_cam_stream.opponent_frame_received.connect(pip.push_opponent_frame)
+	if AndroidBridge != null and not AndroidBridge.face_cam_frame.is_connected(_on_local_face_cam):
+		AndroidBridge.face_cam_frame.connect(_on_local_face_cam)
+	if Tuning != null and not Tuning.tuning_changed.is_connected(_on_tuning_changed):
+		Tuning.tuning_changed.connect(_on_tuning_changed)
+
+
+func _on_local_face_cam(jpeg_bytes: PackedByteArray) -> void:
+	if _face_cam_stream == null:
+		return
+	var pip: FaceCamPip = battle.hud.face_cam if battle != null and battle.hud != null else null
+	_face_cam_stream.push_local_frame(jpeg_bytes, pip.current_roll_deg() if pip != null else 0.0)
+
+
+func _on_tuning_changed(key: String, value: Variant) -> void:
+	if key == "facecam.share_in_2p" and _face_cam_stream != null:
+		_face_cam_stream.share_enabled = bool(value)
