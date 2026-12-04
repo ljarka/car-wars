@@ -80,7 +80,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-020 3D Garage, Arena Select & scene router](T-020-3d-garage-and-arena-select.md) | 4.2 | `game/ui/` | done (Antigravity, 2026-12-03) |
 | [T-021 Automated README screenshots](T-021-automated-readme-screenshots.md) | 4.3 (`→ v0.3.0`) | `game/tests/`, `scripts/` | done (Antigravity, 2026-12-03; `v0.3.0`) |
 | [T-022 Full 2P match integration (handshake, session tuning, full match)](T-022-full-2p-combat-sync.md) | 5.1 | `game/net/`, `game/core/net_codec_reliable.gd` | done (opencode, 2026-12-05; 2P now on the Host-chosen arena) |
-| [T-023 LAN discovery + 2P Lobby UI](T-023-lan-discovery-and-2p-lobby.md) | 5.2 | `game/net/`, `game/ui/` | ready |
+| [T-023 LAN discovery + 2P Lobby UI](T-023-lan-discovery-and-2p-lobby.md) | 5.2 | `game/net/`, `game/ui/` | in progress (opencode, 2026-12-05) |
 | [T-024 Nearby production polish + adaptive degradation](T-024-nearby-production-hardening.md) | 5.3 | `android-plugin/`, `game/net/` | queued (after T-023) |
 | [T-025 Audio, haptics & `v1.0.0` release](T-025-audio-haptics-and-mvp-release.md) | 6.1 (`→ v1.0.0`) | `game/sim/` | queued (after T-024) |
 | [T-026a Circular Face-Cam PiP HUD (Stage 1: local face-crop)](T-026a-face-cam-local-pip.md) | 6.2 (post-MVP / optional) | `android-plugin/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: phone cam check |
