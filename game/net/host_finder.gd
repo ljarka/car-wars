@@ -72,5 +72,17 @@ static func badge_for(entry: Dictionary) -> String:
 	return "Nearby" if has_n else "Wi-Fi"
 
 
+## How to join a merged row (specs/networking.md §1): prefer LAN when both transports are
+## available (lower latency, no bandwidth gate); Nearby otherwise. Empty dict = nothing to join.
+static func join_target(entry: Dictionary) -> Dictionary:
+	var ip: String = str(entry.get("lan_ip", ""))
+	if ip != "":
+		return {"kind": "lan", "ip": ip, "port": int(entry.get("lan_port", LanMatchTransport.DEFAULT_PORT))}
+	var ep: String = str(entry.get("nearby_ep", ""))
+	if ep != "":
+		return {"kind": "nearby", "ep": ep}
+	return {}
+
+
 static func _blank(id: String, host_name: String) -> Dictionary:
 	return {"id": id, "name": host_name, "nearby_ep": "", "lan_ip": "", "lan_port": 47778}

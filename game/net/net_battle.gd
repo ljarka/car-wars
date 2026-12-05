@@ -47,6 +47,7 @@ func launch(parent: Node, transport: MatchTransport, p_is_host: bool, msg: Dicti
 		battle.set_car_driver(1, null)
 		battle.camera.target = car1
 		battle.camera.snap()
+		battle.follow_audio(1)  # T-023: Guest engine audio follows its own car
 		guest_session = GuestSession.new()
 		add_child(guest_session)
 		guest_session.setup(transport, car0, car1, str(msg["match_id"]), Authority)

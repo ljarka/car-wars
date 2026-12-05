@@ -12,6 +12,7 @@ const BATTLE_SCENE: String = "res://ui/battle_scene.tscn"
 const RESULTS_SCENE: String = "res://ui/results_screen.tscn"
 const SANDBOX_SCENE: String = "res://arenas/sandbox/sandbox.tscn"
 const NET_SPIKE_SCENE: String = "res://ui/net_spike.tscn"
+const WIRELESS_LOBBY_SCENE: String = "res://ui/wireless_lobby.tscn"
 
 signal screen_changed(screen: Node)
 
@@ -77,22 +78,24 @@ func goto_garage(for_2p: bool = false) -> GarageScreen:
 		selected_car = car_id
 		if for_2p:
 			SandboxVehicles.player_vehicle = car_id
-			call_deferred("goto_multiplayer")
+			call_deferred("goto_arena_select", true)
 		else:
 			call_deferred("goto_arena_select"))
 	return scr
 
 
-func goto_arena_select() -> ArenaSelectScreen:
+## T-023 (owner): 2P picks the arena on the SAME screen as solo (no bot difficulty there).
+func goto_arena_select(for_2p: bool = false) -> ArenaSelectScreen:
 	var scr: ArenaSelectScreen = (load(ARENA_SELECT_SCENE) as PackedScene).instantiate() as ArenaSelectScreen
+	scr.for_2p = for_2p
 	scr.selected_arena = selected_arena
 	scr.selected_difficulty = selected_difficulty
 	_swap_to(scr)
-	scr.back_requested.connect(func() -> void: call_deferred("goto_garage"))
+	scr.back_requested.connect(func() -> void: call_deferred("goto_garage", for_2p))
 	scr.arena_confirmed.connect(func(arena_id: String, diff: int) -> void:
 		selected_arena = arena_id
 		selected_difficulty = diff
-		call_deferred("goto_battle"))
+		call_deferred("goto_multiplayer" if for_2p else "goto_battle"))
 	return scr
 
 
@@ -131,8 +134,9 @@ func goto_sandbox() -> Node:
 	return scr
 
 
+## T-023: players get the Shared Lobby; the T-008c spike stays reachable from the Sandbox (debug).
 func goto_multiplayer() -> Node:
-	var scr: Node = (load(NET_SPIKE_SCENE) as PackedScene).instantiate()
+	var scr: Node = (load(WIRELESS_LOBBY_SCENE) as PackedScene).instantiate()
 	_swap_to(scr)
 	return scr
 

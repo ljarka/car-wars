@@ -15,6 +15,9 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
 - `fixtures/*.gd.txt` / `*.tscn.txt` — deliberately broken inputs (invisible to import/export).
 - `support/chassis_fixture.gd` (`ChassisFixture`) — ground/ramp/car builders for tests
   (`spawn_car(..., vehicle_id)`; a bare `crusher` gets a `CompactorBay`).
+- `support/fake_nearby_transport.gd` — synchronous Nearby-like fake (weak peer ref) for gate tests.
+- `capture/lobby_*_capture.tscn` — T-023 lobby states: setup/host_waiting/join_list/picking/
+  optimizing/error (`lobby_capture.gd` drives `WirelessLobby` with a loopback/fake peer).
 - `support/loopback_harness.gd` (`LoopbackHarness`) — in-process Host + Guest worlds; set
   `vehicle_ids` before `setup()` (T-013). The runner cancels slow-mo between tests (T-012).
 - `capture/chassis_ramp_capture.tscn` — car on a ramp through the ChaseCamera (T-004b look).

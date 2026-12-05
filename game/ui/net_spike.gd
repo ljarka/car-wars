@@ -169,15 +169,14 @@ func _make_nearby(s_ms: int, e_ms: int, inst_id: String) -> bool:
 
 
 func _join_discovered(entry: Dictionary) -> void:
-	var ep: String = str(entry.get("nearby_ep", ""))
-	if ep != "" and _nearby != null:
+	var target: Dictionary = HostFinder.join_target(entry)  # LAN preferred over Nearby (§1)
+	if str(target.get("kind", "")) == "nearby" and _nearby != null:
 		_lan_disc.stop()
 		_status.text = tr("NET_CONNECTING_TO") % str(entry.get("name", "Host"))
-		_nearby.connect_to_host(ep, "CarWars P2")
+		_nearby.connect_to_host(str(target["ep"]), "CarWars P2")
 		return
-	var ip: String = str(entry.get("lan_ip", ""))
-	if ip != "":
-		_join_lan_ip(ip, int(entry.get("lan_port", LanMatchTransport.DEFAULT_PORT)))
+	if str(target.get("kind", "")) == "lan":
+		_join_lan_ip(str(target["ip"]), int(target["port"]))
 
 
 func _start_manual_join() -> void:

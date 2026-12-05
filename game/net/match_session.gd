@@ -8,13 +8,18 @@
 ## `reject` on any hash mismatch, `rematch_vote` for a fresh match, `leave_lobby` / disconnect
 ## restores each side's own `sim` overrides (`Tuning.end_session`).
 ## Public: `setup(transport, is_host, local_car, arena_id, player_name)`, `set_arena(id)` (Host,
-## pre-start), `start_match() -> Dictionary` (Host), `vote_rematch()`, `teardown()`; vars `is_host`,
-## `local_car`, `peer_car`, `arena_id`, `match_id`, `lobby_complete`; signals `lobby_ready(peer_car,
-## arena_id)`, `match_starting(match_start)`, `rejected(reason)`, `peer_left()`, `rematch_ready()`.
+## pre-start), `set_car(id)` / `set_ready(on)` (both peers, T-023 lobby), `start_match() -> Dictionary`
+## (Host), `vote_rematch()`, `teardown()`; vars `is_host`, `local_car`, `peer_car`, `arena_id`,
+## `match_id`, `lobby_complete`, `host_ready`, `guest_ready`, `auto_start`, `optimizing`,
+## `peer_optimizing`; signals `lobby_ready(peer_car, arena_id)`, `lobby_changed()`,
+## `match_starting(match_start)`, `rejected(reason)`, `peer_left()`, `rematch_ready()`.
+## `auto_start` (T-023 lobby): both READY + the Nearby bandwidth gate open (`LobbyGate`, §2) →
+## the Host sends `match_start` automatically; `optimizing` replicates to the Guest in `lobby_state`.
 class_name MatchSession
 extends Node
 
 signal lobby_ready(peer_car: String, arena_id: String)
+signal lobby_changed()
 signal match_starting(match_start: Dictionary)
 signal rejected(reason: String)
 signal peer_left()
@@ -26,6 +31,11 @@ var peer_car: String = ""
 var arena_id: String = ArenaRegistry.DESERT_CANYON
 var match_id: String = ""
 var lobby_complete: bool = false
+var host_ready: bool = false
+var guest_ready: bool = false
+var auto_start: bool = false
+var optimizing: bool = false
+var peer_optimizing: bool = false
 
 var _transport: MatchTransport = null
 var _player_name: String = "Player"
@@ -33,6 +43,7 @@ var _peer_hello_ok: bool = false
 var _started: bool = false
 var _local_voted: bool = false
 var _peer_voted: bool = false
+var _gate: LobbyGate = LobbyGate.new()
 
 
 func _ready() -> void:
@@ -49,6 +60,7 @@ func setup(transport: MatchTransport, p_is_host: bool, p_local_car: String,
 	transport.packet_received.connect(_on_packet)
 	transport.peer_disconnected.connect(_on_peer_disconnected)
 	transport.peer_connected.connect(_on_peer_connected)
+	_arm_gate()
 	_send_hello()
 	_send_lobby_state()
 
@@ -56,8 +68,73 @@ func setup(transport: MatchTransport, p_is_host: bool, p_local_car: String,
 ## Real transports (LAN/Nearby) connect asynchronously: (re)send the handshake once the peer is
 ## actually connected, since sends before that are dropped. Loopback is already connected here.
 func _on_peer_connected(_peer_id: String) -> void:
+	_arm_gate()
 	_send_hello()
 	_send_lobby_state()
+
+
+## Nearby only (§2): the upgrade timer starts at `peer_connected`; duck-typed so the base
+## `MatchTransport` interface stays free of Nearby specifics (LAN/loopback = gate inactive).
+func _arm_gate() -> void:
+	if _transport == null or _transport.transport_name() != "nearby":
+		return
+	_gate.arm(RealClock.now_ms(), Tuning.get_float("net.nearby_upgrade_wait_s"))
+	var q: Variant = _transport.get("bandwidth_quality")
+	if q != null:
+		_gate.set_quality(int(q))
+	if _transport.has_signal("bandwidth_changed") and not _transport.is_connected("bandwidth_changed", _on_bandwidth):
+		_transport.connect("bandwidth_changed", _on_bandwidth)
+
+
+func _on_bandwidth(quality: int) -> void:
+	_gate.set_quality(quality)
+	if optimizing and _gate.is_open(RealClock.now_ms()):
+		optimizing = false
+		_send_lobby_state()
+		_maybe_start()
+
+
+## T-023 lobby: either peer may pick any roster car before the match (mirror matches allowed).
+func set_car(p_car_id: String) -> void:
+	if _started or p_car_id == "" or p_car_id == local_car:
+		return
+	local_car = p_car_id
+	_send_lobby_state()
+	lobby_changed.emit()
+
+
+## T-023 lobby: READY toggle; with `auto_start` the Host launches once both are READY and the
+## bandwidth gate is open.
+func set_ready(on: bool) -> void:
+	if _started:
+		return
+	if is_host:
+		host_ready = on
+	else:
+		guest_ready = on
+	_send_lobby_state()
+	lobby_changed.emit()
+	_maybe_start()
+
+
+func _process(_delta: float) -> void:
+	if auto_start and is_host and optimizing and _gate.is_open(RealClock.now_ms()):
+		optimizing = false
+		_send_lobby_state()
+		_maybe_start()
+
+
+func _maybe_start() -> void:
+	if not auto_start or not is_host or _started or not lobby_complete:
+		return
+	if not host_ready or not guest_ready:
+		return
+	if _gate.is_open(RealClock.now_ms()):
+		start_match()
+	elif not optimizing:
+		optimizing = true
+		_send_lobby_state()
+		lobby_changed.emit()
 
 
 ## Host only, before the match starts: pick the arena both phones will play on.
@@ -66,6 +143,7 @@ func set_arena(p_arena_id: String) -> void:
 		return
 	arena_id = p_arena_id
 	_send_lobby_state()
+	lobby_changed.emit()
 
 
 ## Host only: generate a fresh match, send `match_start`, lock `sim` tuning on both sides.
@@ -77,6 +155,9 @@ func start_match() -> Dictionary:
 	_started = true
 	_local_voted = false
 	_peer_voted = false
+	optimizing = false
+	if _gate.active and _gate.quality < LobbyGate.QUALITY_HIGH and FlightLog != null:
+		FlightLog.note(FlightRecorder.Category.NET, "started_without_wifi_upgrade quality=%d" % _gate.quality)
 	match_id = NetCodecReliable.random_match_id()
 	var diff: Dictionary = Tuning.config.host_sim_diff()
 	var msg: Dictionary = {"match_id": match_id, "arena": arena_id, "host_car": local_car,
@@ -106,7 +187,10 @@ func teardown() -> void:
 			_transport.peer_disconnected.disconnect(_on_peer_disconnected)
 		if _transport.peer_connected.is_connected(_on_peer_connected):
 			_transport.peer_connected.disconnect(_on_peer_connected)
+		if _transport.has_signal("bandwidth_changed") and _transport.is_connected("bandwidth_changed", _on_bandwidth):
+			_transport.disconnect("bandwidth_changed", _on_bandwidth)
 	_transport = null
+	_gate.active = false
 
 
 func _send_hello() -> void:
@@ -121,7 +205,7 @@ func _send_lobby_state() -> void:
 	var hc: String = local_car if is_host else peer_car
 	var gc: String = peer_car if is_host else local_car
 	_transport.send_reliable(NetCodecReliable.encode_lobby_state(hc, gc, arena_id,
-		lobby_complete, lobby_complete))
+		host_ready, guest_ready, optimizing))
 
 
 func _on_packet(bytes: PackedByteArray, reliable: bool) -> void:
@@ -164,9 +248,15 @@ func _on_hello(msg: Dictionary) -> void:
 
 func _on_lobby_state(msg: Dictionary) -> void:
 	peer_car = str(msg["guest_car"]) if is_host else str(msg["host_car"])
-	if not is_host and str(msg["arena"]) != "":
-		arena_id = str(msg["arena"])  # the Host's arena is authoritative
+	if is_host:
+		guest_ready = bool(msg["guest_ready"])
+	else:
+		host_ready = bool(msg["host_ready"])
+		arena_id = str(msg["arena"]) if str(msg["arena"]) != "" else arena_id
+		peer_optimizing = bool(msg.get("optimizing", false))
+	lobby_changed.emit()
 	_check_lobby()
+	_maybe_start()
 
 
 func _on_match_start(msg: Dictionary) -> void:
@@ -198,6 +288,7 @@ func _check_rematch() -> void:
 		_local_voted = false
 		_peer_voted = false
 		rematch_ready.emit()
+		_maybe_start()  # auto_start lobby: both votes = both READY, launch the fresh match
 
 
 func _on_peer_disconnected(_id: String, _reason: String) -> void:

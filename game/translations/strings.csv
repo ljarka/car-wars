@@ -185,7 +185,7 @@ NET_DISCONNECT_PEER,Opponent left the match,Przeciwnik opuścił mecz
 NET_DISCONNECT_BG,App moved to background,Aplikacja przeszła w tło
 GARAGE_TITLE,GARAGE · CHOOSE YOUR RIDE,GARAŻ · WYBIERZ AUTO
 GARAGE_NEXT,NEXT: ARENA ▸,DALEJ: ARENA ▸
-GARAGE_NEXT_2P,NEXT: 2P WIRELESS ▸,DALEJ: 2P BEZPRZEWODOWE ▸
+GARAGE_NEXT_2P,NEXT: ARENA ▸ (2P),DALEJ: ARENA ▸ (2P)
 GARAGE_STAT_HP,ARMOR,PANCERZ
 GARAGE_STAT_SPEED,SPEED,PRĘDKOŚĆ
 GARAGE_STAT_HANDLING,HANDLING,ZWROTNOŚĆ
@@ -199,6 +199,9 @@ SPC_DESC_STAR_CANNON,Heavy hood cannon firing a spinning glowing star projectile
 ARENA_SELECT_TITLE,CHOOSE ARENA & DIFFICULTY,WYBIERZ ARENĘ I POZIOM
 ARENA_DIFFICULTY,BOT DIFFICULTY:,POZIOM BOTA:
 ARENA_FIGHT,FIGHT!,WALCZ!
+ARENA_SELECT_TITLE_2P,CHOOSE ARENA (2P),WYBIERZ ARENĘ (2P)
+ARENA_NEXT_2P,TO LOBBY ▸,DO LOBBY ▸
+ARENA_2P_HINT,In 2P the Host's arena applies,W 2P obowiązuje arena hosta
 ARENA_DESC_DESERT_CANYON,Red-rock mesas · central jump plateau · explosive barrels,Czerwone skały · środkowy płaskowyż ze skoczniami · beczki
 ARENA_DESC_SCRAPYARD_RING,Sunken pit with 4 ramps · raised boost-pad ring,Zagłębiona arena z 4 rampami · górny pierścień z dopalaczami
 ARENA_DESC_ROOFTOP_HELIPAD,Dusk skyscraper roof · breakable guardrails · drop-off hazard,Dach wieżowca o zmierzchu · łamliwe barierki · przepaść
@@ -215,3 +218,22 @@ NET_REMATCH,REMATCH,REWANŻ
 NET_REMATCH_WAIT,Waiting for rematch…,Czekam na rewanż…
 NET_MATCH_OVER,Match over — rematch?,Koniec meczu — rewanż?
 NET_REJECTED,Rejected: %s,Odrzucono: %s
+LOBBY_TITLE,2P WIRELESS,2P BEZPRZEWODOWE
+LOBBY_HOST,HOST,HOSTUJ
+LOBBY_SCAN,FIND HOST,SZUKAJ HOSTA
+LOBBY_WAIT_PEER,Waiting for opponent…,Czekam na przeciwnika…
+LOBBY_P1,P1 · HOST,P1 · HOST
+LOBBY_P2,P2 · GUEST,P2 · GOŚĆ
+LOBBY_READY,READY,GOTOWY
+LOBBY_READY_SET,READY ✓ (tap to undo),GOTOWY ✓ (kliknij aby cofnąć)
+LOBBY_WAIT_READY,Cars & arena come from Garage / Arena select · tap READY,Auta i arena z Garażu / Wyboru areny · kliknijcie GOTOWY
+LOBBY_WAIT_PEER_READY,Waiting for opponent's READY…,Czekam na GOTOWY przeciwnika…
+LOBBY_OPTIMIZING,Optimizing connection…,Optymalizuję połączenie…
+LOBBY_EMPTY_TITLE,No hosts found yet,Nie znaleziono jeszcze hosta
+LOBBY_EMPTY_HELP,Same Wi-Fi network? Did the host tap HOST? You can also join by IP (emulator: 10.0.2.2).,Ta sama sieć Wi-Fi? Host kliknął HOSTUJ? Możesz też połączyć po IP (emulator: 10.0.2.2).
+LOBBY_RETRY,RETRY,PONÓW
+LOBBY_HELP,HELP,POMOC
+LOBBY_IP_HINT,Host IP (emulator: 10.0.2.2),IP Hosta (emulator: 10.0.2.2)
+LOBBY_REJECT_UPDATE,Update the app on both phones,Zaktualizuj grę na obu telefonach
+LOBBY_REJECT_SESSION,Tuning mismatch — update the app on both phones,Niezgodne ustawienia — zaktualizuj grę na obu telefonach
+LOBBY_PEER_LEFT,Opponent left the lobby,Przeciwnik opuścił lobby

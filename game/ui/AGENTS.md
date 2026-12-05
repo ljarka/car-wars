@@ -22,18 +22,18 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   saved immediately) + Re-center tilt, **disabled while tilt is off**, + Back.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI` (appends the newest plugin `crash_*.txt`, §7). Capture: `res://tests/capture/debug_overlay_capture.tscn`.
-- `net_spike.tscn` + `.gd` — `NetSpike` (`ui:net_spike`, T-008c/T-022): Host / Join-by-IP, live
-  telemetry, `IMPULSE`/`SLOW-MO`. `MatchSession` handshake; Host picks arena (`ArenaBtn`) + `StartBtn`;
-  `match_start` launches a real `BattleScene` via `NetBattle` (not sandbox); rematch; double Host tap
-  = no-op. `net_host_list.gd` (`NetHostList`) builds the discovered-host buttons (`join_requested`).
+- `wireless_lobby.tscn` + `.gd` — `WirelessLobby` (`ui:lobby.nearby`, T-023): player 2P screen —
+  `lobby_join_panel.gd` (1-tap Host/Join, perm gate, deduped list, IP join, empty fallback);
+  cars/arena read-only from Garage → Arena Select (`lobby_car_picker.gd` paint preview);
+  READY → gate → `NetBattle`. `net_spike.tscn/.gd` (`NetSpike`) stays the debug spike (Sandbox).
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.
 - `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — edits `ProfileStore` + local `Tuning` keys, live EN/PL switch.
 - `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX, live Tuning stats, Special desc.
-- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty (`Easy/Normal/Hard`).
-- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; resets time_scale & pause.
+- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p` (T-023): no bots, hint + "TO LOBBY ▸".
+- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Garage → Arena Select (`for_2p`) → Lobby; resets time_scale & pause.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).
@@ -48,12 +48,12 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `extra_snapshot: Callable -> Dictionary` (arena, round, `players: [{label, veh, details}]`…),
   `category`, `build_markdown()`, `export_report() -> {markdown, md_path, png_path}`,
   `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
-
 - `DriveControls`: `bind(controller: PlayerInputController)`; drawing only (knob grows while held).
 - `ControlsSubmenu`: signals `recenter_requested`, `back_requested`, `tilt_toggled(on)`; `refresh()`.
+- `WirelessLobby`: `REF_ID`, `transport`, `is_host`; picker `configure/set_car/car_changed`; join `set_status/update_hosts/set_scanning`.
 
 ## Tests
 - Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.
 - `tests/unit/test_tuning_panel.gd`, `tests/unit/test_debug_overlay.gd`,
-  `tests/unit/test_controls_submenu.gd` (tilt toggle + gated re-center);
+  `tests/unit/test_controls_submenu.gd`, `tests/unit/test_lobby_session.gd` (T-023 lobby/gate);
   `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).

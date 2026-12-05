@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://ui/arena_select_screen.tscn" id="1_arena"]
+
+[node name="Arena2pCapture" type="Node"]
+
+[node name="ArenaSelect" parent="." instance=ExtResource("1_arena")]
+for_2p = true

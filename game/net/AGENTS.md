@@ -7,7 +7,7 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 
 ## Files
 - `match_transport.gd`, `loopback_match_transport.gd`, `lan_match_transport.gd`, `nearby_match_transport.gd`,
-  `lan_discovery.gd` (`LanDiscovery` UDP 47777), `host_finder.gd` (`HostFinder` 1-tap dedupe).
+  `lan_discovery.gd` (`LanDiscovery` UDP 47777 + unicast tests), `host_finder.gd` (`HostFinder`, LAN-first).
 - `connection_fsm.gd` (`ConnectionFsm`), `host_input_queue.gd` (`HostInputQueue`) — FSM + Host
   jitter queue (T-008a).
 - `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — authoritative Host
@@ -16,8 +16,8 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
 - `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).
-- `match_session.gd` (`MatchSession`, T-022) — `hello`/`lobby_state` handshake, Host-chosen arena,
-  `match_start` session tuning (both sides `Tuning.begin_session`), `reject`/`rematch_vote`/`leave_lobby`.
+- `match_session.gd` (`MatchSession`, T-022/T-023) — handshake, Host arena, session tuning, rematch;
+  T-023: `set_car`/`set_ready`, `auto_start` + `lobby_gate.gd` (`LobbyGate`) Nearby bandwidth gate.
 - `net_battle.gd` (`NetBattle`, T-022) — launches the networked Best-of-3 `BattleScene` on the Host
   arena from `match_start`, wires Host/Guest sessions + Guest input + Face-Cam; `match_finished`.
 
@@ -38,9 +38,9 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `GuestPrediction`: `record(seq, state)`, `reconcile(car, host_car, ack_seq, newest, ts, now_ms)`.
 - `SnapshotInterpolator`: `push(snap, now_ms)`, `advance(now_ms)`, `sample()`, `playout_tick()`.
 - `PositionHistory`: `record(slot, pos, now_ms)`, `sample(slot, ago_ms) -> Vector3`, `clear()`.
-- `MatchSession`: `setup(transport, is_host, local_car, arena_id, name)`, `set_arena(id)` (Host),
-  `start_match() -> Dictionary` (Host), `vote_rematch()`, `teardown()`; signals `lobby_ready`,
-  `match_starting`, `rejected`, `peer_left`, `rematch_ready`. Re-sends handshake on `peer_connected`.
+- `MatchSession`: `setup(...)`, `set_arena(id)` (Host), `set_car(id)`, `set_ready(on)`, `auto_start`,
+  `optimizing`/`peer_optimizing`, `start_match()`, `vote_rematch()`, `teardown()`; signals `lobby_ready`,
+  `lobby_changed`, `match_starting`, `rejected`, `peer_left`, `rematch_ready`. Handshake on `peer_connected`.
 - `NetBattle`: `launch(parent, transport, is_host, match_start)`, `teardown()`, `battle`,
   `host_session`, `guest_session`; signal `match_finished(winner, host_wins, guest_wins)`.
 
@@ -49,8 +49,8 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `tests/sim/test_loopback_driving.gd` (fixture `tests/support/loopback_harness.gd`).
 - `tests/sim/test_loopback_combat_slice.gd` — T-013b scripted 2P duel (all weapons, Compactor both
   roles, KO slow-mo); owner checklist `docs/playbooks/2p-combat-slice.md`.
-- `tests/sim/test_multiplayer_match.gd` + `tests/net_real/test_lan_match_session.gd` (T-022 full
-  match, session tuning, rematch, guards); `tests/unit/test_net_protocol_guards.gd`.
+- `tests/sim/test_multiplayer_match.gd`, `tests/net_real/test_lan_match_session.gd` (T-022);
+  `tests/unit/test_lobby_session.gd` + `tests/net_real/test_lan_discovery.gd` (T-023); protocol guards.
 
 ## Gotchas
 - Godot 4.6 leaks scripts at exit ("N resources still in use", fails `verify.sh`) when a subclass

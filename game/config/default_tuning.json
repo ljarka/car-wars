@@ -161,6 +161,8 @@
   "net.prediction_snap_m": 4.0,
   "net.prediction_vel_snap_mps": 4.0,
   "net.impulse_flag_ticks": 12,
+  "net.nearby_upgrade_wait_s": 10.0,
+  "net.host_list_empty_after_s": 6.0,
   "facecam.enabled": true,
   "facecam.share_in_2p": true,
   "facecam.target_fps": 15,

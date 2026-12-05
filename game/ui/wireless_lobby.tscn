@@ -1,0 +1,146 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Theme" path="res://ui/theme/carwars_theme.tres" id="th_carwars"]
+[ext_resource type="Script" path="res://ui/wireless_lobby.gd" id="1_lobby"]
+[ext_resource type="Script" path="res://ui/lobby_join_panel.gd" id="2_join"]
+[ext_resource type="Script" path="res://ui/lobby_car_picker.gd" id="3_picker"]
+
+[sub_resource type="StyleBoxFlat" id="card_bg"]
+bg_color = Color(0.11, 0.07, 0.05, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.95, 0.45, 0.1, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 34.0
+content_margin_top = 24.0
+content_margin_right = 34.0
+content_margin_bottom = 24.0
+
+[node name="WirelessLobby" type="Node"]
+process_mode = 3
+script = ExtResource("1_lobby")
+
+[node name="ArenaSlot" type="Node" parent="."]
+
+[node name="UiLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 60
+
+[node name="SetupBg" type="ColorRect" parent="UiLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16, 0.1, 0.07, 1)
+
+[node name="JoinPanel" type="PanelContainer" parent="UiLayer"]
+theme = ExtResource("th_carwars")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -400.0
+offset_right = 430.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_join")
+
+[node name="LobbyPanel" type="PanelContainer" parent="UiLayer"]
+visible = false
+theme = ExtResource("th_carwars")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -470.0
+offset_top = -330.0
+offset_right = 470.0
+offset_bottom = 330.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("card_bg")
+
+[node name="Box" type="VBoxContainer" parent="UiLayer/LobbyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LobbyTitle" type="Label" parent="UiLayer/LobbyPanel/Box"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="LobbyStatus" type="Label" parent="UiLayer/LobbyPanel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CarsRow" type="HBoxContainer" parent="UiLayer/LobbyPanel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="P1Picker" type="VBoxContainer" parent="UiLayer/LobbyPanel/Box/CarsRow"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+script = ExtResource("3_picker")
+
+[node name="P2Picker" type="VBoxContainer" parent="UiLayer/LobbyPanel/Box/CarsRow"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+script = ExtResource("3_picker")
+
+[node name="ArenaBtn" type="Button" parent="UiLayer/LobbyPanel/Box"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="ReadyBtn" type="Button" parent="UiLayer/LobbyPanel/Box"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+
+[node name="LobbyLeaveBtn" type="Button" parent="UiLayer/LobbyPanel/Box"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="HudBar" type="HBoxContainer" parent="UiLayer"]
+visible = false
+theme = ExtResource("th_carwars")
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -380.0
+offset_top = 114.0
+offset_right = 380.0
+offset_bottom = 172.0
+grow_horizontal = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="MatchStatus" type="Label" parent="UiLayer/HudBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="RematchBtn" type="Button" parent="UiLayer/HudBar"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="LeaveBtn" type="Button" parent="UiLayer/HudBar"]
+custom_minimum_size = Vector2(116, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22

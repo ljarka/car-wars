@@ -1,6 +1,6 @@
 # T-024 — Nearby Connections Production Polish
 
-- **Status:** queued (after T-023)
+- **Status:** ready
 - **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§1.1, §1.2, §5, §6), `android-plugin/AGENTS.md`, `game/net/AGENTS.md`, the T-009 go/no-go ADR
 - **Touch ONLY:** `android-plugin/`, `game/platform/android_bridge.gd`, `game/net/nearby_match_transport.gd`, `game/ui/wireless_lobby.*` (permission/location/disconnect states only)
 

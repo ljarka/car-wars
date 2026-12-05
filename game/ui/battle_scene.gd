@@ -141,6 +141,12 @@ func boost_meter(slot: int) -> BoostMeter:
 	return _meters[slot]
 
 
+## T-023: the Guest's engine audio follows its own car (slot 1), not the Host's.
+func follow_audio(slot: int) -> void:
+	if _audio != null and slot >= 0 and slot < _cars.size():
+		_audio.follow(_cars[slot], slot)
+
+
 func set_paused(on: bool) -> void:
 	if match_controller != null:
 		match_controller.set_paused(on, is_networked)

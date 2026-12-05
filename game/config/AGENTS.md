@@ -37,6 +37,7 @@ scale + ms, cooldown, min_damage, burst_window_ms, ease_out_ms), `driving.wreck_
 lifetime/launch, KO explosion scale + trauma, slow-mo vignette). T-013: `vehicles.crusher.*`,
 `weapons.compactor_*` (reach, cone, phases, damage/ticks, whiff, drive scale, eject, timeout, tilt,
 lag cap, fall height, `simple`), `match.special_*`, `haptics.compactor_crunch_strength`.
+T-023: `net.nearby_upgrade_wait_s`, `net.host_list_empty_after_s` (both `local`).
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

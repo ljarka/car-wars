@@ -133,9 +133,10 @@ static func encode_match_start(match_id: String, arena: String, host_car: String
 
 
 static func encode_lobby_state(host_car: String, guest_car: String, arena: String,
-		host_ready: bool, guest_ready: bool) -> PackedByteArray:
+		host_ready: bool, guest_ready: bool, optimizing: bool = false) -> PackedByteArray:
 	return encode_message(TYPE_LOBBY_STATE, {"host_car": host_car, "guest_car": guest_car,
-		"arena": arena, "host_ready": host_ready, "guest_ready": guest_ready})
+		"arena": arena, "host_ready": host_ready, "guest_ready": guest_ready,
+		"optimizing": optimizing})
 
 
 static func encode_reject(reason: String) -> PackedByteArray:
@@ -187,4 +188,6 @@ static func _validate_lobby_state(msg: Dictionary) -> bool:
 	for key: String in ["host_ready", "guest_ready"]:
 		if not msg.get(key) is bool:
 			return false
+	if msg.has("optimizing") and not msg["optimizing"] is bool:
+		return false
 	return true

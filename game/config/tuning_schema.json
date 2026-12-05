@@ -1439,6 +1439,24 @@
     "label_en": "External impulse flag duration",
     "label_pl": "Czas trwania flagi impulsu"
   },
+  "net.nearby_upgrade_wait_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5,
+    "unit": "s",
+    "label_en": "Nearby Wi-Fi upgrade wait",
+    "label_pl": "Czekanie na Wi-Fi (Nearby)"
+  },
+  "net.host_list_empty_after_s": {
+    "type": "float",
+    "min": 2.0,
+    "max": 30.0,
+    "step": 1.0,
+    "unit": "s",
+    "label_en": "Empty host list guidance after",
+    "label_pl": "Podpowiedź gdy brak hostów po"
+  },
   "facecam.enabled": {
     "type": "bool",
     "unit": "",

@@ -6,8 +6,32 @@ Updated: 2026-12-04
 
 **Phase 0–1b complete.** Specs, 21 ADRs and **35 context-bounded task
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
-T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-022, T-026a & T-026b done** (next: **T-023**). Owner confirmed
+T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-022, T-023, T-026a & T-026b done** (next: **T-024**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## T-023 LAN discovery + 1-tap Shared 2P Lobby (done 2026-12-05)
+
+- **Players get a real lobby:** `WirelessLobby` (`ui:lobby.nearby`) replaces the T-008c debug spike
+  in `SceneRouter.goto_multiplayer`. **Owner correction:** car & arena are picked on the SAME
+  screens as solo — Title → Garage 3D → Arena Select (`for_2p`: no bot difficulty, "In 2P the
+  Host's arena applies", "TO LOBBY ▸") → lobby; the lobby shows both cars (P1/P2 paint swatches,
+  mirror matches allowed) and the Host arena read-only. 1-tap Host / Join with the deduped
+  Nearby + Wi-Fi list (`HostFinder.join_target` prefers LAN), Join-by-IP with the `10.0.2.2`
+  emulator hint, empty-list guidance after `net.host_list_empty_after_s` (Retry / Help).
+  Both READY → Nearby bandwidth gate (`LobbyGate`: HIGH or
+  `net.nearby_upgrade_wait_s`, "Optimizing connection…" on both phones) → auto `match_start` →
+  `NetBattle` Best-of-3 → Rematch / Leave. `net_spike` stays the Sandbox debug entry.
+- **Session:** `MatchSession` gained `set_car` / `set_ready` / `auto_start` / `lobby_changed` and
+  replicates `optimizing` in `lobby_state`; auto-rematch on both votes. Guest engine audio now
+  follows slot 1 (`BattleScene.follow_audio`, T-022 follow-up). 22 new EN+PL `LOBBY_*`/`ARENA_*` strings.
+- **Discovery:** `LanDiscovery` unicast `127.0.0.1` + ephemeral-port test mode (`bound_port`);
+  Host stops advertising on both transports at the first `peer_connected`.
+- **Tests:** `unit/test_lobby_session.gd` (8, incl. the three gate paths on a synchronous fake
+  Nearby transport and the 2P Garage → Arena Select → Lobby flow) + `net_real/test_lan_discovery.gd`
+  (3: unicast discovery/expiry, discovery → 1-tap ENet join → auto-start, double-Host guard).
+  Full `verify.sh` green (144 unit + 127 sim + 7 net_real). Captures `.captures/lobby-*.png`
+  (6 states) + `arena-2p.png` inspected.
+- **Waiting for owner:** phone ↔ Mac / two-phone same-Wi-Fi discovery + 1-tap match playthrough.
 
 ## T-022 Full 2P match integration (done 2026-12-05)
 
