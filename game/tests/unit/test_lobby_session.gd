@@ -176,7 +176,11 @@ func test_join_target_prefers_lan() -> void:
 	target = HostFinder.join_target(entry)
 	assert_eq(str(target["kind"]), "nearby", "Nearby fallback")
 	assert_eq(str(target["ep"]), "EP1", "Nearby endpoint carried")
+	entry["lan_ip"] = "192.168.1.5"
+	assert_eq(str(HostFinder.join_target(entry, true)["kind"]), "nearby", "LAN-failed host goes Nearby")
 	entry["nearby_ep"] = ""
+	assert_eq(str(HostFinder.join_target(entry, true)["kind"]), "lan", "no Nearby badge: LAN retried")
+	entry["lan_ip"] = ""
 	assert_true(HostFinder.join_target(entry).is_empty(), "nothing to join")
 
 
@@ -211,5 +215,42 @@ func test_lobby_reject_is_localized() -> void:
 		"protocol mismatch shows the localized update message")
 	lobby.call("_on_rejected", "incompatible_session_tuning")
 	assert_eq(status.text, tr("LOBBY_REJECT_SESSION"), "session tuning mismatch localized")
+	lobby.queue_free()
+	await await_process_frames(2)
+
+func test_unready_clears_optimizing() -> void:
+	var t0: float = RealClock.now_ms()
+	var fakes: Array[MatchTransport] = _setup_fake_nearby(2)
+	_host_ms.set_ready(true)
+	_guest_ms.set_ready(true)
+	assert_true(_host_ms.optimizing, "waiting for the upgrade")
+	_guest_ms.set_ready(false)
+	assert_false(_host_ms.optimizing, "Guest un-READY cancels Optimizing on the Host")
+	_host_ms.set_ready(false)
+	assert_false(_guest_ms.peer_optimizing, "Guest no longer shows Optimizing")
+	assert_eq(_host_ms.match_id, "", "no match started")
+	for t: MatchTransport in fakes:
+		t.close()
+	RealClock.set_virtual(RealClock.is_virtual(), t0)
+
+
+func test_lobby_pickers_reset_between_sessions() -> void:
+	var lobby: WirelessLobby = (load("res://ui/wireless_lobby.tscn") as PackedScene).instantiate() as WirelessLobby
+	add_child(lobby)
+	await await_process_frames(2)
+	var p1: LobbyCarPicker = lobby.get_node("UiLayer/LobbyPanel/Box/CarsRow/P1Picker") as LobbyCarPicker
+	var p2: LobbyCarPicker = lobby.get_node("UiLayer/LobbyPanel/Box/CarsRow/P2Picker") as LobbyCarPicker
+	var own: String = lobby.get("_local_car") as String
+	var other: String = VehicleRegistry.VIPER if own != VehicleRegistry.VIPER else VehicleRegistry.BRUISER
+	p1.set_car(other)  # leftovers of a previous session as Guest (P1 = that Host's car)
+	p2.set_car(own)
+	lobby.is_host = true
+	lobby.call("_refresh_lobby")
+	assert_eq(p1.car_id, own, "new Host sees its own car in P1")
+	assert_eq(p2.car_id, "", "P2 empty while waiting for a Guest")
+	lobby.is_host = false
+	lobby.call("_refresh_lobby")
+	assert_eq(p2.car_id, own, "Guest sees its own car in P2")
+	assert_eq(p1.car_id, "", "P1 empty until the Host's lobby_state")
 	lobby.queue_free()
 	await await_process_frames(2)

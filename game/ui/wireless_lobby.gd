@@ -3,7 +3,7 @@
 ## IP). Cars and arena are picked on the SAME screens as solo (Garage → Arena Select, owner
 ## request) and shown here read-only with P1/P2 paint; both READY → Nearby bandwidth gate
 ## ("Optimizing connection…") → `MatchSession.auto_start` → `NetBattle` Best-of-3 → Rematch / Leave.
-## Public: `REF_ID`, `transport`, `is_host`.
+## Public: `REF_ID`, `transport`, `is_host`, `host_port` (LAN listen port; tests force a failure).
 class_name WirelessLobby
 extends Node
 
@@ -11,6 +11,7 @@ const REF_ID: String = "ui:lobby.nearby"
 
 var transport: MatchTransport = null
 var is_host: bool = false
+var host_port: int = LanMatchTransport.DEFAULT_PORT
 
 var _lan: LanMatchTransport = null
 var _nearby: NearbyMatchTransport = null
@@ -21,6 +22,7 @@ var _net_battle: NetBattle = null
 var _local_car: String = VehicleRegistry.CRUSHER
 var _host_arena: String = ArenaRegistry.DESERT_CANYON
 var _nickname: String = "Player"
+var _lan_failed: Dictionary = {}  # host instance id -> true: its LAN join failed, next tap uses Nearby
 
 @onready var _arena_slot: Node = $ArenaSlot
 @onready var _setup_bg: ColorRect = $UiLayer/SetupBg
@@ -104,11 +106,13 @@ func _start_host() -> void:
 	var e_ms: int = Tuning.get_int("net.end_timeout_ms")
 	_lan = LanMatchTransport.new(s_ms, e_ms)
 	_lan.peer_connected.connect(func(pid: String) -> void: _on_connected(_lan, pid))
-	if _lan.host(LanMatchTransport.DEFAULT_PORT) == OK:
-		_lan_disc.start_advertising(_nickname, inst_id, _lan.bound_port)
+	var lan_ok: bool = _lan.host(host_port) == OK
+	if lan_ok: _lan_disc.start_advertising(_nickname, inst_id, _lan.bound_port)
 	var nearby_ok: bool = _make_nearby(s_ms, e_ms, inst_id)
-	_show_lobby()
-	_log_net("host_started", {"nearby": nearby_ok, "ip": _my_ip()})
+	_log_net("host_started", {"lan": lan_ok, "nearby": nearby_ok, "ip": _my_ip()})
+	if lan_ok or nearby_ok: _show_lobby(); return
+	# Nothing can accept a Guest (port busy, no Nearby): say so instead of an endless waiting lobby.
+	_teardown_net(); is_host = false; _show_setup(); _join.set_status(tr("LOBBY_HOST_FAILED"))
 
 
 func _start_scan() -> void:
@@ -135,22 +139,35 @@ func _make_nearby(s_ms: int, e_ms: int, inst_id: String) -> bool:
 
 
 func _join_discovered(entry: Dictionary) -> void:
-	var target: Dictionary = HostFinder.join_target(entry)  # LAN preferred over Nearby (§1)
+	# LAN preferred over Nearby (§1), unless LAN already failed for this Host (e.g. AP isolation).
+	var host_id: String = str(entry.get("id", ""))
+	var target: Dictionary = HostFinder.join_target(entry, _lan_failed.has(host_id))
 	if str(target.get("kind", "")) == "nearby" and _nearby != null:
 		_lan_disc.stop()
 		_join.set_status(tr("NET_CONNECTING_TO") % str(entry.get("name", "Host")))
 		_nearby.connect_to_host(str(target["ep"]), _nickname)
 	elif str(target.get("kind", "")) == "lan":
-		_join_lan_ip(str(target["ip"]), int(target["port"]))
+		_join_lan_ip(str(target["ip"]), int(target["port"]), host_id)
 
 
-func _join_lan_ip(ip: String, port: int) -> void:
+## `from_host_id` non-empty = 1-tap join from the discovered list: on failure the scan restarts
+## (the list was torn down) and that Host's next tap goes over Nearby when it has a Nearby badge.
+func _join_lan_ip(ip: String, port: int, from_host_id: String = "") -> void:
 	_teardown_net(); is_host = false
 	_lan = LanMatchTransport.new(Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"))
-	_lan.peer_connected.connect(func(pid: String) -> void: _on_connected(_lan, pid))
-	if _lan.join(ip, port) != OK:
+	var lan: LanMatchTransport = _lan
+	lan.peer_connected.connect(func(pid: String) -> void: _on_connected(lan, pid))
+	lan.connection_failed.connect(_on_join_failed.bind(lan, ip, from_host_id), CONNECT_DEFERRED)
+	if lan.join(ip, port) != OK:
 		_join.set_status(tr("NET_ERR_CONNECT") % ip); _teardown_net(); return
 	_join.set_status(tr("NET_CONNECTING_TO") % ip)
+
+
+func _on_join_failed(reason: String, lan: LanMatchTransport, ip: String, from_host_id: String) -> void:
+	if _lan != lan or transport != null: return  # stale: the player already moved on
+	_log_net("join_failed", {"ip": ip, "reason": reason}); _lan = null
+	if from_host_id != "": _lan_failed[from_host_id] = true; _start_scan()
+	_join.set_status(tr("NET_ERR_CONNECT") % ip)
 
 
 func _on_connected(winner: MatchTransport, peer_id: String) -> void:
@@ -184,6 +201,9 @@ func _toggle_ready() -> void:
 
 func _refresh_lobby() -> void:
 	if _ms == null:
+		# Fresh lobby: own car in own slot, peer slot empty (no leftovers from a previous session).
+		(_p1_picker if is_host else _p2_picker).set_car(_local_car)
+		(_p2_picker if is_host else _p1_picker).set_car("")
 		_lobby_status.text = tr("LOBBY_WAIT_PEER")
 		_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_host_arena))
 		_arena_btn.visible = true

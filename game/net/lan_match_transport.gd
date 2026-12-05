@@ -4,9 +4,13 @@
 ## channel 2 = unreliable unsequenced (low-priority media, e.g. Face-Cam T-026b).
 ## Drives `ConnectionFsm` (`PERMISSION_GATE` passes through). Poll from a `PROCESS_MODE_ALWAYS` node.
 ## Public: `DEFAULT_PORT`, `fsm`, `is_host`, `host(port)`, `join(ip, port)`, `send_reliable`,
-## `send_fast`, `send_media`, `poll`, `close`, `is_connected_peer`, `transport_name`, `local_ipv4()`.
+## `send_fast`, `send_media`, `poll`, `close`, `is_connected_peer`, `transport_name`, `local_ipv4()`;
+## signal `connection_failed(reason)`: a `join()` that never connected (ENet refused / no reply within
+## `end_timeout_ms`), since `peer_disconnected` only fires for a peer that was connected.
 class_name LanMatchTransport
 extends MatchTransport
+
+signal connection_failed(reason: String)
 
 const DEFAULT_PORT: int = 47778
 const CH_RELIABLE: int = 0
@@ -24,6 +28,7 @@ var _peer: ENetPacketPeer = null
 var _peer_id: String = ""
 var _connected: bool = false
 var _closed: bool = false
+var _connect_deadline_ms: int = -1
 
 
 func _init(stall_ms: int = 3000, end_ms: int = 8000) -> void:
@@ -70,6 +75,7 @@ func join(ip: String, port: int = DEFAULT_PORT) -> Error:
 		fsm.transition(ConnectionFsm.State.ENDED, "connect_failed")
 		return ERR_CANT_CONNECT
 	fsm.transition(ConnectionFsm.State.CONNECTING, "lan_connecting")
+	_connect_deadline_ms = RealClock.now_ms() + fsm.end_timeout_ms
 	return OK
 
 
@@ -117,6 +123,9 @@ func poll() -> void:
 			if peer == _peer or _peer == null:
 				_handle_disconnect("peer_disconnected")
 				break
+	if _enet != null and not is_host and not _connected and _connect_deadline_ms >= 0 \
+			and RealClock.now_ms() >= _connect_deadline_ms:
+		_handle_disconnect("connect_timeout")
 	if _enet != null:
 		_enet.flush()
 		var prev_state: ConnectionFsm.State = fsm.state
@@ -132,6 +141,7 @@ func close() -> void:
 	var was_connected: bool = _connected
 	var old_id: String = _peer_id
 	_connected = false
+	_connect_deadline_ms = -1
 	if _peer != null:
 		_peer.peer_disconnect_now()
 		_peer = null
@@ -175,6 +185,7 @@ func _handle_connect(peer: ENetPacketPeer) -> void:
 	_peer = peer
 	_peer_id = "%s:%d" % [peer.get_remote_address(), peer.get_remote_port()]
 	_connected = true
+	_connect_deadline_ms = -1
 	if fsm.state == ConnectionFsm.State.ADVERTISING or fsm.state == ConnectionFsm.State.SCANNING:
 		fsm.transition(ConnectionFsm.State.CONNECTING, "lan_peer_accepted")
 	fsm.transition(ConnectionFsm.State.CONNECTED, "lan_connected")
@@ -183,8 +194,10 @@ func _handle_connect(peer: ENetPacketPeer) -> void:
 
 func _handle_disconnect(reason: String) -> void:
 	var was_connected: bool = _connected
+	var was_joining: bool = not is_host and _connect_deadline_ms >= 0
 	var old_id: String = _peer_id
 	_connected = false
+	_connect_deadline_ms = -1
 	_peer = null
 	if _enet != null:
 		_enet.destroy()
@@ -192,3 +205,5 @@ func _handle_disconnect(reason: String) -> void:
 	fsm.on_transport_disconnected(reason)
 	if was_connected:
 		peer_disconnected.emit(old_id, reason)
+	elif was_joining:
+		connection_failed.emit(reason)

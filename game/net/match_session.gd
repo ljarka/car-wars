@@ -128,6 +128,10 @@ func _maybe_start() -> void:
 	if not auto_start or not is_host or _started or not lobby_complete:
 		return
 	if not host_ready or not guest_ready:
+		if optimizing:  # either side un-READY cancels "Optimizing connection…" (gate keeps its deadline)
+			optimizing = false
+			_send_lobby_state()
+			lobby_changed.emit()
 		return
 	if _gate.is_open(RealClock.now_ms()):
 		start_match()

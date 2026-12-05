@@ -222,6 +222,7 @@ LOBBY_TITLE,2P WIRELESS,2P BEZPRZEWODOWE
 LOBBY_HOST,HOST,HOSTUJ
 LOBBY_SCAN,FIND HOST,SZUKAJ HOSTA
 LOBBY_WAIT_PEER,Waiting for opponent…,Czekam na przeciwnika…
+LOBBY_HOST_FAILED,Could not start hosting. Close other apps using the network or turn on Bluetooth and try again.,Nie udało się założyć gry. Zamknij inne aplikacje korzystające z sieci lub włącz Bluetooth i spróbuj ponownie.
 LOBBY_P1,P1 · HOST,P1 · HOST
 LOBBY_P2,P2 · GUEST,P2 · GOŚĆ
 LOBBY_READY,READY,GOTOWY
