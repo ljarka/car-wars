@@ -13,7 +13,8 @@ strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
 - `bot_steering.gd` (`BotSteering`) — A* route following, edge avoidance, `RECOVER` reverse,
   human-identical `PlayerInput` builder.
 - `arena_nav_map.gd` (`ArenaNavMap`) — auto-probed 2D clearance-weighted A* obstacle grid built
-  from arena physics at match start; routes bots along open lanes away from walls and rocks.
+  from arena physics at match start; picks open orbit-breakout targets and steers flank/EVADE
+  moves (chase and pickups stay on the `WaypointPath` graph — grid steering lost to it in tests).
 - `bot_brain.gd` (`BotBrain`) — `SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER` FSM, difficulty
   tuning (`bot.<difficulty>.*`), `SimClock` reaction delay & stuck timer, seeded aim noise.
 
