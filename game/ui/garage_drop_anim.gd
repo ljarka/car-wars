@@ -51,7 +51,7 @@ var _max_pitch: float = 0.06
 var _max_roll: float = 0.05
 var _mass_t: float = 0.5
 var _roll_dir: float = 1.0
-var _sfx_idx: int = 0
+var _vehicle_id: String = "prototype"
 var _sfx_player: AudioStreamPlayer = null
 
 
@@ -61,6 +61,7 @@ func bind(car: Node3D, base_y: float, turntable: Node3D, mass_kg: float,
 	_base_y = base_y
 	_turntable = turntable
 	_sfx_player = sfx_player
+	_vehicle_id = vehicle_id if vehicle_id != "" else "prototype"
 	_mass_t = clampf((mass_kg - 860.0) / 1340.0, 0.0, 1.0)
 	var lim: Dictionary = CAR_TRAVEL.get(vehicle_id, {"bump": -0.075, "pitch": 0.055, "roll": 0.045})
 	_bump_stop_m = float(lim["bump"])
@@ -141,15 +142,14 @@ func _on_touchdown(hit_speed: float) -> void:
 
 
 func _play_landing_sfx() -> void:
-	if _sfx_player == null or not is_instance_valid(_sfx_player) or AudioCatalog.GARAGE_DROP.is_empty():
+	if _sfx_player == null or not is_instance_valid(_sfx_player):
 		return
-	var path: String = AudioCatalog.GARAGE_DROP[_sfx_idx % AudioCatalog.GARAGE_DROP.size()]
-	_sfx_idx += 1
+	var path: String = AudioCatalog.garage_drop_for(_vehicle_id)
 	var stream: AudioStream = AudioCatalog.load_stream(path, false)
 	if stream == null:
 		return
 	_sfx_player.stream = stream
-	_sfx_player.pitch_scale = lerpf(1.10, 0.80, _mass_t)
+	_sfx_player.pitch_scale = 1.0
 	_sfx_player.volume_db = lerpf(0.0, 3.0, _mass_t) + Tuning.get_float("audio.sfx_volume_db")
 	_sfx_player.play()
 

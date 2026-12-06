@@ -12,6 +12,12 @@ func test_new_elevenlabs_sfx_catalog_loads_cleanly() -> void:
 		AudioCatalog.COUNTDOWN_GO,
 	]:
 		assert_true(AudioCatalog.load_stream(path) != null, "loaded %s" % path)
+	var seen_drops: Dictionary = {}
+	for vid: String in ["prototype", "crusher", "interceptor", "bruiser", "viper"]:
+		var drop_path: String = AudioCatalog.garage_drop_for(vid)
+		assert_true(AudioCatalog.load_stream(drop_path) != null, "loaded drop for %s" % vid)
+		assert_false(seen_drops.has(drop_path), "unique drop SFX for %s" % vid)
+		seen_drops[drop_path] = true
 
 
 func test_audio_mix_slowmo_ducking_and_incoming_pulse() -> void:

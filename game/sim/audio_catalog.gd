@@ -41,6 +41,13 @@ const GARAGE_DROP: PackedStringArray = [
 	SFX_DIR + "garage_drop_0.mp3",
 	SFX_DIR + "garage_drop_1.mp3",
 ]
+const GARAGE_DROPS: Dictionary = {
+	"prototype": SFX_DIR + "garage_drop_prototype.mp3",
+	"crusher": SFX_DIR + "garage_drop_crusher.mp3",
+	"interceptor": SFX_DIR + "garage_drop_interceptor.mp3",
+	"bruiser": SFX_DIR + "garage_drop_bruiser.mp3",
+	"viper": SFX_DIR + "garage_drop_viper.mp3",
+}
 const EXPLOSIONS: PackedStringArray = [
 	SFX_DIR + "explosion_0.mp3",
 	SFX_DIR + "explosion_1.mp3",
@@ -72,6 +79,10 @@ const SPECIALS: Dictionary = {
 
 static func engine_for(vehicle_id: String) -> String:
 	return str(ENGINES.get(vehicle_id, ENGINES["prototype"]))
+
+
+static func garage_drop_for(vehicle_id: String) -> String:
+	return str(GARAGE_DROPS.get(vehicle_id, GARAGE_DROPS["prototype"]))
 
 
 static func weapon_for(weapon_id: int) -> String:
