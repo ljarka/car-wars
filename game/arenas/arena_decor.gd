@@ -65,12 +65,13 @@ static func build_roads(root: Node3D, roads: Array) -> void:
 		var style: String = str(d.get("style", "dirt"))
 		var mi := MeshInstance3D.new()
 		mi.name = "Road%d" % idx
-		var quad := BoxMesh.new()
-		quad.size = Vector3(float(sz[0]), 0.03, float(sz[1]))
+		var quad := PlaneMesh.new()
+		quad.size = Vector2(float(sz[0]), float(sz[1]))
 		mi.mesh = quad
 		mi.material_override = mats.get(style, mats["dirt"]) as Material
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.position = pos + Vector3.UP * 0.025
+		# Distinct height per strip prevents coplanar z-fighting at intersections & far camera range.
+		mi.position = pos + Vector3.UP * (0.04 + float(idx) * 0.003)
 		mi.rotation_degrees.y = float(d.get("yaw_deg", 0.0))
 		holder.add_child(mi)
 		idx += 1

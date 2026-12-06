@@ -495,6 +495,36 @@
       ],
       "yaw_deg": 180,
       "material": "ramp"
+    },
+    {
+      "type": "ramp",
+      "pos": [
+        -30,
+        0,
+        15
+      ],
+      "size": [
+        7.5,
+        1.35,
+        7.0
+      ],
+      "yaw_deg": 0,
+      "material": "ramp"
+    },
+    {
+      "type": "ramp",
+      "pos": [
+        30,
+        0,
+        -15
+      ],
+      "size": [
+        7.5,
+        1.35,
+        7.0
+      ],
+      "yaw_deg": 180,
+      "material": "ramp"
     }
   ],
   "prefabs": [
@@ -1366,6 +1396,86 @@
       ],
       "yaw_deg": 90,
       "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -25.4,
+        0,
+        -15.2
+      ],
+      "yaw_deg": 25,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -22.4,
+        0,
+        -17.4
+      ],
+      "yaw_deg": 140,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -23.0,
+        0,
+        -14.2
+      ],
+      "yaw_deg": 50,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -26.2,
+        0,
+        -17.6
+      ],
+      "yaw_deg": 210,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        25.4,
+        0,
+        15.2
+      ],
+      "yaw_deg": 205,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        22.4,
+        0,
+        17.4
+      ],
+      "yaw_deg": 320,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        23.0,
+        0,
+        14.2
+      ],
+      "yaw_deg": 230,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        26.2,
+        0,
+        17.6
+      ],
+      "yaw_deg": 30,
+      "scale": 1.05
     }
   ],
   "waypoints": {
@@ -1585,6 +1695,38 @@
           0,
           0
         ]
+      },
+      {
+        "id": 27,
+        "pos": [
+          -30,
+          0,
+          19
+        ]
+      },
+      {
+        "id": 28,
+        "pos": [
+          -30,
+          0,
+          -9
+        ]
+      },
+      {
+        "id": 29,
+        "pos": [
+          30,
+          0,
+          -19
+        ]
+      },
+      {
+        "id": 30,
+        "pos": [
+          30,
+          0,
+          9
+        ]
       }
     ],
     "edges": [
@@ -1779,6 +1921,58 @@
         "a": 8,
         "b": 26,
         "type": "drive"
+      },
+      {
+        "a": 27,
+        "b": 28,
+        "type": "jump",
+        "oneway": true
+      },
+      {
+        "a": 27,
+        "b": 11,
+        "type": "drive"
+      },
+      {
+        "a": 27,
+        "b": 7,
+        "type": "drive"
+      },
+      {
+        "a": 28,
+        "b": 17,
+        "type": "drive"
+      },
+      {
+        "a": 28,
+        "b": 13,
+        "type": "drive"
+      },
+      {
+        "a": 29,
+        "b": 30,
+        "type": "jump",
+        "oneway": true
+      },
+      {
+        "a": 29,
+        "b": 10,
+        "type": "drive"
+      },
+      {
+        "a": 29,
+        "b": 4,
+        "type": "drive"
+      },
+      {
+        "a": 30,
+        "b": 20,
+        "type": "drive"
+      },
+      {
+        "a": 30,
+        "b": 14,
+        "type": "drive"
       }
     ]
   },
@@ -1937,6 +2131,32 @@
         42
       ],
       "yaw_deg": -48,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        -24,
+        0,
+        -16
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "yaw_deg": 15,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        24,
+        0,
+        16
+      ],
+      "size": [
+        9,
+        9
+      ],
+      "yaw_deg": 15,
       "style": "dirt"
     }
   ]

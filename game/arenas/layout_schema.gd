@@ -21,6 +21,7 @@ const PREFABS: Dictionary = {
 	"wall": "res://arenas/prefabs/wall.tscn", "pillar": "res://arenas/prefabs/pillar.tscn",
 	"mound": "res://arenas/prefabs/ramp.tscn", "barn": "res://arenas/prefabs/barn.tscn",
 	"water_pool": "res://arenas/prefabs/water_pool.tscn",
+	"open_container": "res://arenas/prefabs/open_container.tscn",
 }
 const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special"]
 const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale"]

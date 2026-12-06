@@ -18,7 +18,7 @@ import bpy
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
 from _buildings import billboard, gas_station
-from _props import crate_pad, fence, pole_line, ramp_wood, saguaro, tank, weapon_crate
+from _props import crate_pad, fence, open_container, pole_line, ramp_wood, saguaro, tank, weapon_crate
 from _terrain import FORMATIONS, formation
 
 BUDGETS = {"formation": 6000, "prop": 8000, "set_piece": 14000}
@@ -44,6 +44,7 @@ def pieces():
     yield "ramp_wood", "prop", lambda m: ramp_wood(random.Random(7), m)
     yield "weapon_crate", "prop", lambda m: weapon_crate(random.Random(11), m)
     yield "crate_pad", "prop", lambda m: crate_pad(random.Random(12), m)
+    yield "open_container", "prop", lambda m: open_container(random.Random(13), m)
     for i, h in enumerate((7.5, 9.0, 5.5)):
         yield f"saguaro_{'abc'[i]}", "prop", lambda m, i=i, h=h: saguaro(random.Random(70 + i), m, h)
     yield "pole_line", "set_piece", lambda m: pole_line(random.Random(8), m)

@@ -943,6 +943,36 @@
         10
       ],
       "material": "concrete"
+    },
+    {
+      "type": "ramp",
+      "pos": [
+        -46,
+        0,
+        -22
+      ],
+      "size": [
+        9,
+        2.0,
+        12
+      ],
+      "yaw_deg": 180,
+      "material": "ramp"
+    },
+    {
+      "type": "ramp",
+      "pos": [
+        46,
+        0,
+        22
+      ],
+      "size": [
+        9,
+        2.0,
+        12
+      ],
+      "yaw_deg": 0,
+      "material": "ramp"
     }
   ],
   "prefabs": [],
@@ -1781,6 +1811,16 @@
         "a": 23,
         "b": 26,
         "type": "drive"
+      },
+      {
+        "a": 17,
+        "b": 16,
+        "type": "ramp"
+      },
+      {
+        "a": 20,
+        "b": 19,
+        "type": "ramp"
       }
     ]
   },

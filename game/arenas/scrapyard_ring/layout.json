@@ -457,36 +457,6 @@
       "pos": [
         -49,
         4.3,
-        -18
-      ],
-      "size": [
-        5.2,
-        3.4,
-        12.0
-      ],
-      "material": "metal",
-      "hidden": true
-    },
-    {
-      "type": "box",
-      "pos": [
-        49,
-        4.3,
-        18
-      ],
-      "size": [
-        5.2,
-        3.4,
-        12.0
-      ],
-      "material": "metal",
-      "hidden": true
-    },
-    {
-      "type": "box",
-      "pos": [
-        -49,
-        4.3,
         18
       ],
       "size": [
@@ -543,34 +513,34 @@
       "hidden": true
     },
     {
-      "type": "box",
+      "type": "ramp",
       "pos": [
-        18,
-        4.3,
-        -49
+        -33,
+        2.6,
+        -33
       ],
       "size": [
-        12.0,
-        3.4,
-        5.2
+        6.5,
+        1.2,
+        7.0
       ],
-      "material": "metal",
-      "hidden": true
+      "yaw_deg": 225,
+      "material": "ramp"
     },
     {
-      "type": "box",
+      "type": "ramp",
       "pos": [
-        -18,
-        4.3,
-        49
+        33,
+        2.6,
+        33
       ],
       "size": [
-        12.0,
-        3.4,
-        5.2
+        6.5,
+        1.2,
+        7.0
       ],
-      "material": "metal",
-      "hidden": true
+      "yaw_deg": 45,
+      "material": "ramp"
     }
   ],
   "prefabs": [
@@ -717,38 +687,46 @@
         60
       ],
       "yaw_deg": 90
+    },
+    {
+      "scene": "open_container",
+      "pos": [
+        -49,
+        2.6,
+        -18
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "open_container",
+      "pos": [
+        49,
+        2.6,
+        18
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "open_container",
+      "pos": [
+        -18,
+        2.6,
+        49
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "open_container",
+      "pos": [
+        18,
+        2.6,
+        -49
+      ],
+      "yaw_deg": 90
     }
   ],
   "scenery": [
     {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-a.glb",
-      "pos": [
-        -49,
-        2.6,
-        -18
-      ],
-      "yaw_deg": 90,
-      "scale": [
-        8.5,
-        7.2,
-        8.2
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-a.glb",
-      "pos": [
-        49,
-        2.6,
-        18
-      ],
-      "yaw_deg": 270,
-      "scale": [
-        8.5,
-        7.2,
-        8.2
-      ]
-    },
-    {
       "scene": "res://assets/kenney_city-kit-industrial/shipping-container-b.glb",
       "pos": [
         -49,
@@ -802,90 +780,6 @@
         8.5,
         7.2,
         8.2
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-a.glb",
-      "pos": [
-        18,
-        2.6,
-        -49
-      ],
-      "yaw_deg": 0,
-      "scale": [
-        8.5,
-        7.2,
-        8.2
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-a.glb",
-      "pos": [
-        -18,
-        2.6,
-        49
-      ],
-      "yaw_deg": 180,
-      "scale": [
-        8.5,
-        7.2,
-        8.2
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-b.glb",
-      "pos": [
-        -49,
-        6.2,
-        -18
-      ],
-      "yaw_deg": 98,
-      "scale": [
-        8.2,
-        6.8,
-        7.8
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-b.glb",
-      "pos": [
-        49,
-        6.2,
-        18
-      ],
-      "yaw_deg": 278,
-      "scale": [
-        8.2,
-        6.8,
-        7.8
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-c.glb",
-      "pos": [
-        18,
-        6.2,
-        -49
-      ],
-      "yaw_deg": -7,
-      "scale": [
-        8.2,
-        6.8,
-        7.8
-      ]
-    },
-    {
-      "scene": "res://assets/kenney_city-kit-industrial/shipping-container-c.glb",
-      "pos": [
-        -18,
-        6.2,
-        49
-      ],
-      "yaw_deg": 173,
-      "scale": [
-        8.2,
-        6.8,
-        7.8
       ]
     },
     {
@@ -1774,6 +1668,18 @@
         "a": 16,
         "b": 24,
         "type": "drive"
+      },
+      {
+        "a": 13,
+        "b": 5,
+        "type": "jump",
+        "oneway": true
+      },
+      {
+        "a": 15,
+        "b": 7,
+        "type": "jump",
+        "oneway": true
       }
     ]
   },

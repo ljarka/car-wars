@@ -241,3 +241,33 @@ def crate_pad(rnd, mats, radius=1.55):
         parts.append(mk.cylinder("lamp", ((radius - 0.05) * _m.cos(a), (radius - 0.05) * _m.sin(a),
                                           0.11), 0.06, 0.06, mats, "amber", "Z", 10))
     return parts
+
+
+def open_container(rnd, mats):
+    """Drive-through shipping container tunnel (6.2 m W x 4.6 m H x 12.0 m L; 5.4 m x 4.25 m clear)."""
+    w, h, length = 6.2, 4.6, 12.0
+    wall_t, roof_t = 0.36, 0.34
+    parts = []
+    # Side walls (left/right) + roof
+    for sx in (-1.0, 1.0):
+        parts.append(mk.box("wall", (sx * (w * 0.5 - wall_t * 0.5), 0.0, h * 0.5),
+                            (wall_t, length, h), mats, "paint_red", 0.02))
+        # Corrugated vertical ribs on outer side
+        for k in range(11):
+            ry = -length * 0.45 + k * (length * 0.9 / 10.0)
+            parts.append(mk.box("rib", (sx * (w * 0.5 + 0.04), ry, h * 0.5),
+                                (0.12, 0.32, h - 0.3), mats, "paint_red", 0.01))
+        # Top and bottom steel rails
+        parts.append(mk.box("rail_top", (sx * (w * 0.5 - 0.14), 0.0, h - 0.14),
+                            (0.32, length + 0.08, 0.28), mats, "rim_dark", 0.01))
+        parts.append(mk.box("rail_bot", (sx * (w * 0.5 - 0.14), 0.0, 0.14),
+                            (0.32, length + 0.08, 0.28), mats, "rim_dark", 0.01))
+    parts.append(mk.box("roof", (0.0, 0.0, h - roof_t * 0.5), (w, length, roof_t), mats, "galv", 0.02))
+    # High-visibility yellow steel entry portal frames at both open ends
+    for sy in (-1.0, 1.0):
+        ey = sy * (length * 0.5 - 0.12)
+        parts.append(mk.box("lintel", (0.0, ey, h - 0.18), (w + 0.12, 0.28, 0.36), mats, "paint_yellow", 0.01))
+        for sx in (-1.0, 1.0):
+            parts.append(mk.box("jamb", (sx * (w * 0.5 - 0.16), ey, h * 0.5),
+                                (0.36, 0.28, h), mats, "paint_yellow", 0.01))
+    return parts
