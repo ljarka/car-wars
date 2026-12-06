@@ -72,6 +72,10 @@ func flip_recover_dir() -> void:
 	_recover_steer = -_recover_steer
 
 
+func set_recover_steer(dir: float) -> void:
+	_recover_steer = 1.0 if dir >= 0.0 else -1.0
+
+
 func build_input(car: ChassisPhysics, target_pos: Vector3, speed_scale: float,
 		recovering: bool, want_boost: bool, fire_held: bool, want_special: bool,
 		want_cycle: bool, drop_edge_ahead: bool, wall_avoid: Dictionary = {},
@@ -107,6 +111,8 @@ func build_input(car: ChassisPhysics, target_pos: Vector3, speed_scale: float,
 			inp.throttle = -0.6 if absf(angle) > 1.1 else 0.35 * speed_scale
 		else:
 			var goal_steer: float = clampf(angle * 1.65, -1.0, 1.0)
+			if car.forward_speed() < -0.5:
+				goal_steer = -goal_steer  # while braking out of reverse, yaw sign is inverted
 			var w_weight: float = clampf(absf(wall_steer), 0.0, 1.0)
 			inp.steer = clampf(lerpf(goal_steer, wall_steer, w_weight), -1.0, 1.0)
 			var turn_slow: float = 0.45 if absf(angle) > 1.15 else (0.75 if absf(angle) > 0.6 else 1.0)

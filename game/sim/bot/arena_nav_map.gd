@@ -9,7 +9,7 @@ class_name ArenaNavMap
 extends RefCounted
 
 const WORLD_MASK: int = 1
-const MAX_STEP_H: float = 1.6
+const MAX_STEP_H: float = 0.85
 const PROBE_TOP_Y: float = 14.0
 const PROBE_BOT_Y: float = -3.0
 
@@ -97,8 +97,8 @@ func build_for_path(car: ChassisPhysics, path: WaypointPath) -> void:
 func next_steer_point(from_pos: Vector3, goal_pos: Vector3, lookahead_m: float = 11.0) -> Vector3:
 	if not _ready or not _in_grid(from_pos) or not _in_grid(goal_pos):
 		return goal_pos
-	var start: int = _nearest_walkable(_world_to_cell(from_pos))
-	var goal: int = _nearest_walkable(_world_to_cell(goal_pos))
+	var start: int = _nearest_walkable(_world_to_cell(from_pos), from_pos.y)
+	var goal: int = _nearest_walkable(_world_to_cell(goal_pos), goal_pos.y)
 	if start < 0 or goal < 0 or start == goal or _line_clear(start, goal):
 		return goal_pos
 	if goal != _cached_goal_cell or _cached_path.is_empty() or _cached_from_cell != start:
@@ -266,28 +266,24 @@ func _heur(a: int, b: int) -> float:
 
 func _in_grid(pos: Vector3) -> bool:
 	var span: float = float(_size) * _cell_m
-	return pos.x >= _origin_x and pos.z >= _origin_z \
-			and pos.x < _origin_x + span and pos.z < _origin_z + span
-
+	return pos.x >= _origin_x and pos.z >= _origin_z and pos.x < _origin_x + span and pos.z < _origin_z + span
 
 func _world_to_cell(pos: Vector3) -> int:
-	var gx: int = clampi(int(floor((pos.x - _origin_x) / _cell_m)), 0, _size - 1)
-	var gz: int = clampi(int(floor((pos.z - _origin_z) / _cell_m)), 0, _size - 1)
-	return gz * _size + gx
-
+	return clampi(int(floor((pos.z - _origin_z) / _cell_m)), 0, _size - 1) * _size \
+			+ clampi(int(floor((pos.x - _origin_x) / _cell_m)), 0, _size - 1)
 
 func _cell_to_world(idx: int) -> Vector3:
-	var gx: int = idx % _size
-	var gz: int = idx / _size
-	return Vector3(_origin_x + (float(gx) + 0.5) * _cell_m, _height[idx],
-			_origin_z + (float(gz) + 0.5) * _cell_m)
+	return Vector3(_origin_x + (float(idx % _size) + 0.5) * _cell_m, _height[idx],
+			_origin_z + (float(idx / _size) + 0.5) * _cell_m)
 
-
-func _nearest_walkable(idx: int) -> int:
-	if idx >= 0 and idx < _walkable.size() and _walkable[idx] == 1:
+func _nearest_walkable(idx: int, ref_y: float) -> int:
+	if idx >= 0 and idx < _walkable.size() and _walkable[idx] == 1 \
+			and _height[idx] - ref_y <= WaypointPath.SAME_LEVEL_ABOVE_M \
+			and _height[idx] - ref_y >= -WaypointPath.SAME_LEVEL_BELOW_M:
 		return idx
 	var cx: int = idx % _size
 	var cz: int = idx / _size
+	var fb: int = idx if (idx >= 0 and idx < _walkable.size() and _walkable[idx] == 1) else -1
 	for r: int in range(1, 5):
 		for dz: int in range(-r, r + 1):
 			for dx: int in range(-r, r + 1):
@@ -296,5 +292,8 @@ func _nearest_walkable(idx: int) -> int:
 				if nx >= 0 and nz >= 0 and nx < _size and nz < _size:
 					var nb: int = nz * _size + nx
 					if _walkable[nb] == 1:
-						return nb
-	return -1
+						fb = nb if fb < 0 else fb
+						var dy: float = _height[nb] - ref_y
+						if dy <= WaypointPath.SAME_LEVEL_ABOVE_M and dy >= -WaypointPath.SAME_LEVEL_BELOW_M:
+							return nb
+	return fb

@@ -118,7 +118,7 @@ static func wall_avoidance(car: ChassisPhysics) -> Dictionary:
 	if fwd.length_squared() < 0.01:
 		return out
 	fwd = fwd.normalized()
-	var origin: Vector3 = car.global_position + Vector3.UP * 1.05
+	var origin: Vector3 = car.global_position + Vector3.UP * 0.15
 	var ex: Array[RID] = [car.get_rid()]
 	var d_c: float = _ray_dist(w.direct_space_state, origin, fwd, WALL_RAY_CENTER_M, ex)
 	var prop: Dictionary = _prop_avoidance(car, w.direct_space_state, fwd, ex)

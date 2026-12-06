@@ -105,3 +105,29 @@ func _run_match(arena_id: String, d0: BotBrain.Difficulty, d1: BotBrain.Difficul
 		"winner": mc.match_winner,
 		"max_stuck_s": max_stuck,
 	}
+
+
+func test_bruiser_escapes_desert_canyon_ramp_mesa_pocket() -> void:
+	Tuning.set_value("match.countdown_s", 0.1)
+	_battle = (load(BATTLE_SCENE) as PackedScene).instantiate() as BattleScene
+	_battle.bot_difficulty = BotBrain.Difficulty.NORMAL
+	_battle.configure(ArenaRegistry.DESERT_CANYON, VehicleRegistry.INTERCEPTOR,
+			VehicleRegistry.BRUISER, 42, true)
+	add_child(_battle)
+	await await_physics_frames(12)
+	var bot_car: ChassisPhysics = _battle.get_car(1)
+	var pocket := Vector3(-8.5, 1.0, -15.0)
+	for yaw: float in [PI, -PI * 0.5]:  # nose into mesa cliff, and sideways nose into ramp wall
+		bot_car.global_position = pocket
+		bot_car.global_rotation = Vector3(0.0, yaw, 0.0)
+		bot_car.linear_velocity = Vector3.ZERO
+		bot_car.angular_velocity = Vector3.ZERO
+		var max_escape: float = 0.0
+		for _t: int in 300:  # 5 s at 60 Hz
+			await await_physics_frames(1)
+			var d: float = Vector2(bot_car.global_position.x - pocket.x,
+					bot_car.global_position.z - pocket.z).length()
+			max_escape = maxf(max_escape, d)
+		print("bruiser pocket escape (yaw=%.2f): %.1f m (end pos=%s)" % [yaw, max_escape, bot_car.global_position])
+		assert_true(max_escape >= 12.0,
+				"Bruiser must escape ramp-mesa L-pocket (yaw=%.2f) within 5 s (got %.1f m)" % [yaw, max_escape])

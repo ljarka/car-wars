@@ -13,7 +13,7 @@ enum State { SEEK_PICKUP, CHASE, ATTACK, EVADE, RECOVER }
 
 const DIFF_KEYS: PackedStringArray = ["easy", "normal", "hard"]
 const ATTACK_RANGE_M: float = 42.0
-const RECOVER_DUR_S: float = 0.9
+const RECOVER_DUR_S: float = 1.25
 const STUCK_DIST_M: float = 1.2
 const FIRE_CONE_DEG: float = 18.0
 
@@ -94,13 +94,13 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 	elif state == State.EVADE:
 		target = nav_map.next_steer_point(car.global_position, _evade_target, 9.0) if nav_map.is_ready() else _evade_target
 	elif state != State.ATTACK or absf(car.global_position.y - _goal_pos.y) > WaypointPath.SAME_LEVEL_Y_M:
-		# Chase/pickups stay on the hand-placed waypoint graph: grid routing lost ~70% of
-		# Hard-vs-Easy matches when only one side used it (lanes away from the foe's line).
 		if BotPerception.clear_drive(car, _goal_pos):
-			target = _goal_pos  # open ground: drive straight, props sweep dodges barrels
+			target = _goal_pos
 		else:
 			steering.set_goal(car.global_position, _goal_pos)
 			target = steering.next_waypoint(car.global_position, _goal_pos, -car.global_basis.z)
+			if nav_map.is_ready() and not BotPerception.clear_drive(car, target):
+				target = nav_map.next_steer_point(car.global_position, target, 10.0)
 	else:
 		var aim_pt: Vector3 = _aimed_point(car, _goal_pos)
 		var fdist: float = car.global_position.distance_to(_foe.global_position) if _foe != null and is_instance_valid(_foe) else 99.0
@@ -115,6 +115,10 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 			_flank_left_s = 0.0
 	var edge: bool = BotPerception.near_drop_edge(car)
 	var wall_avoid: Dictionary = BotPerception.wall_avoidance(car)
+	if bool(wall_avoid.get("blocked", false)) and _recover_left_s <= 0.0:
+		_recover_left_s = RECOVER_DUR_S
+		steering.set_recover_steer(-float(wall_avoid.get("steer", 1.0)))
+		state = State.RECOVER
 	var inp: PlayerInput = steering.build_input(
 			car, target, _param("top_speed_scale"), state == State.RECOVER,
 			_want_boost, _want_fire, _want_special, _want_cycle, edge, wall_avoid, sim_delta)
@@ -270,22 +274,11 @@ func _decay_mortars(sim_delta: float) -> void:
 		i -= 1
 
 
-## Breaks an endless orbit by pulling out toward a random open arena point for ~1.4 s.
 func _pick_flank_breakout(car: ChassisPhysics) -> void:
 	_flank_left_s = _rng.randf_range(1.1, 1.6)
 	if nav_map.is_ready():
 		_flank_target = nav_map.random_open_point(_rng, car.global_position)
 		return
-	if steering.path != null and not steering.path.nodes.is_empty():
-		var best: Array[Vector3] = []
-		for v: Variant in steering.path.nodes.values():
-			var p: Vector3 = v as Vector3
-			var d: float = car.global_position.distance_to(p)
-			if d >= 16.0 and d <= 42.0:
-				best.append(p)
-		if not best.is_empty():
-			_flank_target = best[_rng.randi_range(0, best.size() - 1)]
-			return
 	var ang: float = _rng.randf_range(0.0, TAU)
 	_flank_target = car.global_position + Vector3(cos(ang), 0.0, sin(ang)) * 22.0
 
