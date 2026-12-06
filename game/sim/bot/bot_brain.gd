@@ -22,6 +22,8 @@ var state: State = State.CHASE
 var slot: int = 1
 var active: bool = true
 var steering: BotSteering = BotSteering.new()
+var nav_map: ArenaNavMap = ArenaNavMap.new()
+var _nav_built: bool = false
 
 var _foe: ChassisPhysics = null
 var _combat: CombatRig = null
@@ -60,6 +62,7 @@ func setup(p_slot: int, foe_car: ChassisPhysics, combat: CombatRig, wp_path: Way
 	_recover_left_s = 0.0
 	_flank_left_s = 0.0
 	_react_left_s = 0.0
+	_nav_built = false
 	_mortar_rings.clear()
 
 
@@ -73,6 +76,9 @@ func teardown() -> void:
 func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 	if not active or car == null or not is_instance_valid(car):
 		return PlayerInput.new()
+	if not _nav_built:
+		nav_map.build_for_path(car, steering.path)
+		_nav_built = true
 	_decay_mortars(sim_delta)
 	_update_stuck(car, sim_delta)
 	if _flank_left_s > 0.0:
@@ -83,11 +89,12 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 		_decide(car)
 	var target: Vector3 = _goal_pos
 	if _flank_left_s > 0.0 and state != State.RECOVER:
-		steering.set_goal(car.global_position, _flank_target)
-		target = steering.next_waypoint(car.global_position, _flank_target)
+		target = _steer_target(car, _flank_target, 11.0)
 	elif state == State.EVADE:
-		target = _evade_target
+		target = nav_map.next_steer_point(car.global_position, _evade_target, 9.0) if nav_map.is_ready() else _evade_target
 	elif state != State.ATTACK:
+		# Chase/pickups stay on the hand-placed waypoint graph: grid routing lost ~70% of
+		# Hard-vs-Easy matches when only one side used it (lanes away from the foe's line).
 		steering.set_goal(car.global_position, _goal_pos)
 		target = steering.next_waypoint(car.global_position, _goal_pos)
 	else:
@@ -256,9 +263,12 @@ func _decay_mortars(sim_delta: float) -> void:
 		i -= 1
 
 
-## Breaks an endless orbit by pulling out toward a random distant arena waypoint for ~1.4 s.
+## Breaks an endless orbit by pulling out toward a random open arena point for ~1.4 s.
 func _pick_flank_breakout(car: ChassisPhysics) -> void:
 	_flank_left_s = _rng.randf_range(1.1, 1.6)
+	if nav_map.is_ready():
+		_flank_target = nav_map.random_open_point(_rng, car.global_position)
+		return
 	if steering.path != null and not steering.path.nodes.is_empty():
 		var best: Array[Vector3] = []
 		for v: Variant in steering.path.nodes.values():
@@ -271,3 +281,11 @@ func _pick_flank_breakout(car: ChassisPhysics) -> void:
 			return
 	var ang: float = _rng.randf_range(0.0, TAU)
 	_flank_target = car.global_position + Vector3(cos(ang), 0.0, sin(ang)) * 22.0
+
+
+func _steer_target(car: ChassisPhysics, goal: Vector3, lookahead: float) -> Vector3:
+	if nav_map.is_ready() and absf(car.global_position.y - goal.y) < 1.6:
+		return nav_map.next_steer_point(car.global_position, goal, lookahead)
+	steering.set_goal(car.global_position, goal)
+	return steering.next_waypoint(car.global_position, goal)
+

@@ -49,11 +49,9 @@ func build(car: ChassisPhysics, center: Vector3 = Vector3.ZERO, half_extent_m: f
 	_origin_z = center.z - float(_size) * cell_m * 0.5
 	var n: int = _size * _size
 	_walkable.resize(n)
+	_walkable.fill(0)
 	_height.resize(n)
 	_clearance.resize(n)
-	_walkable.fill(0)
-	_height.fill(0.0)
-	_clearance.fill(0)
 	var ex: Array[RID] = [car.get_rid()]
 	for gz: int in _size:
 		for gx: int in _size:
@@ -101,7 +99,7 @@ func next_steer_point(from_pos: Vector3, goal_pos: Vector3, lookahead_m: float =
 		return goal_pos
 	var start: int = _nearest_walkable(_world_to_cell(from_pos))
 	var goal: int = _nearest_walkable(_world_to_cell(goal_pos))
-	if start < 0 or goal < 0 or start == goal:
+	if start < 0 or goal < 0 or start == goal or _line_clear(start, goal):
 		return goal_pos
 	if goal != _cached_goal_cell or _cached_path.is_empty() or _cached_from_cell != start:
 		var idx_in_path: int = _cached_path.find(start)
@@ -113,15 +111,37 @@ func next_steer_point(from_pos: Vector3, goal_pos: Vector3, lookahead_m: float =
 		_cached_from_cell = start
 	if _cached_path.size() <= 1:
 		return goal_pos
+	# String-pull: aim at the farthest path cell (>= lookahead) still reachable in a straight line.
 	var accum: float = 0.0
 	var prev: Vector3 = _cell_to_world(_cached_path[0])
+	var best: Vector3 = _cell_to_world(_cached_path[1])
 	for i: int in range(1, _cached_path.size()):
 		var cur: Vector3 = _cell_to_world(_cached_path[i])
 		accum += Vector2(cur.x - prev.x, cur.z - prev.z).length()
-		if accum >= lookahead_m:
-			return cur
 		prev = cur
+		if accum > lookahead_m and not _line_clear(start, _cached_path[i]):
+			return best
+		best = cur
+		if accum > lookahead_m * 3.0:
+			return best
 	return goal_pos
+
+
+## True when every cell on the straight grid line a→b is walkable, off the wall edge, and step-safe.
+func _line_clear(a: int, b: int) -> bool:
+	var ax: float = float(a % _size)
+	var az: float = float(a / _size)
+	var dx: float = float(b % _size) - ax
+	var dz: float = float(b / _size) - az
+	var steps: int = int(ceil(maxf(absf(dx), absf(dz)) * 2.0))
+	var prev_h: float = _height[a]
+	for k: int in range(1, steps + 1):
+		var t: float = float(k) / float(steps)
+		var c: int = int(round(az + dz * t)) * _size + int(round(ax + dx * t))
+		if _walkable[c] == 0 or (_clearance[c] < 2 and c != b) or absf(_height[c] - prev_h) > MAX_STEP_H:
+			return false
+		prev_h = _height[c]
+	return true
 
 
 func random_open_point(rng: RandomNumberGenerator, from_pos: Vector3) -> Vector3:
@@ -177,10 +197,8 @@ func _astar(start: int, goal: int) -> PackedInt32Array:
 	f_score.fill(INF)
 	g_score[start] = 0.0
 	f_score[start] = _heur(start, goal)
-	var dirs: Array[Vector2i] = [
-		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-		Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1),
-	]
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 	var budget: int = maxi(450, n / 2)
 	var best_cell: int = start
 	var best_h: float = _heur(start, goal)
@@ -201,8 +219,6 @@ func _astar(start: int, goal: int) -> PackedInt32Array:
 		if h < best_h:
 			best_h = h
 			best_cell = cur
-		if closed[cur] == 1:
-			continue
 		closed[cur] = 1
 		var cx: int = cur % _size
 		var cz: int = cur / _size
@@ -263,11 +279,8 @@ func _world_to_cell(pos: Vector3) -> int:
 func _cell_to_world(idx: int) -> Vector3:
 	var gx: int = idx % _size
 	var gz: int = idx / _size
-	return Vector3(
-		_origin_x + (float(gx) + 0.5) * _cell_m,
-		_height[idx],
-		_origin_z + (float(gz) + 0.5) * _cell_m,
-	)
+	return Vector3(_origin_x + (float(gx) + 0.5) * _cell_m, _height[idx],
+			_origin_z + (float(gz) + 0.5) * _cell_m)
 
 
 func _nearest_walkable(idx: int) -> int:

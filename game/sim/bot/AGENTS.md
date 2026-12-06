@@ -12,6 +12,8 @@ strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
   rooftop drop-edge ground probe.
 - `bot_steering.gd` (`BotSteering`) — A* route following, edge avoidance, `RECOVER` reverse,
   human-identical `PlayerInput` builder.
+- `arena_nav_map.gd` (`ArenaNavMap`) — auto-probed 2D clearance-weighted A* obstacle grid built
+  from arena physics at match start; routes bots along open lanes away from walls and rocks.
 - `bot_brain.gd` (`BotBrain`) — `SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER` FSM, difficulty
   tuning (`bot.<difficulty>.*`), `SimClock` reaction delay & stuck timer, seeded aim noise.
 
@@ -21,7 +23,8 @@ strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
 - `BotBrain`: `Difficulty` (`EASY`, `NORMAL`, `HARD`), `State`, `difficulty`, `state`, `active`,
   `setup(slot, foe_car, combat, path, difficulty, seed, auth)`, `teardown()`,
   `next_input(car, sim_delta) -> PlayerInput`.
-- `BotPerception`: `has_los`, `nearest_pickup`, `is_missile_locked`, `active_mortar_threat`, `near_drop_edge`.
+- `ArenaNavMap`: `build_for_path(car, path)`, `build(car, center, half_extent_m, cell_m)`, `is_ready()`, `next_steer_point(from, goal, lookahead)`, `random_open_point(rng, from)`.
+- `BotPerception`: `has_los`, `nearest_pickup`, `is_missile_locked`, `active_mortar_threat`, `near_drop_edge`, `wall_avoidance`.
 - `BotSteering`: `set_path`, `set_goal`, `next_waypoint`, `build_input`.
 
 ## Tests
