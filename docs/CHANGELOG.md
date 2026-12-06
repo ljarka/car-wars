@@ -4,6 +4,15 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## 2P flow: connect first, then pick (owner request, 2026-12-06)
+
+- Title **2P WIRELESS** opens the lobby directly (Host / Find Host). Once connected both phones open
+  the solo Garage as an overlay (`LobbyPickFlow`, transport stays up); the Host then picks the arena
+  on Arena Select (`for_2p`), the Guest picks only the car. Confirming = READY; the lobby panel is a
+  read-only waiting screen with **◀ CHANGE PICK**. `SceneRouter` no longer routes 2P via Garage.
+- Tests: `test_lobby_session.gd` (`test_2p_title_opens_lobby_first`,
+  `test_connect_then_host_picks_car_and_arena`, `test_guest_picks_car_only`).
+
 ## T-025 Audio polish, ElevenLabs SFX, Guest haptics & `v1.0.0` release prep (done 2026-12-06)
 
 - **ElevenLabs SFX additions (ADR 0022):** generated 5 new combat/feedback sounds via

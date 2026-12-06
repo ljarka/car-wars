@@ -1,7 +1,7 @@
 ## Arena & Bot Difficulty Selector (`ui:arena_select`, T-020, specs/game-design.md §1, §7.2).
 ## Builds one card per arena registered in `ArenaRegistry` plus Easy / Normal / Hard bot selector.
-## `for_2p` (T-023, owner): same screen for 2P — difficulty hidden, "TO LOBBY ▸" confirm, hint
-## that the Host's arena applies; the pick feeds `SceneRouter.selected_arena` for the lobby.
+## `for_2p` (T-023, owner): the Host's pick inside the connected lobby (`LobbyPickFlow`) —
+## difficulty hidden, host hint, "READY ▸" confirm.
 class_name ArenaSelectScreen
 extends Control
 
@@ -113,9 +113,9 @@ func _build_difficulty_buttons() -> void:
 func refresh_labels() -> void:
 	_title_lbl.text = tr("ARENA_SELECT_TITLE_2P" if for_2p else "ARENA_SELECT_TITLE")
 	_back_btn.text = tr("SETTINGS_BACK")
-	_diff_lbl.text = tr("ARENA_2P_HINT") if for_2p else tr("ARENA_DIFFICULTY")
+	_diff_lbl.text = tr("ARENA_2P_HOST_HINT") if for_2p else tr("ARENA_DIFFICULTY")
 	_diff_row.visible = not for_2p
-	_fight_btn.text = tr("ARENA_NEXT_2P" if for_2p else "ARENA_FIGHT")
+	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else "ARENA_FIGHT")
 	for id: String in ArenaRegistry.ids():
 		var c: Dictionary = _cards[id] as Dictionary
 		var is_sel: bool = (id == selected_arena)

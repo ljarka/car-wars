@@ -67,35 +67,29 @@ func goto_settings() -> SettingsScreen:
 	return scr
 
 
-func goto_garage(for_2p: bool = false) -> GarageScreen:
+func goto_garage() -> GarageScreen:
 	var scr: GarageScreen = (load(GARAGE_SCENE) as PackedScene).instantiate() as GarageScreen
 	scr.set_profile(profile)
 	scr.selected_car = selected_car
-	scr.next_label_key = "GARAGE_NEXT_2P" if for_2p else "GARAGE_NEXT"
 	_swap_to(scr)
 	scr.back_requested.connect(func() -> void: call_deferred("goto_title"))
 	scr.car_confirmed.connect(func(car_id: String) -> void:
 		selected_car = car_id
-		if for_2p:
-			SandboxVehicles.player_vehicle = car_id
-			call_deferred("goto_arena_select", true)
-		else:
-			call_deferred("goto_arena_select"))
+		call_deferred("goto_arena_select"))
 	return scr
 
 
-## T-023 (owner): 2P picks the arena on the SAME screen as solo (no bot difficulty there).
-func goto_arena_select(for_2p: bool = false) -> ArenaSelectScreen:
+## Solo only: 2P picks the same screens inside the lobby after connecting (`LobbyPickFlow`).
+func goto_arena_select() -> ArenaSelectScreen:
 	var scr: ArenaSelectScreen = (load(ARENA_SELECT_SCENE) as PackedScene).instantiate() as ArenaSelectScreen
-	scr.for_2p = for_2p
 	scr.selected_arena = selected_arena
 	scr.selected_difficulty = selected_difficulty
 	_swap_to(scr)
-	scr.back_requested.connect(func() -> void: call_deferred("goto_garage", for_2p))
+	scr.back_requested.connect(func() -> void: call_deferred("goto_garage"))
 	scr.arena_confirmed.connect(func(arena_id: String, diff: int) -> void:
 		selected_arena = arena_id
 		selected_difficulty = diff
-		call_deferred("goto_multiplayer" if for_2p else "goto_battle"))
+		call_deferred("goto_battle"))
 	return scr
 
 
@@ -134,7 +128,7 @@ func goto_sandbox() -> Node:
 	return scr
 
 
-## T-023: players get the Shared Lobby; the T-008c spike stays reachable from the Sandbox (debug).
+## T-023: 2P opens the Shared Lobby first (connect, then pick); the T-008c spike stays in Sandbox.
 func goto_multiplayer() -> Node:
 	var scr: Node = (load(WIRELESS_LOBBY_SCENE) as PackedScene).instantiate()
 	_swap_to(scr)
@@ -154,7 +148,7 @@ func _wire_boot_scene() -> void:
 
 func _wire_title(scr: TitleScreen) -> void:
 	scr.solo_pressed.connect(func() -> void: call_deferred("goto_garage"))
-	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_garage", true))
+	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_multiplayer"))
 	scr.settings_pressed.connect(func() -> void: call_deferred("goto_settings"))
 	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox"))
 

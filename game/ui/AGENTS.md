@@ -24,16 +24,16 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `DBG` panel + `COPY FOR AI` (appends the newest plugin `crash_*.txt`, §7). Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `wireless_lobby.tscn` + `.gd` — `WirelessLobby` (`ui:lobby.nearby`, T-023/T-024): player 2P screen —
   `lobby_join_panel.gd` (1-tap Host/Join, perm gate, deduped list, IP join, empty fallback) + `lobby_oem_hints.gd`
-  (BT/Location/GMS hints, `COPY FOR AI` diagnostics); cars/arena read-only from Garage → Arena Select;
-  READY → gate → `NetBattle` (+ degraded-link banner); `net_spike.tscn/.gd` stays the debug spike (Sandbox).
+  (BT/Location/GMS hints, diagnostics); connect FIRST, then `lobby_pick_flow.gd` (Garage overlay
+  for both, Arena Select for the Host; confirm = READY, ◀ CHANGE PICK) → gate → `NetBattle`.
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.
 - `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — edits `ProfileStore` + local `Tuning` keys, live EN/PL switch.
 - `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX, live Tuning stats, Special desc.
-- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p` (T-023): no bots, hint + "TO LOBBY ▸".
-- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Garage → Arena Select (`for_2p`) → Lobby; `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
+- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p`: Host pick inside the lobby, no bots, host hint + "READY ▸".
+- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Title → Lobby (picks inside); `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).
@@ -50,7 +50,7 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
 - `DriveControls`: `bind(controller: PlayerInputController)`; drawing only (knob grows while held).
 - `ControlsSubmenu`: signals `recenter_requested`, `back_requested`, `tilt_toggled(on)`; `refresh()`.
-- `WirelessLobby`: `REF_ID`, `transport`, `is_host`; picker `configure/set_car/car_changed`; join `set_status/update_hosts/set_scanning`.
+- `WirelessLobby`: `REF_ID`, `transport`, `is_host`, `pick` (`LobbyPickFlow`: `open_garage`, `open_arena`, `close`, `is_open`, `car`, `arena`, signals `finished`/`cancelled`); picker `configure/set_car/car_changed`; join `set_status/update_hosts/set_scanning`.
 
 ## Tests
 - Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.

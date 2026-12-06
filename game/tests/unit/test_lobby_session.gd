@@ -184,23 +184,65 @@ func test_join_target_prefers_lan() -> void:
 	assert_true(HostFinder.join_target(entry).is_empty(), "nothing to join")
 
 
-func test_2p_flow_uses_garage_and_arena_select() -> void:
-	# Owner request: 2P picks car & arena on the SAME screens as solo, then enters the lobby.
+func test_2p_title_opens_lobby_first() -> void:
+	# Owner 2026-12-06: connect first, pick afterwards.
 	SceneRouter.set_host(self)
-	var garage: GarageScreen = SceneRouter.goto_garage(true)
+	var title: TitleScreen = SceneRouter.goto_title()
 	await await_process_frames(2)
+	title.multiplayer_pressed.emit()
+	await await_process_frames(2)
+	assert_true(SceneRouter.current_screen is WirelessLobby, "2P goes straight to the lobby")
+	SceneRouter.clear_host()
+	await await_process_frames(2)
+
+
+func test_connect_then_host_picks_car_and_arena() -> void:
+	_pair = LoopbackMatchTransport.create_pair(7)
+	_pair[0].configure(20, 5, 0.0)
+	_pair[1].configure(20, 5, 0.0)
+	_pair[0].connect_pair()
+	_guest_ms = MatchSession.new()
+	add_child(_guest_ms)
+	_guest_ms.setup(_pair[1], false, VehicleRegistry.VIPER, ArenaRegistry.DESERT_CANYON, "Guest")
+	var lobby: WirelessLobby = (load("res://ui/wireless_lobby.tscn") as PackedScene).instantiate() as WirelessLobby
+	add_child(lobby)
+	await await_process_frames(2)
+	lobby.is_host = true
+	lobby.call("_on_connected", _pair[0], "guest")
+	await _pump(4)
+	var garage: GarageScreen = lobby.get_node("UiLayer").find_children("*", "GarageScreen", true, false)[0]
+	assert_true(garage != null and lobby.pick.is_open(), "connected -> Garage overlay (link kept)")
+	assert_false((lobby.get_node("UiLayer/LobbyPanel") as Control).visible, "no lobby panel while picking")
 	garage.car_confirmed.emit(VehicleRegistry.BRUISER)
 	await await_process_frames(2)
-	var arena: ArenaSelectScreen = SceneRouter.current_screen as ArenaSelectScreen
-	assert_true(arena != null, "2P car confirm goes to Arena Select (like solo)")
-	assert_true(arena.for_2p, "arena screen in 2P mode")
-	assert_false((arena.get("_diff_row") as HBoxContainer).visible, "no bot difficulty in 2P")
-	arena.arena_confirmed.emit(ArenaRegistry.ROOFTOP_HELIPAD, BotBrain.Difficulty.NORMAL)
+	var arenas: Array[Node] = lobby.get_node("UiLayer").find_children("*", "ArenaSelectScreen", true, false)
+	assert_eq(arenas.size(), 1, "Host goes on to Arena Select")
+	(arenas[0] as ArenaSelectScreen).arena_confirmed.emit(ArenaRegistry.PRAIRIE_FARM, 0)
+	await _pump(6)
+	var ms: MatchSession = lobby.get("_ms") as MatchSession
+	assert_true(ms.host_ready, "confirming the arena = READY")
+	assert_eq(_guest_ms.peer_car, VehicleRegistry.BRUISER, "Guest sees the Host's car")
+	assert_eq(_guest_ms.arena_id, ArenaRegistry.PRAIRIE_FARM, "Guest gets the Host's arena")
+	assert_true((lobby.get_node("UiLayer/LobbyPanel") as Control).visible, "waiting panel after picking")
+	assert_false(lobby.pick.is_open(), "pick overlays closed")
+	lobby.queue_free()
 	await await_process_frames(2)
-	assert_true(SceneRouter.current_screen is WirelessLobby, "arena confirm goes to the Shared Lobby")
-	assert_eq(SceneRouter.selected_car, VehicleRegistry.BRUISER, "garage pick carried into the lobby")
-	assert_eq(SceneRouter.selected_arena, ArenaRegistry.ROOFTOP_HELIPAD, "arena pick carried")
-	SceneRouter.clear_host()
+
+
+func test_guest_picks_car_only() -> void:
+	var lobby: WirelessLobby = (load("res://ui/wireless_lobby.tscn") as PackedScene).instantiate() as WirelessLobby
+	add_child(lobby)
+	await await_process_frames(2)
+	lobby.pick.layer = lobby.get_node("UiLayer")
+	var garage: GarageScreen = lobby.pick.open_garage(VehicleRegistry.CRUSHER, false, ArenaRegistry.DESERT_CANYON)
+	await await_process_frames(2)
+	garage.car_confirmed.emit(VehicleRegistry.INTERCEPTOR)
+	await await_process_frames(2)
+	assert_eq(lobby.get_node("UiLayer").find_children("*", "ArenaSelectScreen", true, false).size(), 0,
+		"Guest never sees Arena Select")
+	assert_false(lobby.pick.is_open(), "Guest pick done after the Garage")
+	assert_eq(lobby.pick.car, VehicleRegistry.INTERCEPTOR, "Guest car kept")
+	lobby.queue_free()
 	await await_process_frames(2)
 
 

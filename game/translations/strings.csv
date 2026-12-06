@@ -248,3 +248,7 @@ LOBBY_BTN_ENABLE_BT,TURN ON BLUETOOTH,WŁĄCZ BLUETOOTH
 LOBBY_BTN_ENABLE_LOC,TURN ON LOCATION,WŁĄCZ LOKALIZACJĘ
 LOBBY_BTN_OPEN_SETTINGS,OPEN SETTINGS,OTWÓRZ USTAWIENIA
 LOBBY_EMPTY_AFTER_FAIL,No hosts found after previous connection error. Check Wi-Fi/Bluetooth or join by IP.,Nie znaleziono hostów po poprzednim błędzie. Sprawdź Wi-Fi/Bluetooth lub połącz po IP.
+GARAGE_NEXT_WAIT,READY ▸,GOTOWE ▸
+LOBBY_CHANGE,◀ CHANGE PICK,◀ ZMIEŃ WYBÓR
+LOBBY_WAIT_PICK,Opponent is choosing…,Przeciwnik wybiera…
+ARENA_2P_HOST_HINT,You're the host — this arena is for both players,Jesteś hostem — ta arena obowiązuje obu graczy

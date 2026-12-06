@@ -131,15 +131,14 @@ static func build_debug_snapshot(link: NetLink, net_battle: NetBattle, is_host: 
 	}
 
 
-static func lobby_status_key(ms: MatchSession, is_host: bool) -> String:
+static func lobby_status_key(ms: MatchSession, _is_host: bool) -> String:
 	if ms == null:
 		return "LOBBY_WAIT_PEER"
 	if not ms.lobby_complete:
 		return "NET_HELLO_WAIT"
 	if ms.optimizing or ms.peer_optimizing:
 		return "LOBBY_OPTIMIZING"
-	var local_ready: bool = ms.host_ready if is_host else ms.guest_ready
-	return "LOBBY_WAIT_PEER_READY" if local_ready else "LOBBY_WAIT_READY"
+	return "LOBBY_WAIT_PICK"  # the panel only shows once the local pick is confirmed (READY)
 
 
 static func reject_reason_key(reason: String) -> String:

@@ -25,10 +25,12 @@ Google Pixel 8).
 
 ## 2. 1-Tap Pairing, Bandwidth Gate & Match Start
 
-1. Phone 1 (Host): Garage → pick **Crusher** → Arena Select → pick **Rooftop Helipad** → **TO LOBBY** → **HOST**.
-2. Phone 2 (Guest): Garage → pick **Interceptor** → Arena Select → **TO LOBBY** → **FIND HOST**.
+1. Phone 1 (Host): Title → **2P WIRELESS** → **HOST**.
+2. Phone 2 (Guest): Title → **2P WIRELESS** → **FIND HOST**.
 3. Verify Phone 1 appears in under 5 s with `Nearby` (and `Wi-Fi` if on same network) badge; tap once.
-4. Both tap **READY**.
+4. Both phones switch to the Garage once connected. Host: **Crusher** → **NEXT: ARENA** →
+   **Rooftop Helipad** → **READY**. Guest: **Interceptor** → **READY** (no Arena Select).
+   The waiting panel shows both cars + arena; **◀ CHANGE PICK** returns to the Garage.
    - Over Nearby: verify `"Optimizing connection…"` clears cleanly once upgraded to `HIGH` (or after `net.nearby_upgrade_wait_s`).
    - Match launches on Host's arena (**Rooftop Helipad**) in under 15 s from tapping 2P Wireless.
 

@@ -1,8 +1,7 @@
-## T-023 Shared 2P Lobby (`ui:lobby.nearby`, specs/networking.md §1–§2): the player-facing
-## replacement for the T-008c debug spike. 1-tap Host / Join (deduped Nearby + LAN list, join by
-## IP). Cars and arena are picked on the SAME screens as solo (Garage → Arena Select, owner
-## request) and shown here read-only with P1/P2 paint; both READY → Nearby bandwidth gate
-## ("Optimizing connection…") → `MatchSession.auto_start` → `NetBattle` Best-of-3 → Rematch / Leave.
+## T-023 Shared 2P Lobby (`ui:lobby.nearby`, specs/networking.md §1–§2): 1-tap Host / Join
+## (deduped Nearby + LAN list, join by IP). Connect FIRST, then `pick` (`LobbyPickFlow`, owner
+## 2026-12-06): Garage for both, Arena Select for the Host; confirming = READY; the panel shows
+## cars + arena read-only (CHANGE → Garage). Both READY → bandwidth gate → `NetBattle` Bo3.
 ## Transports, discovery and their teardown live in `link` (`NetLink`, shared with `NetSpike`).
 ## Public: `REF_ID`, `link`, `transport`, `is_host`, `host_port` (LAN listen port; tests force a failure).
 class_name WirelessLobby
@@ -11,6 +10,7 @@ extends Node
 const REF_ID: String = "ui:lobby.nearby"
 
 var link: NetLink = NetLink.new()
+var pick: LobbyPickFlow = LobbyPickFlow.new()
 var transport: MatchTransport:
 	get:
 		return link.transport
@@ -45,6 +45,7 @@ var _lan_failed: Dictionary = {}  # host instance id -> true: its LAN join faile
 ## Children added here (not in `_ready`) are freed with the screen even if it never enters the tree.
 func _init() -> void:
 	add_child(link)
+	add_child(pick)
 
 
 func _ready() -> void:
@@ -66,7 +67,14 @@ func _ready() -> void:
 	_p2_picker.configure("LOBBY_P2", 1, false)
 	_p1_picker.set_car(_local_car)
 	_p2_picker.set_car("")
-	_ready_btn.pressed.connect(_toggle_ready)
+	_ready_btn.text = tr("LOBBY_CHANGE")
+	_ready_btn.pressed.connect(_open_pick)
+	pick.layer = $UiLayer
+	pick.finished.connect(func() -> void:
+		_local_car = pick.car
+		_host_arena = pick.arena
+		_set_page("lobby"))
+	pick.cancelled.connect(_leave_lobby)
 	($UiLayer/LobbyPanel/Box/LobbyLeaveBtn as Button).text = tr("NET_BTN_LEAVE")
 	($UiLayer/LobbyPanel/Box/LobbyLeaveBtn as Button).pressed.connect(_leave_lobby)
 	_rematch_btn.text = tr("NET_REMATCH")
@@ -180,30 +188,28 @@ func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	_ms.rematch_ready.connect(func() -> void: _match_status.text = tr("NET_REMATCH_WAIT"))
 	_ms.setup(winner, is_host, _local_car, _host_arena, _nickname)
 	(_p1_picker if is_host else _p2_picker).set_car(_local_car)
-	_set_page("lobby")
+	_open_pick()
 
 
-func _toggle_ready() -> void:
-	if _ms != null:
-		_ms.set_ready(not (_ms.host_ready if is_host else _ms.guest_ready))
+## Garage (+ Arena Select for the Host); `pick` un-READYs while picking.
+func _open_pick() -> void:
+	pick.session = _ms
+	_set_page("pick")
+	pick.open_garage(_local_car, is_host, _host_arena)
 
 
 func _refresh_lobby() -> void:
 	_arena_btn.visible = true
 	_arena_btn.disabled = true
+	_ready_btn.visible = _ms != null
 	if _ms == null:
 		(_p1_picker if is_host else _p2_picker).set_car(_local_car)
 		(_p2_picker if is_host else _p1_picker).set_car("")
 		_lobby_status.text = tr("LOBBY_WAIT_PEER")
 		_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_host_arena))
-		_ready_btn.visible = false
 		return
 	(_p2_picker if is_host else _p1_picker).set_car(_ms.peer_car)
 	_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_ms.arena_id))
-	_ready_btn.visible = true
-	var local_ready: bool = _ms.host_ready if is_host else _ms.guest_ready
-	_ready_btn.text = tr("LOBBY_READY_SET") if local_ready else tr("LOBBY_READY")
-	_ready_btn.disabled = not _ms.lobby_complete
 	_lobby_status.text = tr(LobbyOemHints.lobby_status_key(_ms, is_host))
 
 
@@ -259,8 +265,7 @@ func _disconnect_to_setup() -> void:
 	_set_page("setup")
 
 
-## Back to Title: close transports now, swap a frame later so the close settles before the node
-## leaves the tree (native crash 2026-12-05).
+## Back to Title: close transports now, swap a frame later (native crash 2026-12-05).
 func _on_back() -> void:
 	_teardown_net()
 	SceneRouter.call_deferred("goto_title")
@@ -268,6 +273,8 @@ func _on_back() -> void:
 
 func _set_page(page: String) -> void:
 	_setup_bg.visible = page != "battle"
+	if page != "pick":
+		pick.close()
 	_join.visible = page == "setup"
 	_lobby_panel.visible = page == "lobby"
 	_hud_bar.visible = page == "battle"
