@@ -50,8 +50,7 @@ only to `MatchTransport`; net nodes use `PROCESS_MODE_ALWAYS`.
 - `tests/sim/test_loopback_combat_slice.gd` — T-013b scripted 2P duel (all weapons, Compactor both
   roles, KO slow-mo); owner checklist `docs/playbooks/2p-combat-slice.md`.
 - `tests/sim/test_multiplayer_match.gd`, `tests/net_real/test_lan_match_session.gd` (T-022);
-  `tests/unit/test_lobby_session.gd` + `tests/net_real/test_lan_discovery.gd` (T-023); protocol guards.
-- `tests/net_real/test_host_leave.gd` — Host/scan → Leave/Back exit paths (crash 2026-12-05 regression).
+  `test_lobby_session.gd`, `net_real/test_lan_discovery.gd` (T-023), `net_real/test_host_leave.gd` (exit paths).
 
 ## Gotchas
 - Godot 4.6 leaks scripts at exit ("N resources still in use", fails `verify.sh`) when a subclass

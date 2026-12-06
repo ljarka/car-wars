@@ -29,27 +29,27 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **Live Game-Feel `TUNE` Panel & `COPY DIFF JSON`** | [docs/tuning-panel.md](docs/tuning-panel.md) |
 | **In-game AI Debug Overlay (`COPY FOR AI`) & canonical IDs; "fine on desktop, wrong on phone" (§6)** | [docs/debug-protocol.md](docs/debug-protocol.md) |
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
-| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-025`, 33 briefs incl. `a`/`b`/`c` parts) |
-| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0021`) |
+| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-026b`, 35 briefs incl. `a`/`b`/`c` parts) |
+| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0022`) |
 | **Current status** | [docs/STATUS.md](docs/STATUS.md) |
 | **Subsystem scope, files & Public API (`< 60` lines each)** | `game/<dir>/AGENTS.md` (+ nested, e.g. `game/sim/chassis/AGENTS.md`), `android-plugin/AGENTS.md` |
 
 ## Repository & subsystem map
 
-| Path | Scope | Status |
+| Path | Scope | Built in |
 |---|---|---|
-| `game/config/` | `default_tuning.json` + `tuning_schema.json` (`sim`/`local` scopes) + `Tuning` autoload | planned (T-004a/T-007b) |
-| `game/core/` | Pure `RefCounted`: `TuningConfig`, clocks, `PlayerInput`, `CarState`, gesture/gyro/touch/aim math, `FlightRecorder`, sim event schema, `SnapshotState`, net codec (4 files), profile | planned (T-004a–T-022) |
-| `game/sim/` | `Authority` (+ snapshot replication hooks), `HapticsDirector`, audio, `SlowMoDirector`; sub-folders with their own `AGENTS.md`: `chassis/`, `weapons/`, `specials/`, `pickups/`, `props/`, `vfx/`, `match/`, `bot/` | planned (T-004b–T-025) |
-| `game/vehicles/` | `VehicleRegistry` + prototype car + 4 isolated cars (**Crusher**, **Interceptor**, **Bruiser**, **Viper**) | planned (T-007, T-013–T-014) |
-| `game/arenas/` | Prefabs, sandbox, `arena_builder.gd` + `layout.json`, `ArenaRegistry`, 4 arenas | planned (T-007, T-015–T-016b) |
-| `game/input/` | Gravity-based tilt, touch zones (left swipes / right fire), tilt-off pads, keyboard, orientation lock | planned (T-005) |
-| `game/net/` | `MatchTransport` (`Nearby`, `LAN`, `Loopback`), connection FSM, host/guest sessions, prediction + authority-follow, interpolation, lobby | planned (T-008a–T-009, T-013b, T-022–T-024) |
-| `game/ui/` | `DBG` overlay, **`TUNE` panel**, HUD (`ui/hud/`), Pause, menus, Garage, 2P Lobby | planned (T-006b–T-023) |
-| `game/platform/` | `AndroidBridge` autoload — the only code touching the `CarWarsNearby` singleton | planned (T-002) |
-| `game/assets/` | CC0 `.glb` kits, CC0 `.ogg`, `look/` (shared environment, palettes, `world_surface` shader), particle flipbooks + `LICENSE-ASSETS.md` | planned (T-002/T-007c) |
-| `game/tests/` | Scene runner (`tests/runner/`), `tests/unit/`, `tests/sim/`, `tests/net_real/` (real sockets), `tests/support/` (loopback harness), `.gd.txt` fixtures, scene capture | planned (T-001/T-021) |
-| `android-plugin/` | Kotlin v2 plugin `CarWarsNearby`: Nearby `P2P_POINT_TO_POINT` + backpressure, haptics, multicast lock, files dir, display rotation, permission manifest | planned (T-002/T-009/T-024) |
+| `game/config/` | `default_tuning.json` + `tuning_schema.json` (`sim`/`local` scopes) + `Tuning` autoload | T-004a/T-007b |
+| `game/core/` | Pure `RefCounted`: `TuningConfig`, clocks, `PlayerInput`, `CarState`, gesture/gyro/touch/aim math, `FlightRecorder`, sim event schema, `SnapshotState`, net codec (4 files), profile | T-004a–T-022 |
+| `game/sim/` | `Authority` (+ snapshot replication hooks), `HapticsDirector`, audio, `SlowMoDirector`; sub-folders with their own `AGENTS.md`: `chassis/`, `weapons/`, `specials/`, `pickups/`, `props/`, `vfx/`, `match/`, `bot/` | T-004b–T-025 |
+| `game/vehicles/` | `VehicleRegistry` + prototype car + 4 isolated cars (**Crusher**, **Interceptor**, **Bruiser**, **Viper**) | T-007, T-013–T-014 |
+| `game/arenas/` | Prefabs, sandbox, `arena_builder.gd` + `layout.json`, `ArenaRegistry`, 4 arenas | T-007, T-015–T-016b |
+| `game/input/` | Gravity-based tilt, touch zones (left swipes / right fire), tilt-off pads, keyboard, orientation lock | T-005 |
+| `game/net/` | `MatchTransport` (`Nearby`, `LAN`, `Loopback`), connection FSM, host/guest sessions, prediction + authority-follow, interpolation, lobby | T-008a–T-009, T-013b, T-022–T-024 |
+| `game/ui/` | `DBG` overlay, **`TUNE` panel**, HUD (`ui/hud/`), Pause, menus, Garage, 2P Lobby | T-006b–T-023 |
+| `game/platform/` | `AndroidBridge` autoload — the only code touching the `CarWarsNearby` singleton | T-002 |
+| `game/assets/` | CC0 `.glb` kits, CC0 `.ogg`, `look/` (shared environment, palettes, `world_surface` shader), particle flipbooks + `LICENSE-ASSETS.md` | T-002/T-007c |
+| `game/tests/` | Scene runner (`tests/runner/`), `tests/unit/`, `tests/sim/`, `tests/net_real/` (real sockets), `tests/support/` (loopback harness), `.gd.txt` fixtures, scene capture | T-001/T-021 |
+| `android-plugin/` | Kotlin v2 plugin `CarWarsNearby`: Nearby `P2P_POINT_TO_POINT` + backpressure, haptics, multicast lock, files dir, display rotation, permission manifest | T-002/T-009/T-024 |
 
 ## Architecture & Context-Hygiene Rules
 
@@ -104,7 +104,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 ## Environment & Key Commands
 
 - **Godot 4, exact version pinned in `.godot-version`** (≥ 4.5, Jolt, Android Gradle build template; ADR 0013)
-  + **the JDK the pinned template declares** (17 for Godot 4.5) + **Android SDK** (`minSdk 26`;
+  + **the JDK the pinned template declares** (17 for the pinned 4.6.3) + **Android SDK** (`minSdk 26`;
   `targetSdk 36` if the template supports it; ADR 0014). Install the editor with
   `./scripts/install-godot.sh`, never Homebrew.
 - `./scripts/verify.sh` · `./scripts/verify.sh --quick` · `./scripts/android-env.sh` ·
