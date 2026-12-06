@@ -39,6 +39,8 @@ var _want_boost: bool = false
 var _want_special: bool = false
 var _want_cycle: bool = false
 var _evade_target: Vector3 = Vector3.ZERO
+var _flank_left_s: float = 0.0
+var _flank_target: Vector3 = Vector3.ZERO
 
 
 func setup(p_slot: int, foe_car: ChassisPhysics, combat: CombatRig, wp_path: WaypointPath,
@@ -56,6 +58,7 @@ func setup(p_slot: int, foe_car: ChassisPhysics, combat: CombatRig, wp_path: Way
 		_auth.sim_event.connect(_on_sim_event)
 	_stuck_s = 0.0
 	_recover_left_s = 0.0
+	_flank_left_s = 0.0
 	_react_left_s = 0.0
 	_mortar_rings.clear()
 
@@ -72,12 +75,17 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 		return PlayerInput.new()
 	_decay_mortars(sim_delta)
 	_update_stuck(car, sim_delta)
+	if _flank_left_s > 0.0:
+		_flank_left_s = maxf(0.0, _flank_left_s - sim_delta)
 	_react_left_s -= sim_delta
 	if _react_left_s <= 0.0:
 		_react_left_s = _param("reaction_s")
 		_decide(car)
 	var target: Vector3 = _goal_pos
-	if state == State.EVADE:
+	if _flank_left_s > 0.0 and state != State.RECOVER:
+		steering.set_goal(car.global_position, _flank_target)
+		target = steering.next_waypoint(car.global_position, _flank_target)
+	elif state == State.EVADE:
 		target = _evade_target
 	elif state != State.ATTACK:
 		steering.set_goal(car.global_position, _goal_pos)
@@ -89,11 +97,14 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 				and BotPerception.has_los(car, _foe) \
 				and absf(_angle_to_deg(car, _aimed_point(car, _foe.global_position))) <= FIRE_CONE_DEG:
 			_want_fire = true
+			_flank_left_s = 0.0
 	var edge: bool = BotPerception.near_drop_edge(car)
 	var wall_avoid: Dictionary = BotPerception.wall_avoidance(car)
 	var inp: PlayerInput = steering.build_input(
 			car, target, _param("top_speed_scale"), state == State.RECOVER,
-			_want_boost, _want_fire, _want_special, _want_cycle, edge, wall_avoid)
+			_want_boost, _want_fire, _want_special, _want_cycle, edge, wall_avoid, sim_delta)
+	if steering.orbit_detected and _flank_left_s <= 0.0:
+		_pick_flank_breakout(car)
 	_want_boost = false
 	_want_special = false
 	_want_cycle = false
@@ -243,3 +254,20 @@ func _decay_mortars(sim_delta: float) -> void:
 		else:
 			_mortar_rings[i]["left"] = left
 		i -= 1
+
+
+## Breaks an endless orbit by pulling out toward a random distant arena waypoint for ~1.4 s.
+func _pick_flank_breakout(car: ChassisPhysics) -> void:
+	_flank_left_s = _rng.randf_range(1.1, 1.6)
+	if steering.path != null and not steering.path.nodes.is_empty():
+		var best: Array[Vector3] = []
+		for v: Variant in steering.path.nodes.values():
+			var p: Vector3 = v as Vector3
+			var d: float = car.global_position.distance_to(p)
+			if d >= 16.0 and d <= 42.0:
+				best.append(p)
+		if not best.is_empty():
+			_flank_target = best[_rng.randi_range(0, best.size() - 1)]
+			return
+	var ang: float = _rng.randf_range(0.0, TAU)
+	_flank_target = car.global_position + Vector3(cos(ang), 0.0, sin(ang)) * 22.0

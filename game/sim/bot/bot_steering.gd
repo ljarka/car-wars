@@ -8,6 +8,7 @@ extends RefCounted
 
 const REACH_M: float = 4.5
 const REPATH_GOAL_SHIFT_M: float = 6.0
+const ORBIT_TRIGGER_S: float = 1.6
 
 var path: WaypointPath = null
 var route: PackedInt32Array = PackedInt32Array()
@@ -15,6 +16,8 @@ var route_index: int = 0
 
 var _last_goal_node: int = -1
 var _recover_steer: float = 1.0
+var _orbit_s: float = 0.0
+var orbit_detected: bool = false
 var _boost_counter: int = 0
 var _special_counter: int = 0
 var _cycle_counter: int = 0
@@ -60,12 +63,15 @@ func flip_recover_dir() -> void:
 
 func build_input(car: ChassisPhysics, target_pos: Vector3, speed_scale: float,
 		recovering: bool, want_boost: bool, fire_held: bool, want_special: bool,
-		want_cycle: bool, drop_edge_ahead: bool, wall_avoid: Dictionary = {}) -> PlayerInput:
+		want_cycle: bool, drop_edge_ahead: bool, wall_avoid: Dictionary = {},
+		sim_delta: float = 0.0167) -> PlayerInput:
 	var inp := PlayerInput.new()
+	orbit_detected = false
 	var wall_blocked: bool = bool(wall_avoid.get("blocked", false))
 	var wall_steer: float = float(wall_avoid.get("steer", 0.0))
 	var wall_slow: float = float(wall_avoid.get("slow", 1.0))
 	if recovering or wall_blocked:
+		_orbit_s = 0.0
 		inp.throttle = -0.9
 		inp.steer = -wall_steer if wall_blocked and absf(wall_steer) > 0.1 else _recover_steer
 	else:
@@ -80,6 +86,7 @@ func build_input(car: ChassisPhysics, target_pos: Vector3, speed_scale: float,
 			var dir: Vector3 = flat_to / flat_dist
 			angle = atan2(-fwd.cross(dir).y, fwd.dot(dir))
 		if drop_edge_ahead:
+			_orbit_s = 0.0
 			var to_center: Vector3 = -car.global_position
 			to_center.y = 0.0
 			if to_center.length_squared() > 1.0 and fwd.length_squared() > 0.001:
@@ -93,6 +100,13 @@ func build_input(car: ChassisPhysics, target_pos: Vector3, speed_scale: float,
 			inp.steer = clampf(lerpf(goal_steer, wall_steer, w_weight), -1.0, 1.0)
 			var turn_slow: float = 0.45 if absf(angle) > 1.15 else (0.75 if absf(angle) > 0.6 else 1.0)
 			inp.throttle = clampf(speed_scale * turn_slow * wall_slow, 0.2, 1.0)
+			if flat_dist < 13.0 and absf(angle) > 1.05 and absf(inp.steer) > 0.85:
+				_orbit_s += sim_delta
+				if _orbit_s >= ORBIT_TRIGGER_S:
+					_orbit_s = 0.0
+					orbit_detected = true
+			else:
+				_orbit_s = maxf(0.0, _orbit_s - sim_delta * 2.0)
 	if want_boost and not recovering and not drop_edge_ahead and not wall_blocked and absf(wall_steer) < 0.35:
 		_boost_counter = (_boost_counter + 1) & 0xFF
 	if want_special:
