@@ -25,6 +25,8 @@ var finder: HostFinder = HostFinder.new()
 var reconnect_attempts: int = 0
 var fsm_invalid_transitions: int = 0
 var _had_connection_activity: bool = false
+var _last_keepalive_ms: int = -1
+var _keepalive_seq: int = 0
 
 
 func _init() -> void:
@@ -43,6 +45,7 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	if transport != null:
 		transport.poll()
+		_tick_keepalive()
 		return
 	if lan != null:
 		lan.poll()
@@ -121,6 +124,8 @@ func adopt(winner: MatchTransport, peer_id: String) -> void:
 	if transport != null:
 		return
 	transport = winner
+	_last_keepalive_ms = RealClock.now_ms()
+	_keepalive_seq = 0
 	discovery.stop()  # the Host stops advertising on BOTH transports at the first peer (§1)
 	if lan != null and lan != winner:
 		lan.close()
@@ -149,6 +154,22 @@ func close() -> void:
 		nearby = null
 	Authority.is_authority = true
 	Authority.local_slot = 0
+	_last_keepalive_ms = -1
+	_keepalive_seq = 0
+
+
+## Keeps `ConnectionFsm` alive across idle lobby / Garage / Arena / Rematch screens (`RealClock`).
+func _tick_keepalive() -> void:
+	if transport == null or not transport.is_connected_peer():
+		return
+	var stall_ms: int = Tuning.get_int("net.stall_timeout_ms") if Tuning != null else 3000
+	var interval_ms: int = maxi(250, stall_ms / 3)
+	var now_ms: int = RealClock.now_ms()
+	if _last_keepalive_ms >= 0 and now_ms - _last_keepalive_ms < interval_ms:
+		return
+	_last_keepalive_ms = now_ms
+	_keepalive_seq += 1
+	transport.send_reliable(NetCodecReliable.encode_ping(_keepalive_seq, now_ms))
 
 
 func diagnostics() -> Dictionary:

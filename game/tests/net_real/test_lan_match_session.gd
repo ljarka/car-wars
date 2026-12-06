@@ -135,6 +135,34 @@ func test_lan_handshake_match_and_rematch() -> void:
 	assert_true(str(msg2["match_id"]) != str(msg["match_id"]), "rematch fresh match_id over LAN")
 
 
+func test_net_link_keepalive_survives_idle_lobby() -> void:
+	Tuning.set_value("net.stall_timeout_ms", 1000)
+	Tuning.set_value("net.end_timeout_ms", 3000)
+	var host_link := NetLink.new()
+	var guest_link := NetLink.new()
+	add_child(host_link)
+	add_child(guest_link)
+	var ok: Dictionary = host_link.host("Host", 0)
+	assert_true(bool(ok["lan"]), "LAN host listening")
+	assert_true(guest_link.join_lan("127.0.0.1", host_link.lan.bound_port), "guest joining")
+	var deadline: int = RealClock.now_ms() + 3000
+	while RealClock.now_ms() < deadline and (host_link.transport == null or guest_link.transport == null):
+		await await_process_frames(1)
+	assert_true(host_link.transport != null and guest_link.transport != null, "both links adopted LAN")
+	var idle_until: int = RealClock.now_ms() + 3500
+	while RealClock.now_ms() < idle_until:
+		await await_process_frames(1)
+	assert_true(host_link.transport.is_connected_peer(), "Host stayed connected past end_timeout_ms")
+	assert_true(guest_link.transport.is_connected_peer(), "Guest stayed connected past end_timeout_ms")
+	assert_eq((host_link.transport as LanMatchTransport).fsm.state, ConnectionFsm.State.CONNECTED, "Host FSM CONNECTED")
+	assert_eq((guest_link.transport as LanMatchTransport).fsm.state, ConnectionFsm.State.CONNECTED, "Guest FSM CONNECTED")
+	host_link.close()
+	guest_link.close()
+	host_link.queue_free()
+	guest_link.queue_free()
+	await await_process_frames(2)
+
+
 func _build_worlds() -> void:
 	_host_world = Node3D.new()
 	_guest_world = Node3D.new()
