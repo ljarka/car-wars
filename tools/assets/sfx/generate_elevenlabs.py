@@ -109,8 +109,8 @@ MANIFEST: list[dict[str, object]] = [
      "prompt": "Close microphone recording of a heavy lifted 4x4 off-road pickup truck dropping onto a concrete floor on oversized knobby mud tires: deep heavy rubber slam, long-travel steel coilover springs compressing with solid metallic clunk and long hydraulic damper hiss settling, realistic off-road truck foley, no glass"},
     {"name": "garage_drop_viper", "dur": 0.9, "inf": 0.65,
      "prompt": "Close microphone recording of a lightweight nimble desert dune buggy dropping onto a concrete garage floor: light springy rubber tire bounce, quick tubular steel roll-cage ping and fast high-travel off-road shock absorber rebound, crisp light buggy foley, no crash"},
-    {"name": "water_splash", "dur": 1.0, "inf": 0.5,
-     "prompt": "Fast car tires splashing hard through a shallow muddy pond with energetic water spray"},
+    {"name": "water_splash", "dur": 1.4, "inf": 0.65,
+     "prompt": "Close outdoor field recording of a car driving fast into a shallow pond: deep heavy watery splash plunge on impact, immediately followed by wide rushing water spray hitting the tires and metal wheel arches, natural crisp water splash foley, no engine rev, no voices"},
     # Atmospheric 1970s arena background music loops (4 distinct tracks, stereo, crossfaded)
     {"name": "music_arena", "dur": 20.0, "inf": 0.5, "loop": 1.2, "stereo": True,
      "prompt": "Energetic 1970s desert funk-rock instrumental soundtrack loop, gritty wah-wah electric guitar riff, punchy bassline, tight drums, retro vehicular combat arcade vibe, no vocals"},
