@@ -30,29 +30,44 @@ var _guest_overs: Array[Dictionary] = []
 func after_each() -> void:
 	for ms: MatchSession in [_host_ms, _guest_ms]:
 		if ms != null and is_instance_valid(ms):
-			ms.teardown(); ms.queue_free()
-	_host_ms = null; _guest_ms = null
+			ms.teardown()
+			ms.queue_free()
+	_host_ms = null
+	_guest_ms = null
 	for s: Node in [_host_session, _guest_session]:
 		if s != null and is_instance_valid(s):
-			s.call("teardown"); s.queue_free()
-	_host_session = null; _guest_session = null
+			s.call("teardown")
+			s.queue_free()
+	_host_session = null
+	_guest_session = null
 	for mc: MatchController in [_host_mc, _guest_mc]:
 		if mc != null and is_instance_valid(mc):
-			mc.teardown(); mc.queue_free()
-	_host_mc = null; _guest_mc = null
+			mc.teardown()
+			mc.queue_free()
+	_host_mc = null
+	_guest_mc = null
 	for rig: CombatRig in [_host_rig, _guest_rig]:
 		if rig != null and is_instance_valid(rig):
-			rig.teardown(); rig.queue_free()
-	_host_rig = null; _guest_rig = null
-	if _host_lan != null: _host_lan.close(); _host_lan = null
-	if _guest_lan != null: _guest_lan.close(); _guest_lan = null
+			rig.teardown()
+			rig.queue_free()
+	_host_rig = null
+	_guest_rig = null
+	if _host_lan != null:
+		_host_lan.close()
+		_host_lan = null
+	if _guest_lan != null:
+		_guest_lan.close()
+		_guest_lan = null
 	for w: Node3D in [_host_world, _guest_world]:
 		if w != null and is_instance_valid(w): w.queue_free()
-	_host_world = null; _guest_world = null
+	_host_world = null
+	_guest_world = null
 	for a: Node in [_host_auth, _guest_auth]:
 		if a != null and is_instance_valid(a): a.queue_free()
-	_host_auth = null; _guest_auth = null
-	Tuning.reset_all(); Tuning.save_now()
+	_host_auth = null
+	_guest_auth = null
+	Tuning.reset_all()
+	Tuning.save_now()
 	Engine.time_scale = 1.0
 
 
@@ -66,14 +81,18 @@ func test_lan_handshake_match_and_rematch() -> void:
 	_guest_lan = LanMatchTransport.new(3000, 8000)
 	assert_eq(_guest_lan.join("127.0.0.1", _host_lan.bound_port), OK, "guest joined by IP")
 	# Sessions poll the real transports and drive the cars (host authority / guest prediction).
-	_host_session = HostSession.new(); add_child(_host_session)
-	_guest_session = GuestSession.new(); add_child(_guest_session)
+	_host_session = HostSession.new()
+	add_child(_host_session)
+	_guest_session = GuestSession.new()
+	add_child(_guest_session)
 	_guest_session.apply_engine_time_scale = false
 	_host_session.setup(_host_lan, _host_rig_cars[0], _host_rig_cars[1], "1", _host_auth,
 		BoostMeter.new(Tuning.config), BoostMeter.new(Tuning.config))
 	_guest_session.setup(_guest_lan, _guest_rig_cars[0], _guest_rig_cars[1], "1", _guest_auth)
-	_host_ms = MatchSession.new(); add_child(_host_ms)
-	_guest_ms = MatchSession.new(); add_child(_guest_ms)
+	_host_ms = MatchSession.new()
+	add_child(_host_ms)
+	_guest_ms = MatchSession.new()
+	add_child(_guest_ms)
 	_host_ms.setup(_host_lan, true, "prototype", ArenaRegistry.SCRAPYARD_RING, "Host")
 	_guest_ms.setup(_guest_lan, false, "prototype", ArenaRegistry.DESERT_CANYON, "Guest")
 	for _i: int in 120:
@@ -106,7 +125,8 @@ func test_lan_handshake_match_and_rematch() -> void:
 			break
 	assert_eq(_guest_mc.phase, MatchController.Phase.MATCH_OVER, "Guest match over over LAN")
 	assert_eq(_guest_overs, _host_overs, "identical round results over LAN")
-	_host_ms.vote_rematch(); _guest_ms.vote_rematch()
+	_host_ms.vote_rematch()
+	_guest_ms.vote_rematch()
 	for _i: int in 120:
 		await await_process_frames(1)
 		if not _host_ms._started:
@@ -116,8 +136,10 @@ func test_lan_handshake_match_and_rematch() -> void:
 
 
 func _build_worlds() -> void:
-	_host_world = Node3D.new(); _guest_world = Node3D.new()
-	add_child(_host_world); add_child(_guest_world)
+	_host_world = Node3D.new()
+	_guest_world = Node3D.new()
+	add_child(_host_world)
+	add_child(_guest_world)
 	ChassisFixture.build_ground(_host_world, 400.0)
 	ChassisFixture.build_ground(_guest_world, 400.0)
 	var h_cars: Array[ChassisPhysics] = [
@@ -128,7 +150,8 @@ func _build_worlds() -> void:
 		ChassisFixture.spawn_car(_guest_world, Vector3(4.0, 1.2, 0.0), 0.0, "prototype")]
 	_host_auth = (load(AUTHORITY_SCRIPT) as Script).new()
 	_guest_auth = (load(AUTHORITY_SCRIPT) as Script).new()
-	add_child(_host_auth); add_child(_guest_auth)
+	add_child(_host_auth)
+	add_child(_guest_auth)
 	_host_rig_cars = h_cars
 	_guest_rig_cars = g_cars
 	var spawns: Array[Transform3D] = [

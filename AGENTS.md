@@ -31,7 +31,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
 | **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-026b`, 35 briefs incl. `a`/`b`/`c` parts) |
 | **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0022`) |
-| **Current status** | [docs/STATUS.md](docs/STATUS.md) |
+| **Current status / per-task history** | [docs/STATUS.md](docs/STATUS.md) (short) · [docs/CHANGELOG.md](docs/CHANGELOG.md) (do not read whole) |
 | **Subsystem scope, files & Public API (`< 60` lines each)** | `game/<dir>/AGENTS.md` (+ nested, e.g. `game/sim/chassis/AGENTS.md`), `android-plugin/AGENTS.md` |
 
 ## Repository & subsystem map
@@ -99,7 +99,8 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 - [ ] Gameplay feature: Guest view (snapshot reader) + `test_loopback_<feature>.gd` included.
 - [ ] Subsystem `AGENTS.md` (`< 60` lines, incl. Public API) updated for every folder touched.
 - [ ] New `.uid` / `.import` files committed; new decision → ADR.
-- [ ] Task marked `done` in `docs/tasks/README.md` and `docs/STATUS.md` in the same commit; next task `ready`.
+- [ ] Task marked `done` in `docs/tasks/README.md`, hand-off note on top of `docs/CHANGELOG.md`,
+      `docs/STATUS.md` (current state only, < 120 lines) refreshed — same commit; next task `ready`.
 
 ## Environment & Key Commands
 

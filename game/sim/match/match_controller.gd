@@ -77,8 +77,13 @@ func teardown() -> void:
 		if _auth.sim_event.is_connected(_on_sim_event): _auth.sim_event.disconnect(_on_sim_event)
 	OrientationLock.apply(false)
 	_set_cars_frozen(false)
-	_cars = []; _combat = null; _meters = []; _spawns = []
-	_controller = null; _camera = null; _auth = null
+	_cars = []
+	_combat = null
+	_meters = []
+	_spawns = []
+	_controller = null
+	_camera = null
+	_auth = null
 
 
 func _exit_tree() -> void:
@@ -109,7 +114,10 @@ func start_from_net(match_start: Dictionary) -> void:
 func _reset_scores(match_id: String) -> void:
 	if _auth != null and not match_id.is_empty():
 		_auth.begin_match(match_id)
-	host_wins = 0; guest_wins = 0; round_index = 0; _guest_round_index = -1
+	host_wins = 0
+	guest_wins = 0
+	round_index = 0
+	_guest_round_index = -1
 	match_winner = RoundRules.DRAW
 	total_damage = PackedInt32Array([0, 0])
 
@@ -140,20 +148,8 @@ func _begin_round() -> void:
 
 
 func _reset_round_entities() -> void:
-	for slot: int in _cars.size():
-		if slot < _spawns.size():
-			var st: CarState = CarState.from_transform(_spawns[slot], Vector3.ZERO, Vector3.ZERO)
-			_cars[slot].queue_correction(st, 1.0)
-			_cars[slot].reset_physics_interpolation()
-		_cars[slot].boosting = false
-		if slot < _meters.size():
-			_meters[slot].reset_round()
-	if _combat != null and _auth != null and _auth.is_authority:
-		_combat.reset_round()
-	if _controller != null:
-		_controller.slider.reset(); _controller.stick.reset()
-	if _camera != null:
-		_camera.snap()
+	MatchRoundReset.reset_entities(_cars, _spawns, _meters, _combat,
+			_auth != null and _auth.is_authority, _controller, _camera)
 
 
 func _process(_delta: float) -> void:
@@ -247,9 +243,11 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	elif not _auth.is_authority:
 		if kind == &"round_start":
 			round_index = int(data.get("round_index", 0))
-			_guest_round_index = round_index; sudden_death = false
+			_guest_round_index = round_index
+			sudden_death = false
 			if _controller != null:
-				_controller.slider.reset(); _controller.stick.reset()
+				_controller.slider.reset()
+				_controller.stick.reset()
 			round_started.emit(round_index)
 		elif kind == &"round_over":
 			host_wins = int(data.get("host_wins", host_wins))
@@ -295,6 +293,4 @@ func _set_phase(next: Phase) -> void:
 
 
 func _set_cars_frozen(on: bool) -> void:
-	for car: ChassisPhysics in _cars:
-		if car != null and is_instance_valid(car):
-			car.frozen_by_special = on
+	MatchRoundReset.set_frozen(_cars, on)

@@ -48,7 +48,7 @@ func clear_host() -> void:
 		current_screen.free()
 	current_screen = null
 	_host_parent = null
-	_reset_runtime_state()
+	reset_runtime_state()
 
 
 func goto_title() -> TitleScreen:
@@ -160,7 +160,7 @@ func _wire_title(scr: TitleScreen) -> void:
 
 
 func _swap_to(next: Node) -> void:
-	_reset_runtime_state()
+	reset_runtime_state()
 	var old: Node = current_screen
 	# Never remove_child() mid-stack (input dispatch / deferred flush): the old screen's
 	# _exit_tree tears down live transports, and a synchronous removal there re-enters the
@@ -181,7 +181,7 @@ func _swap_to(next: Node) -> void:
 	screen_changed.emit(next)
 
 
-func _reset_runtime_state() -> void:
+func reset_runtime_state() -> void:
 	SlowMoDirector.cancel(&"scene_transition")
 	Engine.time_scale = 1.0
 	if get_tree() != null:

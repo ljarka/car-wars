@@ -289,6 +289,7 @@ func _on_card_gui_input(event: InputEvent) -> void:
 
 func _mirror(node: Control, from: float, to: float) -> void:
 	var side: float = 0.0 if _fire_left else 1.0
-	node.anchor_left = side; node.anchor_right = side
+	node.anchor_left = side
+	node.anchor_right = side
 	node.offset_left = from if _fire_left else -to
 	node.offset_right = to if _fire_left else -from

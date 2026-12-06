@@ -89,7 +89,10 @@ func _ensure_flash_pool() -> void:
 	if not _flash_pool.is_empty():
 		return
 	var sm := SphereMesh.new()
-	sm.radius = 0.20; sm.height = 0.40; sm.radial_segments = 10; sm.rings = 5
+	sm.radius = 0.20
+	sm.height = 0.40
+	sm.radial_segments = 10
+	sm.rings = 5
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -97,20 +100,26 @@ func _ensure_flash_pool() -> void:
 	mat.albedo_color = Color(1.0, 0.78, 0.25, 0.88)
 	sm.material = mat
 	var pm := ParticleProcessMaterial.new()
-	pm.direction = Vector3.UP; pm.spread = 32.0
-	pm.initial_velocity_min = 1.2; pm.initial_velocity_max = 3.2
+	pm.direction = Vector3.UP
+	pm.spread = 32.0
+	pm.initial_velocity_min = 1.2
+	pm.initial_velocity_max = 3.2
 	pm.gravity = Vector3(0.0, 0.8, 0.0)
-	pm.scale_min = 0.25; pm.scale_max = 0.55
-	pm.anim_speed_min = 1.0; pm.anim_speed_max = 1.0
+	pm.scale_min = 0.25
+	pm.scale_max = 0.55
+	pm.anim_speed_min = 1.0
+	pm.anim_speed_max = 1.0
 	var smat := StandardMaterial3D.new()
 	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	smat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	smat.particles_anim_h_frames = 4; smat.particles_anim_v_frames = 4
+	smat.particles_anim_h_frames = 4
+	smat.particles_anim_v_frames = 4
 	smat.albedo_color = Color(0.88, 0.82, 0.72, 0.65)
 	smat.albedo_texture = load(SMOKE_TEX) as Texture2D
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.42, 0.42); qm.material = smat
+	qm.size = Vector2(0.42, 0.42)
+	qm.material = smat
 	for _i: int in FLASH_POOL_SIZE:
 		var root := Node3D.new()
 		root.visible = false
@@ -120,7 +129,10 @@ func _ensure_flash_pool() -> void:
 		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(orb)
 		var puff := GPUParticles3D.new()
-		puff.amount = 6; puff.lifetime = 0.30; puff.one_shot = true; puff.explosiveness = 0.9
+		puff.amount = 6
+		puff.lifetime = 0.30
+		puff.one_shot = true
+		puff.explosiveness = 0.9
 		puff.emitting = false
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		puff.draw_pass_1 = qm

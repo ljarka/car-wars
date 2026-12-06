@@ -14,18 +14,21 @@ signal join_entry_requested(entry: Dictionary)
 signal join_ip_requested(ip: String)
 signal back_requested()
 
-const LAST_IP_PATH: String = "user://last_lan_ip.txt"
-
 var _status: Label = null
 var _hosts_list: NetHostList = null
 var _guidance: VBoxContainer = null
 var _help_label: Label = null
 var _ip_edit: LineEdit = null
-var _pending_action: String = ""
+var _gate: NetPermissionGate = NetPermissionGate.new()
 var _scanning: bool = false
 var _scan_start_ms: float = 0.0
 var _host_count: int = 0
 var _guidance_shown: bool = false
+
+
+## The gate is added here (not in `_ready`) so it is freed with the panel even outside the tree.
+func _init() -> void:
+	add_child(_gate)
 
 
 func _ready() -> void:
@@ -99,7 +102,7 @@ func _ready() -> void:
 	_ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ip_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ip_edit.add_theme_font_size_override("font_size", 24)
-	_ip_edit.text = FileAccess.get_file_as_string(LAST_IP_PATH).strip_edges() if FileAccess.file_exists(LAST_IP_PATH) else ""
+	_ip_edit.text = NetLink.load_last_ip()
 	manual.add_child(_ip_edit)
 	var join_btn := _big_button(tr("NET_JOIN_IP_BTN"))
 	join_btn.custom_minimum_size = Vector2(180, 56)
@@ -108,13 +111,8 @@ func _ready() -> void:
 	var back_btn := _big_button(tr("SETTINGS_BACK"))
 	back_btn.pressed.connect(func() -> void: back_requested.emit())
 	box.add_child(back_btn)
-	if AndroidBridge != null:
-		AndroidBridge.permissions_result.connect(_on_permissions_result)
-
-
-func _exit_tree() -> void:
-	if AndroidBridge != null and AndroidBridge.permissions_result.is_connected(_on_permissions_result):
-		AndroidBridge.permissions_result.disconnect(_on_permissions_result)
+	_gate.run.connect(_emit_action)
+	_gate.status.connect(func(key: String) -> void: set_status(tr(key)))
 
 
 func _big_button(text: String) -> Button:
@@ -158,24 +156,7 @@ func _process(_delta: float) -> void:
 
 
 func _request(action: String) -> void:
-	if _pending_action != "":
-		return  # a permission request is already in flight; extra taps must not stack requests
-	if AndroidBridge != null and AndroidBridge.is_available() and not AndroidBridge.has_wireless_permissions():
-		_pending_action = action
-		set_status(tr("NET_PERM_REQUESTING"))
-		AndroidBridge.request_wireless_permissions()
-		return
-	_emit_action(action)
-
-
-func _on_permissions_result(granted: bool) -> void:
-	var act: String = _pending_action
-	_pending_action = ""
-	if act == "":
-		return
-	if not granted:
-		set_status(tr("NET_PERM_DENIED_LAN_ONLY"))
-	_emit_action(act)
+	_gate.request(action)
 
 
 func _emit_action(action: String) -> void:
@@ -190,7 +171,5 @@ func _manual_join() -> void:
 	if ip == "":
 		set_status(tr("NET_ERR_EMPTY_IP"))
 		return
-	var f: FileAccess = FileAccess.open(LAST_IP_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(ip)
+	NetLink.save_last_ip(ip)
 	join_ip_requested.emit(ip)

@@ -162,7 +162,9 @@ func _physics_process(delta: float) -> void:
 			if alive and _drivers[slot] != null else PlayerInput.new()
 		var prev: PlayerInput = _last_inputs[slot]
 		if alive: _update_boost(slot, car, input, delta)
-		else: _last_inputs[slot] = input; car.boosting = false
+		else:
+			_last_inputs[slot] = input
+			car.boosting = false
 		if combat != null: combat.step_slot(slot, input, prev, delta)
 		car.set_input(input)
 

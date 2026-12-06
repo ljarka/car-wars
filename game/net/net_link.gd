@@ -1,0 +1,184 @@
+## Transport half of a 2P screen, shared by `WirelessLobby` (T-023) and `NetSpike` (T-008c debug):
+## Host on LAN + Nearby at once, scan both (`finder` dedupes the list), join by IP or Nearby
+## endpoint, adopt the first transport that connects (closing the other and stopping discovery,
+## specs/networking.md §1) and close everything in one place. The screen keeps the UI,
+## `MatchSession` and `NetBattle`; it tears those down first, then calls `close()`.
+## Also remembers the last Join-by-IP address. Polls its transports itself (child node, `PROCESS_MODE_ALWAYS`); `close()` is idempotent and
+## also runs on `_exit_tree`.
+class_name NetLink
+extends Node
+
+signal connected(transport: MatchTransport, peer_id: String)
+signal disconnected(reason: String)
+## An async LAN join failed (dead port, AP isolation). `from_host_id` = discovered Host id or "".
+signal join_failed(ip: String, reason: String, from_host_id: String)
+signal nearby_error(reason: String)
+
+const LAST_IP_PATH: String = "user://last_lan_ip.txt"
+
+var transport: MatchTransport = null
+var is_host: bool = false
+var lan: LanMatchTransport = null
+var nearby: NearbyMatchTransport = null
+var discovery: LanDiscovery = LanDiscovery.new()
+var finder: HostFinder = HostFinder.new()
+
+
+func _init() -> void:
+	discovery.host_found.connect(finder.add_lan)
+	discovery.host_lost.connect(finder.remove_lan)
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _exit_tree() -> void:
+	close()
+
+
+func _process(_delta: float) -> void:
+	if transport != null:
+		transport.poll()
+		return
+	if lan != null:
+		lan.poll()
+	if nearby != null:
+		nearby.poll()
+	discovery.poll()
+
+
+## True while hosting and waiting for a Guest: a second Host tap must be a no-op then (owner
+## crash report 2026-12-05: re-binding the live listener).
+func is_advertising() -> bool:
+	return is_host and transport == null and lan != null \
+		and lan.fsm.state == ConnectionFsm.State.ADVERTISING
+
+
+## Hosts on LAN `port` (+ UDP beacon) and Nearby. Returns `{"lan": bool, "nearby": bool}`; when
+## both are false nothing can accept a Guest and the link is closed again (`is_host` false).
+func host(nickname: String, port: int) -> Dictionary:
+	close()
+	is_host = true
+	var inst_id: String = "%08x" % (randi() & 0x7FFFFFFF)
+	lan = _new_lan()
+	var l: LanMatchTransport = lan
+	l.peer_connected.connect(func(pid: String) -> void: adopt(l, pid))
+	var lan_ok: bool = l.host(port) == OK
+	if lan_ok:
+		discovery.start_advertising(nickname, inst_id, l.bound_port)
+	var nearby_ok: bool = _make_nearby(nickname, inst_id)
+	if not lan_ok and not nearby_ok:
+		close()
+		is_host = false
+	return {"lan": lan_ok, "nearby": nearby_ok}
+
+
+## Scans Wi-Fi (UDP beacons) and, when available, Nearby. Returns whether Nearby scans too.
+func scan() -> bool:
+	close()
+	is_host = false
+	finder.clear()
+	discovery.start_scanning()
+	return _make_nearby("", "")
+
+
+## Starts an ENet join. False = it could not even start (link closed). An async failure later
+## emits `join_failed`.
+func join_lan(ip: String, port: int, from_host_id: String = "") -> bool:
+	close()
+	is_host = false
+	lan = _new_lan()
+	var l: LanMatchTransport = lan
+	l.peer_connected.connect(func(pid: String) -> void: adopt(l, pid))
+	l.connection_failed.connect(_on_lan_failed.bind(l, ip, from_host_id), CONNECT_DEFERRED)
+	if l.join(ip, port) != OK:
+		close()
+		return false
+	return true
+
+
+## Joins a Host found by the Nearby scan. False = Nearby is not running.
+func join_nearby(endpoint: String, nickname: String) -> bool:
+	if nearby == null:
+		return false
+	discovery.stop()
+	nearby.connect_to_host(endpoint, nickname)
+	return true
+
+
+## Makes `winner` THE transport (first one wins); public so tests can inject a fake transport.
+func adopt(winner: MatchTransport, peer_id: String) -> void:
+	if transport != null:
+		return
+	transport = winner
+	discovery.stop()  # the Host stops advertising on BOTH transports at the first peer (§1)
+	if lan != null and lan != winner:
+		lan.close()
+		lan = null
+	if nearby != null and nearby != winner:
+		nearby.close()
+		nearby = null
+	winner.peer_disconnected.connect(func(_id: String, reason: String) -> void: disconnected.emit(reason))
+	connected.emit(winner, peer_id)
+
+
+## Closes discovery and every transport and gives authority back to this device (solo default).
+func close() -> void:
+	discovery.stop()
+	if transport != null:
+		transport.close()
+		transport = null
+	if lan != null:
+		lan.close()
+		lan = null
+	if nearby != null:
+		nearby.close()
+		nearby = null
+	Authority.is_authority = true
+	Authority.local_slot = 0
+
+
+## This device's LAN IPv4 for status lines, or `fallback` when there is none.
+static func local_ip_or(fallback: String) -> String:
+	var ip: String = LanMatchTransport.local_ipv4()
+	return ip if ip != "" else fallback
+
+
+## The last manually typed Host IP (Join-by-IP field), "" when none.
+static func load_last_ip() -> String:
+	if not FileAccess.file_exists(LAST_IP_PATH):
+		return ""
+	return FileAccess.get_file_as_string(LAST_IP_PATH).strip_edges()
+
+
+static func save_last_ip(ip: String) -> void:
+	var f: FileAccess = FileAccess.open(LAST_IP_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(ip)
+
+
+func _new_lan() -> LanMatchTransport:
+	return LanMatchTransport.new(Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"))
+
+
+## `inst_id` non-empty = advertising (Host), empty = scanning.
+func _make_nearby(nickname: String, inst_id: String) -> bool:
+	if AndroidBridge == null or not AndroidBridge.is_available() or not AndroidBridge.has_wireless_permissions():
+		return false
+	nearby = NearbyMatchTransport.new(Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"))
+	var n: NearbyMatchTransport = nearby
+	n.peer_connected.connect(func(pid: String) -> void: adopt(n, pid))
+	n.connection_error.connect(func(reason: String) -> void: nearby_error.emit(reason))
+	if inst_id != "":
+		return n.start_advertising(nickname, inst_id)
+	n.host_found.connect(finder.add_nearby)
+	n.host_lost.connect(finder.remove_nearby)
+	return n.start_scanning()
+
+
+func _on_lan_failed(reason: String, l: LanMatchTransport, ip: String, from_host_id: String) -> void:
+	if lan != l or transport != null:
+		return  # stale: the player already moved on
+	lan = null
+	join_failed.emit(ip, reason, from_host_id)

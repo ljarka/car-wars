@@ -190,7 +190,8 @@ func _spawn_star_node(pos: Vector3, dir: Vector3) -> Node3D:
 	root.add_child(mi)
 	var halo := MeshInstance3D.new()
 	var hmesh := SphereMesh.new()
-	hmesh.radius = 0.92; hmesh.height = 1.84
+	hmesh.radius = 0.92
+	hmesh.height = 1.84
 	hmesh.material = _add_mat(Color(1.0, 0.92, 0.45, 0.42))
 	halo.mesh = hmesh
 	root.add_child(halo)
@@ -199,13 +200,16 @@ func _spawn_star_node(pos: Vector3, dir: Vector3) -> Node3D:
 	for ang: float in [0.0, 45.0, 90.0, 135.0]:
 		var ray := MeshInstance3D.new()
 		var qm := QuadMesh.new()
-		qm.size = Vector2(2.4, 0.13); qm.material = glint_mat
-		ray.mesh = qm; ray.rotation_degrees.z = ang
+		qm.size = Vector2(2.4, 0.13)
+		qm.material = glint_mat
+		ray.mesh = qm
+		ray.rotation_degrees.z = ang
 		root.add_child(ray)
 	root.add_child(_build_sparkle_trail())
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.92, 0.48)
-	light.omni_range = 14.0; light.light_energy = 6.5
+	light.omni_range = 14.0
+	light.light_energy = 6.5
 	root.add_child(light)
 	return root
 
@@ -222,24 +226,32 @@ static func _add_mat(col: Color) -> StandardMaterial3D:
 
 static func _build_sparkle_trail() -> GPUParticles3D:
 	var p := GPUParticles3D.new()
-	p.amount = 36; p.lifetime = 0.40; p.local_coords = false
+	p.amount = 36
+	p.lifetime = 0.40
+	p.local_coords = false
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	pm.emission_sphere_radius = 0.50
-	pm.direction = Vector3(0.0, 0.0, 1.0); pm.spread = 40.0
-	pm.initial_velocity_min = 1.5; pm.initial_velocity_max = 4.8
+	pm.direction = Vector3(0.0, 0.0, 1.0)
+	pm.spread = 40.0
+	pm.initial_velocity_min = 1.5
+	pm.initial_velocity_max = 4.8
 	pm.gravity = Vector3.ZERO
-	pm.scale_min = 0.25; pm.scale_max = 0.58
+	pm.scale_min = 0.25
+	pm.scale_max = 0.58
 	pm.color = Color(1.0, 0.97, 0.68, 1.0)
-	pm.anim_speed_min = 1.0; pm.anim_speed_max = 1.0
+	pm.anim_speed_min = 1.0
+	pm.anim_speed_max = 1.0
 	p.process_material = pm
 	var smat: StandardMaterial3D = _add_mat(Color(1.0, 0.96, 0.72, 0.95))
 	smat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	smat.particles_anim_h_frames = 4; smat.particles_anim_v_frames = 4
+	smat.particles_anim_h_frames = 4
+	smat.particles_anim_v_frames = 4
 	smat.vertex_color_use_as_albedo = true
 	smat.albedo_texture = load(FIRE_TEX) as Texture2D
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.55, 0.55); qm.material = smat
+	qm.size = Vector2(0.55, 0.55)
+	qm.material = smat
 	p.draw_pass_1 = qm
 	return p
 
@@ -260,8 +272,12 @@ static func _build_star_mesh() -> Mesh:
 	for i: int in 10:
 		var a: Vector3 = pts[i]
 		var b: Vector3 = pts[(i + 1) % 10]
-		st.add_vertex(front); st.add_vertex(a); st.add_vertex(b)
-		st.add_vertex(back); st.add_vertex(b); st.add_vertex(a)
+		st.add_vertex(front)
+		st.add_vertex(a)
+		st.add_vertex(b)
+		st.add_vertex(back)
+		st.add_vertex(b)
+		st.add_vertex(a)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(1.0, 0.96, 0.65)

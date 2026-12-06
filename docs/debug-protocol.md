@@ -129,4 +129,4 @@ installed APK **predates v0.4.0** (the plugin handler shipped there) — or the 
 Reproduce with the published release APK of the suspected version on the API 37 emulator and
 read `adb logcat -b crash` / the tombstone: the v0.3.3 "2P Host → Back" force-close was a native
 `CowData` index `-2` SIGTRAP (mid-stack `remove_child` re-entering transport teardown), fixed by
-the deferred scene swap in `SceneRouter._swap_to` (see `docs/STATUS.md`).
+the deferred scene swap in `SceneRouter._swap_to` (see `docs/CHANGELOG.md`).

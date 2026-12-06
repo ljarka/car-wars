@@ -3,7 +3,7 @@
 ## (`slot 1`, `AUTHORITATIVE`) from `HostInputQueue`, forwards `Authority.envelope_emitted` over
 ## reliable JSON, publishes `StateSnapshotPacket` at `net.snapshot_send_hz` (30 Hz real time) via
 ## `Authority.collect_snapshot`, tracks `external_impulse` ticks, and installs `PositionHistory`.
-## Public: `setup(...)`, `teardown()`, `apply_external_impulse(slot, imp, torque)`, `set_host_input`,
+## Public: `setup(...)`, `teardown()`, `apply_external_impulse(slot, imp, torque)`, `request_slow_mo()`, `set_host_input`,
 ## `input_queue`, `position_history`, `sim_tick`, `snapshot_seq`, `snapshots_sent`, `guest_boosts_applied`,
 ## signal `guest_input_applied(input, prev_input, sim_delta)` (T-013b: feed `CombatRig.step_slot(1, ...)`).
 class_name HostSession
@@ -133,6 +133,14 @@ func apply_external_impulse(slot: int, impulse: Vector3, torque: Vector3 = Vecto
 	_cars[slot].apply_external_impulse(impulse, torque)
 	_impulse_ticks[slot] = maxi(_impulse_ticks[slot], Tuning.get_int("net.impulse_flag_ticks"))
 
+
+
+## Debug `SLOW-MO` button of the 2P debug screen: an authoritative Heavy-Impact slow-mo
+## (`SlowMoDirector`, replicated to the Guest by the snapshot `time_scale_percent`).
+func request_slow_mo() -> bool:
+	if not _active:
+		return false
+	return SlowMoDirector.request(&"special", Vector3.ZERO)
 
 func _physics_process(delta: float) -> void:
 	if not _active:

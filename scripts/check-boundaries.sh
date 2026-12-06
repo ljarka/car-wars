@@ -22,8 +22,16 @@ our_files() { # <name-glob>...
 lines() { wc -l < "$1" | tr -d ' '; }
 
 # 1. File-size caps.
+# Files from 270 lines are listed once (warning only): plan the split before the cap forces it.
+NEAR=""
 for f in $(our_files '*.gd' '*.kt'); do
   n="$(lines "$f")"; [ "$n" -le 300 ] || fail "$f has $n lines (> 300)"
+  [ "$n" -lt 270 ] || [ "$n" -gt 300 ] || NEAR="$NEAR $(basename "$f")($n)"
+done
+[ -z "$NEAR" ] || printf 'warning: near the 300-line cap, split before adding code:%s\n' "$NEAR"
+# One statement per line: never squeeze a file under the cap with ';' (strings/comments ignored).
+for v in $(our_files '*.gd' | xargs awk -f scripts/lib/joined_statements.awk); do
+  fail "$v joins statements with ';' (one per line; split the file instead)"
 done
 for f in $(our_files '*.tscn' '*.tres'); do
   n="$(lines "$f")"; cap=250

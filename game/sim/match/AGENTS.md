@@ -13,6 +13,8 @@ Authoritative Best-of-3 match loop and pure round rules (T-017a, specs/game-desi
   `SimClock`, waits for Takedown slow-mo before `round_over`, snapshot writer/reader for
   `match_phase`, `round_index`, `round_time_ms` and `Flag.FROZEN`.
 
+- `match_round_reset.gd` (`MatchRoundReset`) — static spawn/meter/rig/camera reset + freeze helpers.
+
 ## Public API
 - `RoundRules`: `DRAW` (`-1`), `Reason`, `ko_winner(hp0, hp1)`, `timeout_winner(hp0, max0, hp1,
   max1, in_sudden_death)`, `apply_round_result(wins, winner, round_index, total_damage,

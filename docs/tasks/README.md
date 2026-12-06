@@ -13,7 +13,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
   and fix the brief first if it drifted. New tasks use the template below (≤ 40 lines).
 - **Subsystem count:** `game/config/` (data), `game/tests/`, `scripts/`, and the **shared files**
   of ADR 0008 (`project.godot` sections, `strings.csv`, tuning JSONs, `sim_event_schema.gd`,
-  `snapshot_state.gd`, `net_codec*.gd`, touched `AGENTS.md`, this README, `STATUS.md`) do not count toward the 1–2 code
+  `snapshot_state.gd`, `net_codec*.gd`, touched `AGENTS.md`, this README, `STATUS.md`, `CHANGELOG.md`) do not count toward the 1–2 code
   subsystem limit; shared files are append-only.
 - **Numbers:** gameplay numbers go into `game/config/default_tuning.json` + `tuning_schema.json`,
   never hard-coded (from T-004 on).

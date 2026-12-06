@@ -25,7 +25,7 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 - `wireless_lobby.tscn` + `.gd` — `WirelessLobby` (`ui:lobby.nearby`, T-023): player 2P screen —
   `lobby_join_panel.gd` (1-tap Host/Join, perm gate, deduped list, IP join, empty fallback);
   cars/arena read-only from Garage → Arena Select (`lobby_car_picker.gd` paint preview);
-  READY → gate → `NetBattle`; failed LAN join → error + rescan (+ Nearby next tap). `net_spike.tscn/.gd` (`NetSpike`) stays the debug spike (Sandbox).
+  READY → gate → `NetBattle`; failed LAN join → error + rescan (+ Nearby next tap). `net_spike.tscn/.gd` (`NetSpike`) stays the debug spike (Sandbox). Both use `NetLink` + `NetPermissionGate` (game/net).
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.
@@ -33,7 +33,7 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 - `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX, live Tuning stats, Special desc.
 - `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p` (T-023): no bots, hint + "TO LOBBY ▸".
-- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Garage → Arena Select (`for_2p`) → Lobby; resets time_scale & pause. `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
+- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Garage → Arena Select (`for_2p`) → Lobby; `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

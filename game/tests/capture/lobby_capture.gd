@@ -24,7 +24,7 @@ func _ready() -> void:
 			_lobby.call("_start_host")
 		"join_list":
 			_lobby.call("_start_scan")
-			var finder: HostFinder = _lobby.get("_finder") as HostFinder
+			var finder: HostFinder = _lobby.link.finder
 			finder.add_lan("192.168.1.42", "Lukasz", "aa11", 47778)
 			finder.add_nearby("EP1", "Lukasz", "aa11")
 			finder.add_lan("192.168.1.77", "Ania", "bb22", 47778)
@@ -56,7 +56,7 @@ func _setup_loopback_peer() -> void:
 	add_child(_peer_ms)
 	_peer_ms.setup(_pair[1], false, VehicleRegistry.VIPER, ArenaRegistry.DESERT_CANYON, "Ania")
 	_lobby.is_host = true
-	_lobby.call("_on_connected", _pair[0], "ania")
+	_lobby.link.adopt(_pair[0], "ania")
 
 
 func _setup_fake_nearby_peer() -> void:
@@ -70,7 +70,7 @@ func _setup_fake_nearby_peer() -> void:
 	add_child(_peer_ms)
 	_peer_ms.setup(fg, false, VehicleRegistry.BRUISER, ArenaRegistry.DESERT_CANYON, "Ania")
 	_lobby.is_host = true
-	_lobby.call("_on_connected", fh, "ania")
+	_lobby.link.adopt(fh, "ania")
 	fh.peer_connected.emit("guest")
 	fg.peer_connected.emit("host")
 	var ms: MatchSession = _lobby.get("_ms") as MatchSession

@@ -77,5 +77,5 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 - **AI Debug & Bug-Report Protocol:** [docs/debug-protocol.md](docs/debug-protocol.md)
 - **Releases & Obtainium:** [docs/release-and-obtainium.md](docs/release-and-obtainium.md)
 - **Architecture Decisions (ADRs):** [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0015`)
-- **MVP Task Queue & Status:** [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-025`) · [docs/STATUS.md](docs/STATUS.md)
+- **MVP Task Queue & Status:** [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-026b`) · [docs/STATUS.md](docs/STATUS.md) · [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **AI Agent Guide:** [AGENTS.md](AGENTS.md)

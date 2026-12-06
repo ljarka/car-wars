@@ -3,20 +3,24 @@
 ## IP). Cars and arena are picked on the SAME screens as solo (Garage → Arena Select, owner
 ## request) and shown here read-only with P1/P2 paint; both READY → Nearby bandwidth gate
 ## ("Optimizing connection…") → `MatchSession.auto_start` → `NetBattle` Best-of-3 → Rematch / Leave.
-## Public: `REF_ID`, `transport`, `is_host`, `host_port` (LAN listen port; tests force a failure).
+## Transports, discovery and their teardown live in `link` (`NetLink`, shared with `NetSpike`).
+## Public: `REF_ID`, `link`, `transport`, `is_host`, `host_port` (LAN listen port; tests force a failure).
 class_name WirelessLobby
 extends Node
 
 const REF_ID: String = "ui:lobby.nearby"
 
-var transport: MatchTransport = null
-var is_host: bool = false
+var link: NetLink = NetLink.new()
+var transport: MatchTransport:
+	get:
+		return link.transport
+var is_host: bool:
+	get:
+		return link.is_host
+	set(value):
+		link.is_host = value
 var host_port: int = LanMatchTransport.DEFAULT_PORT
 
-var _lan: LanMatchTransport = null
-var _nearby: NearbyMatchTransport = null
-var _lan_disc: LanDiscovery = LanDiscovery.new()
-var _finder: HostFinder = HostFinder.new()
 var _ms: MatchSession = null
 var _net_battle: NetBattle = null
 var _local_car: String = VehicleRegistry.CRUSHER
@@ -38,8 +42,17 @@ var _lan_failed: Dictionary = {}  # host instance id -> true: its LAN join faile
 @onready var _rematch_btn: Button = $UiLayer/HudBar/RematchBtn
 
 
+## Children added here (not in `_ready`) are freed with the screen even if it never enters the tree.
+func _init() -> void:
+	add_child(link)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	link.connected.connect(_on_connected)
+	link.disconnected.connect(_on_disconnected)
+	link.join_failed.connect(_on_join_failed)
+	link.nearby_error.connect(func(reason: String) -> void: _join.set_status("Nearby: %s" % reason))
 	if SceneRouter != null and SceneRouter.profile != null:
 		_nickname = SceneRouter.profile.nickname
 	if VehicleRegistry.has(SceneRouter.selected_car if SceneRouter != null else ""):
@@ -62,11 +75,9 @@ func _ready() -> void:
 	_join.join_entry_requested.connect(_join_discovered)
 	_join.join_ip_requested.connect(func(ip: String) -> void: _join_lan_ip(ip, LanMatchTransport.DEFAULT_PORT))
 	# Swap a frame later: transport close settles before the node leaves the tree (crash 2026-12-05).
-	_join.back_requested.connect(func() -> void: _teardown_net(); SceneRouter.call_deferred("goto_title"))
-	_finder.changed.connect(_join.update_hosts)
-	_lan_disc.host_found.connect(_finder.add_lan)
-	_lan_disc.host_lost.connect(_finder.remove_lan)
-	_join.set_status(tr("NET_READY_HINT") % _my_ip())
+	_join.back_requested.connect(_on_back)
+	link.finder.changed.connect(_join.update_hosts)
+	_join.set_status(tr("NET_READY_HINT") % NetLink.local_ip_or("—"))
 	_show_setup()
 
 
@@ -75,112 +86,76 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
-func _process(_delta: float) -> void:
-	if transport != null:
-		transport.poll()
-	else:
-		if _lan != null: _lan.poll()
-		if _nearby != null: _nearby.poll()
-		_lan_disc.poll()
-
-
 func _physics_process(_delta: float) -> void:
 	if _net_battle == null or _net_battle.battle == null or _net_battle.battle.controller == null:
 		return
 	var inp: PlayerInput = _net_battle.battle.controller.current_input()
-	if _net_battle.host_session != null: _net_battle.host_session.set_host_input(inp)
-	elif _net_battle.guest_session != null: _net_battle.guest_session.set_local_input(inp)
-
-
-func _my_ip() -> String:
-	var ip: String = LanMatchTransport.local_ipv4()
-	return ip if ip != "" else "—"
+	if _net_battle.host_session != null:
+		_net_battle.host_session.set_host_input(inp)
+	elif _net_battle.guest_session != null:
+		_net_battle.guest_session.set_local_input(inp)
 
 
 func _start_host() -> void:
-	# Second Host tap while advertising is a no-op (owner crash report 2026-12-05).
-	if is_host and transport == null and _net_battle == null and _lan != null and _lan.fsm.state == ConnectionFsm.State.ADVERTISING:
+	if link.is_advertising() and _net_battle == null:
+		return  # second Host tap while advertising is a no-op (owner crash report 2026-12-05)
+	_teardown_net()
+	var ok: Dictionary = link.host(_nickname, host_port)
+	_log_net("host_started", {"lan": ok["lan"], "nearby": ok["nearby"], "ip": NetLink.local_ip_or("—")})
+	if link.is_host:
+		_show_lobby()
 		return
-	_teardown_net(); is_host = true
-	var inst_id: String = "%08x" % (randi() & 0x7FFFFFFF)
-	var s_ms: int = Tuning.get_int("net.stall_timeout_ms")
-	var e_ms: int = Tuning.get_int("net.end_timeout_ms")
-	_lan = LanMatchTransport.new(s_ms, e_ms)
-	_lan.peer_connected.connect(func(pid: String) -> void: _on_connected(_lan, pid))
-	var lan_ok: bool = _lan.host(host_port) == OK
-	if lan_ok: _lan_disc.start_advertising(_nickname, inst_id, _lan.bound_port)
-	var nearby_ok: bool = _make_nearby(s_ms, e_ms, inst_id)
-	_log_net("host_started", {"lan": lan_ok, "nearby": nearby_ok, "ip": _my_ip()})
-	if lan_ok or nearby_ok: _show_lobby(); return
 	# Nothing can accept a Guest (port busy, no Nearby): say so instead of an endless waiting lobby.
-	_teardown_net(); is_host = false; _show_setup(); _join.set_status(tr("LOBBY_HOST_FAILED"))
+	_show_setup()
+	_join.set_status(tr("LOBBY_HOST_FAILED"))
 
 
 func _start_scan() -> void:
-	_teardown_net(); is_host = false; _finder.clear()
-	_lan_disc.start_scanning()
-	var nearby_ok: bool = _make_nearby(Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"), "")
+	_teardown_net()
+	var nearby_ok: bool = link.scan()
 	_join.set_scanning(true)
 	_join.set_status(tr("NET_SCANNING_HOSTS") % ("Nearby + Wi-Fi" if nearby_ok else "Wi-Fi"))
 	_show_setup()
-
-
-## Shared Nearby transport factory: `inst_id` non-empty = advertising (Host), empty = scanning.
-func _make_nearby(s_ms: int, e_ms: int, inst_id: String) -> bool:
-	if AndroidBridge == null or not AndroidBridge.is_available() or not AndroidBridge.has_wireless_permissions():
-		return false
-	_nearby = NearbyMatchTransport.new(s_ms, e_ms)
-	_nearby.peer_connected.connect(func(pid: String) -> void: _on_connected(_nearby, pid))
-	_nearby.connection_error.connect(func(r: String) -> void: _join.set_status("Nearby: %s" % r))
-	if inst_id != "":
-		return _nearby.start_advertising(_nickname, inst_id)
-	_nearby.host_found.connect(_finder.add_nearby)
-	_nearby.host_lost.connect(_finder.remove_nearby)
-	return _nearby.start_scanning()
 
 
 func _join_discovered(entry: Dictionary) -> void:
 	# LAN preferred over Nearby (§1), unless LAN already failed for this Host (e.g. AP isolation).
 	var host_id: String = str(entry.get("id", ""))
 	var target: Dictionary = HostFinder.join_target(entry, _lan_failed.has(host_id))
-	if str(target.get("kind", "")) == "nearby" and _nearby != null:
-		_lan_disc.stop()
+	var kind: String = str(target.get("kind", ""))
+	if kind == "nearby" and link.join_nearby(str(target["ep"]), _nickname):
 		_join.set_status(tr("NET_CONNECTING_TO") % str(entry.get("name", "Host")))
-		_nearby.connect_to_host(str(target["ep"]), _nickname)
-	elif str(target.get("kind", "")) == "lan":
+	elif kind == "lan":
 		_join_lan_ip(str(target["ip"]), int(target["port"]), host_id)
 
 
 ## `from_host_id` non-empty = 1-tap join from the discovered list: on failure the scan restarts
 ## (the list was torn down) and that Host's next tap goes over Nearby when it has a Nearby badge.
 func _join_lan_ip(ip: String, port: int, from_host_id: String = "") -> void:
-	_teardown_net(); is_host = false
-	_lan = LanMatchTransport.new(Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"))
-	var lan: LanMatchTransport = _lan
-	lan.peer_connected.connect(func(pid: String) -> void: _on_connected(lan, pid))
-	lan.connection_failed.connect(_on_join_failed.bind(lan, ip, from_host_id), CONNECT_DEFERRED)
-	if lan.join(ip, port) != OK:
-		_join.set_status(tr("NET_ERR_CONNECT") % ip); _teardown_net(); return
+	_teardown_net()
+	if not link.join_lan(ip, port, from_host_id):
+		_join.set_status(tr("NET_ERR_CONNECT") % ip)
+		return
 	_join.set_status(tr("NET_CONNECTING_TO") % ip)
 
 
-func _on_join_failed(reason: String, lan: LanMatchTransport, ip: String, from_host_id: String) -> void:
-	if _lan != lan or transport != null: return  # stale: the player already moved on
-	_log_net("join_failed", {"ip": ip, "reason": reason}); _lan = null
-	if from_host_id != "": _lan_failed[from_host_id] = true; _start_scan()
+func _on_join_failed(ip: String, reason: String, from_host_id: String) -> void:
+	_log_net("join_failed", {"ip": ip, "reason": reason})
+	if from_host_id != "":
+		_lan_failed[from_host_id] = true
+		_start_scan()
 	_join.set_status(tr("NET_ERR_CONNECT") % ip)
 
 
+func _on_disconnected(reason: String) -> void:
+	_log_net("disconnected", {"reason": reason})
+	_disconnect_to_setup()
+	_join.set_status(tr("NET_DISCONNECTED") % reason)
+
+
 func _on_connected(winner: MatchTransport, peer_id: String) -> void:
-	if transport != null: return
-	transport = winner
-	_lan_disc.stop()  # Host stops advertising on BOTH transports at the first peer (§1)
 	_join.set_scanning(false)
-	if _lan != null and _lan != winner: _lan.close(); _lan = null
-	if _nearby != null and _nearby != winner: _nearby.close(); _nearby = null
-	transport.peer_disconnected.connect(func(_id: String, r: String) -> void:
-		_log_net("disconnected", {"reason": r}); _disconnect_to_setup(); _join.set_status(tr("NET_DISCONNECTED") % r))
-	_log_net("connected", {"transport": transport.transport_name(), "role": "host" if is_host else "guest", "peer": peer_id})
+	_log_net("connected", {"transport": winner.transport_name(), "role": "host" if is_host else "guest", "peer": peer_id})
 	_ms = MatchSession.new()
 	add_child(_ms)
 	_ms.auto_start = true
@@ -190,7 +165,7 @@ func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	_ms.rejected.connect(_on_rejected)
 	_ms.peer_left.connect(_on_peer_left)
 	_ms.rematch_ready.connect(func() -> void: _match_status.text = tr("NET_REMATCH_WAIT"))
-	_ms.setup(transport, is_host, _local_car, _host_arena, _nickname)
+	_ms.setup(winner, is_host, _local_car, _host_arena, _nickname)
 	(_p1_picker if is_host else _p2_picker).set_car(_local_car)
 	_show_lobby()
 
@@ -231,14 +206,18 @@ func _refresh_lobby() -> void:
 
 
 func _on_match_starting(msg: Dictionary) -> void:
-	if _net_battle != null:
-		_net_battle.teardown(); _net_battle.queue_free(); _net_battle = null
-	_setup_bg.visible = false; _join.visible = false; _lobby_panel.visible = false
-	_hud_bar.visible = true; _rematch_btn.visible = false; _rematch_btn.disabled = false
+	_free_battle()
+	_setup_bg.visible = false
+	_join.visible = false
+	_lobby_panel.visible = false
+	_hud_bar.visible = true
+	_rematch_btn.visible = false
+	_rematch_btn.disabled = false
 	_net_battle = NetBattle.new()
 	add_child(_net_battle)
 	_net_battle.match_finished.connect(func(_w: int, _hw: int, _gw: int) -> void:
-		_rematch_btn.visible = true; _match_status.text = tr("NET_MATCH_OVER"))
+		_rematch_btn.visible = true
+		_match_status.text = tr("NET_MATCH_OVER"))
 	_net_battle.launch(_arena_slot, transport, is_host, msg)
 	_log_net("match_start", {"match_id": str(msg["match_id"]), "arena": str(msg["arena"]), "host": is_host})
 
@@ -270,31 +249,50 @@ func _leave_lobby() -> void:
 
 func _disconnect_to_setup() -> void:
 	_teardown_net()
-	Engine.time_scale = 1.0; get_tree().paused = false
+	SceneRouter.reset_runtime_state()
 	_show_setup()
 
 
+## Back to Title: close transports now, swap a frame later so the close settles before the node
+## leaves the tree (native crash 2026-12-05).
+func _on_back() -> void:
+	_teardown_net()
+	SceneRouter.call_deferred("goto_title")
+
+
 func _show_setup() -> void:
-	_setup_bg.visible = true; _join.visible = true
-	_lobby_panel.visible = false; _hud_bar.visible = false
-	_finder.clear()
+	_setup_bg.visible = true
+	_join.visible = true
+	_lobby_panel.visible = false
+	_hud_bar.visible = false
+	link.finder.clear()
 
 
 func _show_lobby() -> void:
-	_setup_bg.visible = true; _join.visible = false
-	_lobby_panel.visible = true; _hud_bar.visible = false
+	_setup_bg.visible = true
+	_join.visible = false
+	_lobby_panel.visible = true
+	_hud_bar.visible = false
 	_refresh_lobby()
 
 
+func _free_battle() -> void:
+	if _net_battle != null:
+		_net_battle.teardown()
+		_net_battle.queue_free()
+		_net_battle = null
+
+
+## Session first (battle, `MatchSession`), then the transports (`NetLink.close`).
 func _teardown_net() -> void:
-	if _net_battle != null: _net_battle.teardown(); _net_battle.queue_free(); _net_battle = null
-	if _ms != null: _ms.teardown(); _ms.queue_free(); _ms = null
-	_lan_disc.stop()
-	if transport != null: transport.close(); transport = null
-	if _lan != null: _lan.close(); _lan = null
-	if _nearby != null: _nearby.close(); _nearby = null
-	Authority.is_authority = true; Authority.local_slot = 0
+	_free_battle()
+	if _ms != null:
+		_ms.teardown()
+		_ms.queue_free()
+		_ms = null
+	link.close()
 
 
 func _log_net(event: String, data: Dictionary) -> void:
-	if FlightLog != null: FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [event, JSON.stringify(data)])
+	if FlightLog != null:
+		FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [event, JSON.stringify(data)])

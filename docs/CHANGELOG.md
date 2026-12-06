@@ -1,0 +1,749 @@
+# Car Wars — Changelog
+
+Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-06).
+Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
+current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
+
+## 2P "Host → Back" force-close fix (2026-12-05, owner request)
+
+- **Owner report:** 2P Wireless → Hostuj → Wyjdź force-closes; the pasted `COPY FOR AI` had no
+  crash section. Cause of the missing section: the phone ran **v0.3.3**, which predates the
+  plugin `CrashReport` handler (shipped in v0.4.0) — and the crash is **native** anyway.
+- **Reproduced on the API 37 emulator with the published v0.3.3 APK:** `FATAL: Index p_index = -2
+  is out of bounds (size() = 0)` (`cowdata.h:193`) → SIGTRAP in `libgodot_android.so` on the
+  render thread, tombstone written. Only with **Nearby advertising active**; LAN-only hosting
+  survived. Trigger: `SceneRouter._swap_to` did `remove_child(old)` **mid-input-stack**, so the
+  old screen's `_exit_tree` re-tore-down live transports while the tree was processing.
+- **Fix (HEAD):** `_swap_to` only `queue_free`s the old screen (safe end-of-frame removal);
+  the lobby / NetSpike Back handlers teardown now and `call_deferred("goto_title")` a frame
+  later. **Verified against the real crash:** v0.3.3 + these two changes rebuilt as a debug APK
+  → Host (Nearby + Wi-Fi) → Back returns to Title with zero engine errors (was SIGTRAP).
+  v0.4.0 release APK on the emulator: Host → LEAVE → BACK and FIND HOST → BACK both clean.
+- **Tests:** `tests/net_real/test_host_leave.gd` (5: lobby host→leave, host→back frees scene,
+  host→back→title, scan→back→title, spike host→leave). **Owner step:** update to v0.4.0+ via
+  Obtainium (or the next release) and re-run Host → Wyjdź.
+
+## T-023 LAN discovery + 1-tap Shared 2P Lobby (done 2026-12-05)
+
+- **Players get a real lobby:** `WirelessLobby` (`ui:lobby.nearby`) replaces the T-008c debug spike
+  in `SceneRouter.goto_multiplayer`. **Owner correction:** car & arena are picked on the SAME
+  screens as solo — Title → Garage 3D → Arena Select (`for_2p`: no bot difficulty, "In 2P the
+  Host's arena applies", "TO LOBBY ▸") → lobby; the lobby shows both cars (P1/P2 paint swatches,
+  mirror matches allowed) and the Host arena read-only. 1-tap Host / Join with the deduped
+  Nearby + Wi-Fi list (`HostFinder.join_target` prefers LAN), Join-by-IP with the `10.0.2.2`
+  emulator hint, empty-list guidance after `net.host_list_empty_after_s` (Retry / Help).
+  Both READY → Nearby bandwidth gate (`LobbyGate`: HIGH or
+  `net.nearby_upgrade_wait_s`, "Optimizing connection…" on both phones) → auto `match_start` →
+  `NetBattle` Best-of-3 → Rematch / Leave. `net_spike` stays the Sandbox debug entry.
+- **Session:** `MatchSession` gained `set_car` / `set_ready` / `auto_start` / `lobby_changed` and
+  replicates `optimizing` in `lobby_state`; auto-rematch on both votes. Guest engine audio now
+  follows slot 1 (`BattleScene.follow_audio`, T-022 follow-up). 22 new EN+PL `LOBBY_*`/`ARENA_*` strings.
+- **Discovery:** `LanDiscovery` unicast `127.0.0.1` + ephemeral-port test mode (`bound_port`);
+  Host stops advertising on both transports at the first `peer_connected`.
+- **Tests:** `unit/test_lobby_session.gd` (8, incl. the three gate paths on a synchronous fake
+  Nearby transport and the 2P Garage → Arena Select → Lobby flow) + `net_real/test_lan_discovery.gd`
+  (3: unicast discovery/expiry, discovery → 1-tap ENet join → auto-start, double-Host guard).
+  Full `verify.sh` green (144 unit + 127 sim + 7 net_real). Captures `.captures/lobby-*.png`
+  (6 states) + `arena-2p.png` inspected.
+- **Waiting for owner:** phone ↔ Mac / two-phone same-Wi-Fi discovery + 1-tap match playthrough.
+
+## T-022 Full 2P match integration (done 2026-12-05)
+
+- **Reliable control codec** (`net_codec_reliable.gd`): typed `hello` / `lobby_state` / `match_start`
+  / `reject` / `rematch_vote` / `leave_lobby` with validation + int/bool normalization, non-zero hex
+  `match_id`, 30 000 B cap (`test_net_protocol_guards.gd`, 5 tests).
+- **`MatchSession`** (`game/net/match_session.gd`): `hello` (protocol + tuning hashes) + `lobby_state`
+  handshake, Host-chosen arena, `match_start` with `sim`-only `tuning_diff` + `sim_config_hash`.
+  BOTH sides `Tuning.begin_session(diff)` (Host: own diff = identical values + `sim` read-only;
+  Guest: defaults + Host diff in memory, overrides file untouched), hash verified, `reject` on
+  mismatch; `rematch_vote` → fresh `match_id`; teardown restores own `sim` overrides. Handshake
+  re-sent on `peer_connected` (real LAN/Nearby connect asynchronously).
+- **2P on the Host's arena (owner request):** `NetBattle` (`game/net/net_battle.gd`) launches a real
+  Best-of-3 `BattleScene` from `match_start` (replaces the T-013b sandbox duel); `NetSpike` Host picks
+  the arena (`ArenaBtn`) + `StartBtn`, Guest waits, rematch button on match over; `NetHostList` widget
+  keeps `net_spike.gd` ≤ 300 lines. New EN+PL strings (`NET_ARENA`, `NET_START_MATCH`, `NET_REMATCH`, …).
+- **Tests:** `test_multiplayer_match.gd` (lossy loopback 80 ms/20 ms/5 %: full Best-of-3, identical
+  round results, Compactor on the Guest car, mirrored KO slow-mo, session tuning + untouched overrides
+  file, rematch, wrong-hash reject / stale `event_seq` / foreign-`match_id` snapshot guards);
+  `test_lan_match_session.gd` (real localhost ENet join-by-IP: handshake, arena adoption, session
+  tuning, KO round parity, rematch). Full `verify.sh` green (136 unit + 127 sim + 4 net_real).
+- **Follow-up (T-023):** 2P lobby UI (ready toggles, both-peer car/arena pick) on `lobby_state`;
+  Guest audio re-follow to slot 1; windowed two-instance playthrough as owner/desktop smoke.
+
+## Hard-crash collection + double-Host guard (2026-12-05, owner request)
+
+- **Owner report:** pressing **Hostuj twice** on 2P Wireless force-closes the app. Guard added in
+  `NetSpike`: a second Host press while already advertising is a **no-op** (no teardown/re-bind of
+  the live ENet/Nearby transports); extra taps during a pending permission request are ignored.
+  Regression: `tests/net_real/test_host_double_press.gd` (double press keeps the same listener;
+  after Leave a fresh press hosts again). The exact crash stack still needs a phone report (below).
+- **Crash reporting (docs/debug-protocol.md §7):** plugin `CrashReport.kt` installs an uncaught-
+  exception handler in `onMainCreate` that writes `crash_<ts>.txt` (thread, device, plugin version,
+  full stack) into the pullable `bug_reports/` dir **before the process dies** (release builds too,
+  newest 20 kept, previous handler chained). `COPY FOR AI` now appends the newest crash file under
+  `## Last hard crash (previous session)`. New **`./scripts/pull-crash-report.sh`** collects crash
+  files + newest report pair + `logcat -b crash` + tombstones (rooted emulator; production phone:
+  `adb bugreport`). JUnit: `CrashReportTest.kt` (format, null message, rotation keeps 20).
+- **Owner note:** the 2P wireless duel currently runs in the sandbox (T-013b spike); a match on the
+  **host-chosen arena** arrives with **T-022** (`match_start` carries arena + cars + seed).
+
+## Pause "Change controls" submenu (2026-12-04, owner request)
+
+- New shared **`ControlsSubmenu`** (`game/ui/controls_submenu.tscn` + `.gd`): steering toggle
+  (`Steering: Tilt / Stick`, writes `controls.tilt_enabled` through `Tuning.set_value` + immediate
+  save, live `tuning_changed` so the controller swaps slider/stick zones) and **Re-center tilt,
+  enabled only while tilt steering is on** — re-centering a disabled tilt is meaningless.
+- Both pause menus now open it as a second page via **Controls ▸** (`PAUSE_CONTROLS`):
+  battle `PauseMenu` (its always-active Re-center button is gone) and `SandboxPause` (its inline
+  Tilt / Re-center buttons moved into the submenu; `tilt_requested` / `set_tilt_enabled` removed,
+  the submenu self-refreshes on `tuning_changed`). Back returns to the main page; re-opening the
+  panel always starts on the main page. Re-center still calibrates + resumes via the existing
+  `recenter_requested` signal.
+- EN + PL strings added (`PAUSE_CONTROLS`, `CONTROLS_TITLE`, `CONTROLS_BACK`); steering labels
+  reuse `SANDBOX_STEER*`.
+- **Tests:** `tests/unit/test_controls_submenu.gd` (4: gated re-center both ways, toggle writes
+  Tuning + `tilt_toggled`, intents, PL labels + external refresh); updated
+  `test_battle_hud.gd` (submenu navigation + gating + keys) and `test_sandbox.gd` (toggle through
+  the real submenu buttons). Captures inspected: `.captures/controls-{battle-on,battle-off,sandbox-on}.png`
+  (`tests/capture/{pause_controls,pause_controls_off,sandbox_controls}_capture.tscn`) — disabled
+  Re-center visibly greyed with tilt off, identical submenu look in both pauses.
+
+## T-021 Automated `README.md` Screenshots (`v0.3.0` milestone) (done 2026-12-03)
+
+- **`capture_readme_screenshots.tscn` + `.gd`** (`game/tests/capture/`) and
+  **`scripts/capture-screenshots.sh`**: deterministic windowed (`1280x720`, `--rendering-method mobile`,
+  `--fixed-fps 60`) generator producing all 6 README screenshots (`01-title-menu.png`,
+  `02-garage-crusher.png`, `03-desert-sky-mortar.png`, `04-rooftop-compactor-slowmo.png`,
+  `05-scrapyard-bass-quake.png`, `06-tuning-and-debug.png`) with size (≥ 20 KB) and single-color
+  validation.
+- Updated `README.md` screenshot table with `<img>` tags for all 6 generated PNGs; visually
+  inspected every PNG. Completes Phase 4 (`v0.3.0`).
+
+## T-020 3D Turntable Vehicle Garage, Arena Select & Scene Router (done 2026-12-03)
+
+- **`GarageScreen`** (`game/ui/garage_screen.tscn` + `.gd`, `ui:garage`): `SubViewport` 3D rotating
+  turntable showing all 4 roster cars (`crusher`, `interceptor`, `bruiser`, `viper`) in P1 trim,
+  live stat bars from active `TuningConfig` (Armor, Speed, Handling, Weight), Special name &
+  description, `TUNE` button.
+- **`ArenaSelectScreen`** (`game/ui/arena_select_screen.tscn` + `.gd`, `ui:arena_select`): one card
+  per `ArenaRegistry` arena (Desert Canyon, Scrapyard Ring, Rooftop Helipad, Prairie Farm) + bot
+  difficulty selector (`Easy / Normal / Hard`).
+- **`SceneRouter`** (autoload `game/ui/scene_router.gd`): complete Solo navigation loop
+  (`Title → Garage → Arena Select → Battle → Results → Rematch / Title`), plus Settings, Sandbox
+  and 2P Wireless; resets `Engine.time_scale`, cancels slow-mo and unpauses on every transition;
+  `run/main_scene` set to `res://ui/title_screen.tscn`.
+- **Tests & captures:** `test_solo_flow.gd` (full Title → Rematch loop verifying zero orphan nodes);
+  captured and visually inspected all 4 cars in Garage and all 4 cards in Arena Select.
+
+## T-019 `ProfileStore`, EN+PL `strings.csv`, Title, Settings & Results UI (done 2026-12-03)
+
+- **`ProfileStore`** (`game/core/profile_store.gd`, pure `RefCounted`): atomic save (`*.tmp` +
+  rename) to `user://profile.json`, `schema_version = 1` + `migrate()` (v0 → v1), corrupted-file
+  recovery to defaults, `apply_locale()` (`auto`/`en`/`pl`), win/loss stats, and single-source-of-truth
+  helpers writing local `TuningConfig` keys (`controls.gyro_max_tilt_deg`, `controls.tilt_enabled`,
+  `controls.debug_gestures`) with zero duplication.
+- **Complete EN + PL `strings.csv`** (`game/translations/strings.csv`): menus, vehicles, weapons,
+  Specials (`SPC_*`), arenas, bot difficulties, HUD, `TUNE`/`DBG` chrome, permission/disconnect/reject
+  messages (100% EN+PL coverage).
+- **Screens (`game/ui/`):** `TitleScreen` (`ui:title`), `SettingsScreen` (`ui:settings`),
+  `ResultsScreen` (`ui:results`) — safe-area aware, live EN/PL refresh, consistent `carwars_theme.tres`
+  look. Captured and visually inspected in both `en` and `pl` with `capture-scene.sh` (zero clipped
+  Polish strings).
+- **Tests:** `test_profile_and_i18n.gd` (6 unit: defaults & atomic roundtrip, corruption recovery,
+  v0→v1 migration, single-source-of-truth tuning helpers, 100% EN/PL CSV coverage, screen translations).
+
+## T-018 Waypoint Solo AI Bot (`Easy / Normal / Hard`) (done 2026-12-03)
+
+- **`BotPerception`** (`game/sim/bot/bot_perception.gd`): LOS raycast to opponent, nearest ready
+  pickup by kind (`repair`, `special`, `crate`), missile lock check, active Sky Mortar ring threat
+  detection (from `Authority.sim_event` `weapon_fired.target_pos`), and forward ground-probe drop
+  edge avoidance.
+- **`BotSteering`** (`game/sim/bot/bot_steering.gd`): A* waypoint pathing via `WaypointPath`,
+  inward edge avoidance, `RECOVER` reverse steering, and human-identical `PlayerInput` generation
+  (zero physics cheating).
+- **`BotBrain`** (`game/sim/bot/bot_brain.gd`): `Difficulty { EASY, NORMAL, HARD }` and state
+  machine (`SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER`) driven by `bot.*` tuning keys
+  (`bot.stuck_s`, `bot.repair_hp_ratio`, `bot.<difficulty>.{reaction_s,aim_noise_deg,special_chance,dodge_chance,top_speed_scale}`)
+  with `SimClock` reaction/stuck timers and match-seeded aim noise.
+- **Wiring:** Solo `BattleScene` uses `BotBrain` in `TARGET_SLOT` (`bot_difficulty` export,
+  default `NORMAL`); Sandbox `TUNE` bar `TOGGLE BOT AI` wired in `sandbox_vehicles.gd`.
+- **Tests:** `test_waypoint_path.gd` (3 unit: A* shortest path & one-way edges, disconnected/unknown
+  handling, all 4 arenas strongly connected); `test_bot_matches.gd` (2 sim: Bot vs Bot completes on
+  `desert_canyon`, `scrapyard_ring`, `rooftop_helipad` with no bot stuck > 5 s; Hard beats Easy in
+  **16/20 (80%)** seeded matches in ~18 s wall time).
+
+## T-017b Battle HUD & Pause menu (done 2026-12-03)
+
+- **`BattleHud`** (`game/ui/hud/battle_hud.tscn` + `.gd`, `hud:battle`) composed from sub-scenes:
+  - `HudTopBar` (`hud_top_bar.tscn` + `.gd`): mirrored HP bars with delayed drain + real-time
+    damage flash, live timer (red in Sudden Death), Best-of-3 round pips, flashing `INCOMING!` /
+    `RAKIETA!` warning (from `SnapshotState.Flag.MISSILE_LOCKED_WARNING` and opponent Sky Mortar
+    `weapon_fired`), and scale-punching countdown (`3-2-1-GO!`) / `K.O.!` / `SUDDEN DEATH` / round
+    outcome banners.
+  - `EdgeArrow` (`edge_arrow.gd`): off-screen opponent directional chevron + distance in metres
+    pinned inside `safe_area`.
+  - Golden Special button with charge pips (`● ○`), real-time pulse when charged, rect fed to
+    `TouchZones`; weapon card with pickup pop + `EMPTY` flash; `DriveControls` + `FaceCamPip`.
+- **`PauseMenu`** (`game/ui/pause_menu.tscn` + `.gd`, `ui:pause`): Resume, Re-center tilt, `TUNE`,
+  `COPY FOR AI`, Music toggle/track, Quit; `PROCESS_MODE_ALWAYS`, overlay-only in 2P.
+- Wired into `BattleScene` and `Sandbox`; EN + PL translations added to `strings.csv`.
+- **Tests & capture:** `test_battle_hud.gd` (3 unit: HP/drain, loadout/pips, snapshot + mortar
+  `INCOMING!`, countdown/KO banner, `TouchZones.special_rect`, PauseMenu signals, EN+PL keys);
+  captured countdown & fighting states of `battle_scene.tscn`.
+
+## T-017a Best-of-3 `MatchController`, round rules & battle scene (done 2026-12-03)
+
+- **`RoundRules`** (`game/sim/match/round_rules.gd`): pure `RefCounted` Best-of-3 rules — KO winner,
+  timeout by HP percentage, Sudden Death trigger (`match.sudden_death_s`, damage × `match.sudden_death_dmg_mult`),
+  drawn round (no pip), 5-round cap (`match.max_rounds`), and total-damage tiebreak.
+- **`MatchController`** (`game/sim/match/match_controller.gd`): authority-guarded state machine
+  (`IDLE → COUNTDOWN → FIGHTING → SUDDEN_DEATH / TAKEDOWN_WAIT → ROUND_OVER → MATCH_OVER`),
+  `3-2-1` on `RealClock` (cars `FROZEN`, orientation lock, tilt neutral captured at `1`), `match.round_s`
+  on `SimClock`, waits for Takedown slow-mo before `round_over`, snapshot writer/reader for
+  `match_phase`, `round_index`, `round_time_ms` and `Flag.FROZEN` (bit 10), Solo vs 2P pause,
+  and `start_from_net(match_start)` hook for T-022.
+- **`BattleScene`** (`game/ui/battle_scene.tscn` + `.gd`, `ui:battle`): hosts any `ArenaRegistry`
+  arena + 2 `VehicleRegistry` cars + `CombatRig` + `MatchController` + `hud_sample` + Pause.
+- **Tests & capture:** `test_round_rules.gd` (5 unit), `test_match_flow.gd` (3 sim: KO Takedown not
+  cut short + Best-of-3, Sudden Death ×2 damage, Solo vs 2P pause), `test_loopback_match.gd` (Guest
+  `round_start`/`round_over`, score parity, prop/pickup reset on new `round_index`); captured and
+  verified `res://ui/battle_scene.tscn` on `Desert Canyon`.
+
+## ElevenLabs SFX & Arena Music Pipeline (2026-12-03, owner request, ADR 0022)
+
+- Added `tools/assets/sfx/generate_elevenlabs.py` (reads `ELEVENLABS_API_KEY` from
+  `~/.config/carwars/elevenlabs.env`, trims leading silence, normalizes loudness, crossfades loops
+  in `ffmpeg`, outputs committed `.mp3` files into `game/assets/generated/sfx/`).
+- Generated **29** commercial-licensed audio assets in the 1970s vehicular combat vibe:
+  - **5 seamless per-car engines** (`engine_{prototype,crusher,interceptor,bruiser,viper}.mp3`),
+  - **realistic car body impacts** (`impact_{light,heavy}_{0,1}.mp3`), **suspension landing thuds**
+    (`suspension_land_{0,1}.mp3`), **water splash** (`water_splash.mp3`),
+  - **all 6 weapons** (`wpn_*.mp3`), **all 4 Specials** (`spc_*.mp3`), **boost ignition**,
+    **explosions**, **KO slow-mo bass boom**, **pickup crate**, **guardrail break**,
+  - **1970s desert funk-rock arena soundtrack loop** (`music_arena.mp3`, 20 s stereo crossfaded).
+- Wired into `AudioCatalog` + `AudioDirector` with `audio.music_volume_db` and
+  `audio.sfx_volume_db` (`local` scope in `TUNE → Audio`). Any sound flagged during phone playtests
+  is refined via `generate_elevenlabs.py --only <name> --force`.
+
+## T-016b Prairie Farm arena (done 2026-12-02)
+
+- **`arena:prairie_farm`** (`arenas/prairie_farm/` + existing `assets/look/farm_palette.tres`,
+  ADR 0017): 124 × 124 m 1970s Midwest farm in late afternoon light with 2 × `barn.tscn`
+  drive-through red barns (central barn holding the Golden Crate, off-axis NE barn), 3 ×
+  `water_pool.tscn` shallow slowing ponds placed across the fastest lines, 2 opposing earthen jump
+  berms + ramps, silos, windmills, hay bales, ranch-fence perimeter over `wall.tscn` collision, 14
+  barrels + 2 gas pumps (16 props), and 24 waypoints (door-to-door through both barns, around the
+  ponds, and over both ramp + jump berms).
+- Registered in `ArenaRegistry` (`PRAIRIE_FARM`) + EN/PL name in `strings.csv`.
+- **Tests:** extended `tests/sim/test_all_arenas.gd` to validate all 4 arenas, drive every directed
+  waypoint edge of Prairie Farm, and run a 10 s drive across all 4 arenas; `test_water.gd`,
+  `test_loopback_water.gd` and `test_barn.gd` stay green.
+- **Look & camera:** captured wide, chase entering + inside the central barn (`ChaseCamera`, zero
+  roof clipping), and splash through the south pond (`tests/capture/prairie_*.tscn` →
+  `.captures/t016b-*.png`). Distinct late-afternoon green/red farm look vs Desert Canyon, Scrapyard
+  Ring and dusk Rooftop Helipad.
+
+## T-016 Scrapyard Ring & Rooftop Helipad arenas (done 2026-12-02)
+
+- **`arena:scrapyard_ring`** (`arenas/scrapyard_ring/` + `assets/look/scrapyard_palette.tres`):
+  124 × 124 m industrial scrapyard with a sunken central pit at `y = 0` (Golden Crate ringed by 8
+  barrels), 4 wide entry ramps (`9 × 2.4 × 14 m`), raised concrete perimeter ring at `y = 2.4` with
+  4 Boost Pads, 8 shipping-container cover blocks (+ 2 stacked), 4 `?` crates, 2 repair pads, 18
+  props, industrial skyline scenery (containers, chimneys, water tower, tanks), and 25 waypoints
+  (ramp + 4 diagonal pit-drop jump links).
+- **`arena:rooftop_helipad`** (`arenas/rooftop_helipad/` + `assets/look/rooftop_palette.tres`):
+  116 × 116 m dusk skyscraper roof over an open drop (`FallOffZone` at `y = -15`, `setup_hazards`),
+  raised central `H` helipad (Golden Crate, N/S ramps, E/W drop-offs), 4 inward corner ramps, 4
+  HVAC blocks, 2 penthouses, **28 breakable perimeter guardrails** + 12 barrels (40 props total),
+  dusk city skyline silhouettes, and 21 waypoints.
+- Registered both in `ArenaRegistry` (`SCRAPYARD_RING`, `ROOFTOP_HELIPAD`) + EN/PL names in
+  `strings.csv`.
+- **Tests:** `tests/sim/test_all_arenas.gd` — validates all 3 arenas against the §7.1 contract,
+  drives every directed waypoint edge on Scrapyard Ring and Rooftop Helipad, verifies Rooftop
+  guardrail break + fall-off + `-35 HP` + nearest-spawn respawn + invulnerability, and runs a 10 s
+  drive on all 3 arenas without physics anomalies.
+- **Look:** 3 poses captured per arena (`tests/capture/{scrapyard,rooftop}_{overview,spawn,center}.tscn`
+  → `.captures/t016-*.png`): hazy ochre-grey industrial Scrapyard and violet-coral dusk Rooftop
+  with city skyline are clearly distinct from Desert Canyon's golden red-rock palette and silhouette.
+
+## T-015 Arena builder, props, waypoints, `ArenaRegistry` & Desert Canyon (done 2026-12-02)
+
+- **Data-driven arenas:** `arenas/layout_schema.gd` (`LayoutSchema`: §7.1 contract validation —
+  size, 2 spawns, pad counts / ids, ≤ 48 unique props, terrain, prefabs, scenery, ≥ 16 waypoints,
+  ramp + jump links, strongly connected graph), `arenas/arena_builder.gd` (`ArenaBuilder`: ground,
+  box / ramp wedge / cylinder terrain on `world`, prefabs, visual scenery; spawns, pad / prop specs,
+  waypoints; graph debug draw), `arenas/arena_registry.gd` (`ArenaRegistry`).
+- **`arena:desert_canyon`:** central rock plateau (Golden Crate) with N / S ramps and E / W drop-off
+  jumps, 4 sandstone pillars, 2 rock blocks, 16 barrels in clusters, 2 gas pumps hiding pads,
+  4 crate / 2 repair / 2 boost pads, point-symmetric for fair spawns; mesas / buttes / spires around.
+  Playable once T-017a's battle scene loads arenas from `ArenaRegistry` (no menu entry yet).
+- **Props:** barrels now sit on `props` only — a car drives *into* one and any touch detonates it
+  (never a wall); gas pumps stay solid. New `BreakableGuardrail` (solid when slow, broken before
+  contact at `weapons.guardrail_break_speed_mps`, or by damage) and `FallOffZone` (-35 HP, nearest
+  spawn, 1 s invulnerability, event `fall_off_respawn`). `CombatRig.setup(..., prop_specs)` builds
+  any arena's props. Twin Plasma / Star Cannon now hit barrels and rails (`props` in their mask).
+- **Guest fix:** a late snapshot older than a `prop_destroyed` event can no longer resurrect the prop
+  for a moment (and replay its blast).
+- **Bots:** `sim/bot/waypoint_path.gd` (A*) + `waypoint_follower.gd`; a sim test drives **every
+  directed edge** (52) of Desert Canyon with the prototype and is proven to fail on an impossible edge.
+- **Tests:** `test_desert_and_props.gd` (contract + validation, every edge, barrel touch without
+  slowing, chain AoE, Bass Quake, guardrail slow / fast, fall-off incl. KO and Crusher with victim,
+  reset), `test_loopback_props.gd`. Look: `tests/capture/desert_canyon_{overview,spawn,plateau,waypoints}.tscn`
+  — reads as a desert canyon (mesas on the horizon, container walls, striped sandstone).
+
+## T-014 Interceptor, Bruiser, Viper & Specials (done 2026-12-02; waiting for owner: phone feel)
+
+- The 3 cars and Specials were already built ahead of this task (commit 8f4af44 and follow-ups);
+  T-014 closed the gaps against the brief:
+  - **Charges:** Interceptor and Bruiser now carry 2 Special charges (were 1).
+  - **Twin Plasma:** numbers moved to tuning (`weapons.twin_plasma_*`, aim assist 16° → 15°); the
+    beams were drawn only on the Host — now every peer draws them from `special_fired`.
+  - **Swarm Storm:** own damage `weapons.swarm_storm_damage` = 8 (was the Rocket Salvo's 12 → 72
+    total = 85 % of the Viper's 85 HP), per-rocket lock `±swarm_storm_lock_deg` (45°), turn rate
+    `swarm_storm_turn_rate_deg`, hits tagged `spc:swarm_storm`.
+  - **Bass Quake:** full damage inside `bass_quake_full_radius_m` (6 m), then falloff; props via the
+    `destructible_props` contract (duck-typed, documented in `game/sim/AGENTS.md`).
+  - **Balance guard:** `weapons.compactor_damage` 60 → **58** (60 was 70.6 % of the lightest car).
+  - Every Special requests Heavy Impact slow-mo once per activation that hits.
+  - **Interceptor P2 trim:** its jet-black signature paint was identical for P1 and P2; P2 is now
+    black tinted 45 % toward the P2 petrol blue (`FIXED_P2_TINT`).
+- **Fixed — pooled explosions started at their last position:** with physics interpolation on, a
+  reused `Explosion` slid from its previous spot (fireball / debris at the rig origin). Affected KO
+  wrecks, props, Star Cannon and (since T-013b) every blast. `ExplosionPool.spawn` now resets it.
+- **Tests:** `test_roster_specials.gd` (trims, Special per car, charges, 35–70 % balance guard,
+  point-blank damage + push, props contract with zero / near / far members),
+  `test_loopback_specials.gd` (Guest beams / rings / rocket nodes, HP equal, re-converged < 0.5 m
+  300 ms after the push). Look: `tests/capture/roster_specials_capture.tscn`.
+- **Owner step:** drive each of the 3 cars in the sandbox (`TUNE → CAR`) and fire its Special; say
+  if the Swarm (now 48 max) or Compactor (58) feel too weak, or the P2 Interceptor tint too subtle.
+
+## T-013b 2P combat vertical slice (done 2026-12-02, ready to tag `v0.2.1`; waiting for owner: two-phone checklist)
+
+- **Combat sandbox over LAN / Nearby** (`ui/net_spike`): each player picks a car (`YOUR CAR ▸`, any
+  `VehicleRegistry` id, mirror allowed); picks swap as reliable `car_pick` and the sandbox starts on
+  the peer's pick. Pickups, all 5 Standard Weapons, Golden Crate, Compactor and slow-mo are live.
+- **Fixed — the Guest could not shoot:** the Host never ran slot 1's fire / Special / weapon cycle
+  (`Sandbox` skips slot 1 in HOST mode). `HostSession` now emits `guest_input_applied(input, prev,
+  dt)` and NetSpike feeds it to `CombatRig.step_slot(1, ...)`.
+- **Fixed — Guest HUD showed P1's card:** the sandbox binds the HUD before `GuestSession` sets
+  `local_slot = 1`; NetSpike rebinds it to slot 1.
+- **Fixed — script errors in every 2P session:** `_log_net` called a non-existent
+  `FlightLog.record` (NET lines never reached `COPY FOR AI`) and the Guest telemetry read a
+  non-existent `prediction.last_error_m` (an error every frame). Now `FlightLog.note` /
+  `last_pos_error`.
+- **Fixed — blasts instantiated a fresh `Explosion` per shell** (`OrdnanceFx`): three new particle
+  process materials mid-fight (hitch risk on phones; on 4.6.3 headless one particle shader leaked at
+  exit after the duel). Blasts now come from the rig's `ExplosionPool`.
+- **Tests:** `tests/sim/test_loopback_combat_slice.gd` (80 ms RTT, 20 ms jitter, 5 % drop) —
+  pickup, Guest-fired Auto-Cannon over its net input, Homing knockback (< 0.5 m after 300 ms),
+  Sky Mortar + Rocket Salvo nodes appear / disappear, mine, Compactor with the Guest as Crusher
+  (Special pressed on the Guest) and as victim (bay gap < 0.3 m, eject followed, re-converged),
+  KO Takedown mirrored and back to 1.0, HP / ammo / HUD equal, no world event before its
+  `sim_tick`. Desktop two-instance LAN run (localhost): Guest Crusher's Auto-Cannon + Compactor
+  KO'd the Host prototype with HP / ammo / charges equal on both, no script errors.
+- **Owner step:** `docs/playbooks/2p-combat-slice.md` on two phones (each weapon both ways,
+  Compactor both roles, slow-mo, ramming, backgrounding) → `COPY FOR AI` on both. If Guest combat
+  feels wrong, an ADR (prediction replay, event timing, snapshot rate) comes before T-014.
+- **Gap noted:** no auto-respawn after a KO in the 2P sandbox — the Host uses **PAUSE → Reset**
+  (match flow arrives with T-017a).
+
+## T-013 `VehicleRegistry`, Golden Crate & Crusher Compactor (done 2026-12-02, ready to tag `v0.2.0`)
+
+- `VehicleRegistry` (id → scene, `veh:` id, tuning prefix, Special id + charges) and `PaintTrim`;
+  `CombatRig` gives each car its Slot 2 max charges and Special from the registry.
+- **`veh:crusher`**: roster `crusher.glb` on the shared `prototype_visual.gd`, `vehicles.crusher.*`
+  (23 m/s, 165 HP, 2 200 kg), hinged jaw plate (`jaws_anim.tres`; rests folded over the container
+  so it never blocks the chase view), amber hazard strobes, crush sparks, five mounts + `CompactorBay`.
+  Owner feedback (phone): jaw now lies flat on the container (lower hinge), strobes pulse softly
+  (weaker, slower), and the rear got hopper / packer lip, step deck + grab rails, striped bumper,
+  round lights, corner beacons and mud flaps (`tools/assets/roster/_trucks.py`, 13 090 tris).
+- **`spc:compactor`** (`CompactorSpecial` + `CompactorGrab`, all on sim time): capture in the
+  `9 m` / `±30°` front cone with LOS (2P: also the target's rewound position, capped `200 ms`);
+  whiff = `0.4 s` snap + `1.5 s` cooldown, **charge kept**; grab (`PUPPET`, two-way collision
+  exception, `tween_method` onto the live bay in `TWEEN_PROCESS_PHYSICS`, Crusher at `50 %`) →
+  crush (`60 dmg` in 4 ticks, only Compactor damage lands, Heavy Impact slow-mo on the first,
+  4-wave `compactor_crunch` haptic) → eject (shape query behind-above + 4 fallbacks, zero
+  velocities, `reset_physics_interpolation()`, `18 m` throw, `1 s` invulnerable, exception off after
+  `0.5 s`). Fail-safes: Crusher KO / flip `> 75°` / round reset / `4 s` timeout; victim KO mid-crush
+  is released at the bay first, then the Total Wreck; Crusher falling holds → victim to the
+  nearest spawn, no fall damage. `weapons.compactor_simple` = frozen-victim fallback.
+- **2P:** snapshot bit 5 (victim) / bit 8 (Crusher) only; the Guest eases a flagged car onto its
+  locally shown Crusher's bay (mirrors the collision exception), the own Crusher predicts the
+  drive scale, the own victim adopts the newest Host state on release, a remote victim eases from the
+  bay over `0.45 s`. Event `compactor_grab` = presentation only.
+- **Golden Special Crate** (`GoldenSpecialCrate`, pad kind `special`): first spawn `20 s`, respawn
+  `18 s`, Slot 2 to max (stays when full); sandbox pad at `(26, 0, -28)`, `TUNE → REFILL SPECIAL`.
+- Sandbox: `TUNE → CAR: PROTOTYPE / CRUSHER` (`SandboxVehicles`) reloads with the player in the
+  Crusher. `DamageHull.exclusive_source`; harness / fixture can spawn Crushers.
+- Tests: `test_crusher_compactor.gd` (8) + `test_loopback_compactor.gd` (2). Captures
+  `.captures/t013-{crusher,crush,sandbox}.png`. Emulator: Crusher driven, `REFILL SPECIAL` →
+  `SPECIAL` whiff with the charge kept, 0 script errors.
+- Note: the Host moves the victim from the front bay to the eject spot in one frame (spec'd
+  teleport + launch); on a Guest it is eased. `waiting for owner:` phone Crusher check (grab
+  feel, eject distance, jaw / strobe look) and the `v0.2.0` tag.
+
+## T-012 Debris explosions, damage VFX & `SlowMoDirector` (done 2026-12-02)
+
+- **`SlowMoDirector` autoload** (real time): KO Takedown `0.22x` / `1.6 s` on any `hit_confirmed`
+  with `hp_after == 0` (always, overrides, never shortened); Heavy Impact `0.35x` / `0.6 s` on a hit or
+  `300 ms` sim burst `>= 40` with an `8 s` cooldown; `request(reason, pos)` for Specials / Compactor /
+  barrels later. Eases back over `slowmo.ease_out_ms`; never `0`. Restores `1.0` on pause, scene
+  change, match / authority change (disconnect), `round_start`, arena teardown and `_exit_tree`.
+  New event `slow_mo_trigger` drives vignette, camera swing to the focus, `ko_rumble` / `ram_thud`;
+  a Guest only presents it (snapshot `time_scale_percent` stays the single source).
+  `is_takedown_active()` lets the match flow (T-015/T-017) hold `round_over` until the Takedown ends.
+- **Damage presentation** (`DamageVfx`, per car, from `hp_changed` + `hit_confirmed` only, so the
+  Guest matches): `100 ms` white hit flash, grey hood smoke + sparks at `<= 60 %`, black smoke +
+  flames at `<= 30 %`; **Total Wreck** (`Wreck`): blackened chassis, the model's 4 wheels + 3–5
+  paint-tinted scrap pieces flying (pooled, `debris` layer vs `world`, gone after `4 s` sim), pooled
+  KO explosion (`ExplosionPool`, `x1.7`, new shockwave ring), Host pops + spins the chassis.
+- `VfxPrewarm` draws every explosion / smoke / fire / spark / char / vignette material for 4 frames at
+  arena load. `AudioDirector`: weapon-hit, explosion crunch, KO bass boom. All numbers in `TUNE`
+  (`slowmo.*`, `vfx.*`, `driving.wreck_*`, `camera.slowmo_focus_weight`, `haptics.ko_rumble_strength`).
+- Sandbox `TUNE → HIT TARGET −25` (smoke → fire → KO). Test runner cancels slow-mo between tests.
+- Tests: `test_slow_mo_and_damage.gd` (14) + `test_loopback_slowmo_damage.gd` (Guest `time_scale` follows
+  the snapshot to `0.22` and back to `1.0`, Guest wreck from snapshot HP). Captures
+  `.captures/t012-{smoke,fire,wreck-a,wreck-b}.png` (`tests/capture/damage_*.tscn`). Emulator: 4× `HIT
+  TARGET` → smoke, fire, KO, 0 script errors.
+- `waiting for owner:` phone feel check (KO slow-mo length, smoke/fire readability at distance).
+
+## T-011 Sky Mortar, Homing Missile & Rocket Salvo (done 2026-12-01)
+
+- All 5 Standard Weapons now come from `?` crates (and `TUNE → CYCLE WEAPON`); every number in
+  `TUNE → Weapons` (`weapons.sky_mortar_*`, `homing_*`, `rocket_salvo_*`, `projectile_fuse_m`).
+- **Sky Mortar:** `MortarMath` lead from horizontal velocity + area-uniform scatter (match RNG);
+  shell arcs to `28 m` in `1.9 s`; pulsing ring + disc on `weapon_fired.target_pos`
+  `0.55 s` before impact; `30` dmg + upward blast in `2.9 m`. Statistical unit test (2 000 seeded
+  shells): non-dodging 20 m/s target ~69 %, Boost + full turn at the ring ~0 %.
+- **Homing Missile:** locks at launch in `±45°` / `60 m` with LOS, turns `110°/s`; leaving the cone
+  drops the lock for good; sets `MISSILE_LOCKED_WARNING` (HUD `INCOMING!` comes with T-017b).
+  **Rocket Salvo:** 3 aim-assisted rockets, `±18°` micro-homing, `12` each.
+- Projectiles are swept queries (world ray + proximity fuse) flown by each weapon's
+  `step_projectile`; new event `projectile_exploded` (blasts on the Guest's playhead); Guest renders
+  projectiles from the interpolated playout. Mines now explode visibly too.
+- **Net fix:** weapon impulses went straight to the chassis, so the Host never set
+  `EXTERNAL_IMPULSE` (the T-010 mine launch included). The chassis now emits
+  `external_impulse_applied` and `HostSession` flags it — loopback Homing knockback re-converges
+  in 300 ms (0.05 m).
+- Engine quirk (4.6.3): a runtime `GPUParticles3D.process_material` assigned before the node is in
+  the tree leaks a particle shader at exit — assign after `add_child` (noted in `vfx/AGENTS.md`).
+- Captures `.captures/t011-mortar*.png`; emulator: mortar fired, shell + blast visible, 0 errors.
+- `waiting for owner:` phone feel check (mortar dodge window, missile turn rate vs Boost).
+
+## T-010 HP core, weapon slots, `WeaponRegistry`, crates, Auto-Cannon, Mine & mini HUD (done 2026-12-01)
+
+- Started by Antigravity, finished by Claude Code. `DamageHull` (HP from `vehicles.<id>.max_hp`,
+  invulnerability on `SimClock`, `ram_detected`, Auto-Cannon `hit_confirmed` aggregated per
+  `100 ms`), `AimAssist` cones, `WeaponLoadout` (Slot 1 Standard / Slot 2 Special, pods on
+  `HoodMount` / `RoofMount`), `WeaponRegistry` (stable `u8` ids), `wpn:autocannon` (hitscan +
+  tracers), `wpn:mine` (`ProjectilePool`, arm / trigger / lifetime / max 3), `PickupManager`
+  (`?` Crate, Repair Kit, Boost Pad; Guest bitmask), `CombatRig`, 4 sandbox pads, `CYCLE WEAPON`.
+- Mini HUD = the themed `hud_sample.tscn` with live HP bars, weapon card + ammo and Special charges
+  (no separate `mini_hud.tscn`; T-017b replaces it).
+- **Net fix:** `Authority.deliver_remote` dropped every event with `event_seq` ≤ the newest one, so a
+  Guest lost world events (`weapon_fired`, `pickup_collected`) held for the interpolation playhead
+  whenever an own-car event (`hit_confirmed`) overtook them. Now dedups by seen seq within a
+  256-event window (unit test added).
+- **Fixed (from T-007b):** `PlayerInputController` reads touches in `_unhandled_input`, so a touch
+  on a visible UI control (buttons, DBG / TUNE / Pause panels, Face-Cam) no longer fires or steers
+  (`test_touch_on_ui_button_does_not_fire`, through the real viewport).
+- `waiting for owner:` phone combat check (crate → fire Auto-Cannon / drop mines on the target).
+
+## Circular Face-Cam PiP HUD (2026-12-01, owner request, ADR 0020)
+
+- Recorded [ADR 0020](decisions/0020-face-cam-pip-hud.md) and split implementation into two briefs:
+  - **[T-026a](tasks/T-026a-face-cam-local-pip.md) (done 2026-12-01, waiting for owner: phone camera check):**
+    Android Camera2 front-cam capture + hardware face-detect (`FaceCamController.kt`, `FaceCropMath.kt`,
+    zero extra dependencies, `128×128` JPEG @ 15 FPS, lazy `CAMERA` permission), `AndroidBridge`
+    bindings, `FaceCamMode` FSM, top-left circular retro-styled `FaceCamPip` widget in HUD (orange P1
+    ring, warm retro grade + scanlines, hit flash on `hit_confirmed`, optional tilt horizon leveling,
+    swipe left/right `SELF ↔ OFF`, collapsed `CAM` pill when off), `facecam.*` local tuning tab,
+    4 GDScript unit tests + 5 Kotlin JUnit tests, sandbox capture verified.
+  - **[T-026b](tasks/T-026b-face-cam-2p-stream.md) (done 2026-12-01, waiting for owner: 2-phone cam check):**
+    binary codec `0x03` (`NetCodecFaceCam`, `≤ 8 KB` JPEG + `roll_deg` so opponent face stays
+    upright too), `FaceCamStream` on droppable ENet channel 2 with adaptive FPS ladder
+    (`15 → 8 → 4 → 2`), asymmetric `facecam.share_in_2p` privacy, `SELF → OPPONENT → OFF` swipe
+    cycling in 2P LAN, `NO SIGNAL` timeout fallback, unit + loopback tests green.
+
+## Throttle slider & tilt gauge (2026-11-30, owner request, ADR 0018)
+
+- Owner playtest: speed control via swipes was the main problem → bottom-left **throttle slider**
+  (analog lever `-1..1`, knob grows + vibrates on grab, gold top cap = double tap for Boost,
+  hard launch / hard brake rumble), **stick** instead of steer pads with tilt off, thin **tilt
+  gauge** above the bottom-centre HUD. `PlayerInput.throttle` is analog; the chassis decides brake
+  vs reverse (half lever → 14.6 m/s of 30, full brake 152 ticks then reverse −10.4 of 10.5 m/s).
+- Owner round 2 (alpha.2 test): thinner translucent track, gear pill removed, light notches at
+  bottom / centre / top, hard launch / brake rumble from real acceleration (`AccelFeel`).
+- Boost bar removed: the throttle knob fills with gold (= Boost meter, one boost: max 40) and
+  empties after the double tap. Knob drawn smaller and flat (`throttle_knob_visual_dp` 34 dp) with
+  a pulsing halo when ready; the touch area stays `throttle_knob_dp` 60 dp.
+- Sides swapped: slider / stick bottom-right, fire on the left half, Special bottom-left.
+- HP bars mirrored left / right of the timer (Tekken style).
+- Driving controls follow the camera: always opposite the front camera (cutout, else rotation);
+  emulator ROTATION_270 → slider left, Special right.
+- Screen side choice: Pause `Screen: auto / camera left / camera right` (`controls.screen_orientation`,
+  saved); fixed `Reset cars` crash (`controller.throttle` leftover) + test.
+- `waiting for owner:` phone feel check (slider size, haptics strength, lever vs spring return —
+  all live in `TUNE → controls/haptics`).
+
+## Look round 2 & Prairie Farm groundwork (2026-11-30, T-007c / ADR 0016 item 7, ADR 0017)
+
+- Owner feedback "not professional" → modern remake of 1970s desert car combat: 5 original roster
+  cars (`tools/assets/roster/`), desert arena kit, golden-hour palette, strata/hardpan shader,
+  weapon crate, retro UI theme (Righteous). Captures `.captures/r2_*.png`, awaiting approval.
+- Owner request: shallow slowing water + drive-through barns, **not** on the desert map → new 4th
+  arena `arena:prairie_farm` (ADR 0017, brief T-016b). Ready now: `WaterZone` + chassis
+  `driving.water_*` (crossing 29 → 14.6 m/s, loopback avg pred. error 0.035 m), `barn.tscn`,
+  `water_pool.tscn`, `farm_kit` art, spray VFX, farm look-dev captures.
+
+## T-008b Host/Guest sessions, Guest prediction, authority-follow & interpolation (done 2026-11-30)
+
+- `HostSession` (`PROCESS_MODE_ALWAYS`, 30 Hz snapshots via `Authority.collect_snapshot`, reliable
+  `combat_event` forwarding, `apply_external_impulse` + ram `EXTERNAL_IMPULSE` flag, `PositionHistory`
+  rewind), `GuestSession` (`PREDICTED` own car + `PUPPET` opponent, `Authority.apply_snapshot`,
+  own-car immediate vs world playhead-delayed events, RTT from `last_input_seq` echo).
+- `GuestPrediction` (history ring, smooth blend, `RTT/2` ballistic authority-follow, slow-mo blend
+  window, hard snap) + `SnapshotInterpolator` (100 ms playout keyed by `sim_tick`, ≤ 150 ms extrap).
+- Reusable dual-`SubViewport` `LoopbackHarness` + `test_loopback_driving.gd` (`80 ms` RTT, `20 ms`
+  jitter, `5%` drop): 10 s driving avg error **`0.031 m` @ 60 Hz / `0.135 m` @ 30 Hz** (`< 1.5 m`),
+  `12 m/s` knockback+launch **`0.126 m` @ 300 ms**, head-on ram **`0.026 m`**, side ram **`0.070 m`**,
+  `0.35x` slow-mo max **`0.924 m`** → final **`0.020 m`**.
+- Fixed a latent T-008a exit leak exposed by the new `net/` scripts (load order put
+  `match_transport.gd` before `loopback_match_transport.gd`): `LoopbackMatchTransport` no longer
+  uses its own class at runtime; `create_pair` returns `Array[MatchTransport]` (gotcha in
+  `game/net/AGENTS.md`).
+
+## T-008a Transport, loopback, FSM, codecs & Host input queue (done 2026-11-30)
+
+- Wire codecs in `game/core/`: `NetCodec`, `NetCodecInput` (`12 + 4*n` B, max `60 B`),
+  `NetCodecSnapshot` (`115 + 19*N` B, max `419 B` ↔ `SnapshotState`), `NetCodecReliable` (`0x10`
+  JSON, `full_precision`, `≤ 30 000 B`, `ping`/`pong`/`combat_event` via `SimEventSchema`).
+- Pure `game/net/` layer: `MatchTransport` interface, `LoopbackMatchTransport` (deterministic
+  latency/jitter/fast-drop on virtual `RealClock`, byte-copy isolation, `WeakRef` pair),
+  `ConnectionFsm` (3 s `STALLED`, 8 s `ENDED`, direct `ENDED` on disconnect), `HostInputQueue`
+  (1/tick, duplicate ignore, overflow drop `> 4`, starvation repeat → neutral at 12 ticks,
+  u8 wrap-safe one-shot counters).
+- Added `net.*` local tuning keys + 12 new unit tests (`88 passed, 0 failed`).
+
+## T-007c Look-dev slice & Blender combat cars (done 2026-12-02, look approved by owner)
+
+- Shared look in `game/assets/look/` (`ArenaLook`, `world_environment_base.tres`, `sandbox_palette*.tres`,
+  `world_surface.gdshader`, `blob_shadow.tscn`), car juice + layered explosion in `game/sim/vfx/`,
+  shared `carwars_theme.tres` + OFL fonts (`Russo One`, `Rubik`), and ADR 0016 boundary checks.
+- Blender 5.2.3 asset pipeline (`scripts/build-assets.sh`, `tools/assets/`): generated `rock_mesa`,
+  `ramp`, `wall`, textures/flipbooks, and **5 combat-upgraded car GLBs** (`prototype`, `crusher`,
+  `interceptor`, `bruiser`, `viper`) in `game/assets/generated/cars/`.
+- Captures ready in `.captures/` (`look_boost_upgraded.png`, `cars_showcase.png`, `look_wide.png`,
+  `look_explosion.png`, `look_low_sun.png`, `look_ui.png`). Round 2 (`r2_*`) approved by the owner
+  2026-12-02 and committed as `docs/screenshots/look-target/{boost,car,cars_showcase,explosion,wide}.png`;
+  owner tags `v0.1.0`. Netcode (`T-008a`–`T-009`) proceeds in parallel.
+
+## T-007b Live TUNE panel (done 2026-11-30)
+
+- Autoload `TuningPanel` (`ui:tuning_panel`): schema tabs/rows (slider or toggle, `-`/`+`,
+  amber `*`, `↺`), `COPY DIFF JSON` (`car_wars_tuning_patch` envelope), `PASTE JSON`
+  (all-or-nothing), `RESET TAB/ALL`, sandbox bar (`REFILL BOOST`, `DUMMY` registered by the
+  sandbox). Opens from `DBG` `TUNE`, `F4`, sandbox Pause → `TUNE`. Emulator: edit → copy → paste
+  → `COPY FOR AI` (`tuning_diff_keys=1`) checked end to end.
+- **Known issue (follow-up):** `PlayerInputController` reads touches in `_input`, so taps on UI
+  buttons below the top strip also count as gameplay gestures (seen as `[INP] gesture special`).
+  Fixed 2026-12-01 (moved to `_unhandled_input`, see T-010).
+
+## T-007a Prototype car & sandbox (done 2026-11-30)
+
+- Main scene `arena:sandbox`: walls, 2 ramps, pillars, crate pads; player `veh:prototype`
+  (Kenney `sedan.glb` on the raycast chassis) with chase cam, tilt/swipe input, `DBG` + `PAUSE`
+  buttons, Android back = Pause; target car on `DummyDriver` (`CIRCLE` / `IDLE`).
+- Boost owned by the sandbox (`BoostMeter` per slot) → `boost_activated` / `boost_denied` sim
+  events (haptics kick, whoosh). Minimal `AudioDirector` (engine pitch by speed).
+- Emulator: drove with swipes + tilt (+19° → steer +0.30), Pause/Re-center/Reset work. Found and
+  fixed: auto tilt-neutral grabbed the emulator's portrait start (`zero=+90°`, steer pinned) —
+  now captured only from a plausible grip held still for `controls.auto_center_settle_ms`.
+
+## T-006b DBG overlay & COPY FOR AI (done 2026-11-30)
+
+- Autoload `DebugOverlay` (`F3` / 3-finger tap with `controls.debug_gestures`): FPS, screen/arena
+  IDs, net placeholder, tilt/rotation, throttle, last 12 events, category chips, `TUNE` pill
+  placeholder, `COPY FOR AI` (clipboard + `report_<ts>.md/.png`, newest 20 kept).
+- `scripts/pull-bug-report.sh [--package] [--serial]` → `.bug-reports/latest/`. Checked end to end
+  on the emulator (F3 via `adb shell input keyevent 133`, tap, pull: `.md` + 2400x1080 `.png`).
+
+## T-006a Authority, sim events & flight recorder (done 2026-11-30)
+
+- Autoloads `Authority` (`emit`/`deliver_remote`/`require`, snapshot writer/reader hooks,
+  `rewound_position`) and `FlightLog` (owns the 150-entry `FlightRecorder`; sim events, stale
+  drops, engine errors via `Logger`, gestures via `attach_input`).
+- `SimEventSchema` (5 kinds, typed normalization, envelope JSON round trip), `SnapshotState`.
+- `HapticsDirector` reacts to `hit_confirmed` / `*_denied`; `check-boundaries.sh` rule 11 bans
+  mutation APIs from `game/ui/` + `game/input/`. Runner now awaits `before_each`/`after_each`.
+
+## T-005 Controls & haptics (done 2026-11-30)
+
+- `GyroProcessor` (gravity roll, low-pass, gyro blend, calibration, curve, invert, both
+  alignment flags), `TouchZones` (per-touch ownership, safe area, pads), `GestureRecognizer`
+  (dp swipes, real-time windows), `PlayerInputController` (+ keyboard actions), `OrientationLock`,
+  `HapticsDirector` autoload (priority guard, `haptics.*` scaling).
+- Tilt sign verified in the 4.6.3 source and on the emulator (20° clockwise → roll +20.0°).
+
+## T-004b Chassis & chase camera (done 2026-11-30)
+
+- Split raycast chassis (`Suspension`, `DriveModel`, `RamDetector`, `AutoRighting`) with control
+  modes, exact corrections (state replaces the tick's integration), one-shot impulses, PUPPET;
+  `ChaseCamera` with unscaled-delta follow/collision, boost FOV, trauma shake.
+- 13 sim tests; time-scale 1.0 vs 0.25 within 0.09 m (flat) / 1.8 % (ramp + landing).
+- Tests caught: rays starting below ground after hard landings (belly-stuck car), ramp fixture step.
+
+## T-004a Tuning & clocks (done 2026-11-30)
+
+- `TuningConfig` + `TuningSchema` (typed, clamped, step-quantized, bit-exact JSON, sanitized
+  overrides, all-or-nothing patches, sim hashes, 2P session), `Tuning` autoload (live
+  `tuning_changed`, debounced save, sandbox actions), `SimClock` / virtual `RealClock`,
+  `ThrottleStateMachine`, `BoostMeter`, `PlayerInput`, `CarState`; 22 new unit tests.
+
+## T-003 CI & releases (done 2026-11-30)
+
+- `ci.yml` (full verify on ubuntu, debug APK artifact, actionlint) is green; `release.yml` signs
+  `car-wars-vX.Y.Z.apk` from `v*` tags (`release-version.sh` codes, highest-published guard, notes).
+- Release APK 52 MB (compressed native libs); dry-run release verified on the emulator.
+
+## T-002 Android toolchain (done 2026-12-02, owner confirmed phone + APK install)
+
+- Kenney kits imported (2026-11-30): Car Kit, Racing, City Industrial, Factory, Graveyard +
+  Impact / Interface / Sci-fi sounds (`game/assets/kenney_*/`, GLB + `.ogg` only, ~25 MB).
+  Cars: Crusher `garbage-truck`, Interceptor `sedan-sports`, Bruiser `truck`, Viper `race-future`.
+
+- `scripts/android-env.sh`: templates, build template, JDK 17 (Temurin), exact SDK/NDK packages,
+  editor settings, stable debug keystore → `build/android-env.vars`.
+- Kotlin v2 plugin `CarWarsNearby` (haptics, files dir, multicast lock, display rotation, full
+  permission manifest, `play-services-nearby 19.3.0`), `AndroidBridge` autoload, two export presets.
+- Full `verify.sh` builds the AARs, exports `build/car-wars-debug.apk` and checks the merged manifest;
+  the APK was run on the API 37 emulator (rotation readout + vibration confirmed).
+
+## T-001 Bootstrap (done 2026-11-29)
+
+- Engine pinned to **Godot `4.6.3-stable`** (`.godot-version`, `./scripts/install-godot.sh`,
+  SHA-512 checked, no Homebrew); `game/project.godot` with Jolt, 60 ticks, physics interpolation,
+  `mobile` renderer, the 8 ADR 0002 layers, sensors, strict typing, `sensor_landscape`.
+- Test runner scene (load-all scripts/scenes, `unit`/`sim`/`net_real`/`smoke` tiers, tick budgets,
+  in-process error counting, `TestLog` markers); self-check proves broken scripts/scenes fail.
+- **ADR 0002 engine spike passed** on 4.6.3 + Jolt (`60` ticks/`60` frames at `0.25x`,
+  `state.step = 0.25/60`, fall distance within `0.62 %` in sim time).
+- `verify.sh` (`--quick` ≈ 3 s, full, `--windowed-smoke`), `check-boundaries.sh`,
+  `capture-scene.sh` (rejects missing, `< 20 KB` and single-color captures).
+
+## Spec Review Merge (2026-11-29, pass 1)
+
+Consistency & feasibility pass over all specs (owner-approved defaults; change via new ADR):
+- **Controls:** left half = throttle swipes, right half = fire, auto-throttle in `DRIVE`, tilt from
+  `Input.get_gravity()`, tilt-off steer pads ([ADR 0011](decisions/0011-touch-zones-and-gravity-tilt.md)).
+- **Netcode:** Guest predicts its own car, `100 ms` opponent buffer, counters for one-shots, explicit
+  `SimClock`/`RealClock`, **2P spike at `v0.1.1` (T-008/T-009)** with a go/no-go gate
+  ([ADR 0012](decisions/0012-netcode-prediction-clocks-and-early-spike.md)).
+- **Toolchain:** exact pinned Godot version, Jolt, Android Gradle build, windowed screenshots
+  ([ADR 0013](decisions/0013-pinned-toolchain-jolt-gradle-and-windowed-captures.md)).
+- **Game design:** round start state, pickup rules, damage/TTK targets, exact Compactor behavior +
+  fail-safes + simplified fallback, common arena contract, bot table, match tie/pause rules.
+- **Roadmap:** realistic estimate, decision gates, scope cut-line.
+
+## Pre-T-001 Technical Audit (2026-11-29, pass 2)
+
+- **Engine:** time-scale rules (no per-tick impulses, sim time from scaled `delta`, never `0`),
+  rays in `_integrate_forces`, fixed collision layers, start-of-tick ram velocities, physics
+  interpolation, committed `.uid`/`.import`, T-001 engine spike test ([ADR 0002](decisions/0002-arcade-raycast-rigidbody-physics.md), [ADR 0001](decisions/0001-godot4-text-first-engine.md)).
+- **Verification:** scene-based test runner (not `-s`), load-all-scripts, stderr scan, `--fixed-fps`,
+  unit/sim tiers, bash 3.2 portability ([ADR 0006](decisions/0006-headless-verify-and-subsystem-boundaries.md)).
+- **Context hygiene:** blob rule by array length, append-only shared files, `Public API` sections in
+  subsystem `AGENTS.md`, arenas as `layout.json` ([ADR 0008](decisions/0008-context-hygiene-and-plugin-registries.md)).
+- **Tuning:** JSON schema (not `.gd`), `sim`/`local` scopes, `sim_schema_hash` +
+  `sim_defaults_hash`, Guest session = defaults + Host diff, `sim` read-only in 2P
+  ([ADR 0009](decisions/0009-live-tuning-panel-and-json-patch.md)).
+- **Android:** v2 plugin via `plugin.cfg` + `EditorExportPlugin` (no `.gdap`), versions aligned with
+  the Gradle template, `android-env.sh`, `AndroidBridge`, manifest checks incl.
+  `appCategory="game"`, corrected Nearby permission table, multicast lock, emulator NAT note
+  ([ADR 0014](decisions/0014-godot-v2-android-plugin-and-gradle-build.md)).
+- **Netcode:** per-tick batched inputs (≤ 28 B with `match_id_hash`), Host input queue +
+  starvation-neutral fallback, input ownership (Guest throttle, Host boost meter), Nearby
+  backpressure + adaptive degradation + bandwidth gate, `32 KB` payload limit, protocol/schema/default
+  handshake hashes, stale packet/event rejection, slow-mo from the snapshot only, Compactor/prop/projectile
+  rules on Guest ([ADR 0012](decisions/0012-netcode-prediction-clocks-and-early-spike.md)).
+- **Authority from day one:** `Authority` + sim event schema in T-006; every feature task emits its
+  events and extends the loopback test ([ADR 0015](decisions/0015-authority-and-sim-events-from-day-one.md)).
+- **Releases:** semver-derived version codes, `versionName` without `v`, `--prerelease`, 3 secrets,
+  full verify in `release.yml`, side-by-side debug package ([ADR 0010](decisions/0010-github-actions-releases-and-obtainium.md)).
+- **Bug reports:** stored in the app-specific external dir so they are pullable from release builds
+  ([ADR 0007](decisions/0007-ai-flight-recorder-and-screenshots.md)).
+- **Tasks:** prototype car + sandbox with target car in T-007, sandbox bar enabled per feature,
+  static barrels (Bass Quake detonates them), match/HUD and bot split (T-017/T-018), numbering
+  now `T-001`–`T-025` (with `T-004a`/`T-004b`).
+
+## Pre-T-001 Technical Audit (2026-11-29, pass 3)
+
+- **Godot `Engine.time_scale` & `RealClock`:** corrected ADR 0002/0012 & T-001 (`state.step` stays
+  `1/60`, physics tick rate drops to `60 * time_scale`); added virtual per-frame `RealClock` for
+  `--fixed-fps 60` headless tests; `chase_camera` raycasts in `_process` (unscaled) with physics
+  interpolation off; Compactor uses `tween_method` against live `CompactorBay` + velocity zeroing.
+- **Android / Nearby / Obtainium:** all Nearby/BT/Location permissions (with `neverForLocation` on
+  `BLUETOOTH_SCAN` & `NEARBY_WIFI_DEVICES`, `ACCESS_COARSE_LOCATION` + `ACCESS_FINE_LOCATION`
+  `maxSdkVersion="32"`) and `android:appCategory="game"` live exclusively in
+  `android-plugin/src/main/AndroidManifest.xml`; Nearby `in_flight` decrements on `CANCELED` and
+  resets on connect/disconnect; `version/code` encodes `alpha`/`beta`/`rc` channels cleanly.
+- **2P sync:** added `u32 snapshot_seq` + `i16 pitch` (`405 B` max snapshot); Compactor victim
+  freeze driven solely by snapshot bit 5 + Guest-Crusher lag tolerance & smooth `eject` blend;
+  `prop_destroyed` filtered by `round_index`; Guest restores local `sim` overrides on 2P teardown.
+- **Task DAG:** T-008 forwards `Authority.sim_event` ↔ `combat_event`; T-004 split into `T-004a` /
+  `T-004b`; `T-006` includes `haptics_director.gd` and replaces bash function-body parsing with
+  runtime `assert(Authority.is_authority)` + UI/input grep; sandbox actions use
+  `Tuning.register_sandbox_action(...)`; `test_engine_time_scale_resume` moved to T-012.
+
+## Pre-T-001 Technical Audit (2026-11-29, pass 4 — verified against Godot 4.5 source)
+
+Supersedes the conflicting pass-3 notes above (time-scale model, `405 B` / `28 B` packet sizes,
+compactor snap rule, `appCategory` in the plugin manifest).
+
+- **`Engine.time_scale` corrected:** the engine keeps `60` physics ticks per real second and scales
+  the step (`delta = time_scale / 60`; `main.cpp` `physics_process(physics_step * time_scale)`).
+  Removed the input-queue widening and `sim_tick` dedup built on the opposite assumption; Guest
+  prediction uses a raised blend around slow-mo ([ADR 0002](decisions/0002-arcade-raycast-rigidbody-physics.md), [ADR 0012](decisions/0012-netcode-prediction-clocks-and-early-spike.md)).
+- **Knockback-proof prediction:** authority-follow for Host-applied impulses (`external_impulse`
+  flag / velocity error → extrapolated Host state), chassis control modes
+  `AUTHORITATIVE / PREDICTED / PUPPET` with state writes only in `_integrate_forces`; tested in
+  T-008b with a debug impulse and rams, before any weapon exists.
+- **Wire format:** `u16 status_flags` (+ `compactor_active`, `external_impulse`, `frozen`), angular
+  velocity (snapshot `115 B`, max `419 B`), input batch `n = clamp(2·ceil(60/hz), 4, 12)` (max
+  `60 B`), `sim_tick` in the event envelope (presentation timing), JSON type normalization, RTT from
+  the input echo, `match_start.sim_config_hash`, pre-split codec files.
+- **Replication without a late rewrite:** `Authority` snapshot writer/reader hooks; every feature
+  ships its Guest view + `test_loopback_<feature>.gd`; **T-013b 2P combat slice** right after
+  `v0.2.0` ([ADR 0015](decisions/0015-authority-and-sim-events-from-day-one.md)).
+- **Physics/design:** barrels are vehicle triggers (never obstacles), guardrails break before
+  contact (`barriers` layer 8), Compactor victim attached to the locally shown Crusher, fail-safes
+  for victim KO mid-crush and Crusher falling with a victim, KO Takedown never cut by round end.
+- **Android/Nearby:** orientation lock via plugin `getDisplayRotation()` (Godot only returns the
+  requested orientation), `sensor_screen_aligned = true` from engine source, `appCategory` via the
+  export preset, full permission manifest + `play-services-nearby` already in T-002, bandwidth gate
+  waits for `HIGH` from `peer_connected`, Bluetooth/Wi-Fi-on checks, host dedupe by
+  `host_instance_id`, disconnect = `ENDED`, net nodes `PROCESS_MODE_ALWAYS`, adaptive degradation
+  moved to T-024 (after probe data), `two-phone-probe.sh`, `quit_on_go_back = false`.
+- **Tooling:** `install-godot.sh` (no Homebrew), template-derived JDK/SDK, exact `sdkmanager`
+  components, runner loads every scene/resource, `.gd.txt` fixtures, expected-error markers,
+  real-socket test tier, **`capture-scene.sh` from T-001** (agents inspect every scene they write),
+  CI `contents: write` / `fetch-depth: 0` / stable debug keystore ([ADR 0006](decisions/0006-headless-verify-and-subsystem-boundaries.md), [ADR 0010](decisions/0010-github-actions-releases-and-obtainium.md), [ADR 0014](decisions/0014-godot-v2-android-plugin-and-gradle-build.md)).
+- **Tuning:** step quantization + full-precision JSON, override sanitizing on load,
+  `controls.tilt_enabled` / `controls.debug_gestures`, `vehicles.prototype.*`
+  ([ADR 0009](decisions/0009-live-tuning-panel-and-json-patch.md)).
+- **Task DAG:** HP core moved to T-010, `PlayerInput`/`CarState` to T-004a, mini HUD in T-010,
+  waypoint drivability tested in T-015, connection FSM in T-008a; T-006, T-007, T-008, T-017 split;
+  nested `AGENTS.md`, task claim rule, owner-only tags ([ADR 0008](decisions/0008-context-hygiene-and-plugin-registries.md)).
+
+- **Visual identity ([ADR 0016](decisions/0016-visual-identity-and-look-dev-gate.md)):** shared
+  environment + palettes, `world_surface` shader, required juice budget, UI theme, more CC0
+  sources, and **T-007c look-dev slice with an owner-approved look target** before any arena,
+  roster car, VFX, HUD or menu task. **Owner decision:** scripted Blender and any tool that
+  runs on the owner's Mac Studio may generate assets (`tools/assets/` → `build-assets.sh`, outputs
+  committed, CI never needs the tools); a paid asset pack is still not used.
+
+Pass 4 was the last specification review before implementation: **start T-001**.
+
+**Not verified, to confirm in T-009 on real phones:** Nearby `BandwidthInfo` quality semantics,
+what outgoing-payload `SUCCESS` means for the in-flight counter, `neverForLocation` discovery.
+
