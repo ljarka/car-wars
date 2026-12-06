@@ -162,9 +162,9 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 		&"weapon_fired":
 			var wid: int = int(data.get("weapon_id", 0))
 			var wp: String = AudioCatalog.weapon_for(wid)
-			var db: float = -4.5 if wid == WeaponRegistry.MACHINE_GUN \
-					else (-2.5 if wid == WeaponRegistry.AUTOCANNON else -2.0)
-			_play_oneshot(wp, db, _rng.randf_range(0.94, 1.08))
+			var db: float = -6.5 if wid == WeaponRegistry.MACHINE_GUN \
+					else (-3.0 if wid == WeaponRegistry.AUTOCANNON else -2.0)
+			_play_oneshot(wp, db, _rng.randf_range(0.96, 1.04))
 			if wid == WeaponRegistry.SKY_MORTAR and int(data.get("player_slot", -1)) != _slot:
 				_mix.trigger_mortar_warning(Tuning.get_float("weapons.sky_mortar_warning_s"))
 		&"special_fired":
