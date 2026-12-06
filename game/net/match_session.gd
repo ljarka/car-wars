@@ -284,6 +284,7 @@ func _check_lobby() -> void:
 	lobby_complete = true
 	_send_lobby_state()
 	lobby_ready.emit(peer_car, arena_id)
+	_maybe_start()
 
 
 func _check_rematch() -> void:

@@ -163,6 +163,37 @@ func test_net_link_keepalive_survives_idle_lobby() -> void:
 	await await_process_frames(2)
 
 
+func test_host_finishing_pick_second_enters_battle_not_lobby() -> void:
+	var pair: Array[MatchTransport] = LoopbackMatchTransport.create_pair(9)
+	pair[0].connect_pair()
+	_guest_ms = MatchSession.new()
+	add_child(_guest_ms)
+	_guest_ms.setup(pair[1], false, VehicleRegistry.VIPER, ArenaRegistry.DESERT_CANYON, "Guest")
+	var lobby: WirelessLobby = (load("res://ui/wireless_lobby.tscn") as PackedScene).instantiate() as WirelessLobby
+	add_child(lobby)
+	await await_process_frames(2)
+	lobby.is_host = true
+	lobby.call("_on_connected", pair[0], "guest")
+	_guest_ms.set_ready(true)
+	for _i: int in 10:
+		pair[0].poll()
+		pair[1].poll()
+		await await_process_frames(1)
+	var garage: GarageScreen = lobby.get_node("UiLayer").find_children("*", "GarageScreen", true, false)[0]
+	garage.car_confirmed.emit(VehicleRegistry.BRUISER)
+	await await_process_frames(2)
+	var arena: ArenaSelectScreen = lobby.get_node("UiLayer").find_children("*", "ArenaSelectScreen", true, false)[0]
+	arena.arena_confirmed.emit(ArenaRegistry.DESERT_CANYON, 0)
+	await await_process_frames(2)
+	assert_true(lobby.get("_net_battle") != null, "battle launched when Host finishes second")
+	assert_false((lobby.get_node("UiLayer/LobbyPanel") as Control).visible, "lobby panel hidden in battle")
+	assert_false((lobby.get_node("UiLayer/SetupBg") as Control).visible, "setup bg hidden in battle")
+	lobby.queue_free()
+	pair[0].close()
+	pair[1].close()
+	await await_process_frames(2)
+
+
 func _build_worlds() -> void:
 	_host_world = Node3D.new()
 	_guest_world = Node3D.new()

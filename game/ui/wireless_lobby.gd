@@ -71,7 +71,8 @@ func _ready() -> void:
 	pick.finished.connect(func() -> void:
 		_local_car = pick.car
 		_host_arena = pick.arena
-		_set_page("lobby"))
+		if _net_battle == null:
+			_set_page("lobby"))
 	pick.cancelled.connect(_leave_lobby)
 	($UiLayer/LobbyPanel/Box/LobbyLeaveBtn as Button).text = tr("NET_BTN_LEAVE")
 	($UiLayer/LobbyPanel/Box/LobbyLeaveBtn as Button).pressed.connect(_leave_lobby)

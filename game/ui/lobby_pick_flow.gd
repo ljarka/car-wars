@@ -78,9 +78,9 @@ func _on_car_confirmed(car_id: String) -> void:
 
 func _finish() -> void:
 	close()
+	finished.emit()
 	if session != null:
 		session.set_ready(true)
-	finished.emit()
 
 
 func _show(next: Control) -> void:
