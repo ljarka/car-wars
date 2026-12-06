@@ -161,7 +161,7 @@ static func _prop_avoidance(car: ChassisPhysics, space: PhysicsDirectSpaceState3
 	q.shape = box
 	q.collision_mask = PROPS_MASK
 	q.exclude = ex
-	var start := Transform3D(Basis.looking_at(fwd, Vector3.UP), car.global_position + Vector3.UP * 0.7)
+	var start := Transform3D(Basis.looking_at(fwd, Vector3.UP), car.global_position - Vector3.UP * 0.2)
 	q.transform = start
 	var look: float = clampf(car.linear_velocity.length() * PROP_LOOKAHEAD_S, 9.0, 22.0)
 	q.motion = fwd * look
@@ -173,6 +173,9 @@ static func _prop_avoidance(car: ChassisPhysics, space: PhysicsDirectSpaceState3
 	var info: Dictionary = space.get_rest_info(q)
 	if info.is_empty():
 		return out
+	var hit_obj: Object = instance_from_id(int(info.get("collider_id", 0)))
+	if not (hit_obj is DestructibleProp):
+		return out  # ignore harmless hay bales & guardrails; only swerve around explosive barrels/pumps
 	var to_prop: Vector3 = (info["point"] as Vector3) - car.global_position
 	var side: float = fwd.cross(to_prop).y  # > 0: prop on the left
 	var push: float = clampf(1.25 - frac[1], 0.6, 1.0)

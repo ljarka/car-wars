@@ -100,23 +100,38 @@ func _play_boot_splash() -> void:
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0.08, 0.095, 0.135, 1.0)
 	add_child(overlay)
+	var aspect := AspectRatioContainer.new()
+	aspect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	aspect.ratio = 1920.0 / 1080.0
+	aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	overlay.add_child(aspect)
 	var img := TextureRect.new()
-	img.set_anchors_preset(Control.PRESET_FULL_RECT)
 	img.texture = load(BOOT_SPLASH_TEX) as Texture2D
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	overlay.add_child(img)
-	var vp: Vector2 = get_viewport_rect().size
-	var scale_f: float = minf(vp.x / 1920.0, vp.y / 1080.0)
-	var img_sz: Vector2 = Vector2(1920.0, 1080.0) * scale_f
-	var img_pos: Vector2 = (vp - img_sz) * 0.5
-	var full_w: float = (0.6193 - 0.3802) * img_sz.x
+	img.stretch_mode = TextureRect.STRETCH_SCALE
+	aspect.add_child(img)
+	var track := ColorRect.new()
+	track.color = Color(0.14, 0.16, 0.21, 1.0)
+	track.set_anchor_and_offset(SIDE_LEFT, 0.3802, 0.0)
+	track.set_anchor_and_offset(SIDE_RIGHT, 0.6193, 0.0)
+	track.set_anchor_and_offset(SIDE_TOP, 0.7157, 0.0)
+	track.set_anchor_and_offset(SIDE_BOTTOM, 0.7222, 0.0)
+	img.add_child(track)
 	var fill := ColorRect.new()
-	fill.color = Color(1.0, 0.52, 0.12, 1.0)
-	fill.position = img_pos + Vector2(0.3802 * img_sz.x, 0.7157 * img_sz.y)
-	fill.size = Vector2(0.0, maxf(4.0, (0.7222 - 0.7157) * img_sz.y))
-	overlay.add_child(fill)
+	fill.color = Color(1.0, 0.56, 0.14, 1.0)
+	fill.set_anchor_and_offset(SIDE_LEFT, 0.0, 0.0)
+	fill.set_anchor_and_offset(SIDE_RIGHT, 0.0, 0.0)
+	fill.set_anchor_and_offset(SIDE_TOP, 0.0, 0.0)
+	fill.set_anchor_and_offset(SIDE_BOTTOM, 1.0, 0.0)
+	track.add_child(fill)
+	# Wait 2 frames so Android's initial Vulkan/audio startup delta spike does not skip the tween.
+	await get_tree().process_frame
+	if not is_instance_valid(overlay):
+		return
+	await get_tree().process_frame
+	if not is_instance_valid(overlay):
+		return
 	var tw: Tween = create_tween().set_ignore_time_scale(true)
-	tw.tween_property(fill, "size:x", full_w, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(fill, "anchor_right", 1.0, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(overlay, "modulate:a", 0.0, 0.25).set_ease(Tween.EASE_IN)
 	tw.tween_callback(overlay.queue_free)

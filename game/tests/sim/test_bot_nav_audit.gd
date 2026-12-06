@@ -97,3 +97,27 @@ func _run_audit(arena_id: String, v0: String, v1: String, seed_v: int, max_ticks
 						worst_info = "slot=%d veh=%s pos=(%.1f,%.1f,%.1f) yaw=%.2f st=%d" % [
 							s, c.vehicle_id, p.x, p.y, p.z, c.global_rotation.y, int(br.state)]
 	return {"max_stuck_s": max_stuck, "worst_info": worst_info}
+
+
+func test_scrapyard_pit_bot_drives_out_to_upper_ring() -> void:
+	Tuning.set_value("match.countdown_s", 0.1)
+	_battle = (load(BATTLE_SCENE) as PackedScene).instantiate() as BattleScene
+	_battle.bot_difficulty = BotBrain.Difficulty.NORMAL
+	_battle.configure(ArenaRegistry.SCRAPYARD_RING, VehicleRegistry.INTERCEPTOR,
+			VehicleRegistry.BRUISER, 77, true)
+	add_child(_battle)
+	await await_physics_frames(12)
+	var foe: ChassisPhysics = _battle.get_car(0)
+	foe.global_position = Vector3(0.0, 3.6, 52.0)
+	foe.linear_velocity = Vector3.ZERO
+	var bot_car: ChassisPhysics = _battle.get_car(1)
+	_battle.combat.loadouts[1].equip_standard(WeaponRegistry.AUTOCANNON)
+	_battle.combat.loadouts[1].special_charges = _battle.combat.loadouts[1].special_max_charges
+	bot_car.global_position = Vector3(0.0, 1.0, 0.0)
+	bot_car.global_rotation = Vector3(0.0, 0.0, 0.0)
+	bot_car.linear_velocity = Vector3.ZERO
+	var max_y: float = 0.0
+	for _t: int in 480:  # 8 s at 60 Hz
+		await await_physics_frames(1)
+		max_y = maxf(max_y, bot_car.global_position.y)
+	assert_true(max_y >= 2.8, "Scrapyard pit bot must climb out to upper ring (y>=2.8, got %.2f)" % max_y)

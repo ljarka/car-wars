@@ -16,6 +16,7 @@ var route_index: int = 0
 
 var _last_goal_node: int = -1
 var _recover_steer: float = 1.0
+var _ramp_approach: bool = false
 var _orbit_s: float = 0.0
 var orbit_detected: bool = false
 var _boost_counter: int = 0
@@ -59,12 +60,23 @@ func next_waypoint(car_pos: Vector3, direct_goal: Vector3, car_fwd: Vector3 = Ve
 		var flat: Vector2 = Vector2(wp_pos.x - car_pos.x, wp_pos.z - car_pos.z)
 		var dy: float = wp_pos.y - car_pos.y
 		var same_level: bool = dy <= WaypointPath.SAME_LEVEL_ABOVE_M and dy >= -WaypointPath.SAME_LEVEL_BELOW_M
-		var behind: bool = same_level and car_fwd != Vector3.ZERO and route_index < route.size() - 1 \
+		var ramp_entry: bool = route_index < route.size() - 1 \
+				and path.edge_type(route[route_index], route[route_index + 1]) == "ramp"
+		var on_ramp: bool = false
+		if ramp_entry and flat.length() <= 8.0:
+			var next_wp: Vector3 = path.nodes[route[route_index + 1]]
+			var car_to_next: float = Vector2(next_wp.x - car_pos.x, next_wp.z - car_pos.z).length()
+			var wp_to_next: float = Vector2(next_wp.x - wp_pos.x, next_wp.z - wp_pos.z).length()
+			on_ramp = car_to_next < wp_to_next and (car_pos.y > wp_pos.y + 1.1 or flat.length() <= 6.5)
+		var behind: bool = same_level and not ramp_entry and car_fwd != Vector3.ZERO \
+				and route_index < route.size() - 1 \
 				and flat.dot(Vector2(car_fwd.x, car_fwd.z)) < 0.0 and flat.length() < 14.0
-		if (same_level and flat.length() <= REACH_M) or behind:
+		if (same_level and flat.length() <= REACH_M) or behind or on_ramp:
 			route_index += 1
 		else:
+			_ramp_approach = ramp_entry
 			return wp_pos
+	_ramp_approach = false
 	return direct_goal
 
 
@@ -115,7 +127,8 @@ func build_input(car: ChassisPhysics, target_pos: Vector3, speed_scale: float,
 				goal_steer = -goal_steer  # while braking out of reverse, yaw sign is inverted
 			var w_weight: float = clampf(absf(wall_steer), 0.0, 1.0)
 			inp.steer = clampf(lerpf(goal_steer, wall_steer, w_weight), -1.0, 1.0)
-			var turn_slow: float = 0.45 if absf(angle) > 1.15 else (0.75 if absf(angle) > 0.6 else 1.0)
+			var turn_slow: float = 0.25 if (_ramp_approach and absf(angle) > 1.8) else (
+					0.45 if absf(angle) > 1.15 else (0.75 if absf(angle) > 0.6 else 1.0))
 			inp.throttle = clampf(speed_scale * turn_slow * wall_slow, 0.2, 1.0)
 			if flat_dist < 13.0 and absf(angle) > 1.05 and absf(inp.steer) > 0.85:
 				_orbit_s += sim_delta
