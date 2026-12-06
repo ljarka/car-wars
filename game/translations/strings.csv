@@ -238,3 +238,13 @@ LOBBY_IP_HINT,Host IP (emulator: 10.0.2.2),IP Hosta (emulator: 10.0.2.2)
 LOBBY_REJECT_UPDATE,Update the app on both phones,Zaktualizuj grę na obu telefonach
 LOBBY_REJECT_SESSION,Tuning mismatch — update the app on both phones,Niezgodne ustawienia — zaktualizuj grę na obu telefonach
 LOBBY_PEER_LEFT,Opponent left the lobby,Przeciwnik opuścił lobby
+NET_CONNECTION_DEGRADED,Connection degraded,Połączenie pogorszone
+LOBBY_OEM_BT_OFF,Bluetooth is off — Nearby discovery needs Bluetooth.,Bluetooth jest wyłączony — wykrywanie Nearby wymaga Bluetooth.
+LOBBY_OEM_LOC_OFF,Location is off — Android requires Location for Nearby discovery.,Lokalizacja jest wyłączona — Android wymaga jej do wykrywania Nearby.
+LOBBY_OEM_PERMS_DENIED,Wireless permissions denied — using Wi-Fi (LAN) only.,Brak uprawnień bezprzewodowych — tylko Wi-Fi (LAN).
+LOBBY_OEM_GMS_UPDATE,Update Google Play Services to use Nearby (or use Wi-Fi LAN).,Zaktualizuj Usługi Google Play dla Nearby (lub użyj Wi-Fi LAN).
+LOBBY_OEM_NEARBY_DISABLED,Nearby is disabled by the system — check Bluetooth/Wi-Fi or use LAN.,Nearby jest wyłączone przez system — sprawdź Bluetooth/Wi-Fi lub użyj LAN.
+LOBBY_BTN_ENABLE_BT,TURN ON BLUETOOTH,WŁĄCZ BLUETOOTH
+LOBBY_BTN_ENABLE_LOC,TURN ON LOCATION,WŁĄCZ LOKALIZACJĘ
+LOBBY_BTN_OPEN_SETTINGS,OPEN SETTINGS,OTWÓRZ USTAWIENIA
+LOBBY_EMPTY_AFTER_FAIL,No hosts found after previous connection error. Check Wi-Fi/Bluetooth or join by IP.,Nie znaleziono hostów po poprzednim błędzie. Sprawdź Wi-Fi/Bluetooth lub połącz po IP.

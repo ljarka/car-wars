@@ -116,6 +116,8 @@ func format_markdown_report(category: String, snapshot: Dictionary) -> String:
 		s.call("time_scale_reason")])
 	lines.append("- **Mode:** `%s` | **RTT:** `%s` | **Bandwidth:** `%s` | **Category:** `%s`"
 		% [s.call("mode"), s.call("rtt"), s.call("bandwidth"), category])
+	if snapshot.has("net_diag") and str(snapshot["net_diag"]) != "":
+		lines.append("- **Net diagnostics:** %s" % str(snapshot["net_diag"]))
 	lines.append("- **Session tuning:** `sim_schema_hash=%s` `sim_defaults_hash=%s` `tuning_diff_keys=%s`"
 		% [_short_hash(s.call("sim_schema_hash")), _short_hash(s.call("sim_defaults_hash")),
 		s.call("tuning_diff_keys")])

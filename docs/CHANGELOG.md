@@ -4,6 +4,31 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-024 Nearby production polish + adaptive degradation (done 2026-12-06)
+
+- **Adaptive degradation ladder (`specs/networking.md §5.1`):** `LinkDegradation` (`game/net/link_degradation.gd`)
+  steps `0 → 1 → 2 → 3` on sustained RTT p95 `> net.nearby_degrade_rtt_ms` (150 ms) or drop rate
+  `> net.nearby_degrade_drop_pct` (5%) over `net.nearby_degrade_hold_s` (2 s), capping rates
+  `30 → 20 → 15 Hz` and Host snapshot projectiles `16 → 8 → 4`, and recovers step-by-step after
+  `net.nearby_recover_hold_s` (6 s) with cadence-overhead compensation so 15 Hz throttling never
+  traps recovery. Mirrored between Host and Guest via `NetCodecReliable.TYPE_LINK_QUALITY`;
+  `WirelessLobby` shows localized `"Connection degraded"` while degraded.
+- **Nearby plugin hardening & OEM UX (`android-plugin/`):** split `AndroidSystemChecks.kt` +
+  `NearbyErrorMapper.kt` out of `CarWarsNearbyPlugin.kt` (now 283 lines); added `sessionGeneration`
+  guards and active-state cleanup in `NearbyController.kt`, multicast-lock pause/resume handling
+  (`app_resumed` signal), `getNearbyAvailability()`, `openAppSettings()`, `openLocationSettings()`,
+  and `setNearbyMaxInFlight()`. `LobbyOemHints` (`game/ui/lobby_oem_hints.gd`) surfaces localized
+  EN+PL hints & action buttons (BT off, Location off, perms denied, GMS update, Nearby disabled,
+  empty-list-after-failure) and exposes structured `net_diag` counters (degraded stages, drops,
+  stale packet drops, reconnect attempts, FSM errors) in `COPY FOR AI`.
+- **Visual check:** `wireless_lobby.tscn` captured with `capture-scene.sh` and verified clean
+  against the shared UI theme / look target (no overlap, crisp hierarchy).
+- **Tests:** `NearbyErrorMapperTest` (JUnit 5), `tests/unit/test_link_degradation_and_oem.gd`,
+  `tests/sim/test_loopback_degradation_and_soak.gd` (loopback step-down + recovery + 35-cycle
+  connect→match→rematch soak). Full `./scripts/verify.sh` green (149 unit, 129 sim, 15 net_real,
+  Kotlin AARs, debug APK + manifest). **Waiting for owner:** 10 consecutive connect→match→rematch
+  cycles on two phones incl. one deny-then-grant permission run.
+
 ## 2P "Host → Back" force-close fix (2026-12-05, owner request)
 
 - **Owner report:** 2P Wireless → Hostuj → Wyjdź force-closes; the pasted `COPY FOR AI` had no

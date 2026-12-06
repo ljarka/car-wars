@@ -16,7 +16,9 @@ signal back_requested()
 
 var _status: Label = null
 var _hosts_list: NetHostList = null
+var _oem_hints: LobbyOemHints = null
 var _guidance: VBoxContainer = null
+var _empty_label: Label = null
 var _help_label: Label = null
 var _ip_edit: LineEdit = null
 var _gate: NetPermissionGate = NetPermissionGate.new()
@@ -24,6 +26,8 @@ var _scanning: bool = false
 var _scan_start_ms: float = 0.0
 var _host_count: int = 0
 var _guidance_shown: bool = false
+var _had_failure: bool = false
+var _last_nearby_error: String = ""
 
 
 ## The gate is added here (not in `_ready`) so it is freed with the panel even outside the tree.
@@ -54,6 +58,8 @@ func _ready() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_font_size_override("font_size", 24)
 	box.add_child(_status)
+	_oem_hints = LobbyOemHints.new()
+	box.add_child(_oem_hints)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 14)
 	box.add_child(actions)
@@ -71,11 +77,12 @@ func _ready() -> void:
 	_guidance.visible = false
 	_guidance.add_theme_constant_override("separation", 8)
 	box.add_child(_guidance)
-	var empty_label := Label.new()
-	empty_label.text = tr("LOBBY_EMPTY_TITLE")
-	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	empty_label.add_theme_font_size_override("font_size", 24)
-	_guidance.add_child(empty_label)
+	_empty_label = Label.new()
+	_empty_label.text = tr("LOBBY_EMPTY_TITLE")
+	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty_label.add_theme_font_size_override("font_size", 22)
+	_guidance.add_child(_empty_label)
 	_help_label = Label.new()
 	_help_label.text = tr("LOBBY_EMPTY_HELP")
 	_help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -112,7 +119,15 @@ func _ready() -> void:
 	back_btn.pressed.connect(func() -> void: back_requested.emit())
 	box.add_child(back_btn)
 	_gate.run.connect(_emit_action)
-	_gate.status.connect(func(key: String) -> void: set_status(tr(key)))
+	_gate.status.connect(_on_gate_status)
+	if AndroidBridge != null and not AndroidBridge.app_resumed.is_connected(_refresh_oem_hints):
+		AndroidBridge.app_resumed.connect(_refresh_oem_hints)
+	_refresh_oem_hints()
+
+
+func _exit_tree() -> void:
+	if AndroidBridge != null and AndroidBridge.app_resumed.is_connected(_refresh_oem_hints):
+		AndroidBridge.app_resumed.disconnect(_refresh_oem_hints)
 
 
 func _big_button(text: String) -> Button:
@@ -147,12 +162,39 @@ func set_scanning(on: bool) -> void:
 		_guidance.visible = false
 
 
+func report_failure(nearby_error: String = "") -> void:
+	_had_failure = true
+	if nearby_error != "":
+		_last_nearby_error = nearby_error
+	_refresh_oem_hints()
+
+
+func clear_failure() -> void:
+	_had_failure = false
+	_last_nearby_error = ""
+	_refresh_oem_hints()
+
+
 func _process(_delta: float) -> void:
 	if not _scanning or _guidance_shown or _host_count > 0 or _guidance == null:
 		return
 	if RealClock.now_ms() - _scan_start_ms >= Tuning.get_float("net.host_list_empty_after_s") * 1000.0:
 		_guidance_shown = true
+		if _empty_label != null:
+			_empty_label.text = tr("LOBBY_EMPTY_AFTER_FAIL") if _had_failure else tr("LOBBY_EMPTY_TITLE")
 		_guidance.visible = true
+
+
+func _on_gate_status(key: String) -> void:
+	set_status(tr(key))
+	if key == "NET_PERM_DENIED_LAN_ONLY":
+		_had_failure = true
+	_refresh_oem_hints()
+
+
+func _refresh_oem_hints() -> void:
+	if _oem_hints != null:
+		_oem_hints.refresh_from_bridge(_last_nearby_error)
 
 
 func _request(action: String) -> void:

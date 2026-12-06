@@ -9,6 +9,8 @@
 class_name GuestSession
 extends Node
 
+signal degradation_changed(stage: int, prev_stage: int, reason: String)
+
 const OWN_SLOT: int = 1
 const REMOTE_SLOT: int = 0
 const RTT_ALPHA: float = 0.2
@@ -20,10 +22,12 @@ var apply_engine_time_scale: bool = true
 var synced_time_scale: float = 1.0
 var local_input_seq: int = 0
 var snapshots_received: int = 0
+var stale_packet_drops: int = 0
 var rtt_ms: float = 0.0
 var last_rtt_ms: float = 0.0
 var prediction: GuestPrediction = GuestPrediction.new()
 var interpolator: SnapshotInterpolator = SnapshotInterpolator.new()
+var degradation: LinkDegradation = LinkDegradation.new()
 
 var _transport: MatchTransport = null
 var _authority: Node = null
@@ -54,8 +58,13 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	match_id_hash = NetCodec.match_id_hash(match_id)
 	local_input_seq = 0
 	snapshots_received = 0
+	stale_packet_drops = 0
 	rtt_ms = 0.0
 	last_rtt_ms = 0.0
+	degradation.reset()
+	degradation.configure_from_tuning()
+	if not degradation.stage_changed.is_connected(_on_degradation_changed):
+		degradation.stage_changed.connect(_on_degradation_changed)
 	synced_time_scale = 1.0
 	_local_input = PlayerInput.new()
 	_input_ring.clear()
@@ -106,6 +115,7 @@ func _physics_process(_delta: float) -> void:
 	if _transport != null:
 		_transport.poll()
 	var now_ms: float = RealClock.now_ms()
+	degradation.step(now_ms)
 	interpolator.advance(now_ms)
 	_flush_delayed_events()
 	var playout: SnapshotState = interpolator.sample()
@@ -128,7 +138,7 @@ func _physics_process(_delta: float) -> void:
 func _maybe_send_input(now_ms: float) -> void:
 	if _transport == null or not _transport.is_connected_peer() or _input_ring.is_empty():
 		return
-	var hz: int = maxi(1, Tuning.get_int("net.input_send_hz"))
+	var hz: int = maxi(1, degradation.effective_rate_hz(Tuning.get_int("net.input_send_hz")))
 	var interval_ms: float = 1000.0 / float(hz)
 	if now_ms - _last_input_send_ms + 0.5 < interval_ms:
 		return
@@ -139,8 +149,12 @@ func _maybe_send_input(now_ms: float) -> void:
 	for i: int in range(start, _input_ring.size()):
 		batch.append(_input_ring[i])
 	var bytes: PackedByteArray = NetCodecInput.encode(match_id_hash, local_input_seq, batch)
-	if _transport.send_fast(bytes):
-		_remember_sent_seq(local_input_seq, now_ms)
+	var sent: bool = _transport.send_fast(bytes)
+	degradation.record_send(sent)
+	if sent:
+		for seq: int in range(local_input_seq - count + 1, local_input_seq + 1):
+			if not _seq_sent_ms.has(seq):
+				_remember_sent_seq(seq, now_ms)
 
 
 func _read_cars_snapshot(playout: SnapshotState, newest: SnapshotState) -> void:
@@ -166,16 +180,21 @@ func _on_packet_received(bytes: PackedByteArray, reliable: bool) -> void:
 		_handle_snapshot(bytes)
 	elif reliable and ptype == NetCodec.PacketType.RELIABLE_JSON:
 		var msg: Dictionary = NetCodecReliable.decode_message(bytes)
-		if str(msg.get("type", "")) == NetCodecReliable.TYPE_COMBAT_EVENT:
+		var mtype: String = str(msg.get("type", ""))
+		if mtype == NetCodecReliable.TYPE_COMBAT_EVENT:
 			_handle_combat_event(NetCodecReliable.decode_combat_event(msg))
+		elif mtype == NetCodecReliable.TYPE_LINK_QUALITY:
+			degradation.set_peer_stage(int(msg["stage"]))
 
 
 func _handle_snapshot(bytes: PackedByteArray) -> void:
 	var snap: SnapshotState = NetCodecSnapshot.decode(bytes)
 	if snap == null or snap.match_id_hash != match_id_hash:
+		stale_packet_drops += 1
 		return
 	var now_ms: float = RealClock.now_ms()
 	if not interpolator.push(snap, now_ms):
+		stale_packet_drops += 1
 		return
 	snapshots_received += 1
 	synced_time_scale = float(snap.time_scale_percent) / 100.0
@@ -185,6 +204,7 @@ func _handle_snapshot(bytes: PackedByteArray) -> void:
 		var sample_rtt: float = maxf(0.0, now_ms - float(_seq_sent_ms[snap.last_input_seq]))
 		last_rtt_ms = sample_rtt
 		rtt_ms = sample_rtt if rtt_ms <= 0.0 else lerpf(rtt_ms, sample_rtt, RTT_ALPHA)
+		degradation.record_rtt(sample_rtt)
 	_discard_sent_through(snap.last_input_seq)
 	if _guest_car != null and snap.cars.size() > OWN_SLOT:
 		prediction.reconcile(_guest_car, snap.cars[OWN_SLOT], snap.last_input_seq,
@@ -235,3 +255,13 @@ func _remember_sent_seq(seq: int, now_ms: float) -> void:
 func _discard_sent_through(ack_seq: int) -> void:
 	while not _sent_seq_order.is_empty() and _sent_seq_order[0] <= ack_seq:
 		_seq_sent_ms.erase(_sent_seq_order.pop_front())
+
+
+func _on_degradation_changed(new_stage: int, prev_stage: int, reason: String) -> void:
+	if _active and _transport != null and _transport.is_connected_peer() and reason != "peer_stage":
+		_transport.send_reliable(NetCodecReliable.encode_link_quality(
+			degradation.stage, degradation.rtt_p95_ms(), degradation.drop_pct()))
+	if FlightLog != null:
+		FlightLog.note(FlightRecorder.Category.NET, "link_degradation stage=%d prev=%d reason=%s" % [
+			new_stage, prev_stage, reason])
+	degradation_changed.emit(new_stage, prev_stage, reason)

@@ -22,6 +22,9 @@ var lan: LanMatchTransport = null
 var nearby: NearbyMatchTransport = null
 var discovery: LanDiscovery = LanDiscovery.new()
 var finder: HostFinder = HostFinder.new()
+var reconnect_attempts: int = 0
+var fsm_invalid_transitions: int = 0
+var _had_connection_activity: bool = false
 
 
 func _init() -> void:
@@ -58,6 +61,9 @@ func is_advertising() -> bool:
 ## Hosts on LAN `port` (+ UDP beacon) and Nearby. Returns `{"lan": bool, "nearby": bool}`; when
 ## both are false nothing can accept a Guest and the link is closed again (`is_host` false).
 func host(nickname: String, port: int) -> Dictionary:
+	if _had_connection_activity:
+		reconnect_attempts += 1
+	_had_connection_activity = true
 	close()
 	is_host = true
 	var inst_id: String = "%08x" % (randi() & 0x7FFFFFFF)
@@ -76,6 +82,9 @@ func host(nickname: String, port: int) -> Dictionary:
 
 ## Scans Wi-Fi (UDP beacons) and, when available, Nearby. Returns whether Nearby scans too.
 func scan() -> bool:
+	if _had_connection_activity:
+		reconnect_attempts += 1
+	_had_connection_activity = true
 	close()
 	is_host = false
 	finder.clear()
@@ -126,6 +135,9 @@ func adopt(winner: MatchTransport, peer_id: String) -> void:
 ## Closes discovery and every transport and gives authority back to this device (solo default).
 func close() -> void:
 	discovery.stop()
+	_harvest_fsm_errors(transport)
+	_harvest_fsm_errors(lan)
+	_harvest_fsm_errors(nearby)
 	if transport != null:
 		transport.close()
 		transport = null
@@ -137,6 +149,38 @@ func close() -> void:
 		nearby = null
 	Authority.is_authority = true
 	Authority.local_slot = 0
+
+
+func diagnostics() -> Dictionary:
+	var live_invalid: int = fsm_invalid_transitions
+	var t_ref: MatchTransport = transport if transport != null else (nearby if nearby != null else lan)
+	var bw: int = 0
+	var bp_drops: int = 0
+	if t_ref != null:
+		var t_fsm: Variant = t_ref.get("fsm")
+		if t_fsm is ConnectionFsm:
+			live_invalid += (t_fsm as ConnectionFsm).invalid_transitions.size()
+		if t_ref.get("bandwidth_quality") != null:
+			bw = int(t_ref.get("bandwidth_quality"))
+		if t_ref.get("backpressure_drops") != null:
+			bp_drops = int(t_ref.get("backpressure_drops"))
+	return {
+		"transport": t_ref.transport_name() if t_ref != null else "none",
+		"reconnect_attempts": reconnect_attempts,
+		"fsm_invalid_transitions": live_invalid,
+		"bandwidth_quality": bw,
+		"backpressure_drops": bp_drops,
+	}
+
+
+func _harvest_fsm_errors(t: MatchTransport) -> void:
+	if t == null:
+		return
+	var t_fsm: Variant = t.get("fsm")
+	if t_fsm is ConnectionFsm:
+		var c: ConnectionFsm = t_fsm
+		fsm_invalid_transitions += c.invalid_transitions.size()
+		c.invalid_transitions.clear()
 
 
 ## This device's LAN IPv4 for status lines, or `fallback` when there is none.
@@ -159,7 +203,12 @@ static func save_last_ip(ip: String) -> void:
 
 
 func _new_lan() -> LanMatchTransport:
-	return LanMatchTransport.new(Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"))
+	var l: LanMatchTransport = LanMatchTransport.new(
+		Tuning.get_int("net.stall_timeout_ms"), Tuning.get_int("net.end_timeout_ms"))
+	l.fsm.on_log = func(ev: String, data: Dictionary) -> void:
+		if FlightLog != null:
+			FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [ev, JSON.stringify(data)])
+	return l
 
 
 ## `inst_id` non-empty = advertising (Host), empty = scanning.

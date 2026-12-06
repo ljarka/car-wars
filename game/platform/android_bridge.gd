@@ -21,6 +21,7 @@ signal peer_disconnected(endpoint_id: String)
 signal packet_received(bytes: PackedByteArray)
 signal bandwidth_changed(quality: int)
 signal connection_error(reason: String)
+signal app_resumed()
 
 const SINGLETON_NAME: String = "CarWarsNearby"
 
@@ -42,6 +43,7 @@ func _ready() -> void:
 		_connect_plugin_signal("packet_received", func(b: PackedByteArray) -> void: packet_received.emit(b))
 		_connect_plugin_signal("bandwidth_changed", func(q: int) -> void: bandwidth_changed.emit(q))
 		_connect_plugin_signal("connection_error", func(r: String) -> void: connection_error.emit(r))
+		_connect_plugin_signal("app_resumed", func() -> void: app_resumed.emit())
 
 
 func _connect_plugin_signal(sig_name: String, cb: Callable) -> void:
@@ -155,6 +157,25 @@ func is_wifi_enabled() -> bool:
 func request_enable_bluetooth() -> void:
 	if _plugin != null:
 		_plugin.call("requestEnableBluetooth")
+
+
+func nearby_availability() -> String:
+	return str(_plugin.call("getNearbyAvailability")) if _plugin != null else "unavailable"
+
+
+func open_app_settings() -> void:
+	if _plugin != null:
+		_plugin.call("openAppSettings")
+
+
+func open_location_settings() -> void:
+	if _plugin != null:
+		_plugin.call("openLocationSettings")
+
+
+func set_nearby_max_in_flight(max_in_flight: int) -> void:
+	if _plugin != null:
+		_plugin.call("setNearbyMaxInFlight", max_in_flight)
 
 
 func start_advertising(player_name: String) -> void:

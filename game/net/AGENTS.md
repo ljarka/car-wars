@@ -8,9 +8,8 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
 - `match_transport.gd`, `loopback_match_transport.gd`, `lan_match_transport.gd` (+`connection_failed`),
   `nearby_match_transport.gd`, `lan_discovery.gd` (UDP 47777), `host_finder.gd` (LAN-first, `skip_lan`).
 - `connection_fsm.gd` (`ConnectionFsm`), `host_input_queue.gd` (`HostInputQueue`) — FSM + jitter queue.
-- `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — authoritative Host
-  (30 Hz snapshots, event forwarding, `apply_external_impulse`; any chassis impulse sets the
-  `EXTERNAL_IMPULSE` flag) & Guest sessions (T-008b).
+- `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — Host (30 Hz snapshots,
+  event forwarding, `apply_external_impulse`) & Guest sessions (T-008b, T-024 degradation).
 - `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
 - `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).
@@ -18,8 +17,8 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
   T-023: `set_car`/`set_ready`, `auto_start` + `lobby_gate.gd` (`LobbyGate`) Nearby bandwidth gate.
 - `net_battle.gd` (`NetBattle`, T-022) — launches the networked Best-of-3 `BattleScene` on the Host
   arena from `match_start`, wires Host/Guest sessions + Guest input + Face-Cam; `match_finished`.
-- `net_link.gd` (`NetLink`) + `net_permission_gate.gd` (`NetPermissionGate`) — transport half of
-  every 2P screen (host/scan/join/adopt/close) and the lazy Nearby permission ask (2026-12-06).
+- `net_link.gd` (`NetLink`, `diagnostics()`) + `net_permission_gate.gd` (`NetPermissionGate`) — shared 2P transport/perm layer.
+- `link_degradation.gd` (`LinkDegradation`, T-024) — adaptive 4-stage Nearby degradation ladder (rate/proj cap).
 
 ## Public API
 - `MatchTransport`: signals `peer_connected`, `peer_disconnected`, `packet_received`;
@@ -50,8 +49,8 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
 ## Tests
 - `tests/unit/test_{loopback_transport,connection_fsm,host_input_queue,net_codec}.gd`; `tests/sim/test_loopback_driving.gd`.
 - `tests/sim/test_loopback_combat_slice.gd` — T-013b 2P duel; owner checklist `docs/playbooks/2p-combat-slice.md`.
-- `tests/sim/test_multiplayer_match.gd`, `tests/net_real/test_lan_match_session.gd` (T-022);
-  `test_lobby_session.gd`, `net_real/test_{lan_discovery,host_leave,host_double_press}.gd` (`NetLink` paths).
+- `tests/sim/{test_multiplayer_match,test_loopback_degradation_and_soak}.gd`, `tests/net_real/test_lan_match_session.gd`;
+  `test_{lobby_session,link_degradation_and_oem}.gd`, `net_real/test_{lan_discovery,host_leave,host_double_press}.gd`.
 
 ## Gotchas
 - Godot 4.6 leaks scripts at exit ("N resources still in use", fails `verify.sh`) when a subclass of a

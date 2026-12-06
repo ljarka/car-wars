@@ -52,7 +52,10 @@ func _ready() -> void:
 	link.connected.connect(_on_connected)
 	link.disconnected.connect(_on_disconnected)
 	link.join_failed.connect(_on_join_failed)
-	link.nearby_error.connect(func(reason: String) -> void: _join.set_status("Nearby: %s" % reason))
+	link.nearby_error.connect(_on_nearby_error)
+	if DebugOverlay != null:
+		DebugOverlay.extra_snapshot = func() -> Dictionary:
+			return LobbyOemHints.build_debug_snapshot(link, _net_battle, is_host)
 	if SceneRouter != null and SceneRouter.profile != null:
 		_nickname = SceneRouter.profile.nickname
 	if VehicleRegistry.has(SceneRouter.selected_car if SceneRouter != null else ""):
@@ -78,10 +81,12 @@ func _ready() -> void:
 	_join.back_requested.connect(_on_back)
 	link.finder.changed.connect(_join.update_hosts)
 	_join.set_status(tr("NET_READY_HINT") % NetLink.local_ip_or("—"))
-	_show_setup()
+	_set_page("setup")
 
 
 func _exit_tree() -> void:
+	if DebugOverlay != null:
+		DebugOverlay.extra_snapshot = Callable()
 	_teardown_net()
 	Engine.time_scale = 1.0
 
@@ -101,12 +106,11 @@ func _start_host() -> void:
 		return  # second Host tap while advertising is a no-op (owner crash report 2026-12-05)
 	_teardown_net()
 	var ok: Dictionary = link.host(_nickname, host_port)
-	_log_net("host_started", {"lan": ok["lan"], "nearby": ok["nearby"], "ip": NetLink.local_ip_or("—")})
+	LobbyOemHints.log_net("host_started", {"lan": ok["lan"], "nearby": ok["nearby"], "ip": NetLink.local_ip_or("—")})
 	if link.is_host:
-		_show_lobby()
+		_set_page("lobby")
 		return
-	# Nothing can accept a Guest (port busy, no Nearby): say so instead of an endless waiting lobby.
-	_show_setup()
+	_set_page("setup")
 	_join.set_status(tr("LOBBY_HOST_FAILED"))
 
 
@@ -115,7 +119,7 @@ func _start_scan() -> void:
 	var nearby_ok: bool = link.scan()
 	_join.set_scanning(true)
 	_join.set_status(tr("NET_SCANNING_HOSTS") % ("Nearby + Wi-Fi" if nearby_ok else "Wi-Fi"))
-	_show_setup()
+	_set_page("setup")
 
 
 func _join_discovered(entry: Dictionary) -> void:
@@ -140,22 +144,31 @@ func _join_lan_ip(ip: String, port: int, from_host_id: String = "") -> void:
 
 
 func _on_join_failed(ip: String, reason: String, from_host_id: String) -> void:
-	_log_net("join_failed", {"ip": ip, "reason": reason})
+	LobbyOemHints.log_net("join_failed", {"ip": ip, "reason": reason})
+	_join.report_failure()
 	if from_host_id != "":
 		_lan_failed[from_host_id] = true
 		_start_scan()
 	_join.set_status(tr("NET_ERR_CONNECT") % ip)
 
 
+func _on_nearby_error(reason: String) -> void:
+	_join.report_failure(reason)
+	var hint: Dictionary = LobbyOemHints.classify_hint("ok", true, true, true, reason)
+	var key: String = str(hint.get("text_key", ""))
+	_join.set_status(tr(key) if key != "" else "Nearby: %s" % reason)
+
+
 func _on_disconnected(reason: String) -> void:
-	_log_net("disconnected", {"reason": reason})
+	LobbyOemHints.log_net("disconnected", {"reason": reason})
 	_disconnect_to_setup()
 	_join.set_status(tr("NET_DISCONNECTED") % reason)
 
 
 func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	_join.set_scanning(false)
-	_log_net("connected", {"transport": winner.transport_name(), "role": "host" if is_host else "guest", "peer": peer_id})
+	_join.clear_failure()
+	LobbyOemHints.log_net("connected", {"transport": winner.transport_name(), "role": "host" if is_host else "guest", "peer": peer_id})
 	_ms = MatchSession.new()
 	add_child(_ms)
 	_ms.auto_start = true
@@ -167,7 +180,7 @@ func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	_ms.rematch_ready.connect(func() -> void: _match_status.text = tr("NET_REMATCH_WAIT"))
 	_ms.setup(winner, is_host, _local_car, _host_arena, _nickname)
 	(_p1_picker if is_host else _p2_picker).set_car(_local_car)
-	_show_lobby()
+	_set_page("lobby")
 
 
 func _toggle_ready() -> void:
@@ -176,50 +189,44 @@ func _toggle_ready() -> void:
 
 
 func _refresh_lobby() -> void:
+	_arena_btn.visible = true
+	_arena_btn.disabled = true
 	if _ms == null:
-		# Fresh lobby: own car in own slot, peer slot empty (no leftovers from a previous session).
 		(_p1_picker if is_host else _p2_picker).set_car(_local_car)
 		(_p2_picker if is_host else _p1_picker).set_car("")
 		_lobby_status.text = tr("LOBBY_WAIT_PEER")
 		_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_host_arena))
-		_arena_btn.visible = true
-		_arena_btn.disabled = true
 		_ready_btn.visible = false
 		return
-	var peer_car: String = _ms.peer_car
-	(_p2_picker if is_host else _p1_picker).set_car(peer_car)
+	(_p2_picker if is_host else _p1_picker).set_car(_ms.peer_car)
 	_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_ms.arena_id))
-	_arena_btn.visible = true
-	_arena_btn.disabled = true  # arena picked on the Arena Select screen (host's wins)
 	_ready_btn.visible = true
 	var local_ready: bool = _ms.host_ready if is_host else _ms.guest_ready
 	_ready_btn.text = tr("LOBBY_READY_SET") if local_ready else tr("LOBBY_READY")
 	_ready_btn.disabled = not _ms.lobby_complete
-	if not _ms.lobby_complete:
-		_lobby_status.text = tr("NET_HELLO_WAIT")
-	elif _ms.optimizing or _ms.peer_optimizing:
-		_lobby_status.text = tr("LOBBY_OPTIMIZING")
-	elif local_ready:
-		_lobby_status.text = tr("LOBBY_WAIT_PEER_READY")
-	else:
-		_lobby_status.text = tr("LOBBY_WAIT_READY")
+	_lobby_status.text = tr(LobbyOemHints.lobby_status_key(_ms, is_host))
 
 
 func _on_match_starting(msg: Dictionary) -> void:
 	_free_battle()
-	_setup_bg.visible = false
-	_join.visible = false
-	_lobby_panel.visible = false
-	_hud_bar.visible = true
+	_set_page("battle")
 	_rematch_btn.visible = false
 	_rematch_btn.disabled = false
 	_net_battle = NetBattle.new()
 	add_child(_net_battle)
+	_net_battle.degradation_changed.connect(_on_degradation_changed)
 	_net_battle.match_finished.connect(func(_w: int, _hw: int, _gw: int) -> void:
 		_rematch_btn.visible = true
 		_match_status.text = tr("NET_MATCH_OVER"))
+	_match_status.text = ""
 	_net_battle.launch(_arena_slot, transport, is_host, msg)
-	_log_net("match_start", {"match_id": str(msg["match_id"]), "arena": str(msg["arena"]), "host": is_host})
+	LobbyOemHints.log_net("match_start", {"match_id": str(msg["match_id"]), "arena": str(msg["arena"]), "host": is_host})
+
+
+func _on_degradation_changed(stage: int) -> void:
+	if _rematch_btn.visible:
+		return
+	_match_status.text = tr("NET_CONNECTION_DEGRADED") if stage > 0 else ""
 
 
 func _on_rematch() -> void:
@@ -230,10 +237,9 @@ func _on_rematch() -> void:
 
 
 func _on_rejected(reason: String) -> void:
-	var key: String = "LOBBY_REJECT_SESSION" if reason == "incompatible_session_tuning" else ("NET_REJECT_FULL" if reason == "lobby_full" else "LOBBY_REJECT_UPDATE")
-	_log_net("rejected", {"reason": reason})
+	LobbyOemHints.log_net("rejected", {"reason": reason})
 	_disconnect_to_setup()
-	_join.set_status(tr(key))
+	_join.set_status(tr(LobbyOemHints.reject_reason_key(reason)))
 
 
 func _on_peer_left() -> void:
@@ -250,7 +256,7 @@ func _leave_lobby() -> void:
 func _disconnect_to_setup() -> void:
 	_teardown_net()
 	SceneRouter.reset_runtime_state()
-	_show_setup()
+	_set_page("setup")
 
 
 ## Back to Title: close transports now, swap a frame later so the close settles before the node
@@ -260,20 +266,15 @@ func _on_back() -> void:
 	SceneRouter.call_deferred("goto_title")
 
 
-func _show_setup() -> void:
-	_setup_bg.visible = true
-	_join.visible = true
-	_lobby_panel.visible = false
-	_hud_bar.visible = false
-	link.finder.clear()
-
-
-func _show_lobby() -> void:
-	_setup_bg.visible = true
-	_join.visible = false
-	_lobby_panel.visible = true
-	_hud_bar.visible = false
-	_refresh_lobby()
+func _set_page(page: String) -> void:
+	_setup_bg.visible = page != "battle"
+	_join.visible = page == "setup"
+	_lobby_panel.visible = page == "lobby"
+	_hud_bar.visible = page == "battle"
+	if page == "setup":
+		link.finder.clear()
+	elif page == "lobby":
+		_refresh_lobby()
 
 
 func _free_battle() -> void:
@@ -291,8 +292,3 @@ func _teardown_net() -> void:
 		_ms.queue_free()
 		_ms = null
 	link.close()
-
-
-func _log_net(event: String, data: Dictionary) -> void:
-	if FlightLog != null:
-		FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [event, JSON.stringify(data)])

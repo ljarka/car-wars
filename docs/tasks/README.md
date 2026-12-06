@@ -81,8 +81,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-021 Automated README screenshots](T-021-automated-readme-screenshots.md) | 4.3 (`→ v0.3.0`) | `game/tests/`, `scripts/` | done (Antigravity, 2026-12-03; `v0.3.0`) |
 | [T-022 Full 2P match integration (handshake, session tuning, full match)](T-022-full-2p-combat-sync.md) | 5.1 | `game/net/`, `game/core/net_codec_reliable.gd` | done (opencode, 2026-12-05; 2P now on the Host-chosen arena) |
 | [T-023 LAN discovery + 2P Lobby UI](T-023-lan-discovery-and-2p-lobby.md) | 5.2 | `game/net/`, `game/ui/` | done (opencode, 2026-12-05; 1-tap Shared Lobby replaces the spike) |
-| [T-024 Nearby production polish + adaptive degradation](T-024-nearby-production-hardening.md) | 5.3 | `android-plugin/`, `game/net/` | in progress (Antigravity, 2026-12-06) |
-| [T-025 Audio, haptics & `v1.0.0` release](T-025-audio-haptics-and-mvp-release.md) | 6.1 (`→ v1.0.0`) | `game/sim/` | queued (after T-024) |
+| [T-024 Nearby production polish + adaptive degradation](T-024-nearby-production-hardening.md) | 5.3 | `android-plugin/`, `game/net/` | done (Antigravity, 2026-12-06; waiting for owner: 10-cycle 2-phone soak) |
+| [T-025 Audio, haptics & `v1.0.0` release](T-025-audio-haptics-and-mvp-release.md) | 6.1 (`→ v1.0.0`) | `game/sim/` | ready |
 | [T-026a Circular Face-Cam PiP HUD (Stage 1: local face-crop)](T-026a-face-cam-local-pip.md) | 6.2 (post-MVP / optional) | `android-plugin/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: phone cam check |
 | [T-026b Circular Face-Cam PiP HUD (Stage 2: 2P opponent stream)](T-026b-face-cam-2p-stream.md) | 6.3 (post-MVP / optional) | `game/net/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: 2P cam check |
 

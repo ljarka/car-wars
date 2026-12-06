@@ -1,39 +1,34 @@
 package io.carwars.nearby
 
 import android.Manifest
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothManager
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.util.Log
-import android.view.Surface
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
 import org.godotengine.godot.plugin.UsedByGodot
 
 /**
- * Godot v2 Android plugin `CarWarsNearby` (ADR 0014, ADR 0020, T-009). Reached from GDScript only
- * through `AndroidBridge`: haptics, files dir, multicast lock, display rotation, Face-Cam Camera2
- * capture, and Google Nearby Connections 1-tap P2P multiplayer.
+ * Godot v2 Android plugin `CarWarsNearby` (ADR 0014, ADR 0020, T-009, T-024). Reached from
+ * GDScript only through `AndroidBridge`: haptics, files dir, multicast lock, display rotation,
+ * Face-Cam Camera2 capture, OEM/system checks, and Google Nearby Connections 1-tap P2P.
  */
 class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var reacquireMulticastOnResume: Boolean = false
     private var faceCam: FaceCamController? = null
     private var nearby: NearbyController? = null
 
     override fun getPluginName(): String = PLUGIN_NAME
 
     override fun onMainCreate(activity: android.app.Activity?): android.view.View? {
-        activity?.let { CrashReport.install(it.applicationContext, PLUGIN_VERSION) }; return super.onMainCreate(activity)
+        activity?.let { CrashReport.install(it.applicationContext, PLUGIN_VERSION) }
+        return super.onMainCreate(activity)
     }
 
     override fun getPluginSignals(): Set<SignalInfo> = setOf(
@@ -47,13 +42,14 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
         SignalInfo(SIGNAL_PACKET_RECEIVED, ByteArray::class.java),
         SignalInfo(SIGNAL_BANDWIDTH_CHANGED, java.lang.Integer::class.java),
         SignalInfo(SIGNAL_CONNECTION_ERROR, String::class.java),
+        SignalInfo(SIGNAL_APP_RESUMED),
     )
 
     @UsedByGodot
     fun getPluginVersion(): String = PLUGIN_VERSION
 
     @UsedByGodot
-    fun hasVibrator(): Boolean = vibrator()?.hasVibrator() == true
+    fun hasVibrator(): Boolean = activity?.let { AndroidSystemChecks.vibrator(it)?.hasVibrator() } == true
 
     @UsedByGodot
     fun vibrateWaveform(timingsMs: IntArray, amplitudes: IntArray, repeat: Int): Boolean {
@@ -62,7 +58,7 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
             Log.w(TAG, "vibrateWaveform rejected: $problem")
             return false
         }
-        val v = vibrator() ?: return false
+        val v = activity?.let { AndroidSystemChecks.vibrator(it) } ?: return false
         if (!v.hasVibrator()) return false
         val timings = Waveform.toLongTimings(timingsMs)
         val effect = if (v.hasAmplitudeControl()) {
@@ -76,7 +72,7 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     @UsedByGodot
     fun cancelVibration() {
-        vibrator()?.cancel()
+        activity?.let { AndroidSystemChecks.vibrator(it)?.cancel() }
     }
 
     @UsedByGodot
@@ -100,24 +96,12 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     @UsedByGodot
     fun releaseMulticastLock() {
+        reacquireMulticastOnResume = false
         multicastLock?.let { if (it.isHeld) it.release() }
     }
 
-    /** Real display rotation 0..3 (`Surface.ROTATION_*`); Godot only reports the requested one. */
     @UsedByGodot
-    fun getDisplayRotation(): Int {
-        val act = activity ?: return -1
-        val rotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            act.display?.rotation ?: return -1
-        } else {
-            @Suppress("DEPRECATION")
-            act.windowManager.defaultDisplay.rotation
-        }
-        return when (rotation) {
-            Surface.ROTATION_0, Surface.ROTATION_90, Surface.ROTATION_180, Surface.ROTATION_270 -> rotation
-            else -> -1
-        }
-    }
+    fun getDisplayRotation(): Int = activity?.let { AndroidSystemChecks.getDisplayRotation(it) } ?: -1
 
     @UsedByGodot
     fun hasCameraPermission(): Boolean {
@@ -146,10 +130,7 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
         return ensureFaceCam()?.start(fps, jpegQuality, smoothing) == true
     }
 
-    @UsedByGodot
-    fun stopFaceCam() {
-        faceCam?.stop()
-    }
+    @UsedByGodot fun stopFaceCam() { faceCam?.stop() }
 
     @UsedByGodot
     fun updateFaceCamConfig(fps: Int, jpegQuality: Int, smoothing: Float) {
@@ -176,32 +157,29 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     @UsedByGodot
-    fun isLocationEnabled(): Boolean {
-        if (!NearbyPermissions.needsLocationService(Build.VERSION.SDK_INT)) return true
-        val lm = activity?.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return false
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) lm.isLocationEnabled else true
-    }
+    fun getNearbyAvailability(): String =
+        activity?.let { AndroidSystemChecks.getNearbyAvailability(it) } ?: AndroidSystemChecks.AVAIL_UNAVAILABLE
 
     @UsedByGodot
-    fun isBluetoothEnabled(): Boolean {
-        val bm = activity?.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager ?: return false
-        return bm.adapter?.isEnabled == true
-    }
+    fun isLocationEnabled(): Boolean = activity?.let { AndroidSystemChecks.isLocationEnabled(it) } ?: false
 
     @UsedByGodot
-    fun isWifiEnabled(): Boolean {
-        val wm = activity?.applicationContext?.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-            ?: return false
-        return wm.isWifiEnabled
-    }
+    fun isBluetoothEnabled(): Boolean = activity?.let { AndroidSystemChecks.isBluetoothEnabled(it) } ?: false
 
     @UsedByGodot
-    fun requestEnableBluetooth() {
-        val act = activity ?: return
-        act.runOnUiThread {
-            runCatching { act.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
-        }
-    }
+    fun isWifiEnabled(): Boolean = activity?.let { AndroidSystemChecks.isWifiEnabled(it) } ?: false
+
+    @UsedByGodot
+    fun requestEnableBluetooth() { activity?.let { AndroidSystemChecks.requestEnableBluetooth(it) } }
+
+    @UsedByGodot
+    fun openAppSettings() { activity?.let { AndroidSystemChecks.openAppSettings(it) } }
+
+    @UsedByGodot
+    fun openLocationSettings() { activity?.let { AndroidSystemChecks.openLocationSettings(it) } }
+
+    @UsedByGodot
+    fun setNearbyMaxInFlight(maxInFlight: Int) { ensureNearby()?.setMaxInFlight(maxInFlight) }
 
     @UsedByGodot fun startAdvertising(playerName: String) { ensureNearby()?.startAdvertising(playerName) }
     @UsedByGodot fun stopAdvertising() { nearby?.stopAdvertising() }
@@ -228,12 +206,26 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
 
     override fun onMainPause() {
         faceCam?.stop()
+        val held = multicastLock?.isHeld == true
+        reacquireMulticastOnResume = held
+        if (held) multicastLock?.release()
         super.onMainPause()
     }
 
+    override fun onMainResume() {
+        super.onMainResume()
+        if (reacquireMulticastOnResume) {
+            reacquireMulticastOnResume = false
+            acquireMulticastLock()
+        }
+        runOnRenderThread { emitSignal(SIGNAL_APP_RESUMED) }
+    }
+
     override fun onMainDestroy() {
-        faceCam?.stop(); faceCam = null
-        nearby?.disconnect(); nearby = null
+        faceCam?.stop()
+        faceCam = null
+        nearby?.disconnect()
+        nearby = null
         releaseMulticastLock()
         super.onMainDestroy()
     }
@@ -270,19 +262,9 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
         ).also { faceCam = it }
     }
 
-    private fun vibrator(): Vibrator? {
-        val ctx = activity ?: return null
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            ctx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-        }
-    }
-
     companion object {
         const val PLUGIN_NAME = "CarWarsNearby"
-        const val PLUGIN_VERSION = "0.3.0"
+        const val PLUGIN_VERSION = "0.4.0"
         private const val TAG = "CarWarsNearby"
         private const val REQ_CAMERA_PERMISSION = 4201
         private const val REQ_WIRELESS_PERMISSIONS = 4202
@@ -296,5 +278,6 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
         private const val SIGNAL_PACKET_RECEIVED = "packet_received"
         private const val SIGNAL_BANDWIDTH_CHANGED = "bandwidth_changed"
         private const val SIGNAL_CONNECTION_ERROR = "connection_error"
+        private const val SIGNAL_APP_RESUMED = "app_resumed"
     }
 }

@@ -16,6 +16,7 @@ const TYPE_MATCH_START: String = "match_start"
 const TYPE_REJECT: String = "reject"
 const TYPE_REMATCH_VOTE: String = "rematch_vote"
 const TYPE_LEAVE_LOBBY: String = "leave_lobby"
+const TYPE_LINK_QUALITY: String = "link_quality"
 const PROTOCOL_VERSION: int = 1
 const REJECT_REASONS: PackedStringArray = [
 	"incompatible_protocol", "incompatible_tuning_schema", "incompatible_tuning_defaults",
@@ -86,6 +87,9 @@ static func decode_message(bytes: PackedByteArray) -> Dictionary:
 	elif msg_type == TYPE_REJECT:
 		if not msg.get("reason") is String or str(msg["reason"]) == "":
 			return {}
+	elif msg_type == TYPE_LINK_QUALITY:
+		if not _validate_link_quality(msg):
+			return {}
 	return msg
 
 
@@ -143,6 +147,15 @@ static func encode_reject(reason: String) -> PackedByteArray:
 	return encode_message(TYPE_REJECT, {"reason": reason})
 
 
+## Adaptive degradation telemetry (T-024): peer shares its local degradation stage & metrics.
+static func encode_link_quality(stage: int, rtt_p95_ms: float, drop_pct: float) -> PackedByteArray:
+	return encode_message(TYPE_LINK_QUALITY, {
+		"stage": clampi(stage, 0, 3),
+		"rtt_p95_ms": rtt_p95_ms,
+		"drop_pct": drop_pct,
+	})
+
+
 ## Random non-zero `u32` hex string; a fresh value on every rematch (specs/networking.md §4.1).
 static func random_match_id() -> String:
 	return "%08x" % (randi() | 1)
@@ -190,4 +203,14 @@ static func _validate_lobby_state(msg: Dictionary) -> bool:
 			return false
 	if msg.has("optimizing") and not msg["optimizing"] is bool:
 		return false
+	return true
+
+
+static func _validate_link_quality(msg: Dictionary) -> bool:
+	for key: String in ["stage", "rtt_p95_ms", "drop_pct"]:
+		if not _is_finite_number(msg.get(key)):
+			return false
+	msg["stage"] = clampi(roundi(float(msg["stage"])), 0, 3)
+	msg["rtt_p95_ms"] = maxf(0.0, float(msg["rtt_p95_ms"]))
+	msg["drop_pct"] = clampf(float(msg["drop_pct"]), 0.0, 100.0)
 	return true

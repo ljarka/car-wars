@@ -22,10 +22,10 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   saved immediately) + Re-center tilt, **disabled while tilt is off**, + Back.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI` (appends the newest plugin `crash_*.txt`, §7). Capture: `res://tests/capture/debug_overlay_capture.tscn`.
-- `wireless_lobby.tscn` + `.gd` — `WirelessLobby` (`ui:lobby.nearby`, T-023): player 2P screen —
-  `lobby_join_panel.gd` (1-tap Host/Join, perm gate, deduped list, IP join, empty fallback);
-  cars/arena read-only from Garage → Arena Select (`lobby_car_picker.gd` paint preview);
-  READY → gate → `NetBattle`; failed LAN join → error + rescan (+ Nearby next tap). `net_spike.tscn/.gd` (`NetSpike`) stays the debug spike (Sandbox). Both use `NetLink` + `NetPermissionGate` (game/net).
+- `wireless_lobby.tscn` + `.gd` — `WirelessLobby` (`ui:lobby.nearby`, T-023/T-024): player 2P screen —
+  `lobby_join_panel.gd` (1-tap Host/Join, perm gate, deduped list, IP join, empty fallback) + `lobby_oem_hints.gd`
+  (BT/Location/GMS hints, `COPY FOR AI` diagnostics); cars/arena read-only from Garage → Arena Select;
+  READY → gate → `NetBattle` (+ degraded-link banner); `net_spike.tscn/.gd` stays the debug spike (Sandbox).
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.

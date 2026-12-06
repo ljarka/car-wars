@@ -1,8 +1,8 @@
 # T-024 — Nearby Connections Production Polish
 
-- **Status:** ready
-- **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§1.1, §1.2, §5, §6), `android-plugin/AGENTS.md`, `game/net/AGENTS.md`, the T-009 go/no-go ADR
-- **Touch ONLY:** `android-plugin/`, `game/platform/android_bridge.gd`, `game/net/nearby_match_transport.gd`, `game/ui/wireless_lobby.*` (permission/location/disconnect states only)
+- **Status:** done (Antigravity, 2026-12-06; waiting for owner: 10 consecutive connect -> match -> rematch cycles on two phones incl. deny-then-grant)
+- **Read first (context budget):** [specs/networking.md](../../specs/networking.md) (§1.1, §1.2, §5, §6), `android-plugin/AGENTS.md`, `game/net/AGENTS.md`, `game/ui/AGENTS.md`, [ADR 0021](../decisions/0021-nearby-go-decision-gate-1.md)
+- **Touch ONLY:** `android-plugin/`, `game/platform/android_bridge.gd`, `game/net/` (`nearby_match_transport.gd`, `link_degradation.gd`, `host_session.gd`, `guest_session.gd`, `net_battle.gd`, `net_link.gd`), `game/ui/wireless_lobby.*`, `game/ui/lobby_join_panel.gd`, `game/ui/lobby_oem_hints.gd`, `game/core/flight_recorder.gd` (+ ADR 0008 shared files: `default_tuning.json`, `tuning_schema.json`, `net_codec_reliable.gd`, `strings.csv`)
 
 ## Goal
 Polish and soak-test the already hardened Nearby path from T-009 on real devices and OEM variants.

@@ -1457,6 +1457,51 @@
     "label_en": "Empty host list guidance after",
     "label_pl": "Podpowiedź gdy brak hostów po"
   },
+  "net.nearby_max_in_flight": {
+    "type": "int",
+    "min": 1,
+    "max": 12,
+    "step": 1,
+    "unit": "",
+    "label_en": "Nearby max in-flight payloads",
+    "label_pl": "Nearby maks. pakietów w locie"
+  },
+  "net.nearby_degrade_drop_pct": {
+    "type": "float",
+    "min": 1.0,
+    "max": 50.0,
+    "step": 0.5,
+    "unit": "%",
+    "label_en": "Degrade drop threshold",
+    "label_pl": "Próg strat pakietów (degradacja)"
+  },
+  "net.nearby_degrade_rtt_ms": {
+    "type": "float",
+    "min": 40.0,
+    "max": 400.0,
+    "step": 5.0,
+    "unit": "ms",
+    "label_en": "Degrade RTT p95 threshold",
+    "label_pl": "Próg RTT p95 (degradacja)"
+  },
+  "net.nearby_degrade_hold_s": {
+    "type": "float",
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.5,
+    "unit": "s",
+    "label_en": "Degrade hold window",
+    "label_pl": "Czas utrzymania przed degradacją"
+  },
+  "net.nearby_recover_hold_s": {
+    "type": "float",
+    "min": 1.0,
+    "max": 20.0,
+    "step": 0.5,
+    "unit": "s",
+    "label_en": "Recover hold window",
+    "label_pl": "Czas stabilności przed powrotem"
+  },
   "facecam.enabled": {
     "type": "bool",
     "unit": "",

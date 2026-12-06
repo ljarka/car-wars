@@ -18,12 +18,14 @@ import com.google.android.gms.nearby.connection.PayloadCallback
 import com.google.android.gms.nearby.connection.PayloadTransferUpdate
 import com.google.android.gms.nearby.connection.Strategy
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Google Play Services Nearby Connections (`P2P_POINT_TO_POINT`) controller (specs/networking.md
- * §5, T-009). Auto-accepts connections on both sides, tracks in-flight BYTES payloads with
- * backpressure dropping for fast packets, and forwards all callbacks via [Listener].
+ * §5, T-009, hardened in T-024). Auto-accepts connections on both sides, tracks in-flight BYTES
+ * payloads with backpressure dropping, guards stale async callbacks with [sessionGeneration], and
+ * maps OEM/GMS errors through [NearbyErrorMapper].
  */
 internal class NearbyController(
     context: Context,
@@ -43,48 +45,89 @@ internal class NearbyController(
     private val inFlight = AtomicInteger(0)
     private val trackedPayloads = ConcurrentHashMap.newKeySet<Long>()
     private val pendingNames = ConcurrentHashMap<String, String>()
+    private val sessionGeneration = AtomicInteger(0)
+    private val advertising = AtomicBoolean(false)
+    private val discovering = AtomicBoolean(false)
 
     @Volatile private var connectedEndpointId: String? = null
     @Volatile var maxInFlight: Int = DEFAULT_MAX_IN_FLIGHT
+        private set
+
+    fun setMaxInFlight(value: Int) {
+        maxInFlight = value.coerceIn(1, 12)
+    }
 
     fun getInFlightPayloads(): Int = inFlight.get().coerceAtLeast(0)
 
     fun startAdvertising(endpointName: String) {
+        if (advertising.getAndSet(false)) {
+            client.stopAdvertising()
+        }
+        val gen = sessionGeneration.incrementAndGet()
         val opts = AdvertisingOptions.Builder().setStrategy(Strategy.P2P_POINT_TO_POINT).build()
         client.startAdvertising(endpointName, SERVICE_ID, lifecycleCallback, opts)
-            .addOnSuccessListener { Log.i(TAG, "advertising started as $endpointName") }
+            .addOnSuccessListener {
+                if (sessionGeneration.get() != gen) {
+                    client.stopAdvertising()
+                    return@addOnSuccessListener
+                }
+                advertising.set(true)
+                Log.i(TAG, "advertising started as $endpointName (gen=$gen)")
+            }
             .addOnFailureListener { e ->
-                Log.w(TAG, "startAdvertising failed: ${e.message}")
-                listener.onConnectionError("advertise_failed:${e.message}")
+                if (sessionGeneration.get() != gen) return@addOnFailureListener
+                advertising.set(false)
+                val cat = NearbyErrorMapper.classifyThrowable(e)
+                Log.w(TAG, "startAdvertising failed ($cat): ${e.message}")
+                listener.onConnectionError(NearbyErrorMapper.formatReason("advertise", cat, e.message))
             }
     }
 
     fun stopAdvertising() {
+        advertising.set(false)
         client.stopAdvertising()
         Log.i(TAG, "advertising stopped")
     }
 
     fun startDiscovery() {
+        if (discovering.getAndSet(false)) {
+            client.stopDiscovery()
+        }
+        val gen = sessionGeneration.incrementAndGet()
         val opts = DiscoveryOptions.Builder().setStrategy(Strategy.P2P_POINT_TO_POINT).build()
         client.startDiscovery(SERVICE_ID, discoveryCallback, opts)
-            .addOnSuccessListener { Log.i(TAG, "discovery started") }
+            .addOnSuccessListener {
+                if (sessionGeneration.get() != gen) {
+                    client.stopDiscovery()
+                    return@addOnSuccessListener
+                }
+                discovering.set(true)
+                Log.i(TAG, "discovery started (gen=$gen)")
+            }
             .addOnFailureListener { e ->
-                Log.w(TAG, "startDiscovery failed: ${e.message}")
-                listener.onConnectionError("discovery_failed:${e.message}")
+                if (sessionGeneration.get() != gen) return@addOnFailureListener
+                discovering.set(false)
+                val cat = NearbyErrorMapper.classifyThrowable(e)
+                Log.w(TAG, "startDiscovery failed ($cat): ${e.message}")
+                listener.onConnectionError(NearbyErrorMapper.formatReason("discovery", cat, e.message))
             }
     }
 
     fun stopDiscovery() {
+        discovering.set(false)
         client.stopDiscovery()
         Log.i(TAG, "discovery stopped")
     }
 
     fun connectToHost(endpointId: String, localName: String) {
-        Log.i(TAG, "requestConnection to $endpointId as $localName")
+        val gen = sessionGeneration.get()
+        Log.i(TAG, "requestConnection to $endpointId as $localName (gen=$gen)")
         client.requestConnection(localName, endpointId, lifecycleCallback)
             .addOnFailureListener { e ->
-                Log.w(TAG, "requestConnection failed: ${e.message}")
-                listener.onConnectionError("connect_failed:${e.message}")
+                if (sessionGeneration.get() != gen) return@addOnFailureListener
+                val cat = NearbyErrorMapper.classifyThrowable(e)
+                Log.w(TAG, "requestConnection failed ($cat): ${e.message}")
+                listener.onConnectionError(NearbyErrorMapper.formatReason("connect", cat, e.message))
             }
     }
 
@@ -98,7 +141,8 @@ internal class NearbyController(
         inFlight.incrementAndGet()
         client.sendPayload(ep, payload).addOnFailureListener { e ->
             if (trackedPayloads.remove(payload.id)) {
-                inFlight.decrementAndGet().coerceAtLeast(0)
+                val next = inFlight.decrementAndGet()
+                if (next < 0) inFlight.set(0)
             }
             Log.w(TAG, "sendPayload failed: ${e.message}")
         }
@@ -107,7 +151,10 @@ internal class NearbyController(
 
     fun disconnect() {
         val prev = connectedEndpointId
+        sessionGeneration.incrementAndGet()
         connectedEndpointId = null
+        advertising.set(false)
+        discovering.set(false)
         resetInFlight()
         pendingNames.clear()
         client.stopAdvertising()
@@ -123,11 +170,13 @@ internal class NearbyController(
 
     private val discoveryCallback = object : EndpointDiscoveryCallback() {
         override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
+            if (!discovering.get()) return
             Log.i(TAG, "onEndpointFound id=$endpointId name=${info.endpointName}")
             listener.onHostFound(endpointId, info.endpointName)
         }
 
         override fun onEndpointLost(endpointId: String) {
+            if (!discovering.get()) return
             Log.i(TAG, "onEndpointLost id=$endpointId")
             listener.onHostLost(endpointId)
         }
@@ -150,16 +199,20 @@ internal class NearbyController(
             val name = pendingNames.remove(endpointId) ?: "Peer"
             if (code == ConnectionsStatusCodes.STATUS_OK) {
                 connectedEndpointId = endpointId
+                advertising.set(false)
+                discovering.set(false)
                 resetInFlight()
                 client.stopAdvertising()
                 client.stopDiscovery()
                 listener.onPeerConnected(endpointId, name)
             } else {
-                listener.onConnectionError("connection_rejected:$code")
+                val cat = NearbyErrorMapper.classifyStatusCode(code)
+                listener.onConnectionError(NearbyErrorMapper.formatReason("result", cat, code.toString()))
             }
         }
 
         override fun onBandwidthChanged(endpointId: String, bandwidthInfo: BandwidthInfo) {
+            if (connectedEndpointId != endpointId) return
             Log.i(TAG, "onBandwidthChanged id=$endpointId quality=${bandwidthInfo.quality}")
             listener.onBandwidthChanged(bandwidthInfo.quality)
         }
@@ -176,6 +229,7 @@ internal class NearbyController(
 
     private val payloadCallback = object : PayloadCallback() {
         override fun onPayloadReceived(endpointId: String, payload: Payload) {
+            if (connectedEndpointId != endpointId) return
             val bytes = payload.asBytes() ?: return
             listener.onPacketReceived(bytes)
         }

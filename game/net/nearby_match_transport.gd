@@ -27,12 +27,17 @@ var _bound: bool = false
 
 func _init(stall_ms: int = 3000, end_ms: int = 8000) -> void:
 	fsm = ConnectionFsm.new(stall_ms, end_ms)
+	fsm.on_log = _on_fsm_log
 
 
 func start_advertising(player_name: String, instance_id: String) -> bool:
 	if AndroidBridge == null or not AndroidBridge.is_available():
 		return false
+	if _connected:
+		close()
 	_bind_bridge()
+	if Tuning != null:
+		AndroidBridge.set_nearby_max_in_flight(Tuning.get_int("net.nearby_max_in_flight"))
 	fsm.reset()
 	fsm.transition(ConnectionFsm.State.PERMISSION_GATE, "nearby_perm_check")
 	if not AndroidBridge.has_wireless_permissions():
@@ -45,7 +50,11 @@ func start_advertising(player_name: String, instance_id: String) -> bool:
 func start_scanning() -> bool:
 	if AndroidBridge == null or not AndroidBridge.is_available():
 		return false
+	if _connected:
+		close()
 	_bind_bridge()
+	if Tuning != null:
+		AndroidBridge.set_nearby_max_in_flight(Tuning.get_int("net.nearby_max_in_flight"))
 	fsm.reset()
 	fsm.transition(ConnectionFsm.State.PERMISSION_GATE, "nearby_perm_check")
 	if not AndroidBridge.has_wireless_permissions():
@@ -75,6 +84,8 @@ func send_fast(bytes: PackedByteArray) -> bool:
 	var ok: bool = AndroidBridge.send_nearby_packet(bytes, false)
 	if not ok:
 		backpressure_drops += 1
+		if FlightLog != null and (backpressure_drops <= 5 or backpressure_drops % 20 == 0):
+			FlightLog.note(FlightRecorder.Category.NET, "backpressure_drop count=%d" % backpressure_drops)
 	return ok
 
 
@@ -162,6 +173,7 @@ func _on_host_lost(endpoint_id: String) -> void:
 func _on_peer_connected(endpoint_id: String, _peer_name: String) -> void:
 	_connected = true
 	_peer_id = endpoint_id
+	backpressure_drops = 0
 	if fsm.state == ConnectionFsm.State.ADVERTISING or fsm.state == ConnectionFsm.State.SCANNING:
 		fsm.transition(ConnectionFsm.State.CONNECTING, "nearby_accepted")
 	fsm.transition(ConnectionFsm.State.CONNECTED, "nearby_connected")
@@ -189,4 +201,11 @@ func _on_bandwidth_changed(quality: int) -> void:
 
 
 func _on_connection_error(reason: String) -> void:
+	if FlightLog != null:
+		FlightLog.note(FlightRecorder.Category.NET, "nearby_error %s" % reason)
 	connection_error.emit(reason)
+
+
+func _on_fsm_log(event: String, data: Dictionary) -> void:
+	if FlightLog != null:
+		FlightLog.note(FlightRecorder.Category.NET, "%s %s" % [event, JSON.stringify(data)])

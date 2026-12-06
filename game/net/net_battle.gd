@@ -9,6 +9,7 @@ class_name NetBattle
 extends Node
 
 signal match_finished(match_winner: int, host_wins: int, guest_wins: int)
+signal degradation_changed(stage: int)
 
 const BATTLE_SCENE: String = "res://ui/battle_scene.tscn"
 
@@ -42,6 +43,7 @@ func launch(parent: Node, transport: MatchTransport, p_is_host: bool, msg: Dicti
 		host_session.setup(transport, car0, car1, str(msg["match_id"]), Authority,
 			battle.boost_meter(0), battle.boost_meter(1))
 		host_session.guest_input_applied.connect(_on_guest_input)
+		host_session.degradation_changed.connect(func(s: int, _p: int, _r: String) -> void: degradation_changed.emit(s))
 	else:
 		battle.set_car_driver(0, null)
 		battle.set_car_driver(1, null)
@@ -51,6 +53,7 @@ func launch(parent: Node, transport: MatchTransport, p_is_host: bool, msg: Dicti
 		guest_session = GuestSession.new()
 		add_child(guest_session)
 		guest_session.setup(transport, car0, car1, str(msg["match_id"]), Authority)
+		guest_session.degradation_changed.connect(func(s: int, _p: int, _r: String) -> void: degradation_changed.emit(s))
 	battle.match_controller.start_from_net(msg)
 	battle.match_controller.match_finished.connect(
 		func(w: int, hw: int, gw: int) -> void: match_finished.emit(w, hw, gw))
@@ -105,6 +108,22 @@ func _on_local_face_cam(jpeg_bytes: PackedByteArray) -> void:
 		return
 	var pip: FaceCamPip = battle.hud.face_cam if battle != null and battle.hud != null else null
 	_face_cam_stream.push_local_frame(jpeg_bytes, pip.current_roll_deg() if pip != null else 0.0)
+
+
+func active_degradation() -> LinkDegradation:
+	if host_session != null:
+		return host_session.degradation
+	if guest_session != null:
+		return guest_session.degradation
+	return null
+
+
+func stale_packet_drops() -> int:
+	if host_session != null:
+		return host_session.stale_packet_drops
+	if guest_session != null:
+		return guest_session.stale_packet_drops
+	return 0
 
 
 func _on_tuning_changed(key: String, value: Variant) -> void:

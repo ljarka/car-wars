@@ -12,6 +12,7 @@ extends Node
 ## Emitted every Host tick with the Guest input just applied to its car, so the arena can run the
 ## Guest's weapons / Special / weapon cycle (`CombatRig.step_slot`) from the same input.
 signal guest_input_applied(input: PlayerInput, prev_input: PlayerInput, sim_delta: float)
+signal degradation_changed(stage: int, prev_stage: int, reason: String)
 
 var match_id: String = "1"
 var match_id_hash: int = 1
@@ -19,8 +20,10 @@ var sim_tick: int = 0
 var snapshot_seq: int = 0
 var snapshots_sent: int = 0
 var guest_boosts_applied: int = 0
+var stale_packet_drops: int = 0
 var input_queue: HostInputQueue = HostInputQueue.new()
 var position_history: PositionHistory = PositionHistory.new()
+var degradation: LinkDegradation = LinkDegradation.new()
 
 var _transport: MatchTransport = null
 var _authority: Node = null
@@ -56,6 +59,11 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	snapshot_seq = 0
 	snapshots_sent = 0
 	guest_boosts_applied = 0
+	stale_packet_drops = 0
+	degradation.reset()
+	degradation.configure_from_tuning()
+	if not degradation.stage_changed.is_connected(_on_degradation_changed):
+		degradation.stage_changed.connect(_on_degradation_changed)
 	_guest_prev_input = null
 	_impulse_ticks = PackedInt32Array([0, 0])
 	_steer_visual = PackedInt32Array([0, 0])
@@ -149,6 +157,7 @@ func _physics_process(delta: float) -> void:
 		_transport.poll()
 	sim_tick += 1
 	var now_ms: float = RealClock.now_ms()
+	degradation.step(now_ms)
 	_step_guest_input(delta)
 	_step_boost(0, delta)
 	for i: int in _cars.size():
@@ -186,7 +195,7 @@ func _step_boost(slot: int, delta: float) -> void:
 func _maybe_send_snapshot(now_ms: float) -> void:
 	if _transport == null or not _transport.is_connected_peer():
 		return
-	var hz: int = maxi(1, Tuning.get_int("net.snapshot_send_hz"))
+	var hz: int = maxi(1, degradation.effective_rate_hz(Tuning.get_int("net.snapshot_send_hz")))
 	var interval_ms: float = 1000.0 / float(hz)
 	if now_ms - _last_snapshot_ms + 0.5 < interval_ms:
 		return
@@ -199,8 +208,13 @@ func _maybe_send_snapshot(now_ms: float) -> void:
 	state.last_input_seq = input_queue.last_applied_seq
 	state.time_scale_percent = clampi(roundi(Engine.time_scale * 100.0), 1, 200)
 	_authority.call("collect_snapshot", state)
+	var proj_cap: int = degradation.effective_projectile_cap()
+	if state.projectiles.size() > proj_cap:
+		state.projectiles.resize(proj_cap)
 	var bytes: PackedByteArray = NetCodecSnapshot.encode(state)
-	if _transport.send_fast(bytes):
+	var sent: bool = _transport.send_fast(bytes)
+	degradation.record_send(sent)
+	if sent:
 		snapshots_sent += 1
 
 
@@ -230,6 +244,7 @@ func _on_packet_received(bytes: PackedByteArray, reliable: bool) -> void:
 	if ptype == NetCodec.PacketType.INPUT:
 		var dec: Dictionary = NetCodecInput.decode(bytes)
 		if dec.is_empty() or int(dec["match_id_hash"]) != match_id_hash:
+			stale_packet_drops += 1
 			return
 		var inputs: Array[PlayerInput] = []
 		for item: Variant in dec["inputs"]:
@@ -237,8 +252,11 @@ func _on_packet_received(bytes: PackedByteArray, reliable: bool) -> void:
 		input_queue.push_batch(int(dec["newest_seq"]), inputs)
 	elif reliable and ptype == NetCodec.PacketType.RELIABLE_JSON:
 		var msg: Dictionary = NetCodecReliable.decode_message(bytes)
-		if str(msg.get("type", "")) == NetCodecReliable.TYPE_PING and _transport != null:
+		var mtype: String = str(msg.get("type", ""))
+		if mtype == NetCodecReliable.TYPE_PING and _transport != null:
 			_transport.send_reliable(NetCodecReliable.encode_pong(int(msg["seq"]), int(msg["ts_ms"])))
+		elif mtype == NetCodecReliable.TYPE_LINK_QUALITY:
+			degradation.set_peer_stage(int(msg["stage"]))
 
 
 func _on_envelope_emitted(envelope: Dictionary) -> void:
@@ -257,3 +275,13 @@ func _on_car_impulse(_impulse: Vector3, slot: int) -> void:
 func _on_car_ram(_other: ChassisPhysics, _closing: float, _dmg: float, slot: int) -> void:
 	if slot >= 0 and slot < _impulse_ticks.size():
 		_impulse_ticks[slot] = maxi(_impulse_ticks[slot], Tuning.get_int("net.impulse_flag_ticks"))
+
+
+func _on_degradation_changed(new_stage: int, prev_stage: int, reason: String) -> void:
+	if _active and _transport != null and _transport.is_connected_peer() and reason != "peer_stage":
+		_transport.send_reliable(NetCodecReliable.encode_link_quality(
+			degradation.stage, degradation.rtt_p95_ms(), degradation.drop_pct()))
+	if FlightLog != null:
+		FlightLog.note(FlightRecorder.Category.NET, "link_degradation stage=%d prev=%d reason=%s" % [
+			new_stage, prev_stage, reason])
+	degradation_changed.emit(new_stage, prev_stage, reason)
