@@ -5,6 +5,9 @@ class_name TitleScreen
 extends Control
 
 const REF_ID: String = "ui:title"
+const BOOT_SPLASH_TEX: String = "res://assets/boot_splash.png"
+
+static var _boot_played: bool = false
 
 signal solo_pressed
 signal multiplayer_pressed
@@ -38,6 +41,9 @@ func _ready() -> void:
 	_nick_edit.text_submitted.connect(_on_nickname_commit)
 	_nick_edit.focus_exited.connect(func() -> void: _on_nickname_commit(_nick_edit.text))
 	refresh_labels()
+	if not _boot_played and DisplayServer.get_name() != "headless":
+		_boot_played = true
+		_play_boot_splash()
 
 
 func set_profile(p: ProfileStore) -> void:
@@ -86,3 +92,31 @@ func _apply_safe_area() -> void:
 	_safe.add_theme_constant_override("margin_top", top)
 	_safe.add_theme_constant_override("margin_right", right)
 	_safe.add_theme_constant_override("margin_bottom", bottom)
+
+
+## Seamless animated loading bar matching `boot_splash.png` (runs once per launch on real displays).
+func _play_boot_splash() -> void:
+	var overlay := ColorRect.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.color = Color(0.08, 0.095, 0.135, 1.0)
+	add_child(overlay)
+	var img := TextureRect.new()
+	img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	img.texture = load(BOOT_SPLASH_TEX) as Texture2D
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	overlay.add_child(img)
+	var vp: Vector2 = get_viewport_rect().size
+	var scale_f: float = minf(vp.x / 1920.0, vp.y / 1080.0)
+	var img_sz: Vector2 = Vector2(1920.0, 1080.0) * scale_f
+	var img_pos: Vector2 = (vp - img_sz) * 0.5
+	var full_w: float = (0.6193 - 0.3802) * img_sz.x
+	var fill := ColorRect.new()
+	fill.color = Color(1.0, 0.52, 0.12, 1.0)
+	fill.position = img_pos + Vector2(0.3802 * img_sz.x, 0.7157 * img_sz.y)
+	fill.size = Vector2(0.0, maxf(4.0, (0.7222 - 0.7157) * img_sz.y))
+	overlay.add_child(fill)
+	var tw: Tween = create_tween().set_ignore_time_scale(true)
+	tw.tween_property(fill, "size:x", full_w, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(overlay, "modulate:a", 0.0, 0.25).set_ease(Tween.EASE_IN)
+	tw.tween_callback(overlay.queue_free)

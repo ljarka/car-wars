@@ -8,6 +8,7 @@ extends RefCounted
 const LAYER_WORLD: int = 1
 const PLAYABLE_COLLIDER_BOUND_M: float = 84.0
 const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
+const ROAD_SHADER: String = "res://assets/look/road_surface.gdshader"
 ## Primitive colliders (local-space before `node.scale`) for solid playable-area scenery.
 const SCENERY_COLLIDERS: Dictionary = {
 	"farm_kit/silo.glb": ["cyl", 2.4, 14.0, Vector3(0.0, 7.0, 0.0)],
@@ -103,18 +104,25 @@ static func add_rooftop_beacons(root: Node3D, anim: SceneryAnimator) -> void:
 
 static func _road_materials() -> Dictionary:
 	var noise: Texture2D = load(NOISE_TEX) as Texture2D
-	var dirt := StandardMaterial3D.new()
-	dirt.albedo_color = Color(0.46, 0.35, 0.23)
-	dirt.albedo_texture = noise
-	dirt.uv1_triplanar = true
-	dirt.uv1_scale = Vector3(0.08, 0.08, 0.08)
-	dirt.roughness = 0.96
-	var asphalt := StandardMaterial3D.new()
-	asphalt.albedo_color = Color(0.24, 0.24, 0.25)
-	asphalt.albedo_texture = noise
-	asphalt.uv1_triplanar = true
-	asphalt.uv1_scale = Vector3(0.1, 0.1, 0.1)
-	asphalt.roughness = 0.92
+	var shader: Shader = load(ROAD_SHADER) as Shader
+	var dirt := ShaderMaterial.new()
+	dirt.shader = shader
+	dirt.set_shader_parameter(&"noise_tex", noise)
+	dirt.set_shader_parameter(&"base_color", Color(0.41, 0.31, 0.20))
+	dirt.set_shader_parameter(&"worn_color", Color(0.55, 0.44, 0.30))
+	dirt.set_shader_parameter(&"crack_color", Color(0.22, 0.16, 0.10))
+	dirt.set_shader_parameter(&"wear_amount", 0.78)
+	dirt.set_shader_parameter(&"crack_strength", 0.32)
+	dirt.set_shader_parameter(&"roughness_val", 0.96)
+	var asphalt := ShaderMaterial.new()
+	asphalt.shader = shader
+	asphalt.set_shader_parameter(&"noise_tex", noise)
+	asphalt.set_shader_parameter(&"base_color", Color(0.21, 0.21, 0.22))
+	asphalt.set_shader_parameter(&"worn_color", Color(0.35, 0.34, 0.33))
+	asphalt.set_shader_parameter(&"crack_color", Color(0.08, 0.08, 0.09))
+	asphalt.set_shader_parameter(&"wear_amount", 0.68)
+	asphalt.set_shader_parameter(&"crack_strength", 0.65)
+	asphalt.set_shader_parameter(&"roughness_val", 0.92)
 	var hazard: Material = load(LayoutSchema.MATERIALS["ramp"]) as Material
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.52, 0.1)
