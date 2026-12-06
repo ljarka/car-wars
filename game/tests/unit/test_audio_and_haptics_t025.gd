@@ -14,6 +14,9 @@ func test_new_elevenlabs_sfx_catalog_loads_cleanly() -> void:
 		assert_true(AudioCatalog.load_stream(path) != null, "loaded %s" % path)
 	var seen_drops: Dictionary = {}
 	for vid: String in ["prototype", "crusher", "interceptor", "bruiser", "viper"]:
+		var eng: AudioStream = AudioCatalog.load_stream(AudioCatalog.engine_for(vid), true)
+		assert_true(eng is AudioStreamWAV and (eng as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD,
+			"gapless WAV loop for %s" % vid)
 		var drop_path: String = AudioCatalog.garage_drop_for(vid)
 		assert_true(AudioCatalog.load_stream(drop_path) != null, "loaded drop for %s" % vid)
 		assert_false(seen_drops.has(drop_path), "unique drop SFX for %s" % vid)
@@ -98,6 +101,12 @@ func test_guest_audio_and_haptics_from_remote_events_and_snapshots() -> void:
 		"pos": [0.0, 0.0, 0.0], "source": "homing_missile"}})
 	assert_eq(ad.kos_played, 1, "Guest plays KO SFX")
 	assert_true(fired.has(&"ko_rumble"), "Guest feels ko_rumble")
+
+	# 5. Remote prop_hit plays metallic hit SFX on Guest.
+	var prev_hits: int = ad.hits_played
+	Authority.deliver_remote({"match_id": "t025test", "event_seq": 5, "sim_tick": 14,
+		"kind": "prop_hit", "data": {"prop_id": 0, "kind": "fuel_barrel", "dmg": 4, "pos": [0.0, 0.7, 0.0]}})
+	assert_eq(ad.hits_played, prev_hits + 1, "Guest plays hit SFX on prop_hit")
 
 	ad.queue_free()
 	HapticsDirector.reset()

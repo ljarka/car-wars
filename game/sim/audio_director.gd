@@ -155,7 +155,7 @@ func _process(delta: float) -> void:
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	match kind:
-		&"hit_confirmed":
+		&"hit_confirmed", &"prop_hit":
 			_on_hit(data)
 		&"projectile_exploded":
 			_play_explosion(EXPLOSION_DB - 4.0)
@@ -178,7 +178,7 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 		&"boost_denied", &"special_denied":
 			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == _slot:
 				denied_played += 1
-				_play_oneshot(AudioCatalog.UI_DENIED, -2.0, 1.0)
+				_play_oneshot(AudioCatalog.UI_DENIED, -5.0, 1.0)
 		&"round_start":
 			_mix.reset()
 		&"pickup_collected":

@@ -16,7 +16,7 @@
   "vehicles.prototype.turn_speed": 120.0,
   "vehicles.prototype.max_hp": 100,
   "vehicles.prototype.mass_kg": 1200.0,
-  "controls.tilt_enabled": true,
+  "controls.tilt_enabled": false,
   "controls.debug_gestures": false,
   "controls.screen_orientation": 0,
   "controls.auto_center_settle_ms": 500.0,

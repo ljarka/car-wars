@@ -108,6 +108,10 @@ func apply_prop_damage(amount: int, _source: String = "") -> void:
 	hp = maxi(0, hp - amount)
 	if hp <= 0:
 		_detonate()
+		return
+	if not _auth.emit(&"prop_hit", {"prop_id": prop_index, "kind": prop_kind,
+			"dmg": amount, "pos": global_position + Vector3.UP * 0.7}):
+		present_hit()
 
 
 func trigger_chain(delay_s: float) -> void:
@@ -195,6 +199,7 @@ func present_destroyed() -> void:
 func present_intact() -> void:
 	_shown_destroyed = false
 	_set_solid(true)
+	PropVisual.reset_hit_feedback(_visual)
 	_visual.visible = true
 	_scorch.visible = false
 	if hidden_pad != null and is_instance_valid(hidden_pad):
@@ -203,15 +208,25 @@ func present_intact() -> void:
 			hidden_pad.set_available(false)
 
 
+func present_hit() -> void:
+	if _shown_destroyed or _visual == null:
+		return
+	PropVisual.play_hit_feedback(_visual)
+
+
 func _set_solid(on: bool) -> void:
 	_col.set_deferred(&"disabled", not on)
 	_sensor.set_deferred(&"monitoring", on)
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
-	if kind == &"prop_destroyed" and int(data.get("prop_id", -1)) == prop_index:
+	if int(data.get("prop_id", -1)) != prop_index:
+		return
+	if kind == &"prop_destroyed":
 		_guard_tick = _last_tick
 		present_destroyed()
+	elif kind == &"prop_hit":
+		present_hit()
 
 
 func _write_snapshot(state: SnapshotState) -> void:

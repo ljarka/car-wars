@@ -26,6 +26,7 @@ func _gravity() -> Vector3:
 
 
 func test_tilt_turns_car_and_tuning_applies_live() -> void:
+	get_node("/root/Tuning").call("set_value", "controls.tilt_enabled", true)
 	var controller: PlayerInputController = PlayerInputController.new()
 	controller.gravity_source = _gravity
 	controller.gyro_source = func() -> Vector3: return Vector3.ZERO
@@ -76,6 +77,7 @@ func test_keyboard_boost_and_special_counters() -> void:
 
 
 func test_touch_slider_and_stick_drive_the_input() -> void:
+	get_node("/root/Tuning").call("set_value", "controls.tilt_enabled", true)
 	var controller: PlayerInputController = PlayerInputController.new()
 	controller.gravity_source = func() -> Vector3: return Vector3.ZERO
 	_world.add_child(controller)

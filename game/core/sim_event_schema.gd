@@ -45,6 +45,8 @@ const KINDS: Dictionary = {
 	## `eject_vel` is the launch velocity on `eject` (else zero).
 	&"compactor_grab": {"crusher_slot": T_INT, "victim_slot": T_INT, "phase": T_STRING,
 		"eject_vel": T_VEC3},
+	## A destructible arena prop took non-lethal damage (presentation: flash, jolt, metallic hit SFX).
+	&"prop_hit": {"prop_id": T_INT, "kind": T_STRING, "dmg": T_INT, "pos": T_VEC3},
 	## A destructible arena prop blew up (authority): presentation (explosion, scorch, collider off,
 	## hidden pad shown); `SnapshotState.intact_props_mask` stays the Guest's truth.
 	&"prop_destroyed": {"prop_id": T_INT, "kind": T_STRING, "pos": T_VEC3},
@@ -67,6 +69,7 @@ const CATEGORY: Dictionary = {
 	&"projectile_exploded": "WPN",
 	&"slow_mo_trigger": "VFX",
 	&"compactor_grab": "WPN",
+	&"prop_hit": "WPN",
 	&"prop_destroyed": "WPN",
 	&"special_fired": "WPN",
 	&"fall_off_respawn": "PHY",

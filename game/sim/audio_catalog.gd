@@ -54,11 +54,11 @@ const EXPLOSIONS: PackedStringArray = [
 ]
 
 const ENGINES: Dictionary = {
-	"prototype": SFX_DIR + "engine_prototype.mp3",
-	"crusher": SFX_DIR + "engine_crusher.mp3",
-	"interceptor": SFX_DIR + "engine_interceptor.mp3",
-	"bruiser": SFX_DIR + "engine_bruiser.mp3",
-	"viper": SFX_DIR + "engine_viper.mp3",
+	"prototype": SFX_DIR + "engine_prototype.wav",
+	"crusher": SFX_DIR + "engine_crusher.wav",
+	"interceptor": SFX_DIR + "engine_interceptor.wav",
+	"bruiser": SFX_DIR + "engine_bruiser.wav",
+	"viper": SFX_DIR + "engine_viper.wav",
 }
 const WEAPONS: Dictionary = {
 	WeaponRegistry.MACHINE_GUN: SFX_DIR + "wpn_machine_gun.mp3",
@@ -99,4 +99,12 @@ static func load_stream(path: String, loop: bool = false) -> AudioStream:
 	var stream: AudioStream = load(path) as AudioStream
 	if stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = loop
+	elif stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream as AudioStreamWAV
+		if loop:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			wav.loop_end = int(wav.get_length() * float(wav.mix_rate))
+		else:
+			wav.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	return stream
