@@ -5,8 +5,9 @@ hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
 
-**Phase 6 — Polish & `v1.0.0`.** `T-001`–`T-024` and `T-026a`/`T-026b` are done; **next: [T-025](tasks/T-025-audio-haptics-and-mvp-release.md)**
-(`→ v1.0.0`). Latest release tag: **`v0.4.0`** (2026-12-05).
+**Phase 6 — MVP complete (`v1.0.0` ready).** All planned tasks `T-001`–`T-026b` are done!
+**Ready to tag `v1.0.0`** once the owner signs off the 2-phone checklist ([verify-2p-wireless.md](playbooks/verify-2p-wireless.md)).
+Latest release tag: **`v0.4.0`** (2026-12-05).
 
 What the game has today: 4 combat cars + prototype, 4 arenas + sandbox, 5 weapons + 4 Specials,
 slow-mo, Best-of-3 vs. AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D / Arena Select /
@@ -29,10 +30,9 @@ The roadmap's planned tags (`v0.1.1`, `v0.2.1`) were never cut; the owner tags r
 
 None of these blocks T-024; record the result here (and drop the line) when done.
 
-- **2P on two phones** — the biggest open item. T-013b combat checklist
-  ([playbook](playbooks/2p-combat-slice.md), roadmap **gate 2**), T-023 same-Wi-Fi discovery +
-  1-tap match, and T-024 10-cycle connect→match→rematch soak (incl. deny-then-grant permission run)
-  wait for two-phone sign-off.
+- **2P on two phones (`v1.0.0` sign-off)** — run [verify-2p-wireless.md](playbooks/verify-2p-wireless.md)
+  (covers T-013b combat checklist, T-023 same-Wi-Fi discovery + 1-tap match, T-024 10-cycle soak +
+  deny-then-grant permissions, T-025 Guest audio/haptics/slow-mo, and Obtainium in-place upgrade).
 - **2P Host → Back crash** — update to `v0.4.0`+ and re-run Wireless → Host → Back (fixed 2026-12-05).
 - **Feel checks** — T-007a tilt in both landscape sides; T-010/T-011 weapons; T-012 KO slow-mo and
   smoke; T-013 Crusher grab; T-014 the three Specials; throttle slider (ADR 0018).

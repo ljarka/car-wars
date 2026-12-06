@@ -1,6 +1,6 @@
 # T-025 — Audio Director, RPM Engine Hum, Final Haptics Polish & `v1.0.0` MVP Release
 
-- **Status:** queued (after T-024) — **completes `v1.0.0` Obtainium MVP Release!**
+- **Status:** done (Antigravity, 2026-12-06; ready to tag `v1.0.0`, waiting for owner: 2-phone `verify-2p-wireless.md` sign-off)
 - **Read first (context budget):** [specs/mission.md](../../specs/mission.md), [docs/release-and-obtainium.md](../release-and-obtainium.md), [ADR 0022](../decisions/0022-elevenlabs-audio-and-music-pipeline.md), [specs/game-design.md](../../specs/game-design.md) §3 (audio & time scale), `game/sim/AGENTS.md`
 - **Touch ONLY:** `game/sim/audio_director.gd`, `game/sim/audio_catalog.gd`, `game/sim/haptics_director.gd`, `tools/assets/sfx/generate_elevenlabs.py`, `game/assets/generated/sfx/`, `docs/playbooks/verify-2p-wireless.md`, `docs/screenshots/`, `README.md` (screenshots only), shared files (`audio.*` keys)
 

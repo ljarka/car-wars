@@ -7,8 +7,8 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
 ## Files
 - `chase_camera.gd` (`ChaseCamera`); autoloads `authority.gd` (`Authority`, ADR 0015),
   `flight_log.gd` (`FlightLog`), `haptics_director.gd` (`HapticsDirector`).
-- `dummy_driver.gd` (`DummyDriver`), `audio_director.gd` (`AudioDirector`) + `audio_catalog.gd`
-  (`AudioCatalog`: ElevenLabs per-car engines, weapons, Specials, impacts, suspension, music).
+- `dummy_driver.gd` (`DummyDriver`), `audio_director.gd` (`AudioDirector`) + `audio_mix.gd` (`AudioMix`) + `audio_catalog.gd`
+  (`AudioCatalog`: ElevenLabs engines, weapons, Specials, impacts, alarms, music; slow-mo ducking/pitch).
 - `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) + `weapon_pod_rack.gd` (`WeaponPodRack`) — HP, infinite built-in MG + 3-slot inventory (all carried pods visible simultaneously) & Special slot.
 - T-012: autoload `slow_mo_director.gd` (`SlowMoDirector`); `damage_vfx.gd` (`DamageVfx`: hit flash,
   smoke / flames by HP share), `wreck.gd` (`Wreck`: blackened chassis, 4 wheels + 3–5 scrap,
@@ -33,10 +33,8 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
   slow-mo). Live `camera.*`. Slow-mo: look swings to the focus (`focus_blend()`), KO trauma.
   Look-around: `orbit(relative)` around a stopped target (`can_orbit()`, `orbit_yaw_deg` /
   `orbit_pitch_deg`, 0 = classic chase), eases back once it moves.
-- `HapticsDirector.play(effect) -> bool` — `gear_tick`, `denied_blip`, `boost_kick`,
-  `weapon_recoil`, `landing_thud`, `ram_thud`, `ko_rumble`; priority guard on RealClock (a weaker effect never
-  interrupts a stronger running one), amplitudes x `haptics.master_strength` x category strength;
-  `sink` Callable replaceable in tests. Listens to `Authority.sim_event` (ram/hit/boost/denied).
+- `HapticsDirector.play(effect) -> bool` — `gear_tick`, `denied_blip`, `boost_kick`, `weapon_recoil`,
+  `landing_thud`, `ram_thud`, `ko_rumble`, `compactor_crunch`, `incoming_heartbeat`; `reset()`, priority guard, `sink`.
 - `SlowMoDirector` (real time, Host/Solo decide): `request(reason, focus_pos) -> bool` (authority;
   `ko` always + overrides, others `slowmo.cooldown_ms`), `cancel(why)`, `is_active()`,
   `is_takedown_active()` (match flow waits before `round_over`), `current_time_scale_percent()`,
@@ -49,8 +47,8 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
   `Wreck`: `active`, `trigger()`, `restore()`, `active_debris()`, static `car_meshes(car)`.
 - Props contract (T-014): blast Specials call `apply_prop_damage(amount, source)` on `destructible_props` in radius (authority; none is valid).
 - `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)`.
-- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`; engine, boost, impact,
-  hit / explosion / KO SFX (`impacts_played`, `hits_played`, `explosions_played`, `kos_played`).
+- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`, `music_duck_db()`,
+  `set_incoming_warning(on)`; counters `impacts_played`, `hits_played`, `explosions_played`, `kos_played`, `incoming_beeps_played`, `denied_played`.
 
 ## Tests
 - `tests/sim/` (+ `test_loopback_<feature>.gd`, ADR 0015; T-012 `test_slow_mo_and_damage.gd`,

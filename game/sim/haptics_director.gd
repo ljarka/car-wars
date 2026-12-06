@@ -40,6 +40,9 @@ const EFFECTS: Dictionary = {
 	&"compactor_crunch": {"timings": [0, 110, 215, 110, 215, 110, 215, 110],
 		"amps": [0, 255, 0, 235, 0, 215, 0, 200], "priority": 5,
 		"strength": "haptics.compactor_crunch_strength"},
+	## T-025 INCOMING! missile/mortar lock heartbeat: urgent subtle double-pulse.
+	&"incoming_heartbeat": {"timings": [0, 22, 48, 22], "amps": [0, 145, 0, 115], "priority": 2,
+		"strength": "haptics.gesture_tick_strength"},
 }
 
 var sink: Callable = _default_sink
@@ -56,10 +59,21 @@ func _ready() -> void:
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	match kind:
 		&"hit_confirmed":
-			if str(data.get("source", "")) == "ram":
+			if int(data.get("hp_after", 1)) <= 0:
+				play(&"ko_rumble")
+			elif str(data.get("source", "")) == "ram":
 				play(&"ram_thud")
 			elif data.has("target") and data["target"] is int and int(data["target"]) == Authority.local_slot:
 				play(&"landing_thud")
+		&"weapon_fired":
+			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == Authority.local_slot:
+				play(&"weapon_recoil")
+		&"special_fired":
+			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == Authority.local_slot:
+				play(&"weapon_recoil")
+		&"pickup_collected":
+			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == Authority.local_slot:
+				play(&"gear_tick")
 		&"boost_activated":
 			if data.has("player_slot") and data["player_slot"] is int \
 					and int(data["player_slot"]) == Authority.local_slot:
@@ -72,6 +86,11 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 			if data.has("player_slot") and data["player_slot"] is int \
 					and int(data["player_slot"]) == Authority.local_slot:
 				play(&"denied_blip")
+
+
+func reset() -> void:
+	_busy_until_ms = -INF
+	_busy_priority = 0
 
 
 ## Plays `effect` unless a higher-priority effect is still running or the strength is 0.

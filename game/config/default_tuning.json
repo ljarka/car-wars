@@ -135,6 +135,8 @@
   "audio.music_track": 0,
   "audio.music_volume_db": -14.0,
   "audio.sfx_volume_db": 0.0,
+  "audio.slowmo_music_duck_db": -10.0,
+  "audio.incoming_beep_interval_s": 0.42,
   "vfx.low_quality": false,
   "vfx.dust_min_speed_mps": 4.0,
   "vfx.brake_light_decel_mps2": 5.0,

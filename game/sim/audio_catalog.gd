@@ -19,6 +19,11 @@ const PICKUP_CRATE: String = SFX_DIR + "pickup_crate.mp3"
 const GUARDRAIL_BREAK: String = SFX_DIR + "guardrail_break.mp3"
 const WATER_SPLASH: String = SFX_DIR + "water_splash.mp3"
 const SPC_COMPACTOR: String = SFX_DIR + "spc_compactor.mp3"
+const SPC_COMPACTOR_CRUSH: String = SFX_DIR + "spc_compactor_crush.mp3"
+const INCOMING_ALARM: String = SFX_DIR + "incoming_alarm.mp3"
+const UI_DENIED: String = SFX_DIR + "ui_denied.mp3"
+const COUNTDOWN_BEEP: String = SFX_DIR + "countdown_beep.mp3"
+const COUNTDOWN_GO: String = SFX_DIR + "countdown_go.mp3"
 
 const IMPACT_LIGHT: PackedStringArray = [
 	SFX_DIR + "impact_light_0.mp3",

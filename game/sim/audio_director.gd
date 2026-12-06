@@ -12,23 +12,24 @@ const HIT_HEAVY_DMG: int = 20
 const EXPLOSION_DB: float = -2.0
 const KO_DB: float = 2.0
 const SILENT_DRIVER: String = "Dummy"
-const BOOST_FADE_OUT_S: float = 0.18
-const BOOST_SILENT_DB: float = -40.0
 const IMPACT_HEAVY_SPEED_MPS: float = 12.0
 const IMPACT_MIN_DB: float = -10.0
 const IMPACT_MAX_DB: float = 0.0
-const AIRBORNE_MIN_S: float = 0.22
 const ONESHOT_POOL_SIZE: int = 12
 
 var impacts_played: int = 0
 var hits_played: int = 0
 var explosions_played: int = 0
 var kos_played: int = 0
+var incoming_beeps_played: int = 0
+var denied_played: int = 0
 
 var _car: ChassisPhysics
 var _slot: int = 0
 var _engine_vehicle: String = ""
 var _music_track: int = -1
+var _mix: AudioMix = AudioMix.new()
+var _reader_cb: Callable = Callable()
 var _engine: AudioStreamPlayer = AudioStreamPlayer.new()
 var _boost: AudioStreamPlayer = AudioStreamPlayer.new()
 var _music: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -41,12 +42,6 @@ var _oneshot_cursor: int = 0
 var _streams: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _audible: bool = AudioServer.get_driver_name() != SILENT_DRIVER
-var _boost_active: bool = false
-var _boost_elapsed_s: float = 0.0
-var _boost_seen_flag: bool = false
-var _boost_fade_s: float = -1.0
-var _airborne_s: float = 0.0
-var _was_in_water: bool = false
 
 
 func _ready() -> void:
@@ -66,9 +61,15 @@ func _ready() -> void:
 		add_child(p)
 		_oneshot_pool.append(p)
 	Authority.sim_event.connect(_on_sim_event)
+	_reader_cb = Callable(self, "_read_snapshot")
+	Authority.register_snapshot_reader(_reader_cb)
 
 
 func _exit_tree() -> void:
+	if Authority.sim_event.is_connected(_on_sim_event):
+		Authority.sim_event.disconnect(_on_sim_event)
+	if _reader_cb.is_valid():
+		Authority.unregister_snapshot_reader(_reader_cb)
 	_disconnect_car()
 	for p: AudioStreamPlayer in _all_players():
 		p.stop()
@@ -80,8 +81,7 @@ func follow(car: ChassisPhysics, slot: int) -> void:
 	_disconnect_car()
 	_car = car
 	_slot = slot
-	_airborne_s = 0.0
-	_was_in_water = _car != null and is_instance_valid(_car) and _car.in_water()
+	_mix.reset_chassis(_car != null and is_instance_valid(_car) and _car.in_water())
 	if _car != null and is_instance_valid(_car):
 		if not _car.impact_detected.is_connected(_on_impact):
 			_car.impact_detected.connect(_on_impact)
@@ -105,58 +105,48 @@ func engine_pitch() -> float:
 
 
 func is_boost_active() -> bool:
-	return _boost_active
+	return _mix.boost_active
+
+
+func music_duck_db() -> float:
+	return _mix.duck_db
+
+
+func set_incoming_warning(active: bool) -> void:
+	_mix.set_missile_warning(active)
 
 
 func _process(delta: float) -> void:
 	AudioServer.playback_speed_scale = Engine.time_scale
+	var real_dt: float = delta / maxf(Engine.time_scale, 0.01)
 	var paused: bool = get_tree().paused
 	_engine.volume_db = Tuning.get_float("audio.engine_volume_db")
 	_engine.pitch_scale = engine_pitch()
 	_sync_music_track()
-	_music.volume_db = Tuning.get_float("audio.music_volume_db")
+	var duck: float = _mix.step_music_duck(real_dt, Engine.time_scale, Tuning.get_float("audio.slowmo_music_duck_db"))
+	_music.volume_db = Tuning.get_float("audio.music_volume_db") + duck
 	for p: AudioStreamPlayer in _all_players():
 		p.stream_paused = paused
 	if paused:
 		return
-	if _boost_active:
-		_update_boost(delta)
-	_update_chassis_feel(delta)
-
-
-func _update_chassis_feel(delta: float) -> void:
-	if _car == null or not is_instance_valid(_car):
-		return
-	var grounded: int = _car.grounded_corners()
-	if grounded == 0:
-		_airborne_s += delta
-	else:
-		if _airborne_s >= AIRBORNE_MIN_S and grounded >= 2:
-			var path: String = AudioCatalog.SUSPENSION[_rng.randi_range(0, AudioCatalog.SUSPENSION.size() - 1)]
-			_play_oneshot(path, -3.0, _rng.randf_range(0.92, 1.08))
-		_airborne_s = 0.0
-	var wet: bool = _car.in_water()
-	if wet and not _was_in_water:
-		_play_oneshot(AudioCatalog.WATER_SPLASH, -2.0, _rng.randf_range(0.94, 1.06))
-	_was_in_water = wet
-
-
-func _update_boost(delta: float) -> void:
-	_boost_elapsed_s += delta
-	var car_boosting: bool = _car != null and is_instance_valid(_car) and _car.boosting
-	if car_boosting:
-		_boost_seen_flag = true
-	var dur: float = Tuning.get_float("driving.boost_duration_s")
-	if _boost_fade_s < 0.0 and ((_boost_seen_flag and not car_boosting) or _boost_elapsed_s >= dur):
-		_boost_fade_s = 0.0
-	if _boost_fade_s >= 0.0:
-		_boost_fade_s += delta
-		var t: float = clampf(_boost_fade_s / BOOST_FADE_OUT_S, 0.0, 1.0)
-		_boost.volume_db = lerpf(Tuning.get_float("audio.boost_volume_db"), BOOST_SILENT_DB, t)
-		if t >= 1.0:
+	if _mix.step_incoming(real_dt, Tuning.get_float("audio.incoming_beep_interval_s")):
+		incoming_beeps_played += 1
+		_play_oneshot(AudioCatalog.INCOMING_ALARM, -1.0, 1.0)
+		if HapticsDirector != null:
+			HapticsDirector.play(&"incoming_heartbeat")
+	if _mix.boost_active:
+		var res: Dictionary = _mix.step_boost(delta, _car != null and is_instance_valid(_car) and _car.boosting,
+			Tuning.get_float("driving.boost_duration_s"), Tuning.get_float("audio.boost_volume_db"))
+		_boost.volume_db = float(res["volume_db"])
+		if bool(res["stop"]):
 			_boost.stop()
-			_boost_active = false
-			_boost_fade_s = -1.0
+	if _car != null and is_instance_valid(_car):
+		var feel: Dictionary = _mix.step_chassis_feel(delta, _car.grounded_corners(), _car.in_water())
+		if bool(feel["landed"]):
+			_play_oneshot(AudioCatalog.SUSPENSION[_rng.randi_range(0, AudioCatalog.SUSPENSION.size() - 1)],
+				-3.0, _rng.randf_range(0.92, 1.08))
+		if bool(feel["splashed"]):
+			_play_oneshot(AudioCatalog.WATER_SPLASH, -2.0, _rng.randf_range(0.94, 1.06))
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
@@ -171,12 +161,23 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 			var db: float = -4.5 if wid == WeaponRegistry.MACHINE_GUN \
 					else (-2.5 if wid == WeaponRegistry.AUTOCANNON else -2.0)
 			_play_oneshot(wp, db, _rng.randf_range(0.94, 1.08))
+			if wid == WeaponRegistry.SKY_MORTAR and int(data.get("player_slot", -1)) != _slot:
+				_mix.trigger_mortar_warning(Tuning.get_float("weapons.sky_mortar_warning_s"))
 		&"special_fired":
 			_play_oneshot(AudioCatalog.special_for(str(data.get("special", ""))), 1.5, 1.0)
 		&"compactor_grab":
 			var ph: String = str(data.get("phase", ""))
-			if ph == "grab" or ph == "whiff":
+			if ph == "crush":
+				_play_oneshot(AudioCatalog.SPC_COMPACTOR_CRUSH, 1.5, 1.0)
+			elif ph == "grab" or ph == "whiff":
 				_play_oneshot(AudioCatalog.SPC_COMPACTOR, 1.0, 1.0)
+		&"boost_denied", &"special_denied":
+			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == _slot:
+				denied_played += 1
+				_play_oneshot(AudioCatalog.UI_DENIED, -2.0, 1.0)
+		&"round_start":
+			_mix.reset()
+			_play_oneshot(AudioCatalog.COUNTDOWN_GO, -1.0, 1.0)
 		&"pickup_collected":
 			_play_oneshot(AudioCatalog.PICKUP_CRATE, -3.0, _rng.randf_range(0.96, 1.05))
 		&"prop_destroyed":
@@ -186,10 +187,7 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 				_play_explosion(EXPLOSION_DB - 1.0)
 		&"boost_activated":
 			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == _slot:
-				_boost_active = true
-				_boost_elapsed_s = 0.0
-				_boost_seen_flag = _car != null and is_instance_valid(_car) and _car.boosting
-				_boost_fade_s = -1.0
+				_mix.start_boost(_car != null and is_instance_valid(_car) and _car.boosting)
 				_boost.volume_db = Tuning.get_float("audio.boost_volume_db")
 				if _audible:
 					_boost.play()
@@ -287,6 +285,11 @@ func _sync_music_track() -> void:
 			_music.stop()
 	elif _audible and _car != null and not _music.playing:
 		_music.play()
+
+
+func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
+	if newest != null and _slot >= 0 and _slot < newest.cars.size():
+		_mix.set_missile_warning(newest.has_flag(_slot, SnapshotState.Flag.MISSILE_LOCKED_WARNING))
 
 
 func _disconnect_car() -> void:

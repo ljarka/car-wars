@@ -4,6 +4,26 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-025 Audio polish, ElevenLabs SFX, Guest haptics & `v1.0.0` release prep (done 2026-12-06)
+
+- **ElevenLabs SFX additions (ADR 0022):** generated 5 new combat/feedback sounds via
+  `tools/assets/sfx/generate_elevenlabs.py` and committed with `.import` files:
+  `spc_compactor_crush.mp3`, `incoming_alarm.mp3`, `ui_denied.mp3`, `countdown_beep.mp3`,
+  `countdown_go.mp3`.
+- **AudioDirector & AudioMix:** extracted `game/sim/audio_mix.gd` (keeping `audio_director.gd` at
+  297 lines); added smooth slow-mo music ducking (`audio.slowmo_music_duck_db`, default `-10 dB`)
+  alongside `AudioServer.playback_speed_scale = Engine.time_scale`, `INCOMING!` radar alarm +
+  `incoming_heartbeat` haptic pulsing (`audio.incoming_beep_interval_s`) driven by `Authority`
+  snapshot `MISSILE_LOCKED_WARNING` & mortar fire, Compactor crush SFX, denied SFX, and round-start chime.
+- **Guest haptics parity (`HapticsDirector`):** Guest receives full `weapon_recoil` (`weapon_fired`
+  / `special_fired`), `compactor_crunch`, `incoming_heartbeat`, `denied_blip`, `gear_tick` (pickup),
+  and `ko_rumble` (`hit_confirmed` KO) from replicated `combat_event`s and snapshots — zero Guest-only paths.
+- **Screenshots & 2P sign-off playbook:** refreshed all 6 README PNGs via `./scripts/capture-screenshots.sh`
+  (inspected `04-rooftop-compactor-slowmo.png`, matches look target); wrote
+  `docs/playbooks/verify-2p-wireless.md` for the owner's `v1.0.0` two-phone & Obtainium upgrade check.
+- **Tests:** `tests/unit/test_audio_and_haptics_t025.gd`; full `./scripts/verify.sh` green.
+  **Report:** ready to tag `v1.0.0` after the owner's two-phone sign-off (never tagged by agent).
+
 ## T-024 Nearby production polish + adaptive degradation (done 2026-12-06)
 
 - **Adaptive degradation ladder (`specs/networking.md §5.1`):** `LinkDegradation` (`game/net/link_degradation.gd`)
