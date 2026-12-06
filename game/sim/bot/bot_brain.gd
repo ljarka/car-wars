@@ -84,10 +84,16 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 		target = steering.next_waypoint(car.global_position, _goal_pos)
 	else:
 		target = _aimed_point(car, _goal_pos)
+	if state != State.RECOVER and difficulty != Difficulty.EASY and _foe != null and is_instance_valid(_foe):
+		if car.global_position.distance_to(_foe.global_position) <= ATTACK_RANGE_M \
+				and BotPerception.has_los(car, _foe) \
+				and absf(_angle_to_deg(car, _aimed_point(car, _foe.global_position))) <= FIRE_CONE_DEG:
+			_want_fire = true
 	var edge: bool = BotPerception.near_drop_edge(car)
+	var wall_avoid: Dictionary = BotPerception.wall_avoidance(car)
 	var inp: PlayerInput = steering.build_input(
 			car, target, _param("top_speed_scale"), state == State.RECOVER,
-			_want_boost, _want_fire, _want_special, _want_cycle, edge)
+			_want_boost, _want_fire, _want_special, _want_cycle, edge, wall_avoid)
 	_want_boost = false
 	_want_special = false
 	_want_cycle = false
@@ -188,7 +194,8 @@ func _update_stuck(car: ChassisPhysics, sim_delta: float) -> void:
 		_stuck_anchor = car.global_position
 		_stuck_s = 0.0
 	else:
-		_stuck_s += sim_delta
+		var rate: float = 2.0 if absf(car.forward_speed()) < 0.8 else 1.0
+		_stuck_s += sim_delta * rate
 		if _stuck_s >= Tuning.get_float("bot.stuck_s"):
 			_recover_left_s = RECOVER_DUR_S
 			steering.flip_recover_dir()
