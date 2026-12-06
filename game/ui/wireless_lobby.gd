@@ -61,7 +61,8 @@ func _ready() -> void:
 	_join.scan_requested.connect(_start_scan)
 	_join.join_entry_requested.connect(_join_discovered)
 	_join.join_ip_requested.connect(func(ip: String) -> void: _join_lan_ip(ip, LanMatchTransport.DEFAULT_PORT))
-	_join.back_requested.connect(func() -> void: _teardown_net(); SceneRouter.goto_title())
+	# Swap a frame later: transport close settles before the node leaves the tree (crash 2026-12-05).
+	_join.back_requested.connect(func() -> void: _teardown_net(); SceneRouter.call_deferred("goto_title"))
 	_finder.changed.connect(_join.update_hosts)
 	_lan_disc.host_found.connect(_finder.add_lan)
 	_lan_disc.host_lost.connect(_finder.remove_lan)

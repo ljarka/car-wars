@@ -57,7 +57,7 @@ func _ready() -> void:
 	host_btn.pressed.connect(func() -> void: _request_and_run("host"))
 	scan_btn.pressed.connect(func() -> void: _request_and_run("scan"))
 	join_btn.pressed.connect(_start_manual_join)
-	back_btn.pressed.connect(func() -> void: _teardown_net(); SceneRouter.goto_title())
+	back_btn.pressed.connect(func() -> void: _teardown_net(); SceneRouter.call_deferred("goto_title"))
 	_arena_btn.pressed.connect(_cycle_arena)
 	_start_btn.pressed.connect(func() -> void: _match_session.start_match())
 	_rematch_btn.pressed.connect(_on_rematch)

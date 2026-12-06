@@ -162,18 +162,18 @@ func _wire_title(scr: TitleScreen) -> void:
 func _swap_to(next: Node) -> void:
 	_reset_runtime_state()
 	var old: Node = current_screen
+	# Never remove_child() mid-stack (input dispatch / deferred flush): the old screen's
+	# _exit_tree tears down live transports, and a synchronous removal there re-enters the
+	# tree while it processes (owner crash 2026-12-05: native trap on 2P Host -> Back).
+	# queue_free() removes it at the safe end-of-frame flush instead.
 	if _host_parent != null:
 		if old != null and is_instance_valid(old):
-			if old.get_parent() != null:
-				old.get_parent().remove_child(old)
 			old.queue_free()
 		_host_parent.add_child(next)
 	else:
 		if old == null:
 			old = get_tree().current_scene
 		if old != null and is_instance_valid(old):
-			if old.get_parent() != null:
-				old.get_parent().remove_child(old)
 			old.queue_free()
 		get_tree().root.add_child(next)
 		get_tree().current_scene = next

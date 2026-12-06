@@ -123,3 +123,10 @@ anything is written. Two layers cover it:
 Owner workflow after a force-close: relaunch the game → `COPY FOR AI` (carries the previous
 crash), or just run `./scripts/pull-crash-report.sh --package io.carwars.game.debug` with the
 phone connected and hand the folder to the agent.
+
+Case 2026-12-05: a `COPY FOR AI` with **no crash section** after a force-close usually means the
+installed APK **predates v0.4.0** (the plugin handler shipped there) — or the crash is native.
+Reproduce with the published release APK of the suspected version on the API 37 emulator and
+read `adb logcat -b crash` / the tombstone: the v0.3.3 "2P Host → Back" force-close was a native
+`CowData` index `-2` SIGTRAP (mid-stack `remove_child` re-entering transport teardown), fixed by
+the deferred scene swap in `SceneRouter._swap_to` (see `docs/STATUS.md`).

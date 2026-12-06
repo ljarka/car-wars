@@ -33,7 +33,7 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 - `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX, live Tuning stats, Special desc.
 - `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p` (T-023): no bots, hint + "TO LOBBY ▸".
-- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Garage → Arena Select (`for_2p`) → Lobby; resets time_scale & pause.
+- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Garage → Arena Select (`for_2p`) → Lobby; resets time_scale & pause. `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

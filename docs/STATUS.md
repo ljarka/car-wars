@@ -1,6 +1,6 @@
 # Car Wars — Status
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 
 ## Current Phase
 
@@ -8,6 +8,25 @@ Updated: 2026-12-04
 briefs (`T-001`–`T-026b`, with `a`/`b`/`c` parts and `T-013b`)** are complete. **T-001–T-007b,
 T-007c, T-008a, T-008b, T-008c, T-009, T-010, T-011, T-012, T-013, T-013b, T-014, T-015, T-016, T-016b, T-017a, T-017b, T-018, T-019, T-020, T-021, T-022, T-023, T-026a & T-026b done** (next: **T-024**). Owner confirmed
 2026-12-02: T-002 phone + APK install, T-003 keystore secrets, T-007c look approval, T-009 2-phone Nearby check.
+
+## 2P "Host → Back" force-close fix (2026-12-05, owner request)
+
+- **Owner report:** 2P Wireless → Hostuj → Wyjdź force-closes; the pasted `COPY FOR AI` had no
+  crash section. Cause of the missing section: the phone ran **v0.3.3**, which predates the
+  plugin `CrashReport` handler (shipped in v0.4.0) — and the crash is **native** anyway.
+- **Reproduced on the API 37 emulator with the published v0.3.3 APK:** `FATAL: Index p_index = -2
+  is out of bounds (size() = 0)` (`cowdata.h:193`) → SIGTRAP in `libgodot_android.so` on the
+  render thread, tombstone written. Only with **Nearby advertising active**; LAN-only hosting
+  survived. Trigger: `SceneRouter._swap_to` did `remove_child(old)` **mid-input-stack**, so the
+  old screen's `_exit_tree` re-tore-down live transports while the tree was processing.
+- **Fix (HEAD):** `_swap_to` only `queue_free`s the old screen (safe end-of-frame removal);
+  the lobby / NetSpike Back handlers teardown now and `call_deferred("goto_title")` a frame
+  later. **Verified against the real crash:** v0.3.3 + these two changes rebuilt as a debug APK
+  → Host (Nearby + Wi-Fi) → Back returns to Title with zero engine errors (was SIGTRAP).
+  v0.4.0 release APK on the emulator: Host → LEAVE → BACK and FIND HOST → BACK both clean.
+- **Tests:** `tests/net_real/test_host_leave.gd` (5: lobby host→leave, host→back frees scene,
+  host→back→title, scan→back→title, spike host→leave). **Owner step:** update to v0.4.0+ via
+  Obtainium (or the next release) and re-run Host → Wyjdź.
 
 ## T-023 LAN discovery + 1-tap Shared 2P Lobby (done 2026-12-05)
 
