@@ -44,13 +44,17 @@ func set_goal(car_pos: Vector3, goal_pos: Vector3) -> void:
 		_last_goal_node = goal_node
 
 
-func next_waypoint(car_pos: Vector3, direct_goal: Vector3) -> Vector3:
+## `car_fwd` (optional): skips a route node behind the car when another follows, so the bot
+## never circles a waypoint it overshot (turning radius > `REACH_M`).
+func next_waypoint(car_pos: Vector3, direct_goal: Vector3, car_fwd: Vector3 = Vector3.ZERO) -> Vector3:
 	if route.is_empty() or path == null:
 		return direct_goal
 	while route_index < route.size():
 		var wp_pos: Vector3 = path.nodes[route[route_index]]
 		var flat: Vector2 = Vector2(wp_pos.x - car_pos.x, wp_pos.z - car_pos.z)
-		if flat.length() <= REACH_M:
+		var behind: bool = car_fwd != Vector3.ZERO and route_index < route.size() - 1 \
+				and flat.dot(Vector2(car_fwd.x, car_fwd.z)) < 0.0 and flat.length() < 14.0
+		if flat.length() <= REACH_M or behind:
 			route_index += 1
 		else:
 			return wp_pos

@@ -95,8 +95,11 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 	elif state != State.ATTACK:
 		# Chase/pickups stay on the hand-placed waypoint graph: grid routing lost ~70% of
 		# Hard-vs-Easy matches when only one side used it (lanes away from the foe's line).
-		steering.set_goal(car.global_position, _goal_pos)
-		target = steering.next_waypoint(car.global_position, _goal_pos)
+		if BotPerception.clear_drive(car, _goal_pos):
+			target = _goal_pos  # open ground: drive straight, props sweep dodges barrels
+		else:
+			steering.set_goal(car.global_position, _goal_pos)
+			target = steering.next_waypoint(car.global_position, _goal_pos, -car.global_basis.z)
 	else:
 		target = _aimed_point(car, _goal_pos)
 	if state != State.RECOVER and difficulty != Difficulty.EASY and _foe != null and is_instance_valid(_foe):
