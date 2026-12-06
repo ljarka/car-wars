@@ -85,6 +85,19 @@ func test_sky_mortar_leads_a_moving_target() -> void:
 			"lands on the predicted position, not the current one")
 
 
+func test_sky_mortar_homes_onto_turning_target() -> void:
+	_tune("weapons.sky_mortar_scatter_m", 0.0)
+	_cars[1].set_input(_throttle(1.0))
+	await await_physics_frames(45)
+	var hp0: int = _rig.hulls[1].hp
+	_fire(WeaponRegistry.SKY_MORTAR)
+	# Target immediately brakes & reverses after launch; mortar must home onto the new path.
+	_cars[1].set_input(_throttle(-1.0))
+	await await_physics_frames(int(Tuning.get_float("weapons.sky_mortar_flight_s") * 60.0) + 12)
+	assert_eq(_rig.hulls[1].hp, hp0 - Tuning.get_int("weapons.sky_mortar_damage"),
+			"Sky Mortar homed onto braking/reversing target")
+
+
 func test_homing_missile_locks_tracks_and_knocks_back() -> void:
 	var st: CarState = _cars[1].capture_state()
 	st.position = Vector3(8.0, 1.0, -8.0)  # ~22 deg off the shooter's nose

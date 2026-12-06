@@ -200,7 +200,7 @@
   "weapons.mine_launch_impulse": 5.0,
   "weapons.sky_mortar_ammo": 3,
   "weapons.sky_mortar_cooldown_s": 1.1,
-  "weapons.sky_mortar_range_m": 75.0,
+  "weapons.sky_mortar_range_m": 140.0,
   "weapons.sky_mortar_apex_m": 28.0,
   "weapons.sky_mortar_flight_s": 1.5,
   "weapons.sky_mortar_scatter_m": 3.5,

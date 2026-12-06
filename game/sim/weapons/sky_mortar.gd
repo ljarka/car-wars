@@ -35,11 +35,13 @@ func try_fire(ctx: Dictionary) -> bool:
 	var origin: Vector3 = mount_origin(car, "TrunkMount", MUZZLE)
 	var flight: float = Tuning.get_float("weapons.sky_mortar_flight_s")
 	var target: ChassisPhysics = pool.car(target_slot)
+	var scatter_vec: Vector3 = Vector3.ZERO
+	var has_target: bool = target != null and pool.is_alive(target_slot) and _flat_dist(
+			car.global_position, target.global_position) <= Tuning.get_float("weapons.sky_mortar_range_m")
 	var land: Vector3
-	if target != null and pool.is_alive(target_slot) and _flat_dist(car.global_position,
-			target.global_position) <= Tuning.get_float("weapons.sky_mortar_range_m"):
-		land = MortarMath.aim_point(target.global_position, target.linear_velocity, flight,
-				Tuning.get_float("weapons.sky_mortar_scatter_m"), pool.rng)
+	if has_target:
+		scatter_vec = MortarMath.scatter(pool.rng, Tuning.get_float("weapons.sky_mortar_scatter_m"))
+		land = MortarMath.predict(target.global_position, target.linear_velocity, flight) + scatter_vec
 	else:
 		var fwd: Vector3 = -car.global_basis.z
 		land = car.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * NO_TARGET_RANGE_M
@@ -47,6 +49,8 @@ func try_fire(ctx: Dictionary) -> bool:
 	var pid: int = pool.spawn(WeaponRegistry.PROJ_SHELL, slot, origin, Vector3.UP, {
 		"origin": origin, "land": land, "flight": flight,
 		"apex": Tuning.get_float("weapons.sky_mortar_apex_m"),
+		"target_slot": target_slot, "has_target": has_target, "scatter": scatter_vec,
+		"warning_s": Tuning.get_float("weapons.sky_mortar_warning_s"),
 	})
 	var auth: Node = ctx.get("authority", Authority) as Node
 	auth.emit(&"weapon_fired", {
@@ -60,6 +64,15 @@ func step_projectile(e: Dictionary, delta: float, pool: ProjectilePool) -> bool:
 	var age: float = float(e["age_s"]) + delta
 	e["age_s"] = age
 	var flight: float = float(e["flight"])
+	var lock_at: float = maxf(0.0, flight - float(e.get("warning_s", 0.55)))
+	if bool(e.get("has_target", false)) and age < lock_at:
+		var t_slot: int = int(e.get("target_slot", -1))
+		var target: ChassisPhysics = pool.car(t_slot)
+		if target != null and pool.is_alive(t_slot):
+			var desired: Vector3 = MortarMath.predict(target.global_position,
+					target.linear_velocity, maxf(0.0, flight - age)) + (e["scatter"] as Vector3)
+			desired = _ground(target, desired)
+			e["land"] = (e["land"] as Vector3).lerp(desired, clampf(delta * 10.0, 0.0, 1.0))
 	var prev: Vector3 = e["position"] as Vector3
 	var next: Vector3 = MortarMath.shell_position(e["origin"] as Vector3, e["land"] as Vector3,
 			float(e["apex"]), age, flight)
