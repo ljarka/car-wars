@@ -14,6 +14,8 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   Barrels sit on `props` only (cars pass into them; any touch detonates), pumps are solid.
 - `breakable_guardrail.gd` (`BreakableGuardrail`) — rail on `barriers` + `props`; breaks before contact
   at `weapons.guardrail_break_speed_mps` (sensor `guardrail_sensor_m`) or by damage (`guardrail_hp`).
+- `smashable_hay_bale.gd` (`SmashableHayBale`) — Prairie Farm hay bale on `props` only; cars drive
+  through and burst it into straw chunks (`weapons.hay_bale_hp`, synced via `intact_props_mask`).
 - `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest spawn,
   `fall_invuln_s`, event `fall_off_respawn`; keep its top below `weapons.compactor_fall_y`.
 
@@ -33,4 +35,5 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 - `tests/sim/test_water.gd` (slows > 20 %, capped top speed, recovery, zone bookkeeping).
 - `tests/sim/test_loopback_water.gd` (Guest prediction through water, 80 ms RTT profile).
 - `tests/sim/test_loopback_blasts.gd` (Host prop chain + round reset and Bass Quake seen on the Guest).
-- `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015).
+- `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015),
+  `tests/sim/test_loopback_hay_bale.gd` (Etap A).

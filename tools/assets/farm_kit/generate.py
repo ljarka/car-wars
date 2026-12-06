@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+from mathutils import Matrix, Vector
 
 import _mesh_kit as mk
 from _barn import barn
@@ -40,19 +41,38 @@ def main():
         reset_scene()
         mats = mk.make_materials()
         objs = build(random.Random(seed), mats)
-        mk.bake_transforms(objs)
-        obj = mk.join(objs, name) if len(objs) > 1 else objs[0]
-        obj.name = name
-        if name != "pond":
+        export_objs = []
+        if isinstance(objs, dict):
+            mk.bake_transforms(objs["body"])
+            obj = mk.join(objs["body"], name)
+            obj.name = name
             mk.shade_sharp(obj, 35.0)
-        tris = mk.triangle_count(obj)
+            mk.bake_transforms(objs["rotor"])
+            rotor = mk.join(objs["rotor"], "rotor")
+            rotor.name = "rotor"
+            piv = Vector(objs["pivot"])
+            rotor.data.transform(Matrix.Translation(-piv))
+            rotor.location = piv
+            rotor.parent = obj
+            mk.shade_sharp(rotor, 35.0)
+            export_objs = [obj, rotor]
+            tris = mk.triangle_count(obj) + mk.triangle_count(rotor)
+        else:
+            mk.bake_transforms(objs)
+            obj = mk.join(objs, name) if len(objs) > 1 else objs[0]
+            obj.name = name
+            if name != "pond":
+                mk.shade_sharp(obj, 35.0)
+            export_objs = [obj]
+            tris = mk.triangle_count(obj)
         if tris > budget:
             raise SystemExit(f"{name}: {tris} triangles > budget {budget}")
         bpy.ops.object.select_all(action="DESELECT")
-        obj.select_set(True)
+        for eo in export_objs:
+            eo.select_set(True)
         path = os.path.join(out, f"{name}.glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
-                                  export_apply=True, export_yup=True, export_extras=False)
+                                  export_apply=False, export_yup=True, export_extras=False)
         print(f"generated {path} ({tris} triangles)")
         if preview:
             from _preview import render_views

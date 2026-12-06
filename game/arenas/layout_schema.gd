@@ -23,8 +23,9 @@ const PREFABS: Dictionary = {
 	"water_pool": "res://arenas/prefabs/water_pool.tscn",
 }
 const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special"]
-const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail"]
+const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale"]
 const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder"]
+const ROAD_STYLES: PackedStringArray = ["dirt", "asphalt", "hazard", "edge_glow"]
 const EDGE_TYPES: PackedStringArray = ["drive", "ramp", "jump"]
 const MAX_PADS: int = 16
 const MAX_PROPS: int = 48
@@ -70,6 +71,11 @@ static func validate(layout: Dictionary, contract: bool = true) -> PackedStringA
 	for s: Variant in layout.get("scenery", []):
 		if not (s is Dictionary) or not ResourceLoader.exists(str((s as Dictionary).get("scene", ""))):
 			out.append("missing scenery %s" % str(s))
+	for r: Variant in layout.get("roads", []):
+		var rd: Dictionary = r if r is Dictionary else {}
+		if (rd.get("pos", []) as Array).size() != 3 or (rd.get("size", []) as Array).size() != 2 \
+				or not ROAD_STYLES.has(str(rd.get("style", "dirt"))):
+			out.append("bad road entry %s" % str(r))
 	if contract or layout.has("waypoints"):
 		_check_waypoints(layout.get("waypoints", {}), out)
 	return out

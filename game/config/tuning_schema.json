@@ -3011,6 +3011,15 @@
     "label_en": "Guardrail HP",
     "label_pl": "Barierka: HP"
   },
+  "weapons.hay_bale_hp": {
+    "type": "int",
+    "min": 1,
+    "max": 50,
+    "step": 1,
+    "unit": "hp",
+    "label_en": "Hay bale HP",
+    "label_pl": "Bela siana: HP"
+  },
   "weapons.guardrail_break_speed_mps": {
     "type": "float",
     "min": 2.0,

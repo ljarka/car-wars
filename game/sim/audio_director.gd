@@ -106,10 +106,8 @@ func engine_pitch() -> float:
 
 func is_boost_active() -> bool:
 	return _mix.boost_active
-
 func music_duck_db() -> float:
 	return _mix.duck_db
-
 func set_incoming_warning(active: bool) -> void:
 	_mix.set_missile_warning(active)
 
@@ -161,10 +159,8 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 			_play_explosion(EXPLOSION_DB - 4.0)
 		&"weapon_fired":
 			var wid: int = int(data.get("weapon_id", 0))
-			var wp: String = AudioCatalog.weapon_for(wid)
-			var db: float = -3.0 if wid == WeaponRegistry.MACHINE_GUN \
-					else (-3.0 if wid == WeaponRegistry.AUTOCANNON else -2.0)
-			_play_oneshot(wp, db, _rng.randf_range(0.96, 1.04))
+			var db: float = -3.0 if wid in [WeaponRegistry.MACHINE_GUN, WeaponRegistry.AUTOCANNON] else -2.0
+			_play_oneshot(AudioCatalog.weapon_for(wid), db, _rng.randf_range(0.96, 1.04))
 			if wid == WeaponRegistry.SKY_MORTAR and int(data.get("player_slot", -1)) != _slot:
 				_mix.trigger_mortar_warning(Tuning.get_float("weapons.sky_mortar_warning_s"))
 		&"special_fired":
@@ -184,8 +180,11 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 		&"pickup_collected":
 			_play_oneshot(AudioCatalog.PICKUP_CRATE, -3.0, _rng.randf_range(0.96, 1.05))
 		&"prop_destroyed":
-			if str(data.get("kind", "")) == "guardrail":
+			var pkind: String = str(data.get("kind", ""))
+			if pkind == "guardrail":
 				_play_oneshot(AudioCatalog.GUARDRAIL_BREAK, -1.0, _rng.randf_range(0.92, 1.08))
+			elif pkind == "hay_bale":
+				_play_oneshot(AudioCatalog.IMPACT_LIGHT[0], -5.0, _rng.randf_range(1.25, 1.42))
 			else:
 				_play_explosion(EXPLOSION_DB - 1.0)
 		&"boost_activated":

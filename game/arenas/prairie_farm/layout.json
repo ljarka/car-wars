@@ -1,227 +1,1943 @@
 {
   "id": "arena:prairie_farm",
   "name_key": "ARENA_PRAIRIE_FARM",
-  "size_m": [164, 164],
-  "notes": "Expanded Prairie Farm (164x164 m): 1970s Midwest farm in late afternoon light — 3 drive-through red barns (Golden Crate in central barn, flanking NE & SW barns), 4 shallow slowing ponds on fast lines, 2 earthen jump berms with ramps, tree groves, silos, windmills, hay bale clusters, farm tents and ranch-fence perimeter. Point-symmetric.",
+  "size_m": [
+    164,
+    164
+  ],
+  "notes": "Expanded Prairie Farm (164x164 m): 1970s Midwest farm in late afternoon light \u2014 3 drive-through red barns (Golden Crate in central barn, flanking NE & SW barns), 4 shallow slowing ponds on fast lines, 2 earthen jump berms with ramps, tree groves, silos, windmills, hay bale clusters, farm tents and ranch-fence perimeter. Point-symmetric.",
   "ground": {
     "size_m": 1600,
     "material": "ground"
   },
   "spawns": [
-    {"slot": 0, "pos": [0, 1.2, 52], "yaw_deg": 0},
-    {"slot": 1, "pos": [0, 1.2, -52], "yaw_deg": 180}
+    {
+      "slot": 0,
+      "pos": [
+        0,
+        1.2,
+        52
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "slot": 1,
+      "pos": [
+        0,
+        1.2,
+        -52
+      ],
+      "yaw_deg": 180
+    }
   ],
   "pads": [
-    {"id": 0, "kind": "special", "pos": [0, 0, 0]},
-    {"id": 1, "kind": "crate", "pos": [38, 0, -34]},
-    {"id": 2, "kind": "crate", "pos": [-38, 0, 34]},
-    {"id": 3, "kind": "crate", "pos": [-46, 2.0, -34]},
-    {"id": 4, "kind": "crate", "pos": [46, 2.0, 34]},
-    {"id": 5, "kind": "crate", "pos": [-58, 0, 6]},
-    {"id": 6, "kind": "crate", "pos": [58, 0, -6]},
-    {"id": 7, "kind": "repair", "pos": [-68, 0, -14]},
-    {"id": 8, "kind": "repair", "pos": [68, 0, 14]},
-    {"id": 9, "kind": "boost", "pos": [24, 0, 62]},
-    {"id": 10, "kind": "boost", "pos": [-24, 0, -62]},
-    {"id": 11, "kind": "boost", "pos": [-46, 0, -4]},
-    {"id": 12, "kind": "boost", "pos": [46, 0, 4]}
+    {
+      "id": 0,
+      "kind": "special",
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 1,
+      "kind": "crate",
+      "pos": [
+        38,
+        0,
+        -34
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "crate",
+      "pos": [
+        -38,
+        0,
+        34
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "crate",
+      "pos": [
+        -46,
+        2.0,
+        -34
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "crate",
+      "pos": [
+        46,
+        2.0,
+        34
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "crate",
+      "pos": [
+        -58,
+        0,
+        6
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "crate",
+      "pos": [
+        58,
+        0,
+        -6
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "repair",
+      "pos": [
+        -68,
+        0,
+        -14
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "repair",
+      "pos": [
+        68,
+        0,
+        14
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "boost",
+      "pos": [
+        24,
+        0,
+        62
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "boost",
+      "pos": [
+        -24,
+        0,
+        -62
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "boost",
+      "pos": [
+        -46,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "boost",
+      "pos": [
+        46,
+        0,
+        4
+      ]
+    }
   ],
   "props": [
-    {"id": 0, "kind": "fuel_barrel", "pos": [-8.5, 0, 10.5]},
-    {"id": 1, "kind": "fuel_barrel", "pos": [-9.8, 0, 9.6]},
-    {"id": 2, "kind": "fuel_barrel", "pos": [8.5, 0, -10.5]},
-    {"id": 3, "kind": "fuel_barrel", "pos": [9.8, 0, -9.6]},
-    {"id": 4, "kind": "fuel_barrel", "pos": [26, 0, -24]},
-    {"id": 5, "kind": "fuel_barrel", "pos": [27.4, 0, -23.4]},
-    {"id": 6, "kind": "fuel_barrel", "pos": [-26, 0, 24]},
-    {"id": 7, "kind": "fuel_barrel", "pos": [-27.4, 0, 23.4]},
-    {"id": 8, "kind": "fuel_barrel", "pos": [-30, 0, -48]},
-    {"id": 9, "kind": "fuel_barrel", "pos": [-28.6, 0, -48.6]},
-    {"id": 10, "kind": "fuel_barrel", "pos": [30, 0, 48]},
-    {"id": 11, "kind": "fuel_barrel", "pos": [28.6, 0, 48.6]},
-    {"id": 12, "kind": "fuel_barrel", "pos": [-64, 0, 26]},
-    {"id": 13, "kind": "fuel_barrel", "pos": [64, 0, -26]},
-    {"id": 14, "kind": "fuel_barrel", "pos": [-66, 0, 62]},
-    {"id": 15, "kind": "fuel_barrel", "pos": [66, 0, -62]},
-    {"id": 16, "kind": "gas_pump", "pos": [-70, 0, 38], "yaw_deg": 90, "drop": "repair"},
-    {"id": 17, "kind": "gas_pump", "pos": [70, 0, -38], "yaw_deg": 270, "drop": "crate"}
+    {
+      "id": 0,
+      "kind": "fuel_barrel",
+      "pos": [
+        -8.5,
+        0,
+        10.5
+      ]
+    },
+    {
+      "id": 1,
+      "kind": "fuel_barrel",
+      "pos": [
+        -9.8,
+        0,
+        9.6
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "fuel_barrel",
+      "pos": [
+        8.5,
+        0,
+        -10.5
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "fuel_barrel",
+      "pos": [
+        9.8,
+        0,
+        -9.6
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "fuel_barrel",
+      "pos": [
+        26,
+        0,
+        -24
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "fuel_barrel",
+      "pos": [
+        27.4,
+        0,
+        -23.4
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "fuel_barrel",
+      "pos": [
+        -26,
+        0,
+        24
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "fuel_barrel",
+      "pos": [
+        -27.4,
+        0,
+        23.4
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "fuel_barrel",
+      "pos": [
+        -30,
+        0,
+        -48
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "fuel_barrel",
+      "pos": [
+        -28.6,
+        0,
+        -48.6
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "fuel_barrel",
+      "pos": [
+        30,
+        0,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "fuel_barrel",
+      "pos": [
+        28.6,
+        0,
+        48.6
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "fuel_barrel",
+      "pos": [
+        -64,
+        0,
+        26
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "fuel_barrel",
+      "pos": [
+        64,
+        0,
+        -26
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "fuel_barrel",
+      "pos": [
+        -66,
+        0,
+        62
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "fuel_barrel",
+      "pos": [
+        66,
+        0,
+        -62
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "gas_pump",
+      "pos": [
+        -70,
+        0,
+        38
+      ],
+      "yaw_deg": 90,
+      "drop": "repair"
+    },
+    {
+      "id": 17,
+      "kind": "gas_pump",
+      "pos": [
+        70,
+        0,
+        -38
+      ],
+      "yaw_deg": 270,
+      "drop": "crate"
+    },
+    {
+      "id": 18,
+      "kind": "hay_bale",
+      "pos": [
+        10,
+        0,
+        8
+      ],
+      "yaw_deg": 15
+    },
+    {
+      "id": 19,
+      "kind": "hay_bale",
+      "pos": [
+        -10,
+        0,
+        -8
+      ],
+      "yaw_deg": 195
+    },
+    {
+      "id": 20,
+      "kind": "hay_bale",
+      "pos": [
+        14,
+        0,
+        -10
+      ],
+      "yaw_deg": 70
+    },
+    {
+      "id": 21,
+      "kind": "hay_bale",
+      "pos": [
+        -14,
+        0,
+        10
+      ],
+      "yaw_deg": 250
+    },
+    {
+      "id": 22,
+      "kind": "hay_bale",
+      "pos": [
+        26,
+        0,
+        -34
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "id": 23,
+      "kind": "hay_bale",
+      "pos": [
+        50,
+        0,
+        -34
+      ],
+      "yaw_deg": 45
+    },
+    {
+      "id": 24,
+      "kind": "hay_bale",
+      "pos": [
+        -26,
+        0,
+        34
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 25,
+      "kind": "hay_bale",
+      "pos": [
+        -50,
+        0,
+        34
+      ],
+      "yaw_deg": 225
+    },
+    {
+      "id": 26,
+      "kind": "hay_bale",
+      "pos": [
+        18,
+        0,
+        44
+      ],
+      "yaw_deg": 30
+    },
+    {
+      "id": 27,
+      "kind": "hay_bale",
+      "pos": [
+        -18,
+        0,
+        -44
+      ],
+      "yaw_deg": 210
+    },
+    {
+      "id": 28,
+      "kind": "hay_bale",
+      "pos": [
+        34,
+        0,
+        22
+      ],
+      "yaw_deg": 110
+    },
+    {
+      "id": 29,
+      "kind": "hay_bale",
+      "pos": [
+        -34,
+        0,
+        -22
+      ],
+      "yaw_deg": 290
+    }
   ],
   "terrain": [
-    {"type": "box", "pos": [-46, 1.0, -34], "size": [14, 2.0, 14], "material": "rock"},
-    {"type": "ramp", "pos": [-46, 0, -15], "size": [9, 2.0, 12], "yaw_deg": 0, "material": "ramp"},
-    {"type": "box", "pos": [46, 1.0, 34], "size": [14, 2.0, 14], "material": "rock"},
-    {"type": "ramp", "pos": [46, 0, 15], "size": [9, 2.0, 12], "yaw_deg": 180, "material": "ramp"}
+    {
+      "type": "box",
+      "pos": [
+        -46,
+        1.0,
+        -34
+      ],
+      "size": [
+        14,
+        2.0,
+        14
+      ],
+      "material": "rock"
+    },
+    {
+      "type": "ramp",
+      "pos": [
+        -46,
+        0,
+        -15
+      ],
+      "size": [
+        9,
+        2.0,
+        12
+      ],
+      "yaw_deg": 0,
+      "material": "ramp"
+    },
+    {
+      "type": "box",
+      "pos": [
+        46,
+        1.0,
+        34
+      ],
+      "size": [
+        14,
+        2.0,
+        14
+      ],
+      "material": "rock"
+    },
+    {
+      "type": "ramp",
+      "pos": [
+        46,
+        0,
+        15
+      ],
+      "size": [
+        9,
+        2.0,
+        12
+      ],
+      "yaw_deg": 180,
+      "material": "ramp"
+    }
   ],
   "prefabs": [
-    {"scene": "barn", "pos": [0, 0, 0], "yaw_deg": 0},
-    {"scene": "barn", "pos": [38, 0, -34], "yaw_deg": 90},
-    {"scene": "barn", "pos": [-38, 0, 34], "yaw_deg": 90},
-    {"scene": "water_pool", "pos": [0, 0, 28], "yaw_deg": 0},
-    {"scene": "water_pool", "pos": [0, 0, -28], "yaw_deg": 180},
-    {"scene": "water_pool", "pos": [-30, 0, 2], "yaw_deg": 45},
-    {"scene": "water_pool", "pos": [30, 0, -2], "yaw_deg": 225},
-    {"scene": "wall", "pos": [-60, 0, -82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [-20, 0, -82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [20, 0, -82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [60, 0, -82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [-60, 0, 82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [-20, 0, 82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [20, 0, 82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [60, 0, 82], "yaw_deg": 0},
-    {"scene": "wall", "pos": [-82, 0, -60], "yaw_deg": 90},
-    {"scene": "wall", "pos": [-82, 0, -20], "yaw_deg": 90},
-    {"scene": "wall", "pos": [-82, 0, 20], "yaw_deg": 90},
-    {"scene": "wall", "pos": [-82, 0, 60], "yaw_deg": 90},
-    {"scene": "wall", "pos": [82, 0, -60], "yaw_deg": 90},
-    {"scene": "wall", "pos": [82, 0, -20], "yaw_deg": 90},
-    {"scene": "wall", "pos": [82, 0, 20], "yaw_deg": 90},
-    {"scene": "wall", "pos": [82, 0, 60], "yaw_deg": 90}
+    {
+      "scene": "barn",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "barn",
+      "pos": [
+        38,
+        0,
+        -34
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "barn",
+      "pos": [
+        -38,
+        0,
+        34
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "water_pool",
+      "pos": [
+        0,
+        0,
+        28
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "water_pool",
+      "pos": [
+        0,
+        0,
+        -28
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "scene": "water_pool",
+      "pos": [
+        -30,
+        0,
+        2
+      ],
+      "yaw_deg": 45
+    },
+    {
+      "scene": "water_pool",
+      "pos": [
+        30,
+        0,
+        -2
+      ],
+      "yaw_deg": 225
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -60,
+        0,
+        -82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -20,
+        0,
+        -82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        20,
+        0,
+        -82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        60,
+        0,
+        -82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -60,
+        0,
+        82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -20,
+        0,
+        82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        20,
+        0,
+        82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        60,
+        0,
+        82
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -82,
+        0,
+        -60
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -82,
+        0,
+        -20
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -82,
+        0,
+        20
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        -82,
+        0,
+        60
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        82,
+        0,
+        -60
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        82,
+        0,
+        -20
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        82,
+        0,
+        20
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "scene": "wall",
+      "pos": [
+        82,
+        0,
+        60
+      ],
+      "yaw_deg": 90
+    }
   ],
   "scenery": [
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-60, 0, -80.6], "yaw_deg": 0, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-20, 0, -80.6], "yaw_deg": 0, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [20, 0, -80.6], "yaw_deg": 0, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [60, 0, -80.6], "yaw_deg": 0, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-60, 0, 80.6], "yaw_deg": 180, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-20, 0, 80.6], "yaw_deg": 180, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [20, 0, 80.6], "yaw_deg": 180, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [60, 0, 80.6], "yaw_deg": 180, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-80.6, 0, -60], "yaw_deg": 90, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-80.6, 0, -20], "yaw_deg": 90, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-80.6, 0, 20], "yaw_deg": 90, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [-80.6, 0, 60], "yaw_deg": 90, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [80.6, 0, -60], "yaw_deg": 270, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [80.6, 0, -20], "yaw_deg": 270, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [80.6, 0, 20], "yaw_deg": 270, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/ranch_fence.glb", "pos": [80.6, 0, 60], "yaw_deg": 270, "scale": 1.0},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [34, 0, -46], "yaw_deg": 0, "scale": 1.05},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [40, 0, -47], "yaw_deg": 35, "scale": 0.9},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [-34, 0, 46], "yaw_deg": 180, "scale": 1.05},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [-40, 0, 47], "yaw_deg": 215, "scale": 0.9},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [-74, 0, -68], "yaw_deg": 15, "scale": 1.15},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [-96, 0, -34], "yaw_deg": 0, "scale": 1.35},
-    {"scene": "res://assets/generated/farm_kit/silo.glb", "pos": [98, 0, 36], "yaw_deg": 40, "scale": 1.3},
-    {"scene": "res://assets/generated/farm_kit/windmill.glb", "pos": [-14, 0, -12], "yaw_deg": 25, "scale": 1.05},
-    {"scene": "res://assets/generated/farm_kit/windmill.glb", "pos": [14, 0, 12], "yaw_deg": 205, "scale": 1.05},
-    {"scene": "res://assets/generated/farm_kit/windmill.glb", "pos": [72, 0, 68], "yaw_deg": 140, "scale": 1.2},
-    {"scene": "res://assets/generated/farm_kit/windmill.glb", "pos": [-98, 0, 56], "yaw_deg": 65, "scale": 1.35},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [10, 0, 8], "yaw_deg": 20, "scale": 1.1},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [12, 0, 9.4], "yaw_deg": 75, "scale": 1.1},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [-10, 0, -8], "yaw_deg": 40, "scale": 1.1},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [-12, 0, -9.4], "yaw_deg": 110, "scale": 1.1},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [50, 0, -24], "yaw_deg": 15, "scale": 1.1},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [-50, 0, 24], "yaw_deg": 195, "scale": 1.1},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [-70, 0, 72], "yaw_deg": 30, "scale": 1.15},
-    {"scene": "res://assets/generated/farm_kit/hay_bale.glb", "pos": [70, 0, -72], "yaw_deg": 210, "scale": 1.15},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [-74, 0, -74], "yaw_deg": 10, "scale": 1.35},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [-66, 0, -76], "yaw_deg": 80, "scale": 1.25},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [74, 0, 74], "yaw_deg": 190, "scale": 1.35},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [66, 0, 76], "yaw_deg": 260, "scale": 1.25},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [74, 0, -74], "yaw_deg": 45, "scale": 1.3},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [76, 0, -64], "yaw_deg": 120, "scale": 1.2},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [-74, 0, 74], "yaw_deg": 225, "scale": 1.3},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [-76, 0, 64], "yaw_deg": 300, "scale": 1.2},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [-16, 0, -75], "yaw_deg": 35, "scale": 1.15},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [16, 0, 75], "yaw_deg": 215, "scale": 1.15},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [-94, 0, 14], "yaw_deg": 15, "scale": 1.55},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [94, 0, -14], "yaw_deg": 195, "scale": 1.55},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [-38, 0, -96], "yaw_deg": 70, "scale": 1.5},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [38, 0, 96], "yaw_deg": 250, "scale": 1.5},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [-92, 0, -64], "yaw_deg": 110, "scale": 1.5},
-    {"scene": "res://assets/generated/foliage/oak_tree.glb", "pos": [92, 0, 64], "yaw_deg": 290, "scale": 1.5},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [98, 0, -56], "yaw_deg": 25, "scale": 1.6},
-    {"scene": "res://assets/generated/foliage/pine_tree.glb", "pos": [-98, 0, 56], "yaw_deg": 205, "scale": 1.6},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-8, 0, 26], "yaw_deg": 15, "scale": 1.1},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [8, 0, -26], "yaw_deg": 195, "scale": 1.1},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-37, 0, -3], "yaw_deg": 65, "scale": 1.15},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [37, 0, 3], "yaw_deg": 245, "scale": 1.15},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-56, 0, -34], "yaw_deg": 110, "scale": 1.2},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [56, 0, 34], "yaw_deg": 290, "scale": 1.2},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-76, 0, -40], "yaw_deg": 40, "scale": 1.3},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [76, 0, 40], "yaw_deg": 220, "scale": 1.3},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-76, 0, 18], "yaw_deg": 85, "scale": 1.25},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [76, 0, -18], "yaw_deg": 265, "scale": 1.25},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-28, 0, -76], "yaw_deg": 20, "scale": 1.2},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [28, 0, 76], "yaw_deg": 200, "scale": 1.2},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [45, 0, -42], "yaw_deg": 150, "scale": 1.05},
-    {"scene": "res://assets/generated/foliage/bush_green.glb", "pos": [-45, 0, 42], "yaw_deg": 330, "scale": 1.05},
-    {"scene": "res://assets/kenney_racing-kit/tentLong.glb", "pos": [-96, 0, -8], "yaw_deg": 90, "scale": 4.0},
-    {"scene": "res://assets/kenney_racing-kit/tentLong.glb", "pos": [96, 0, 8], "yaw_deg": 270, "scale": 4.0},
-    {"scene": "res://assets/generated/farm_kit/barn.glb", "pos": [-112, 0, -94], "yaw_deg": 18, "scale": 1.25},
-    {"scene": "res://assets/generated/farm_kit/barn.glb", "pos": [114, 0, -90], "yaw_deg": 105, "scale": 1.2},
-    {"scene": "res://assets/generated/farm_kit/barn.glb", "pos": [-114, 0, 94], "yaw_deg": 285, "scale": 1.2},
-    {"scene": "res://assets/generated/arena_kit/pole_line.glb", "pos": [-92, 0, 0], "yaw_deg": 90, "scale": 1.2},
-    {"scene": "res://assets/generated/arena_kit/pole_line.glb", "pos": [92, 0, 0], "yaw_deg": 90, "scale": 1.2}
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -60,
+        0,
+        -80.6
+      ],
+      "yaw_deg": 0,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -20,
+        0,
+        -80.6
+      ],
+      "yaw_deg": 0,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        20,
+        0,
+        -80.6
+      ],
+      "yaw_deg": 0,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        60,
+        0,
+        -80.6
+      ],
+      "yaw_deg": 0,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -60,
+        0,
+        80.6
+      ],
+      "yaw_deg": 180,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -20,
+        0,
+        80.6
+      ],
+      "yaw_deg": 180,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        20,
+        0,
+        80.6
+      ],
+      "yaw_deg": 180,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        60,
+        0,
+        80.6
+      ],
+      "yaw_deg": 180,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -80.6,
+        0,
+        -60
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -80.6,
+        0,
+        -20
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -80.6,
+        0,
+        20
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        -80.6,
+        0,
+        60
+      ],
+      "yaw_deg": 90,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        80.6,
+        0,
+        -60
+      ],
+      "yaw_deg": 270,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        80.6,
+        0,
+        -20
+      ],
+      "yaw_deg": 270,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        80.6,
+        0,
+        20
+      ],
+      "yaw_deg": 270,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/ranch_fence.glb",
+      "pos": [
+        80.6,
+        0,
+        60
+      ],
+      "yaw_deg": 270,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        34,
+        0,
+        -46
+      ],
+      "yaw_deg": 0,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        40,
+        0,
+        -47
+      ],
+      "yaw_deg": 35,
+      "scale": 0.9
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        -34,
+        0,
+        46
+      ],
+      "yaw_deg": 180,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        -40,
+        0,
+        47
+      ],
+      "yaw_deg": 215,
+      "scale": 0.9
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        -74,
+        0,
+        -68
+      ],
+      "yaw_deg": 15,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        -96,
+        0,
+        -34
+      ],
+      "yaw_deg": 0,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/silo.glb",
+      "pos": [
+        98,
+        0,
+        36
+      ],
+      "yaw_deg": 40,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/windmill.glb",
+      "pos": [
+        -14,
+        0,
+        -12
+      ],
+      "yaw_deg": 25,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/windmill.glb",
+      "pos": [
+        14,
+        0,
+        12
+      ],
+      "yaw_deg": 205,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/windmill.glb",
+      "pos": [
+        72,
+        0,
+        68
+      ],
+      "yaw_deg": 140,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/windmill.glb",
+      "pos": [
+        -98,
+        0,
+        56
+      ],
+      "yaw_deg": 65,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -74,
+        0,
+        -74
+      ],
+      "yaw_deg": 10,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        -66,
+        0,
+        -76
+      ],
+      "yaw_deg": 80,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        74,
+        0,
+        74
+      ],
+      "yaw_deg": 190,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        66,
+        0,
+        76
+      ],
+      "yaw_deg": 260,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        74,
+        0,
+        -74
+      ],
+      "yaw_deg": 45,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        76,
+        0,
+        -64
+      ],
+      "yaw_deg": 120,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -74,
+        0,
+        74
+      ],
+      "yaw_deg": 225,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        -76,
+        0,
+        64
+      ],
+      "yaw_deg": 300,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -16,
+        0,
+        -75
+      ],
+      "yaw_deg": 35,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        16,
+        0,
+        75
+      ],
+      "yaw_deg": 215,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -94,
+        0,
+        14
+      ],
+      "yaw_deg": 15,
+      "scale": 1.55
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        94,
+        0,
+        -14
+      ],
+      "yaw_deg": 195,
+      "scale": 1.55
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        -38,
+        0,
+        -96
+      ],
+      "yaw_deg": 70,
+      "scale": 1.5
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        38,
+        0,
+        96
+      ],
+      "yaw_deg": 250,
+      "scale": 1.5
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        -92,
+        0,
+        -64
+      ],
+      "yaw_deg": 110,
+      "scale": 1.5
+    },
+    {
+      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "pos": [
+        92,
+        0,
+        64
+      ],
+      "yaw_deg": 290,
+      "scale": 1.5
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        98,
+        0,
+        -56
+      ],
+      "yaw_deg": 25,
+      "scale": 1.6
+    },
+    {
+      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "pos": [
+        -98,
+        0,
+        56
+      ],
+      "yaw_deg": 205,
+      "scale": 1.6
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -8,
+        0,
+        26
+      ],
+      "yaw_deg": 15,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        8,
+        0,
+        -26
+      ],
+      "yaw_deg": 195,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -37,
+        0,
+        -3
+      ],
+      "yaw_deg": 65,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        37,
+        0,
+        3
+      ],
+      "yaw_deg": 245,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -56,
+        0,
+        -34
+      ],
+      "yaw_deg": 110,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        56,
+        0,
+        34
+      ],
+      "yaw_deg": 290,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -76,
+        0,
+        -40
+      ],
+      "yaw_deg": 40,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        76,
+        0,
+        40
+      ],
+      "yaw_deg": 220,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -76,
+        0,
+        18
+      ],
+      "yaw_deg": 85,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        76,
+        0,
+        -18
+      ],
+      "yaw_deg": 265,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -28,
+        0,
+        -76
+      ],
+      "yaw_deg": 20,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        28,
+        0,
+        76
+      ],
+      "yaw_deg": 200,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        45,
+        0,
+        -42
+      ],
+      "yaw_deg": 150,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/bush_green.glb",
+      "pos": [
+        -45,
+        0,
+        42
+      ],
+      "yaw_deg": 330,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/kenney_racing-kit/tentLong.glb",
+      "pos": [
+        -96,
+        0,
+        -8
+      ],
+      "yaw_deg": 90,
+      "scale": 4.0
+    },
+    {
+      "scene": "res://assets/kenney_racing-kit/tentLong.glb",
+      "pos": [
+        96,
+        0,
+        8
+      ],
+      "yaw_deg": 270,
+      "scale": 4.0
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/barn.glb",
+      "pos": [
+        -112,
+        0,
+        -94
+      ],
+      "yaw_deg": 18,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/barn.glb",
+      "pos": [
+        114,
+        0,
+        -90
+      ],
+      "yaw_deg": 105,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/farm_kit/barn.glb",
+      "pos": [
+        -114,
+        0,
+        94
+      ],
+      "yaw_deg": 285,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/arena_kit/pole_line.glb",
+      "pos": [
+        -92,
+        0,
+        0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/arena_kit/pole_line.glb",
+      "pos": [
+        92,
+        0,
+        0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.2
+    }
   ],
   "waypoints": {
     "nodes": [
-      {"id": 0, "pos": [0, 0, 0]},
-      {"id": 1, "pos": [0, 0, -14]},
-      {"id": 2, "pos": [0, 0, 14]},
-      {"id": 3, "pos": [38, 0, -34]},
-      {"id": 4, "pos": [24, 0, -34]},
-      {"id": 5, "pos": [52, 0, -34]},
-      {"id": 6, "pos": [-38, 0, 34]},
-      {"id": 7, "pos": [-24, 0, 34]},
-      {"id": 8, "pos": [-52, 0, 34]},
-      {"id": 9, "pos": [-15, 0, -28]},
-      {"id": 10, "pos": [15, 0, -28]},
-      {"id": 11, "pos": [-15, 0, 28]},
-      {"id": 12, "pos": [15, 0, 28]},
-      {"id": 13, "pos": [-18, 0, 0]},
-      {"id": 14, "pos": [18, 0, 0]},
-      {"id": 15, "pos": [0, 0, -62]},
-      {"id": 16, "pos": [0, 0, 62]},
-      {"id": 17, "pos": [-46, 0, -8]},
-      {"id": 18, "pos": [-46, 2.0, -34]},
-      {"id": 19, "pos": [-46, 0, -56]},
-      {"id": 20, "pos": [46, 0, 8]},
-      {"id": 21, "pos": [46, 2.0, 34]},
-      {"id": 22, "pos": [46, 0, 56]},
-      {"id": 23, "pos": [62, 0, -56]},
-      {"id": 24, "pos": [-62, 0, 56]},
-      {"id": 25, "pos": [64, 0, 0]},
-      {"id": 26, "pos": [-64, 0, 0]}
+      {
+        "id": 0,
+        "pos": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1,
+        "pos": [
+          0,
+          0,
+          -14
+        ]
+      },
+      {
+        "id": 2,
+        "pos": [
+          0,
+          0,
+          14
+        ]
+      },
+      {
+        "id": 3,
+        "pos": [
+          38,
+          0,
+          -34
+        ]
+      },
+      {
+        "id": 4,
+        "pos": [
+          24,
+          0,
+          -34
+        ]
+      },
+      {
+        "id": 5,
+        "pos": [
+          52,
+          0,
+          -34
+        ]
+      },
+      {
+        "id": 6,
+        "pos": [
+          -38,
+          0,
+          34
+        ]
+      },
+      {
+        "id": 7,
+        "pos": [
+          -24,
+          0,
+          34
+        ]
+      },
+      {
+        "id": 8,
+        "pos": [
+          -52,
+          0,
+          34
+        ]
+      },
+      {
+        "id": 9,
+        "pos": [
+          -15,
+          0,
+          -28
+        ]
+      },
+      {
+        "id": 10,
+        "pos": [
+          15,
+          0,
+          -28
+        ]
+      },
+      {
+        "id": 11,
+        "pos": [
+          -15,
+          0,
+          28
+        ]
+      },
+      {
+        "id": 12,
+        "pos": [
+          15,
+          0,
+          28
+        ]
+      },
+      {
+        "id": 13,
+        "pos": [
+          -18,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 14,
+        "pos": [
+          18,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 15,
+        "pos": [
+          0,
+          0,
+          -62
+        ]
+      },
+      {
+        "id": 16,
+        "pos": [
+          0,
+          0,
+          62
+        ]
+      },
+      {
+        "id": 17,
+        "pos": [
+          -46,
+          0,
+          -8
+        ]
+      },
+      {
+        "id": 18,
+        "pos": [
+          -46,
+          2.0,
+          -34
+        ]
+      },
+      {
+        "id": 19,
+        "pos": [
+          -46,
+          0,
+          -56
+        ]
+      },
+      {
+        "id": 20,
+        "pos": [
+          46,
+          0,
+          8
+        ]
+      },
+      {
+        "id": 21,
+        "pos": [
+          46,
+          2.0,
+          34
+        ]
+      },
+      {
+        "id": 22,
+        "pos": [
+          46,
+          0,
+          56
+        ]
+      },
+      {
+        "id": 23,
+        "pos": [
+          62,
+          0,
+          -56
+        ]
+      },
+      {
+        "id": 24,
+        "pos": [
+          -62,
+          0,
+          56
+        ]
+      },
+      {
+        "id": 25,
+        "pos": [
+          64,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 26,
+        "pos": [
+          -64,
+          0,
+          0
+        ]
+      }
     ],
     "edges": [
-      {"a": 0, "b": 1, "type": "drive"},
-      {"a": 0, "b": 2, "type": "drive"},
-      {"a": 3, "b": 4, "type": "drive"},
-      {"a": 3, "b": 5, "type": "drive"},
-      {"a": 6, "b": 7, "type": "drive"},
-      {"a": 6, "b": 8, "type": "drive"},
-      {"a": 1, "b": 9, "type": "drive"},
-      {"a": 1, "b": 10, "type": "drive"},
-      {"a": 2, "b": 11, "type": "drive"},
-      {"a": 2, "b": 12, "type": "drive"},
-      {"a": 10, "b": 4, "type": "drive"},
-      {"a": 11, "b": 7, "type": "drive"},
-      {"a": 9, "b": 13, "type": "drive"},
-      {"a": 11, "b": 13, "type": "drive"},
-      {"a": 10, "b": 14, "type": "drive"},
-      {"a": 12, "b": 14, "type": "drive"},
-      {"a": 15, "b": 9, "type": "drive"},
-      {"a": 15, "b": 10, "type": "drive"},
-      {"a": 15, "b": 19, "type": "drive"},
-      {"a": 15, "b": 23, "type": "drive"},
-      {"a": 16, "b": 11, "type": "drive"},
-      {"a": 16, "b": 12, "type": "drive"},
-      {"a": 16, "b": 22, "type": "drive"},
-      {"a": 16, "b": 24, "type": "drive"},
-      {"a": 13, "b": 17, "type": "drive"},
-      {"a": 26, "b": 17, "type": "drive"},
-      {"a": 17, "b": 18, "type": "ramp"},
-      {"a": 18, "b": 19, "type": "jump", "oneway": true},
-      {"a": 19, "b": 9, "type": "drive"},
-      {"a": 14, "b": 20, "type": "drive"},
-      {"a": 25, "b": 20, "type": "drive"},
-      {"a": 20, "b": 21, "type": "ramp"},
-      {"a": 21, "b": 22, "type": "jump", "oneway": true},
-      {"a": 22, "b": 12, "type": "drive"},
-      {"a": 23, "b": 5, "type": "drive"},
-      {"a": 5, "b": 25, "type": "drive"},
-      {"a": 24, "b": 8, "type": "drive"},
-      {"a": 8, "b": 26, "type": "drive"}
+      {
+        "a": 0,
+        "b": 1,
+        "type": "drive"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "type": "drive"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "type": "drive"
+      },
+      {
+        "a": 3,
+        "b": 5,
+        "type": "drive"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "type": "drive"
+      },
+      {
+        "a": 6,
+        "b": 8,
+        "type": "drive"
+      },
+      {
+        "a": 1,
+        "b": 9,
+        "type": "drive"
+      },
+      {
+        "a": 1,
+        "b": 10,
+        "type": "drive"
+      },
+      {
+        "a": 2,
+        "b": 11,
+        "type": "drive"
+      },
+      {
+        "a": 2,
+        "b": 12,
+        "type": "drive"
+      },
+      {
+        "a": 10,
+        "b": 4,
+        "type": "drive"
+      },
+      {
+        "a": 11,
+        "b": 7,
+        "type": "drive"
+      },
+      {
+        "a": 9,
+        "b": 13,
+        "type": "drive"
+      },
+      {
+        "a": 11,
+        "b": 13,
+        "type": "drive"
+      },
+      {
+        "a": 10,
+        "b": 14,
+        "type": "drive"
+      },
+      {
+        "a": 12,
+        "b": 14,
+        "type": "drive"
+      },
+      {
+        "a": 15,
+        "b": 9,
+        "type": "drive"
+      },
+      {
+        "a": 15,
+        "b": 10,
+        "type": "drive"
+      },
+      {
+        "a": 15,
+        "b": 19,
+        "type": "drive"
+      },
+      {
+        "a": 15,
+        "b": 23,
+        "type": "drive"
+      },
+      {
+        "a": 16,
+        "b": 11,
+        "type": "drive"
+      },
+      {
+        "a": 16,
+        "b": 12,
+        "type": "drive"
+      },
+      {
+        "a": 16,
+        "b": 22,
+        "type": "drive"
+      },
+      {
+        "a": 16,
+        "b": 24,
+        "type": "drive"
+      },
+      {
+        "a": 13,
+        "b": 17,
+        "type": "drive"
+      },
+      {
+        "a": 26,
+        "b": 17,
+        "type": "drive"
+      },
+      {
+        "a": 17,
+        "b": 18,
+        "type": "ramp"
+      },
+      {
+        "a": 18,
+        "b": 19,
+        "type": "jump",
+        "oneway": true
+      },
+      {
+        "a": 19,
+        "b": 9,
+        "type": "drive"
+      },
+      {
+        "a": 14,
+        "b": 20,
+        "type": "drive"
+      },
+      {
+        "a": 25,
+        "b": 20,
+        "type": "drive"
+      },
+      {
+        "a": 20,
+        "b": 21,
+        "type": "ramp"
+      },
+      {
+        "a": 21,
+        "b": 22,
+        "type": "jump",
+        "oneway": true
+      },
+      {
+        "a": 22,
+        "b": 12,
+        "type": "drive"
+      },
+      {
+        "a": 23,
+        "b": 5,
+        "type": "drive"
+      },
+      {
+        "a": 5,
+        "b": 25,
+        "type": "drive"
+      },
+      {
+        "a": 24,
+        "b": 8,
+        "type": "drive"
+      },
+      {
+        "a": 8,
+        "b": 26,
+        "type": "drive"
+      }
     ]
-  }
+  },
+  "roads": [
+    {
+      "pos": [
+        0,
+        0,
+        52
+      ],
+      "size": [
+        6.5,
+        24
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        -52
+      ],
+      "size": [
+        6.5,
+        24
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        13,
+        0,
+        28
+      ],
+      "size": [
+        5.5,
+        28
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        -13,
+        0,
+        28
+      ],
+      "size": [
+        5.5,
+        28
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        13,
+        0,
+        -28
+      ],
+      "size": [
+        5.5,
+        28
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        -13,
+        0,
+        -28
+      ],
+      "size": [
+        5.5,
+        28
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        40
+      ],
+      "size": [
+        30,
+        5.5
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        -40
+      ],
+      "size": [
+        30,
+        5.5
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        14
+      ],
+      "size": [
+        30,
+        5.5
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        -14
+      ],
+      "size": [
+        30,
+        5.5
+      ],
+      "yaw_deg": 0,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        20,
+        0,
+        -18
+      ],
+      "size": [
+        5.5,
+        42
+      ],
+      "yaw_deg": -48,
+      "style": "dirt"
+    },
+    {
+      "pos": [
+        -20,
+        0,
+        18
+      ],
+      "size": [
+        5.5,
+        42
+      ],
+      "yaw_deg": -48,
+      "style": "dirt"
+    }
+  ]
 }

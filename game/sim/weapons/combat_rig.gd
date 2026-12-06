@@ -217,14 +217,20 @@ func set_spawn_points(points: Array[Transform3D]) -> void:
 
 ## A layout prop spec (`ArenaBuilder.prop_specs`): guardrail segment or barrel / gas pump.
 func _make_prop(spec: Dictionary, id: int, hidden_pad: PickupPad) -> Node:
-	if str(spec["kind"]) == "guardrail":
+	var kind: String = str(spec["kind"])
+	if kind == "guardrail":
 		var g := BreakableGuardrail.new()
 		add_child(g)
 		g.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), float(spec.get("length_m", 4.0)), _cars, _auth)
 		return g
+	if kind == "hay_bale":
+		var h := SmashableHayBale.new()
+		add_child(h)
+		h.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), _auth)
+		return h
 	var p := DestructibleProp.new()
 	add_child(p)
-	p.setup(str(spec["kind"]), id, spec["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pad)
+	p.setup(kind, id, spec["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pad)
 	return p
 
 

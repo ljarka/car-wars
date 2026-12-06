@@ -1,0 +1,170 @@
+## Arena scenery placement, playable-area colliders, visual ground roads/markings, and rooftop
+## helipad corner beacons (split from `ArenaBuilder` to stay well under the 300-line cap).
+## Public (static): `place_scenery(root, items, anim)`, `build_roads(root, roads)`,
+## `add_rooftop_beacons(root, anim)`.
+class_name ArenaDecor
+extends RefCounted
+
+const LAYER_WORLD: int = 1
+const PLAYABLE_COLLIDER_BOUND_M: float = 84.0
+const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
+## Primitive colliders (local-space before `node.scale`) for solid playable-area scenery.
+const SCENERY_COLLIDERS: Dictionary = {
+	"farm_kit/silo.glb": ["cyl", 2.4, 14.0, Vector3(0.0, 7.0, 0.0)],
+	"farm_kit/windmill.glb": ["cyl", 1.35, 12.5, Vector3(0.0, 6.25, 0.0)],
+	"foliage/oak_tree.glb": ["cyl", 0.65, 5.5, Vector3(0.0, 2.75, 0.0)],
+	"foliage/pine_tree.glb": ["cyl", 0.55, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"foliage/joshua_tree.glb": ["cyl", 0.5, 5.0, Vector3(0.0, 2.5, 0.0)],
+	"arena_kit/saguaro_a.glb": ["cyl", 0.38, 5.5, Vector3(0.0, 2.75, 0.0)],
+	"arena_kit/saguaro_b.glb": ["cyl", 0.38, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"arena_kit/saguaro_c.glb": ["cyl", 0.38, 5.0, Vector3(0.0, 2.5, 0.0)],
+	"arena_kit/billboard.glb": ["box", Vector3(9.2, 8.0, 1.4), Vector3(0.0, 4.0, 0.3)],
+	"kenney_racing-kit/billboard.glb": ["box", Vector3(1.0, 1.0, 0.45), Vector3(0.44, 0.5, -0.2)],
+	"kenney_racing-kit/lightPostLarge.glb": ["cyl", 0.12, 0.8, Vector3(0.0, 0.4, 0.03)],
+	"kenney_racing-kit/lightPostModern.glb": ["cyl", 0.08, 0.78, Vector3(0.0, 0.39, 0.05)],
+	"kenney_racing-kit/radarEquipment.glb": ["box", Vector3(0.6, 0.55, 0.42), Vector3(0.45, 0.275, -0.41)],
+	"kenney_city-kit-industrial/water-tower.glb": ["cyl", 0.85, 2.3, Vector3(0.0, 1.15, 0.0)],
+}
+
+
+static func place_scenery(root: Node3D, items: Array, anim: SceneryAnimator) -> void:
+	var holder := Node3D.new()
+	holder.name = "Scenery"
+	root.add_child(holder)
+	for it: Variant in items:
+		var d: Dictionary = it
+		var path: String = str(d["scene"])
+		var node: Node3D = (load(path) as PackedScene).instantiate() as Node3D
+		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
+		node.position = pos
+		node.rotation_degrees.y = float(d.get("yaw_deg", 0.0))
+		var sc: Variant = d.get("scale", 1.0)
+		node.scale = LayoutSchema.vec3(sc) if sc is Array else Vector3.ONE * float(sc)
+		holder.add_child(node)
+		var default_shadow: bool = Vector2(pos.x, pos.z).length() <= 85.0 and not _is_light_scenery(path)
+		if not bool(d.get("cast_shadow", default_shadow)):
+			_disable_shadows(node)
+		if absf(pos.x) <= PLAYABLE_COLLIDER_BOUND_M and absf(pos.z) <= PLAYABLE_COLLIDER_BOUND_M:
+			_add_scenery_collider(holder, path, pos, node.rotation_degrees.y, node.scale)
+		if anim != null:
+			anim.register_scenery(node, path)
+
+
+static func build_roads(root: Node3D, roads: Array) -> void:
+	if roads.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = "Roads"
+	root.add_child(holder)
+	var mats: Dictionary = _road_materials()
+	var idx: int = 0
+	for r: Variant in roads:
+		var d: Dictionary = r
+		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
+		var sz: Array = d["size"]
+		var style: String = str(d.get("style", "dirt"))
+		var mi := MeshInstance3D.new()
+		mi.name = "Road%d" % idx
+		var quad := BoxMesh.new()
+		quad.size = Vector3(float(sz[0]), 0.03, float(sz[1]))
+		mi.mesh = quad
+		mi.material_override = mats.get(style, mats["dirt"]) as Material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = pos + Vector3.UP * 0.025
+		mi.rotation_degrees.y = float(d.get("yaw_deg", 0.0))
+		holder.add_child(mi)
+		idx += 1
+
+
+static func add_rooftop_beacons(root: Node3D, anim: SceneryAnimator) -> void:
+	var holder := Node3D.new()
+	holder.name = "HelipadBeacons"
+	root.add_child(holder)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.55, 0.12)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.45, 0.08)
+	mat.emission_energy_multiplier = 2.0
+	if anim != null:
+		anim.add_beacon_mat(mat)
+	for sx: float in [-13.5, 13.5]:
+		for sz: float in [-13.5, 13.5]:
+			var lamp := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 0.28
+			sph.height = 0.42
+			lamp.mesh = sph
+			lamp.material_override = mat
+			lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lamp.position = Vector3(sx, 1.76, sz)
+			holder.add_child(lamp)
+
+
+static func _road_materials() -> Dictionary:
+	var noise: Texture2D = load(NOISE_TEX) as Texture2D
+	var dirt := StandardMaterial3D.new()
+	dirt.albedo_color = Color(0.46, 0.35, 0.23)
+	dirt.albedo_texture = noise
+	dirt.uv1_triplanar = true
+	dirt.uv1_scale = Vector3(0.08, 0.08, 0.08)
+	dirt.roughness = 0.96
+	var asphalt := StandardMaterial3D.new()
+	asphalt.albedo_color = Color(0.24, 0.24, 0.25)
+	asphalt.albedo_texture = noise
+	asphalt.uv1_triplanar = true
+	asphalt.uv1_scale = Vector3(0.1, 0.1, 0.1)
+	asphalt.roughness = 0.92
+	var hazard: Material = load(LayoutSchema.MATERIALS["ramp"]) as Material
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.52, 0.1)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.42, 0.08)
+	glow.emission_energy_multiplier = 1.6
+	glow.roughness = 0.4
+	return {"dirt": dirt, "asphalt": asphalt, "hazard": hazard, "edge_glow": glow}
+
+
+static func _add_scenery_collider(holder: Node3D, path: String, pos: Vector3, yaw_deg: float, sc: Vector3) -> void:
+	for token: String in SCENERY_COLLIDERS:
+		if not path.ends_with(token):
+			continue
+		var spec: Array = SCENERY_COLLIDERS[token]
+		var shape: Shape3D = null
+		var offset: Vector3 = Vector3.ZERO
+		if str(spec[0]) == "cyl":
+			var cyl := CylinderShape3D.new()
+			cyl.radius = float(spec[1]) * maxf(sc.x, sc.z)
+			cyl.height = float(spec[2]) * sc.y
+			shape = cyl
+			offset = (spec[3] as Vector3) * sc
+		else:
+			var box := BoxShape3D.new()
+			box.size = (spec[1] as Vector3) * sc
+			shape = box
+			offset = (spec[2] as Vector3) * sc
+		var body := StaticBody3D.new()
+		body.collision_layer = LAYER_WORLD
+		body.collision_mask = 0
+		body.position = pos
+		body.rotation_degrees.y = yaw_deg
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		col.position = offset
+		body.add_child(col)
+		holder.add_child(body)
+		return
+
+
+static func _is_light_scenery(path: String) -> bool:
+	for token: String in ["bush_", "desert_bush", "planter_bush", "ranch_fence", "hay_bale",
+			"pole_line", "saguaro_", "solar-panel", "lightPost"]:
+		if path.contains(token):
+			return true
+	return false
+
+
+static func _disable_shadows(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child: Node in node.get_children():
+		_disable_shadows(child)

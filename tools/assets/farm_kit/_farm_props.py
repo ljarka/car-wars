@@ -130,7 +130,7 @@ def windmill(rnd, mats, h=10.0):
     p.append(mk.box("platform", (0, 0, h), (1.4, 1.4, 0.08), mats, "wood_grey"))
     hub = (0, -0.9, h + 0.9)
     p.append(mk.box("head", (0, -0.2, h + 0.9), (0.35, 1.3, 0.35), mats, "rim_dark", 0.03))
-    p.append(mk.cylinder("hub", hub, 0.22, 0.25, mats, "rim_dark", "Y", 12))
+    rotor = [mk.cylinder("hub", hub, 0.22, 0.25, mats, "rim_dark", "Y", 12)]
     for k in range(18):
         a = 2 * math.pi * k / 18
         r0, r1 = 0.4, 1.9
@@ -138,13 +138,13 @@ def windmill(rnd, mats, h=10.0):
                                  hub[2] + math.sin(a) * (r0 + r1) / 2), (r1 - r0, 0.02, 0.26),
                        mats, "galv")
         blade.rotation_euler = (0.25, -a, 0.0)
-        p.append(blade)
-    p.append(mk.cylinder("rim", hub, 1.9, 0.04, mats, "rim_dark", "Y", 24))
+        rotor.append(blade)
+    rotor.append(mk.cylinder("rim", hub, 1.9, 0.04, mats, "rim_dark", "Y", 24))
     p.append(mk.tube("tail_boom", (0, -0.2, h + 0.9), (0, 1.9, h + 0.9), 0.04, mats, "rim_dark", 6))
     p.append(mk.box("tail", (0, 2.3, h + 0.95), (0.03, 1.2, 0.8), mats, "paint_red"))
     p.append(mk.cylinder("tank", (2.6, 0.5, 0.6), 1.3, 1.2, mats, "galv", "Z", 24))
     p.append(mk.cylinder("tank_water", (2.6, 0.5, 1.15), 1.22, 0.04, mats, "water", "Z", 24))
-    return p
+    return {"body": p, "rotor": rotor, "pivot": hub}
 
 
 def hay_bale(rnd, mats, r=0.75, w=1.25):
