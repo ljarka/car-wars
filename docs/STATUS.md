@@ -48,8 +48,8 @@ T-009 Nearby go (ADR 0021) — all 2026-12-02.
   a new 2P screen uses them plus `SceneRouter.reset_runtime_state()` instead of its own copies.
 - `hud/hud_sample.tscn` is kept only for two loopback tests (`test_loopback_weapons`,
   `test_loopback_combat_slice`); move them to `BattleHud` and delete it.
-- `net_spike.gd` is a Sandbox-only debug screen (T-008c/T-013b) next to the real lobby; it may be
-  deleted once the owner no longer needs the `IMPULSE` / `SLOW-MO` debug buttons.
+- `net_spike.gd` (Sandbox-only 2P debug screen) **stays** until the big 2P playtests are done
+  (owner, 2026-12-06); keep it working on `NetLink` and revisit after they are signed off.
 
 ## Key Workflows
 
