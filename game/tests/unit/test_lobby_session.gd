@@ -224,6 +224,7 @@ func test_connect_then_host_picks_car_and_arena() -> void:
 	assert_eq(_guest_ms.peer_car, VehicleRegistry.BRUISER, "Guest sees the Host's car")
 	assert_eq(_guest_ms.arena_id, ArenaRegistry.PRAIRIE_FARM, "Guest gets the Host's arena")
 	assert_true((lobby.get_node("UiLayer/LobbyPanel") as Control).visible, "waiting panel after picking")
+	assert_true((lobby.get_node("UiLayer/LobbyPanel/Box/CarsRow") as Control).visible and (lobby.get_node("UiLayer/LobbyPanel/Box/ArenaBtn") as Control).visible, "cars & arena shown after picking")
 	assert_false(lobby.pick.is_open(), "pick overlays closed")
 	lobby.queue_free()
 	await await_process_frames(2)
@@ -288,6 +289,7 @@ func test_lobby_pickers_reset_between_sessions() -> void:
 	p2.set_car(own)
 	lobby.is_host = true
 	lobby.call("_refresh_lobby")
+	assert_false((lobby.get_node("UiLayer/LobbyPanel/Box/CarsRow") as Control).visible or (lobby.get_node("UiLayer/LobbyPanel/Box/ArenaBtn") as Control).visible, "no cars or arena before peer joins")
 	assert_eq(p1.car_id, own, "new Host sees its own car in P1")
 	assert_eq(p2.car_id, "", "P2 empty while waiting for a Guest")
 	lobby.is_host = false

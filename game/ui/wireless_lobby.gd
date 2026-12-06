@@ -65,8 +65,6 @@ func _ready() -> void:
 	($UiLayer/LobbyPanel/Box/LobbyTitle as Label).text = tr("LOBBY_TITLE")
 	_p1_picker.configure("LOBBY_P1", 0, false)
 	_p2_picker.configure("LOBBY_P2", 1, false)
-	_p1_picker.set_car(_local_car)
-	_p2_picker.set_car("")
 	_ready_btn.text = tr("LOBBY_CHANGE")
 	_ready_btn.pressed.connect(_open_pick)
 	pick.layer = $UiLayer
@@ -187,7 +185,6 @@ func _on_connected(winner: MatchTransport, peer_id: String) -> void:
 	_ms.peer_left.connect(_on_peer_left)
 	_ms.rematch_ready.connect(func() -> void: _match_status.text = tr("NET_REMATCH_WAIT"))
 	_ms.setup(winner, is_host, _local_car, _host_arena, _nickname)
-	(_p1_picker if is_host else _p2_picker).set_car(_local_car)
 	_open_pick()
 
 
@@ -199,18 +196,19 @@ func _open_pick() -> void:
 
 
 func _refresh_lobby() -> void:
-	_arena_btn.visible = true
-	_arena_btn.disabled = true
-	_ready_btn.visible = _ms != null
-	if _ms == null:
-		(_p1_picker if is_host else _p2_picker).set_car(_local_car)
-		(_p2_picker if is_host else _p1_picker).set_car("")
-		_lobby_status.text = tr("LOBBY_WAIT_PEER")
-		_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_host_arena))
-		return
-	(_p2_picker if is_host else _p1_picker).set_car(_ms.peer_car)
-	_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_ms.arena_id))
-	_lobby_status.text = tr(LobbyOemHints.lobby_status_key(_ms, is_host))
+	var has_session: bool = _ms != null
+	($UiLayer/LobbyPanel/Box/CarsRow as Control).visible = has_session
+	_arena_btn.visible = has_session
+	_ready_btn.visible = has_session
+	(_p1_picker if is_host else _p2_picker).set_car(_local_car)
+	(_p2_picker if is_host else _p1_picker).set_car(_ms.peer_car if has_session else "")
+	_lobby_status.text = tr(LobbyOemHints.lobby_status_key(_ms, is_host)) if has_session else tr("LOBBY_WAIT_PEER")
+	if has_session:
+		_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_ms.arena_id))
+	(func() -> void:
+		var half_h: float = _lobby_panel.get_combined_minimum_size().y * 0.5
+		_lobby_panel.offset_top = -half_h
+		_lobby_panel.offset_bottom = half_h).call_deferred()
 
 
 func _on_match_starting(msg: Dictionary) -> void:
