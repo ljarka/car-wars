@@ -12,7 +12,7 @@ const EDGE_PROBE_DROP_M: float = 4.5
 const WALL_RAY_CENTER_M: float = 6.0
 const WALL_RAY_SIDE_M: float = 7.5
 const WALL_SIDE_RAD: float = 0.55  # ~31.5 deg
-const WALL_BLOCKED_M: float = 2.2
+const WALL_BLOCKED_M: float = 2.8
 const PROPS_MASK: int = 4  # DestructibleProp.LAYER_PROPS: barrels, gas pumps, guardrails
 const PROP_LOOKAHEAD_S: float = 0.9  # sweep length = speed * this, clamped 9-22 m
 const PROP_HALF_WIDTH_M: float = 1.8  # car half-width + margin (barrels detonate on any touch)
@@ -32,7 +32,8 @@ static func has_los(car: ChassisPhysics, foe: ChassisPhysics) -> bool:
 
 ## True when `goal` is on roughly the same level and two car-width-apart world rays reach it.
 static func clear_drive(car: ChassisPhysics, goal: Vector3) -> bool:
-	if absf(goal.y - car.global_position.y) > 1.6:
+	var dy: float = goal.y - car.global_position.y
+	if dy > WaypointPath.SAME_LEVEL_ABOVE_M or dy < -WaypointPath.SAME_LEVEL_BELOW_M:
 		return false
 	var space: PhysicsDirectSpaceState3D = car.get_world_3d().direct_space_state
 	var flat: Vector3 = Vector3(goal.x - car.global_position.x, 0.0, goal.z - car.global_position.z)
@@ -125,7 +126,7 @@ static func wall_avoidance(car: ChassisPhysics) -> Dictionary:
 		return prop  # no wall: dodge barrels only
 	var d_l: float = _ray_dist(w.direct_space_state, origin, fwd.rotated(Vector3.UP, WALL_SIDE_RAD), WALL_RAY_SIDE_M, ex)
 	var d_r: float = _ray_dist(w.direct_space_state, origin, fwd.rotated(Vector3.UP, -WALL_SIDE_RAD), WALL_RAY_SIDE_M, ex)
-	if d_c < WALL_BLOCKED_M and d_l < 3.0 and d_r < 3.0:
+	if d_c < WALL_BLOCKED_M and ((d_l < 3.5 and d_r < 3.5) or car.forward_speed() < 2.5):
 		out["blocked"] = true
 		out["steer"] = -1.0 if d_l > d_r else 1.0
 		return out

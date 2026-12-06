@@ -30,6 +30,11 @@ func set_path(wp: WaypointPath) -> void:
 	_last_goal_node = -1
 
 
+func invalidate_route() -> void:
+	_last_goal_node = -1
+	route_index = 0
+
+
 func set_goal(car_pos: Vector3, goal_pos: Vector3) -> void:
 	if path == null or path.nodes.is_empty():
 		route = PackedInt32Array()
@@ -52,9 +57,11 @@ func next_waypoint(car_pos: Vector3, direct_goal: Vector3, car_fwd: Vector3 = Ve
 	while route_index < route.size():
 		var wp_pos: Vector3 = path.nodes[route[route_index]]
 		var flat: Vector2 = Vector2(wp_pos.x - car_pos.x, wp_pos.z - car_pos.z)
-		var behind: bool = car_fwd != Vector3.ZERO and route_index < route.size() - 1 \
+		var dy: float = wp_pos.y - car_pos.y
+		var same_level: bool = dy <= WaypointPath.SAME_LEVEL_ABOVE_M and dy >= -WaypointPath.SAME_LEVEL_BELOW_M
+		var behind: bool = same_level and car_fwd != Vector3.ZERO and route_index < route.size() - 1 \
 				and flat.dot(Vector2(car_fwd.x, car_fwd.z)) < 0.0 and flat.length() < 14.0
-		if flat.length() <= REACH_M or behind:
+		if (same_level and flat.length() <= REACH_M) or behind:
 			route_index += 1
 		else:
 			return wp_pos

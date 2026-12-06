@@ -8,6 +8,12 @@
 class_name WaypointPath
 extends RefCounted
 
+## Asymmetric vertical band for same-level waypoints: car centers sit ~0.9–1.1 m above surface,
+## so a same-level node is up to 1.35 m below `pos.y` and at most 0.6 m above `pos.y`.
+const SAME_LEVEL_ABOVE_M: float = 0.6
+const SAME_LEVEL_BELOW_M: float = 1.35
+const SAME_LEVEL_Y_M: float = 1.35
+
 var nodes: Dictionary = {}  # id -> Vector3
 var _links: Dictionary = {}  # id -> {to_id: type}
 
@@ -57,14 +63,21 @@ func edge_type(a: int, b: int) -> String:
 
 
 func nearest_node(pos: Vector3) -> int:
-	var best: int = -1
-	var best_d: float = INF
+	var best_same: int = -1
+	var best_same_d: float = INF
+	var best_any: int = -1
+	var best_any_d: float = INF
 	for id: int in nodes:
-		var d: float = (nodes[id] as Vector3).distance_squared_to(pos)
-		if d < best_d:
-			best_d = d
-			best = id
-	return best
+		var p: Vector3 = nodes[id] as Vector3
+		var d: float = p.distance_squared_to(pos)
+		if d < best_any_d:
+			best_any_d = d
+			best_any = id
+		var dy: float = p.y - pos.y
+		if dy <= SAME_LEVEL_ABOVE_M and dy >= -SAME_LEVEL_BELOW_M and d < best_same_d:
+			best_same_d = d
+			best_same = id
+	return best_same if best_same >= 0 else best_any
 
 
 func find_path(from: int, to: int) -> PackedInt32Array:

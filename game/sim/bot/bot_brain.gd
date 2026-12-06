@@ -93,7 +93,7 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 		target = _steer_target(car, _flank_target, 11.0)
 	elif state == State.EVADE:
 		target = nav_map.next_steer_point(car.global_position, _evade_target, 9.0) if nav_map.is_ready() else _evade_target
-	elif state != State.ATTACK:
+	elif state != State.ATTACK or absf(car.global_position.y - _goal_pos.y) > WaypointPath.SAME_LEVEL_Y_M:
 		# Chase/pickups stay on the hand-placed waypoint graph: grid routing lost ~70% of
 		# Hard-vs-Easy matches when only one side used it (lanes away from the foe's line).
 		if BotPerception.clear_drive(car, _goal_pos):
@@ -205,6 +205,7 @@ func _update_stuck(car: ChassisPhysics, sim_delta: float) -> void:
 		if _recover_left_s <= 0.0:
 			_stuck_s = 0.0
 			_stuck_anchor = car.global_position
+			steering.invalidate_route()
 		return
 	if car.frozen_by_special:
 		_stuck_s = 0.0

@@ -35,3 +35,14 @@ func test_all_registered_arenas_have_connected_waypoint_graphs() -> void:
 		var ids: Array = wp.nodes.keys()
 		var p: PackedInt32Array = wp.find_path(int(ids[0]), int(ids[ids.size() - 1]))
 		assert_true(p.size() >= 2, "%s A* path found" % arena_id)
+
+
+func test_nearest_node_prefers_same_elevation_over_closer_mesa_edge() -> void:
+	var wp: WaypointPath = ArenaBuilder.waypoints(ArenaRegistry.load_layout(ArenaRegistry.DESERT_CANYON))
+	var ground_corner := Vector3(6.1, 1.0, -17.0)  # Bruiser chassis height in ramp-mesa pocket
+	var picked: int = wp.nearest_node(ground_corner)
+	assert_true((wp.nodes[picked] as Vector3).y < 1.0,
+			"ground car beside central mesa must pick a ground waypoint, not mesa top")
+	var mesa_goal: int = wp.nearest_node(Vector3(0.0, 2.6, 0.0))
+	var route: PackedInt32Array = wp.find_path(picked, mesa_goal)
+	assert_true(route.size() >= 3, "route from ground corner to mesa top must go via ramp")
