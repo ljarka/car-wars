@@ -115,9 +115,9 @@ func set_incoming_warning(active: bool) -> void:
 
 func play_countdown_tick(seconds_left: int) -> void:
 	if seconds_left > 0:
-		_play_oneshot(AudioCatalog.COUNTDOWN_BEEP, -4.0, 0.92 + float(3 - clampi(seconds_left, 1, 3)) * 0.04)
+		_play_oneshot(AudioCatalog.COUNTDOWN_BEEP, -5.5, 0.96 + float(3 - clampi(seconds_left, 1, 3)) * 0.03)
 	elif seconds_left == 0:
-		_play_oneshot(AudioCatalog.COUNTDOWN_BEEP, -1.5, 1.45)
+		_play_oneshot(AudioCatalog.COUNTDOWN_GO, -3.5, 1.0)
 
 
 func _process(delta: float) -> void:
