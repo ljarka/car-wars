@@ -5,7 +5,7 @@
 ## position, and Guest's HUD HP bar matches Host's HP.
 extends TestCase
 
-const HUD_SCENE: String = "res://ui/hud/hud_sample.tscn"
+const HUD_SCENE: String = "res://ui/hud/battle_hud.tscn"
 
 var _harness: LoopbackHarness = null
 var _host_rig: CombatRig = null
@@ -62,9 +62,9 @@ func test_guest_sees_pad_hidden_mine_node_and_hud_hp() -> void:
 			[BoostMeter.new(Tuning.config), BoostMeter.new(Tuning.config)],
 			pads, 99, _harness.guest_authority)
 
-	_guest_hud = (load(HUD_SCENE) as PackedScene).instantiate()
+	_guest_hud = (load(HUD_SCENE) as PackedScene).instantiate() as BattleHud
 	add_child(_guest_hud)
-	_guest_hud.call("bind_combat", _guest_rig, 1)
+	_guest_hud.call("bind_combat", _guest_rig, 1, _harness.guest_authority)
 
 	await await_physics_frames(20)
 
@@ -106,7 +106,7 @@ func test_guest_sees_pad_hidden_mine_node_and_hud_hp() -> void:
 	assert_eq(_guest_rig.loadouts[0].inventory, _host_rig.loadouts[0].inventory,
 			"Guest replicated Host multi-weapon inventory")
 	assert_eq(_guest_rig.hulls[1].hp, expected_guest_hp, "Guest DamageHull HP matches Host")
-	var guest_p1_bar: ProgressBar = _guest_hud.get_node("Root/P1/Hp") as ProgressBar
+	var guest_p1_bar: ProgressBar = (_guest_hud as BattleHud).top_bar.get_node("P1/BarWrap/Hp") as ProgressBar
 	assert_eq(roundi(guest_p1_bar.value), expected_guest_hp, "Guest HUD HP bar matches Host HP")
 	assert_true(_guest_events.has(&"pickup_collected"), "Guest received pickup_collected event")
 	assert_true(_guest_events.has(&"weapon_fired"), "Guest received weapon_fired event")

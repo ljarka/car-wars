@@ -17,6 +17,7 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
   `ExplosionPool.spawn` resets physics interpolation (a reused blast must not start at its last spot).
 - `explosion_pool.gd` (`ExplosionPool`, T-012) — reusable `Explosion`s for KOs/props/ordnance
   (cap `MAX_SIZE`, keeps at most one active `FlashLight` across concurrent blasts).
+- `damage_vfx_builders.gd` (`DamageVfxBuilders`) — particle/overlay builders extracted from `DamageVfx`.
 - `slow_mo_vignette.gd` (`SlowMoVignette`, T-012) — real-time screen vignette owned by `SlowMoDirector`.
 
 ## Public API

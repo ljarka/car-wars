@@ -162,14 +162,11 @@ func start_match() -> Dictionary:
 	optimizing = false
 	if _gate.active and _gate.quality < LobbyGate.QUALITY_HIGH and FlightLog != null:
 		FlightLog.note(FlightRecorder.Category.NET, "started_without_wifi_upgrade quality=%d" % _gate.quality)
-	match_id = NetCodecReliable.random_match_id()
-	var diff: Dictionary = Tuning.config.host_sim_diff()
-	var msg: Dictionary = {"match_id": match_id, "arena": arena_id, "host_car": local_car,
-		"guest_car": peer_car, "seed": randi(), "tuning_diff": diff,
-		"sim_config_hash": Tuning.config.sim_config_hash()}
-	_transport.send_reliable(NetCodecReliable.encode_match_start(match_id, arena_id, local_car,
-		peer_car, int(msg["seed"]), diff, str(msg["sim_config_hash"])))
-	Tuning.begin_session(diff)  # Host: identical values, `sim` read-only for the session
+	var built: Dictionary = SessionHandshake.build_match_start(arena_id, local_car, peer_car)
+	var msg: Dictionary = built["msg"] as Dictionary
+	match_id = str(msg["match_id"])
+	_transport.send_reliable(built["bytes"] as PackedByteArray)
+	Tuning.begin_session(msg["tuning_diff"] as Dictionary)  # Host: identical values, `sim` read-only
 	match_starting.emit(msg)
 	return msg
 
@@ -198,11 +195,7 @@ func teardown() -> void:
 
 
 func _send_hello() -> void:
-	var app: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	if app == "":
-		app = "0.0.0"
-	_transport.send_reliable(NetCodecReliable.encode_hello(app, _player_name,
-		Tuning.config.sim_schema_hash(), Tuning.config.sim_defaults_hash()))
+	_transport.send_reliable(SessionHandshake.encode_hello_bytes(_player_name))
 
 
 func _send_lobby_state() -> void:
@@ -235,13 +228,7 @@ func _on_packet(bytes: PackedByteArray, reliable: bool) -> void:
 
 
 func _on_hello(msg: Dictionary) -> void:
-	var reason: String = ""
-	if int(msg["protocol_version"]) != NetCodecReliable.PROTOCOL_VERSION:
-		reason = "incompatible_protocol"
-	elif str(msg["sim_schema_hash"]) != Tuning.config.sim_schema_hash():
-		reason = "incompatible_tuning_schema"
-	elif str(msg["sim_defaults_hash"]) != Tuning.config.sim_defaults_hash():
-		reason = "incompatible_tuning_defaults"
+	var reason: String = SessionHandshake.validate_hello(msg)
 	if reason != "":
 		_transport.send_reliable(NetCodecReliable.encode_reject(reason))
 		rejected.emit(reason)

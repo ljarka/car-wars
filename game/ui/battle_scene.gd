@@ -1,6 +1,6 @@
 ## `ui:battle` (T-017a): hosts a Best-of-3 match on any `ArenaRegistry` arena with 2 cars
 ## (player + target/bot slot using the same driver API as `Sandbox`), `CombatRig`,
-## `MatchController`, `hud_sample` (`mini_hud`; full Battle HUD in T-017b) and Pause.
+## `MatchController`, `BattleHud` and Pause.
 ## Public: `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `arena_id`, `p1_vehicle`, `p2_vehicle`,
 ## `match_seed`, `auto_start`, `is_networked`, `spawn_points`, `arena`, `controller`, `camera`,
 ## `combat`, `match_controller`, `hud`, `configure(...)`, `get_car(slot)`,

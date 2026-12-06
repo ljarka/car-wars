@@ -5,26 +5,29 @@ hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
 
-**Phase 6 — MVP complete (`v1.0.0` ready).** All planned tasks `T-001`–`T-026b` are done!
-**Ready to tag `v1.0.0`** once the owner signs off the 2-phone checklist ([verify-2p-wireless.md](playbooks/verify-2p-wireless.md)).
-Latest release tag: **`v0.4.0`** (2026-12-05).
+**Post-MVP polish (`v1.3.0` released 2026-12-06).** All planned tasks `T-001`–`T-026b`, Etap A+B
+arena upgrades, weathered roads, animated boot splash, and `BotTactics` AI + 4-arena nav audit
+are shipped. Latest release tag: **`v1.3.0`** (2026-12-06).
 
-What the game has today: 4 combat cars + prototype, 4 arenas + sandbox, 5 weapons + 4 Specials,
-slow-mo, Best-of-3 vs. AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D / Arena Select /
-Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby, `DBG` / `COPY FOR AI`, `TUNE`,
-crash reports, ElevenLabs SFX + music (ADR 0022), Face-Cam PiP (optional).
+What the game has today: 4 combat cars + Nova (`prototype`), 4 arenas (Desert Canyon, Scrapyard
+Ring, Rooftop Helipad, Prairie Farm) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
+barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D /
+Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
+pick car & arena), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
+Face-Cam PiP (optional).
 
 ## Releases
 
 | Tag | Date | Milestone |
 |---|---|---|
+| `v1.3.0` | 2026-12-06 | Etap A+B arena landmarks/roads/hay bales, animated splash, smart `BotTactics` AI + nav audit |
+| `v1.2.0` | 2026-12-06 | 2P connect-first lobby with in-lobby car/arena pick |
+| `v1.1.0` | 2026-12-06 | Bot barrel avoidance, punchier MG audio, `ArenaNavMap` |
+| `v1.0.0` | 2026-12-06 | MVP release (`T-001`–`T-026b`) |
 | `v0.4.0` | 2026-12-05 | T-022/T-023 2P match + lobby, crash-report handler |
-| `v0.3.0`–`v0.3.3` | 2026-12-03/04 | Full solo game (T-014–T-021) + fixes |
-| `v0.2.0-alpha.*` | 2026-12-02/03 | Weapons, Crusher, slow-mo, 2P combat slice |
-| `v0.1.0-alpha.*` | 2026-11-30 → | Driving, TUNE, look target, 2P driving spike |
+| `v0.1.0`–`v0.3.3` | 2026-11-30 → 12-04 | Driving, TUNE, look target, weapons, Specials, full solo game |
 
-The roadmap's planned tags (`v0.1.1`, `v0.2.1`) were never cut; the owner tags releases on demand
-(ADR 0010). Next planned: `v1.0.0` after T-025.
+Tags are cut on demand by the owner (ADR 0010).
 
 ## Waiting for Owner (open phone checks)
 
@@ -43,12 +46,11 @@ T-009 Nearby go (ADR 0021) — all 2026-12-02.
 
 ## Known Tech Debt
 
-- **Files at the 300-line cap.** `check-boundaries.sh` now forbids joining statements with `;`
-  and warns from 270 lines: split a file before it reaches the cap, never compress it.
+- **Files near the 300-line cap.** `check-boundaries.sh` forbids `;` and warns from 270 lines:
+  split a file before it reaches the cap, never compress it. (`damage_vfx.gd`, `audio_director.gd`,
+  `match_session.gd` split 2026-12-06; `hud_sample.tscn` removed.)
 - **2P screens** share `NetLink` (transports, discovery, close) and `NetPermissionGate` (2026-12-06);
   a new 2P screen uses them plus `SceneRouter.reset_runtime_state()` instead of its own copies.
-- `hud/hud_sample.tscn` is kept only for two loopback tests (`test_loopback_weapons`,
-  `test_loopback_combat_slice`); move them to `BattleHud` and delete it.
 - `net_spike.gd` (Sandbox-only 2P debug screen) **stays** until the big 2P playtests are done
   (owner, 2026-12-06); keep it working on `NetLink` and revisit after they are signed off.
 

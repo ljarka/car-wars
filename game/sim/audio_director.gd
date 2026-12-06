@@ -152,41 +152,26 @@ func _process(delta: float) -> void:
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	var shot: Dictionary = AudioCatalog.event_oneshot(kind, data, _rng)
+	if not shot.is_empty():
+		_play_oneshot(str(shot["path"]), float(shot["db"]), float(shot["pitch"]))
+		if kind == &"weapon_fired" and int(data.get("weapon_id", 0)) == WeaponRegistry.SKY_MORTAR \
+				and int(data.get("player_slot", -1)) != _slot:
+			_mix.trigger_mortar_warning(Tuning.get_float("weapons.sky_mortar_warning_s"))
+		return
 	match kind:
 		&"hit_confirmed", &"prop_hit":
 			_on_hit(data)
 		&"projectile_exploded":
 			_play_explosion(EXPLOSION_DB - 4.0)
-		&"weapon_fired":
-			var wid: int = int(data.get("weapon_id", 0))
-			var db: float = -3.0 if wid in [WeaponRegistry.MACHINE_GUN, WeaponRegistry.AUTOCANNON] else -2.0
-			_play_oneshot(AudioCatalog.weapon_for(wid), db, _rng.randf_range(0.96, 1.04))
-			if wid == WeaponRegistry.SKY_MORTAR and int(data.get("player_slot", -1)) != _slot:
-				_mix.trigger_mortar_warning(Tuning.get_float("weapons.sky_mortar_warning_s"))
-		&"special_fired":
-			_play_oneshot(AudioCatalog.special_for(str(data.get("special", ""))), 1.5, 1.0)
-		&"compactor_grab":
-			var ph: String = str(data.get("phase", ""))
-			if ph == "crush":
-				_play_oneshot(AudioCatalog.SPC_COMPACTOR_CRUSH, 1.5, 1.0)
-			elif ph == "grab" or ph == "whiff":
-				_play_oneshot(AudioCatalog.SPC_COMPACTOR, 1.0, 1.0)
+		&"prop_destroyed":
+			_play_explosion(EXPLOSION_DB - 1.0)
 		&"boost_denied", &"special_denied":
 			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == _slot:
 				denied_played += 1
 				_play_oneshot(AudioCatalog.UI_DENIED, -5.0, 1.0)
 		&"round_start":
 			_mix.reset()
-		&"pickup_collected":
-			_play_oneshot(AudioCatalog.PICKUP_CRATE, -3.0, _rng.randf_range(0.96, 1.05))
-		&"prop_destroyed":
-			var pkind: String = str(data.get("kind", ""))
-			if pkind == "guardrail":
-				_play_oneshot(AudioCatalog.GUARDRAIL_BREAK, -1.0, _rng.randf_range(0.92, 1.08))
-			elif pkind == "hay_bale":
-				_play_oneshot(AudioCatalog.IMPACT_LIGHT[0], -5.0, _rng.randf_range(1.25, 1.42))
-			else:
-				_play_explosion(EXPLOSION_DB - 1.0)
 		&"boost_activated":
 			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == _slot:
 				_mix.start_boost(_car != null and is_instance_valid(_car) and _car.boosting)

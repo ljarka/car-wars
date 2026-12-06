@@ -8,7 +8,7 @@
 ## event is presented no earlier than its Host `sim_tick` on the playhead.
 extends TestCase
 
-const HUD_SCENE: String = "res://ui/hud/hud_sample.tscn"
+const HUD_SCENE: String = "res://ui/hud/battle_hud.tscn"
 const PADS: Array[Dictionary] = [{"kind": "crate", "pos": Vector3(0.0, 0.0, 20.0)}]
 
 var _h: LoopbackHarness = null
@@ -174,9 +174,9 @@ func _setup(ids: Array[String]) -> void:
 	_guest_rig = _make_rig(_h.guest_world, [_h.host_car_g, _h.guest_car_g], _h.guest_authority)
 	_h.host_session.guest_input_applied.connect(
 			func(inp: PlayerInput, prev: PlayerInput, dt: float) -> void: _host_rig.step_slot(1, inp, prev, dt))
-	_hud = (load(HUD_SCENE) as PackedScene).instantiate()
+	_hud = (load(HUD_SCENE) as PackedScene).instantiate() as BattleHud
 	add_child(_hud)
-	_hud.call("bind_combat", _guest_rig, 1)
+	_hud.call("bind_combat", _guest_rig, 1, _h.guest_authority)
 	_h.host_authority.envelope_emitted.connect(_on_host_envelope)
 	_h.guest_authority.sim_event.connect(_on_guest_event)
 
@@ -229,7 +229,7 @@ func _assert_mirrored(phase: String) -> void:
 			break
 	assert_true(ok, "%s: Guest HP / ammo match the Host (host %d/%d, guest %d/%d)" % [phase,
 			_host_rig.hulls[0].hp, _host_rig.hulls[1].hp, _guest_rig.hulls[0].hp, _guest_rig.hulls[1].hp])
-	var bar: ProgressBar = _hud.get_node("Root/P1/Hp") as ProgressBar
+	var bar: ProgressBar = (_hud as BattleHud).top_bar.get_node("P1/BarWrap/Hp") as ProgressBar
 	assert_eq(roundi(bar.value), _host_rig.hulls[1].hp, "%s: Guest HUD shows its own HP" % phase)
 
 

@@ -13,7 +13,7 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
 - `guest_prediction.gd` (`GuestPrediction`), `snapshot_interpolator.gd` (`SnapshotInterpolator`),
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind.
 - `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).
-- `match_session.gd` (`MatchSession`, T-022/T-023) — handshake, Host arena, session tuning, rematch;
+- `match_session.gd` (`MatchSession`, T-022/T-023) + `session_handshake.gd` (`SessionHandshake`) — handshake, Host arena, session tuning, rematch;
   T-023: `set_car`/`set_ready`, `auto_start` + `lobby_gate.gd` (`LobbyGate`) Nearby bandwidth gate.
 - `net_battle.gd` (`NetBattle`, T-022) — launches the networked Best-of-3 `BattleScene` on the Host
   arena from `match_start`, wires Host/Guest sessions + Guest input + Face-Cam; `match_finished`.

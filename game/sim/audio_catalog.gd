@@ -93,6 +93,32 @@ static func special_for(special_ref: String) -> String:
 	return str(SPECIALS.get(special_ref, ""))
 
 
+## Maps stateless sim events to `{path, db, pitch}` for `AudioDirector._play_oneshot` (empty = none).
+static func event_oneshot(kind: StringName, data: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	match kind:
+		&"weapon_fired":
+			var wid: int = int(data.get("weapon_id", 0))
+			var db: float = -3.0 if wid in [WeaponRegistry.MACHINE_GUN, WeaponRegistry.AUTOCANNON] else -2.0
+			return {"path": weapon_for(wid), "db": db, "pitch": rng.randf_range(0.96, 1.04)}
+		&"special_fired":
+			return {"path": special_for(str(data.get("special", ""))), "db": 1.5, "pitch": 1.0}
+		&"compactor_grab":
+			var ph: String = str(data.get("phase", ""))
+			if ph == "crush":
+				return {"path": SPC_COMPACTOR_CRUSH, "db": 1.5, "pitch": 1.0}
+			if ph == "grab" or ph == "whiff":
+				return {"path": SPC_COMPACTOR, "db": 1.0, "pitch": 1.0}
+		&"pickup_collected":
+			return {"path": PICKUP_CRATE, "db": -3.0, "pitch": rng.randf_range(0.96, 1.05)}
+		&"prop_destroyed":
+			var pkind: String = str(data.get("kind", ""))
+			if pkind == "guardrail":
+				return {"path": GUARDRAIL_BREAK, "db": -1.0, "pitch": rng.randf_range(0.92, 1.08)}
+			if pkind == "hay_bale":
+				return {"path": IMPACT_LIGHT[0], "db": -5.0, "pitch": rng.randf_range(1.25, 1.42)}
+	return {}
+
+
 static func load_stream(path: String, loop: bool = false) -> AudioStream:
 	if path.is_empty():
 		return null

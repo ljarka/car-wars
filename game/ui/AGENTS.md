@@ -10,7 +10,6 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
 - `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
-- `hud/hud_sample.tscn` + `.gd` — legacy sample HUD (kept for T-010/T-013b loopback tests).
 - `hud/battle_hud.tscn` + `.gd` (`BattleHud`, `hud:battle`, T-017b) — full Battle HUD: mirrored HP
   bars with delayed drain + flash, timer & round pips, weapon card + pickup pop, Golden Special
   button (charge pips, pulse, rect → `TouchZones`), `DriveControls`, `FaceCamPip`, `EdgeArrow`
