@@ -107,13 +107,17 @@ func engine_pitch() -> float:
 func is_boost_active() -> bool:
 	return _mix.boost_active
 
-
 func music_duck_db() -> float:
 	return _mix.duck_db
 
-
 func set_incoming_warning(active: bool) -> void:
 	_mix.set_missile_warning(active)
+
+func play_countdown_tick(seconds_left: int) -> void:
+	if seconds_left > 0:
+		_play_oneshot(AudioCatalog.COUNTDOWN_BEEP, -4.0, 0.92 + float(3 - clampi(seconds_left, 1, 3)) * 0.04)
+	elif seconds_left == 0:
+		_play_oneshot(AudioCatalog.COUNTDOWN_BEEP, -1.5, 1.45)
 
 
 func _process(delta: float) -> void:
@@ -177,7 +181,6 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 				_play_oneshot(AudioCatalog.UI_DENIED, -2.0, 1.0)
 		&"round_start":
 			_mix.reset()
-			_play_oneshot(AudioCatalog.COUNTDOWN_GO, -1.0, 1.0)
 		&"pickup_collected":
 			_play_oneshot(AudioCatalog.PICKUP_CRATE, -3.0, _rng.randf_range(0.96, 1.05))
 		&"prop_destroyed":

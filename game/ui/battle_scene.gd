@@ -106,6 +106,7 @@ func _ready() -> void:
 	add_child(match_controller)
 	match_controller.setup(_cars, combat, _meters, spawn_points, controller, camera, auth)
 	match_controller.round_ended.connect(_on_round_ended)
+	match_controller.countdown_tick.connect(_audio.play_countdown_tick)
 	hud = (load(HUD_SCENE) as PackedScene).instantiate()
 	add_child(hud)
 	hud.call("bind", self)

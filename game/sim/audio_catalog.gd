@@ -42,10 +42,10 @@ const GARAGE_DROP: PackedStringArray = [
 	SFX_DIR + "garage_drop_1.mp3",
 ]
 const GARAGE_DROPS: Dictionary = {
-	"prototype": SFX_DIR + "garage_drop_prototype.mp3",
+	"prototype": SFX_DIR + "garage_drop_0.mp3",
 	"crusher": SFX_DIR + "garage_drop_crusher.mp3",
 	"interceptor": SFX_DIR + "garage_drop_interceptor.mp3",
-	"bruiser": SFX_DIR + "garage_drop_bruiser.mp3",
+	"bruiser": SFX_DIR + "garage_drop_1.mp3",
 	"viper": SFX_DIR + "garage_drop_viper.mp3",
 }
 const EXPLOSIONS: PackedStringArray = [
