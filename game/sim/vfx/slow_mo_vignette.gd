@@ -49,6 +49,11 @@ func _ready() -> void:
 	add_child(_rect)
 
 
+func _exit_tree() -> void:
+	_kill()
+	SHADER = null
+
+
 func pulse(p_strength: float, duration_ms: int) -> void:
 	if _rect == null:
 		return

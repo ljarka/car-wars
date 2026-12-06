@@ -15,6 +15,8 @@ strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
 - `arena_nav_map.gd` (`ArenaNavMap`) — auto-probed 2D clearance-weighted A* obstacle grid built
   from arena physics at match start; picks open orbit-breakout targets and steers flank/EVADE
   moves (chase and pickups stay on the `WaypointPath` graph — grid steering lost to it in tests).
+- `bot_tactics.gd` (`BotTactics`) — target lead prediction, barrel-trap targeting, per-weapon &
+  per-vehicle Special triggers, close-range anti-joust spacing, clear-side missile evasion.
 - `bot_brain.gd` (`BotBrain`) — `SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER` FSM, difficulty
   tuning (`bot.<difficulty>.*`), `SimClock` reaction delay & stuck timer, seeded aim noise.
 

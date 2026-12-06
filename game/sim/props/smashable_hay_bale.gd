@@ -54,6 +54,7 @@ func setup(index: int, pos: Vector3, yaw_deg: float, authority: Node = null) -> 
 
 
 func teardown() -> void:
+	PropVisual.reset_hit_feedback(_visual)
 	if _auth == null or not is_instance_valid(_auth):
 		_auth = null
 		return

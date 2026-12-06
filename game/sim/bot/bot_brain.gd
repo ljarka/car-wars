@@ -87,6 +87,7 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 	if _react_left_s <= 0.0:
 		_react_left_s = _param("reaction_s")
 		_decide(car)
+	var lo: WeaponLoadout = _combat.loadouts[slot] if (_combat != null and slot < _combat.loadouts.size()) else null
 	var target: Vector3 = _goal_pos
 	if _flank_left_s > 0.0 and state != State.RECOVER:
 		target = _steer_target(car, _flank_target, 11.0)
@@ -101,11 +102,15 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 			steering.set_goal(car.global_position, _goal_pos)
 			target = steering.next_waypoint(car.global_position, _goal_pos, -car.global_basis.z)
 	else:
-		target = _aimed_point(car, _goal_pos)
+		var aim_pt: Vector3 = _aimed_point(car, _goal_pos)
+		var fdist: float = car.global_position.distance_to(_foe.global_position) if _foe != null and is_instance_valid(_foe) else 99.0
+		target = BotTactics.combat_steer_point(car, _foe, aim_pt, lo, int(difficulty), fdist)
 	if state != State.RECOVER and difficulty != Difficulty.EASY and _foe != null and is_instance_valid(_foe):
-		if car.global_position.distance_to(_foe.global_position) <= ATTACK_RANGE_M \
-				and BotPerception.has_los(car, _foe) \
-				and absf(_angle_to_deg(car, _aimed_point(car, _foe.global_position))) <= FIRE_CONE_DEG:
+		var fdist2: float = car.global_position.distance_to(_foe.global_position)
+		var flos: bool = BotPerception.has_los(car, _foe)
+		var wid: int = lo.standard_id if lo != null else WeaponRegistry.DEFAULT_WEAPON
+		var lead_pt: Vector3 = _aimed_point(car, BotTactics.lead_target(car, _foe, wid, int(difficulty)))
+		if BotTactics.should_fire(lo, int(difficulty), fdist2, flos, _angle_to_deg(car, lead_pt)):
 			_want_fire = true
 			_flank_left_s = 0.0
 	var edge: bool = BotPerception.near_drop_edge(car)
@@ -136,12 +141,7 @@ func _decide(car: ChassisPhysics) -> void:
 	var mortar_pos: Vector3 = BotPerception.active_mortar_threat(car, _mortar_rings)
 	if (locked or mortar_pos != Vector3.INF) and _rng.randf() < _param("dodge_chance"):
 		state = State.EVADE
-		var away: Vector3 = (car.global_position - mortar_pos) if mortar_pos != Vector3.INF \
-				else car.global_basis.x
-		away.y = 0.0
-		if away.length_squared() < 0.1:
-			away = car.global_basis.x
-		_evade_target = car.global_position + away.normalized() * 14.0
+		_evade_target = BotTactics.best_evade_target(car, mortar_pos)
 		_want_boost = true
 		return
 	# 2. Pickups: low HP -> Repair Kit; Golden Crate; or weapon crate when only MG carried.
@@ -167,9 +167,6 @@ func _decide(car: ChassisPhysics) -> void:
 			state = State.SEEK_PICKUP
 			_goal_pos = crate.global_position
 			return
-	# Prefer a loaded crate weapon over default MG on Normal/Hard.
-	if lo != null and not lo.inventory.is_empty() and lo.active_index < 0 and difficulty != Difficulty.EASY:
-		_want_cycle = true
 	# 3. Combat vs Chase.
 	if _foe == null or not is_instance_valid(_foe):
 		state = State.CHASE
@@ -177,21 +174,27 @@ func _decide(car: ChassisPhysics) -> void:
 		return
 	var dist: float = car.global_position.distance_to(_foe.global_position)
 	var los: bool = BotPerception.has_los(car, _foe)
-	_goal_pos = _foe.global_position
-	if dist <= ATTACK_RANGE_M and los:
+	var wid: int = lo.standard_id if lo != null else WeaponRegistry.DEFAULT_WEAPON
+	var trap_pt: Vector3 = BotTactics.barrel_trap_target(car, _foe, _combat, int(difficulty))
+	var aim_raw: Vector3 = trap_pt if trap_pt != Vector3.INF else BotTactics.lead_target(car, _foe, wid, int(difficulty))
+	var ang_deg: float = _angle_to_deg(car, _aimed_point(car, aim_raw))
+	if BotTactics.want_cycle_weapon(lo, int(difficulty), dist, ang_deg):
+		_want_cycle = true
+	_goal_pos = aim_raw
+	if (dist <= ATTACK_RANGE_M and los) or trap_pt != Vector3.INF:
 		state = State.ATTACK
-		var ang_deg: float = _angle_to_deg(car, _aimed_point(car, _foe.global_position))
-		_want_fire = absf(ang_deg) <= FIRE_CONE_DEG
-		if lo != null and lo.special_charges > 0:
-			var sp_ok: bool = (difficulty == Difficulty.EASY) \
-					or (difficulty == Difficulty.NORMAL and dist <= 24.0) \
-					or (difficulty == Difficulty.HARD and dist <= 18.0 and absf(ang_deg) <= 22.0)
-			if sp_ok and _rng.randf() < _param("special_chance"):
-				_want_special = true
+		_want_fire = BotTactics.should_fire(lo, int(difficulty), dist, los or trap_pt != Vector3.INF, ang_deg)
+		if BotTactics.should_use_special(car, lo, int(difficulty), dist, los, ang_deg) \
+				and _rng.randf() < _param("special_chance"):
+			_want_special = true
 		if difficulty == Difficulty.HARD and dist > 20.0 and absf(ang_deg) < 12.0:
 			_want_boost = true
 	else:
 		state = State.CHASE
+		_want_fire = BotTactics.should_fire(lo, int(difficulty), dist, los, ang_deg)
+		if BotTactics.should_use_special(car, lo, int(difficulty), dist, los, ang_deg) \
+				and _rng.randf() < _param("special_chance"):
+			_want_special = true
 		if difficulty != Difficulty.EASY and dist > 26.0 and _rng.randf() < 0.25:
 			_want_boost = true
 

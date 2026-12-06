@@ -92,7 +92,7 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	explosions = ExplosionPool.new()
 	explosions.name = "ExplosionPool"
 	add_child(explosions)
-	explosions.setup(4)
+	explosions.setup(ExplosionPool.MAX_SIZE)
 	fx.explosions = explosions
 	for i: int in specs.size():
 		props.append(_make_prop(specs[i], int(specs[i].get("id", i)), hidden_pads[i]))

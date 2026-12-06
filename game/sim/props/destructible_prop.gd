@@ -77,6 +77,7 @@ func setup(kind: String, index: int, pos: Vector3, cars: Array[ChassisPhysics],
 
 
 func teardown() -> void:
+	PropVisual.reset_hit_feedback(_visual)
 	if _auth == null or not is_instance_valid(_auth):
 		_auth = null
 		return

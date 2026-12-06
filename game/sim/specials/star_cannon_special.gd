@@ -205,7 +205,7 @@ func _spawn_star_node(pos: Vector3, dir: Vector3) -> Node3D:
 		ray.mesh = qm
 		ray.rotation_degrees.z = ang
 		root.add_child(ray)
-	root.add_child(_build_sparkle_trail())
+	_build_sparkle_trail(root)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.92, 0.48)
 	light.omni_range = 14.0
@@ -224,8 +224,9 @@ static func _add_mat(col: Color) -> StandardMaterial3D:
 	return m
 
 
-static func _build_sparkle_trail() -> GPUParticles3D:
+static func _build_sparkle_trail(parent: Node3D) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
+	parent.add_child(p)
 	p.amount = 36
 	p.lifetime = 0.40
 	p.local_coords = false
