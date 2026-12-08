@@ -25,6 +25,9 @@ Constraints:
 2. **Swipe left / right to cycle modes.** Swiping horizontally on the circle cycles:
    - **2P:** `SELF → OPPONENT → OFF` (wrap-around in both directions).
    - **Solo:** `SELF ↔ OFF`.
+   - **Tap** (amended 2026-12-08, owner request): flips `OPPONENT ↔ SELF` in 2P; 2P starts on
+     the **opponent's** camera. Swipe threshold is 64 px so a tap is never read as a swipe, and
+     Android's touch→mouse duplicate (`DEVICE_ID_EMULATION`) is ignored so one tap = one flip.
    - When `OFF`, the circle collapses into a small, low-opacity camera tab in the same corner
      (swipe or tap to restore; also toggleable in Pause / Settings).
    - Touch events are consumed **only** when starting inside the circle/tab; drags outside pass

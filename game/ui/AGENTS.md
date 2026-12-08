@@ -12,7 +12,7 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
 - `hud/battle_hud.tscn` + `.gd` (`BattleHud`, `hud:battle`, T-017b) — full Battle HUD: mirrored HP
   bars with delayed drain + flash, timer & round pips, weapon card + pickup pop, Golden Special
-  button (charge pips, pulse, rect → `TouchZones`), `DriveControls`, `FaceCamPip`, `EdgeArrow`
+  button (charge pips, pulse, rect → `TouchZones`), `DriveControls`, `FaceCamPip` (2P: opponent first, tap flips), `EdgeArrow`
   (`hud/edge_arrow.gd`), `INCOMING!` warning, countdown/KO banners. Driven by `sim_event`/snapshots.
 - `pause_menu.tscn` + `.gd` (`PauseMenu`, `ui:pause`, T-017b) — Resume, Controls ▸ (submenu page),
   `TUNE`, `COPY FOR AI`, Music toggle/track, Quit; overlay-only in 2P.

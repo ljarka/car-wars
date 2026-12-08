@@ -1,4 +1,4 @@
-## Face-Cam PiP unit tests (ADR 0020, T-026a): mode cycling (Solo & 2P), swipe gestures,
+## Face-Cam PiP unit tests (ADR 0020, T-026a): mode cycling (Solo & 2P), tap/swipe gestures,
 ## AndroidBridge desktop no-ops, and hit_confirmed flash reaction.
 extends TestCase
 
@@ -34,6 +34,54 @@ func test_2p_mode_cycles_self_opponent_off_both_ways() -> void:
 	assert_eq(fsm.mode, FaceCamMode.Mode.SELF, "dropping opponent falls back to SELF")
 
 
+func test_2p_defaults_to_opponent_and_tap_flips_views() -> void:
+	var fsm := FaceCamMode.new(FaceCamMode.Mode.SELF, false)
+	fsm.set_opponent_available(true)
+	assert_eq(fsm.mode, FaceCamMode.Mode.OPPONENT, "opponent joining shows the opponent first")
+	assert_eq(fsm.toggle_view(), FaceCamMode.Mode.SELF, "tap -> SELF")
+	assert_eq(fsm.toggle_view(), FaceCamMode.Mode.OPPONENT, "tap -> OPPONENT")
+	fsm.set_opponent_available(true)
+	assert_eq(fsm.mode, FaceCamMode.Mode.OPPONENT, "repeat availability keeps the view")
+	fsm.mode = FaceCamMode.Mode.OFF
+	fsm.set_opponent_available(false)
+	fsm.set_opponent_available(true)
+	assert_eq(fsm.mode, FaceCamMode.Mode.OFF, "a chosen OFF survives the opponent (re)joining")
+	assert_eq(fsm.toggle_view(), FaceCamMode.Mode.OPPONENT, "restoring from OFF in 2P -> OPPONENT")
+	var solo := FaceCamMode.new(FaceCamMode.Mode.SELF, false)
+	assert_eq(solo.toggle_view(), FaceCamMode.Mode.SELF, "Solo tap keeps SELF")
+
+
+func test_widget_tap_toggles_and_ignores_touch_emulated_mouse() -> void:
+	var pip := FaceCamPip.new()
+	add_child(pip)
+	await get_tree().process_frame
+	pip.set_opponent_available(true)
+	assert_eq(pip.mode_state.mode, FaceCamMode.Mode.OPPONENT, "2P widget starts on the opponent")
+	_tap(pip, Vector2(40, 40), 0)
+	assert_eq(pip.mode_state.mode, FaceCamMode.Mode.SELF, "tap flips to SELF")
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.pressed = true
+	touch_down.position = Vector2(40, 40)
+	pip._gui_input(touch_down)
+	_tap(pip, Vector2(40, 40), InputEvent.DEVICE_ID_EMULATION)  # Android's mouse copy of the touch
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.position = Vector2(42, 41)
+	pip._gui_input(touch_up)
+	assert_eq(pip.mode_state.mode, FaceCamMode.Mode.OPPONENT, "one touch = exactly one flip")
+	pip.queue_free()
+	await get_tree().process_frame
+
+
+func _tap(pip: FaceCamPip, pos: Vector2, device: int) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = pos
+		ev.device = device
+		pip._gui_input(ev)
+
+
 func test_android_bridge_face_cam_noops_on_desktop() -> void:
 	var bridge: Node = get_node("/root/AndroidBridge")
 	assert_false(bridge.call("has_camera_permission") as bool, "no camera perm on desktop")
@@ -56,17 +104,17 @@ func test_widget_swipe_and_collapse() -> void:
 	var down := InputEventMouseButton.new()
 	down.button_index = MOUSE_BUTTON_LEFT
 	down.pressed = true
-	down.position = Vector2(20, 40)
+	down.position = Vector2(10, 40)
 	pip._gui_input(down)
 
 	var drag := InputEventMouseMotion.new()
-	drag.position = Vector2(70, 40)
+	drag.position = Vector2(90, 40)
 	pip._gui_input(drag)
 
 	var up := InputEventMouseButton.new()
 	up.button_index = MOUSE_BUTTON_LEFT
 	up.pressed = false
-	up.position = Vector2(70, 40)
+	up.position = Vector2(90, 40)
 	pip._gui_input(up)
 
 	assert_eq(pip.mode_state.mode, FaceCamMode.Mode.OFF, "swipe right switches to OFF")

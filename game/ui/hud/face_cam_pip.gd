@@ -1,5 +1,6 @@
 ## Circular retro-styled Face-Cam PiP widget for the top-left HUD corner (ADR 0020).
-## Swipe left/right on the circle to cycle `SELF -> OPPONENT -> OFF` (Solo: `SELF <-> OFF`).
+## Tap the circle to flip `OPPONENT <-> SELF` (2P starts on the opponent); swipe left/right to
+## cycle `SELF -> OPPONENT -> OFF` (Solo: `SELF <-> OFF`).
 ## Consumes touch only inside its own circle/tab; never blocks driving or firing outside.
 ## Public: `mode_state`, `bind_controller(controller)`, `set_opponent_available(avail)`,
 ## `push_opponent_frame(jpeg_bytes)`, `trigger_hit_flash()`.
@@ -7,7 +8,7 @@ class_name FaceCamPip
 extends Control
 
 const SHADER: Shader = preload("res://ui/hud/face_cam_pip.gdshader")
-const SWIPE_MIN_PX: float = 24.0
+const SWIPE_MIN_PX: float = 64.0
 const COLOR_P1: Color = Color(0.95, 0.45, 0.10, 1.0)
 const COLOR_P2: Color = Color(0.10, 0.62, 0.78, 1.0)
 const MAX_LEVEL_RAD: float = deg_to_rad(90.0)
@@ -94,7 +95,9 @@ func current_roll_deg() -> float:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		accept_event()  # touch->mouse duplicate: would flip the view twice per tap
+	elif event is InputEventScreenTouch:
 		_handle_press((event as InputEventScreenTouch).pressed, (event as InputEventScreenTouch).position)
 		accept_event()
 	elif event is InputEventScreenDrag and _drag_active:
@@ -125,10 +128,9 @@ func _check_swipe(pos: Vector2) -> void:
 	_apply_mode()
 
 func _on_tap() -> void:
-	if mode_state.mode == FaceCamMode.Mode.OFF:
-		mode_state.mode = FaceCamMode.Mode.SELF
-		_apply_mode()
-	elif mode_state.mode == FaceCamMode.Mode.SELF and AndroidBridge != null \
+	mode_state.toggle_view()
+	_apply_mode()
+	if mode_state.mode == FaceCamMode.Mode.SELF and AndroidBridge != null \
 			and AndroidBridge.is_available() and not AndroidBridge.has_camera_permission():
 		AndroidBridge.request_camera_permission()
 
@@ -164,10 +166,7 @@ func _build_ui() -> void:
 	_collapsed_btn.text = tr("FACECAM_CAM_BUTTON")
 	_collapsed_btn.focus_mode = Control.FOCUS_NONE
 	_collapsed_btn.modulate = Color(1, 1, 1, 0.65)
-	_collapsed_btn.pressed.connect(func() -> void:
-		mode_state.mode = FaceCamMode.Mode.SELF
-		_apply_mode()
-	)
+	_collapsed_btn.pressed.connect(_on_tap)
 	add_child(_collapsed_btn)
 	_mock_tex = _build_mock_portrait()
 
@@ -185,7 +184,8 @@ func _on_tuning_changed(key: String, value: Variant) -> void:
 	if not key.begins_with("facecam."):
 		return
 	if key == "facecam.enabled":
-		mode_state.mode = FaceCamMode.Mode.SELF if bool(value) else FaceCamMode.Mode.OFF
+		mode_state.mode = FaceCamMode.Mode.OFF
+		if bool(value): mode_state.toggle_view()  # default view: opponent in 2P, self in Solo
 	_apply_mode()
 
 func _sync_from_tuning() -> void:
