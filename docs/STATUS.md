@@ -39,16 +39,12 @@ None of these blocks T-024; record the result here (and drop the line) when done
 - **2P on two phones (`v1.0.0` sign-off)** — run [verify-2p-wireless.md](playbooks/verify-2p-wireless.md)
   (covers T-013b combat checklist, T-023 same-Wi-Fi discovery + 1-tap match, T-024 10-cycle soak +
   deny-then-grant permissions, T-025 Guest audio/haptics/slow-mo, and Obtainium in-place upgrade).
-- **2P Host → Back crash** — update to `v0.4.0`+ and re-run Wireless → Host → Back (fixed 2026-12-05).
 - **Feel checks** — T-007a tilt in both landscape sides; T-010/T-011 weapons; T-012 KO slow-mo and
   smoke; T-013 Crusher grab; T-014 the three Specials; throttle slider (ADR 0018).
-- **Face-Cam** — T-026a phone camera, T-026b two-phone stream (`v1.3.3`: opens on the opponent,
-  one tap flips opponent/self).
-- **2P after `v1.3.2`** — the release-only crash on every Nearby disconnect is fixed; re-run a
-  two-phone match + leave/rejoin to confirm 2P wireless now works end to end.
 
 Confirmed so far: T-002 phone + APK install, T-003 keystore secrets, T-007c look target,
-T-009 Nearby go (ADR 0021) — all 2026-12-02.
+T-009 Nearby go (ADR 0021) — all 2026-12-02; 2P wireless match + leave/rejoin on two phones
+(no crash), Host → Back, Face-Cam two-phone stream (opens on opponent, tap flips) — `v1.3.3`, 2026-12-08.
 
 ## Known Tech Debt
 
