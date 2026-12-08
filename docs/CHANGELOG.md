@@ -4,6 +4,19 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## 2P crash fix, splash bar, bigger menu, face-cam tap (owner requests, 2026-12-08, `v1.3.2`–`v1.3.3`)
+
+- **Release crash on Nearby disconnect:** the plugin method `disconnect` clashed with
+  `Object.disconnect(signal, callable)`; the release template called it with 0 args and aborted
+  (`CowData` index). Renamed to `disconnectNearby()` (plugin + `android_bridge.gd`, networking spec).
+  Found by symbolizing the tombstone with Godot's official release-template debug symbols.
+- **Boot splash bar:** overlay uses `STRETCH_COVER` like the project splash; track anchors set far
+  sides first so `set_anchor_and_offset` does not clamp them.
+- **Title menu ~25% bigger** (card, title, tagline, buttons); `01-title-menu.png` refreshed.
+- **Face-cam 2P:** opens on the opponent's camera once they join; a tap on the PiP (or the collapsed
+  button) flips opponent/self; touch-emulated mouse events are ignored so one tap = one flip
+  (`FaceCamMode.toggle_view`, ADR 0020 amendment, `test_face_cam.gd`).
+
 ## 2P flow: connect first, then pick (owner request, 2026-12-06)
 
 - Title **2P WIRELESS** opens the lobby directly (Host / Find Host). Once connected both phones open
