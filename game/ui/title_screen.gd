@@ -103,7 +103,8 @@ func _play_boot_splash() -> void:
 	var aspect := AspectRatioContainer.new()
 	aspect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	aspect.ratio = 1920.0 / 1080.0
-	aspect.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	# Same as project `boot_splash/stretch_mode=4` (cover) so the overlay lines up with the native splash.
+	aspect.stretch_mode = AspectRatioContainer.STRETCH_COVER
 	overlay.add_child(aspect)
 	var img := TextureRect.new()
 	img.texture = load(BOOT_SPLASH_TEX) as Texture2D
@@ -112,10 +113,12 @@ func _play_boot_splash() -> void:
 	aspect.add_child(img)
 	var track := ColorRect.new()
 	track.color = Color(0.14, 0.16, 0.21, 1.0)
-	track.set_anchor_and_offset(SIDE_LEFT, 0.3802, 0.0)
+	# Far sides first: set_anchor_and_offset does not push the opposite anchor, so a left/top
+	# anchor above the (still 0) right/bottom one would be clamped to 0.
 	track.set_anchor_and_offset(SIDE_RIGHT, 0.6193, 0.0)
-	track.set_anchor_and_offset(SIDE_TOP, 0.7157, 0.0)
+	track.set_anchor_and_offset(SIDE_LEFT, 0.3802, 0.0)
 	track.set_anchor_and_offset(SIDE_BOTTOM, 0.7222, 0.0)
+	track.set_anchor_and_offset(SIDE_TOP, 0.7157, 0.0)
 	img.add_child(track)
 	var fill := ColorRect.new()
 	fill.color = Color(1.0, 0.56, 0.14, 1.0)

@@ -340,7 +340,7 @@ only through `game/platform/android_bridge.gd` (autoload `AndroidBridge`).
   `startAdvertising(playerName: String)`, `stopAdvertising()`,
   `startDiscovery()`, `stopDiscovery()`, `connectToHost(endpointId: String, playerName: String)`,
   `sendPacket(bytes: ByteArray, reliableOnly: Boolean): Boolean` (returns `false` when dropped by
-  backpressure), `getInFlightPayloads(): Int`, `disconnect()`,
+  backpressure), `getInFlightPayloads(): Int`, `disconnectNearby()` (never `disconnect`: it clashes with `Object.disconnect` and crashes release builds),
   `vibrateWaveform(timingsMs: LongArray, amplitudes: IntArray)` (haptics, game-design §10),
   `getExternalFilesDir(): String` (bug reports, ADR 0007), `acquireMulticastLock()`,
   `releaseMulticastLock()` (LAN discovery, §1).

@@ -213,7 +213,7 @@ func get_in_flight_payloads() -> int:
 
 func disconnect_nearby() -> void:
 	if _plugin != null:
-		_plugin.call("disconnect")
+		_plugin.call("disconnectNearby")
 
 
 func _on_camera_permission_result(granted: bool) -> void:

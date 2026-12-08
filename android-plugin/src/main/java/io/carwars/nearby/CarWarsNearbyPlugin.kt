@@ -188,7 +188,9 @@ class CarWarsNearbyPlugin(godot: Godot) : GodotPlugin(godot) {
     @UsedByGodot fun connectToHost(endpointId: String, playerName: String) { ensureNearby()?.connectToHost(endpointId, playerName) }
     @UsedByGodot fun sendPacket(bytes: ByteArray, reliableOnly: Boolean): Boolean = nearby?.sendPacket(bytes, reliableOnly) == true
     @UsedByGodot fun getInFlightPayloads(): Int = nearby?.getInFlightPayloads() ?: 0
-    @UsedByGodot fun disconnect() { nearby?.disconnect() }
+    // Not `disconnect`: Godot resolves Object.disconnect(signal, callable) first and the release
+    // template crashes (CowData index) when it is called with 0 args.
+    @UsedByGodot fun disconnectNearby() { nearby?.disconnect() }
 
     override fun onMainRequestPermissionsResult(
         requestCode: Int,
