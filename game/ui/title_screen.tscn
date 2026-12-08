@@ -15,10 +15,10 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-content_margin_left = 36.0
-content_margin_top = 28.0
-content_margin_right = 36.0
-content_margin_bottom = 28.0
+content_margin_left = 44.0
+content_margin_top = 34.0
+content_margin_right = 44.0
+content_margin_bottom = 34.0
 
 [sub_resource type="StyleBoxFlat" id="primary_btn"]
 bg_color = Color(0.92, 0.45, 0.09, 1)
@@ -127,43 +127,43 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Card" type="PanelContainer" parent="Safe/VBox/Center"]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(720, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("card_bg")
 
 [node name="CardBox" type="VBoxContainer" parent="Safe/VBox/Center/Card"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 18
 
 [node name="TitleLabel" type="Label" parent="Safe/VBox/Center/Card/CardBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 90
 horizontal_alignment = 1
 
 [node name="TaglineLabel" type="Label" parent="Safe/VBox/Center/Card/CardBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.78, 0.62, 0.9)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 27
 horizontal_alignment = 1
 
 [node name="SoloBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox"]
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 33
 theme_override_styles/normal = SubResource("primary_btn")
 
 [node name="MultiplayerBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 30
 
 [node name="SettingsBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox"]
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 28
 
 [node name="SandboxBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox"]
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 28
