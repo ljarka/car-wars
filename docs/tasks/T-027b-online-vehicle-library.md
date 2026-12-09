@@ -1,6 +1,6 @@
 # T-027b — Online vehicle library: catalog, download, verify & custom cars in the Garage
 
-- **Status:** ready; waiting for owner (final step only): where the catalog is hosted and who curates it (develop against a local HTTP server meanwhile)
+- **Status:** in progress (Claude Code, 2026-12-09); waiting for owner (final step only): where the catalog is hosted and who curates it (develop against a local HTTP server meanwhile)
 - **Read first (context budget):** [ADR 0023](../decisions/0023-vehicle-packs-and-chassis-types.md) items 1 and 8, `game/vehicles/AGENTS.md` (pack API from T-027a), `game/ui/AGENTS.md`, [docs/release-and-obtainium.md](../release-and-obtainium.md)
 - **Touch ONLY:** `game/vehicles/pack/` (catalog client + installer), `game/ui/` (library screen, garage, `lobby_car_picker.gd`), `tools/vehicle_packs/` (catalog build script) (+ shared files: `project.godot` section, `strings.csv`, tuning JSONs, `game/tests/`)
 
