@@ -4,6 +4,11 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Release `v1.4.1` (2026-12-09)
+
+- Tagged on owner request; signed APK `car-wars-v1.4.1.apk` (version code 1040199). Contains
+  T-027d (SERVER dialog: address `ip:port` + API key). T-027e and T-029 came after the tag.
+
 ## T-029 Garage: rotate the car by touch + landing sound in sync (done 2026-12-09)
 
 - `GarageTurntableDrag`: drag over the 3D view turns the pedestal (`controls.garage_drag_deg_per_px`),

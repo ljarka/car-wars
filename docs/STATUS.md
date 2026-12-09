@@ -7,7 +7,7 @@ hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 **Post-MVP polish (`v1.3.0` released 2026-12-06).** All planned tasks `T-001`–`T-026b`, Etap A+B
 arena upgrades, weathered roads, animated boot splash, and `BotTactics` AI + 4-arena nav audit
-are shipped. Latest release tag: **`v1.4.0`** (2026-12-09).
+are shipped. Latest release tag: **`v1.4.1`** (2026-12-09).
 
 What the game has today: 4 combat cars + Nova (`prototype`), 4 arenas (Desert Canyon, Scrapyard
 Ring, Rooftop Helipad, Prairie Farm) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
@@ -30,6 +30,7 @@ Packs confirmed on the Android emulator (download, boot load, Garage, solo match
 | Tag | Date | Milestone |
 |---|---|---|
 | `v1.4.0` | 2026-12-09 | Vehicle packs: Vehicle Library in the Garage, downloadable cars with own physics (T-027a/b) |
+| `v1.4.1` | 2026-12-09 | Vehicle Library server address + API key set in the game (T-027d) |
 | `v1.3.3` | 2026-12-08 | 2P face-cam starts on the opponent, tap flips views; bigger title menu |
 | `v1.3.2` | 2026-12-08 | Fix release crash on Nearby disconnect (`disconnectNearby`), boot splash bar layout |
 | `v1.3.1` | 2026-12-06 | Boot splash bar animation, Scrapyard pit ramp exit, barrel avoidance fixes |
