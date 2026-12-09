@@ -51,7 +51,7 @@ func test_solo_flow_title_to_rematch_leaves_zero_orphan_nodes() -> void:
 	assert_eq(GarageScreen.ROSTER.size(), 5, "all 5 cars in Garage roster")
 	assert_true(VehicleRegistry.PROTOTYPE in GarageScreen.ROSTER, "Nova (prototype) in Garage roster")
 	var strip: HBoxContainer = garage.get_node("Safe/VBox/Body/LeftCol/CarouselRow/CarouselScroll/CarStrip") as HBoxContainer
-	assert_eq(strip.get_child_count(), GarageScreen.ROSTER.size(), "one carousel card per car")
+	assert_eq(strip.get_child_count(), garage.car_ids().size(), "one carousel card per car (roster + installed packs)")
 	var start_car: String = garage.selected_car
 	garage.step_car(1)
 	assert_true(garage.selected_car != start_car, "right arrow advances selection")

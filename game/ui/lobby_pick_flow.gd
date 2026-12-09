@@ -37,6 +37,7 @@ func open_garage(car_id: String, is_host: bool, arena_id: String) -> GarageScree
 	if SceneRouter != null and SceneRouter.profile != null:
 		g.set_profile(SceneRouter.profile)
 	g.selected_car = car_id
+	g.include_packs = false  # 2P vehicle packs arrive with T-027c (physics sync + peer download)
 	g.next_label_key = "GARAGE_NEXT_2P" if is_host else "GARAGE_NEXT_WAIT"
 	g.back_requested.connect(func() -> void: cancelled.emit())
 	g.car_confirmed.connect(_on_car_confirmed)

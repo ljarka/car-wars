@@ -1,0 +1,84 @@
+## Vehicle packs in the UI (T-027b): the Garage lists installed packs after the roster with a
+## badge and DELETE (hidden in 2P until T-027c), opens the Vehicle Library, and the library screen
+## renders catalog rows with the right action per pack.
+extends TestCase
+
+const GARAGE: String = "res://ui/garage_screen.tscn"
+const INSTALLED: String = PackFixture.ROOT + "/installed"
+
+
+func before_each() -> void:
+	PackFixture.cleanup()
+
+
+func after_each() -> void:
+	PackFixture.cleanup()
+	await await_process_frames(1)
+
+
+func _install_buggy() -> void:
+	var zip: String = PackFixture.pack_zip("buggy", "bruiser", PackFixture.KENNEY_GLB)
+	assert_eq(PackInstaller.install_zip(zip, "buggy", PackInstaller.file_sha256(zip), INSTALLED),
+			PackedStringArray(), "fixture pack installed")
+
+
+func test_garage_lists_selects_and_deletes_packs() -> void:
+	_install_buggy()
+	var g: GarageScreen = (load(GARAGE) as PackedScene).instantiate() as GarageScreen
+	add_child(g)
+	await await_process_frames(2)
+	assert_eq(g.car_ids()[-1], "pack.buggy", "pack after the roster")
+	assert_true(g.find_child("Card_pack_buggy", true, false) != null, "carousel card")
+	assert_true(g.find_child("PackBadge", true, false) != null, "badge")
+	g.select_car("pack.buggy")
+	assert_eq(g.selected_car, "pack.buggy", "selectable")
+	var del: Button = g.find_child("DeletePackBtn", true, false) as Button
+	assert_true(del.visible, "DELETE shown for a pack")
+	g.select_car(VehicleRegistry.BRUISER)
+	assert_false(del.visible, "no DELETE for roster cars")
+	g.select_car("pack.buggy")
+	var lib: VehicleLibraryScreen = g.packs_ui.open_library()
+	await await_process_frames(2)
+	assert_eq(lib.status_text(), tr("LIB_NO_URL"), "no catalog URL configured yet")
+	lib.closed.emit()
+	await await_process_frames(2)
+	g.packs_ui.delete_selected()
+	assert_false(VehicleRegistry.has("pack.buggy"), "deleted pack unregistered")
+	assert_eq(g.selected_car, VehicleRegistry.CRUSHER, "selection back on the roster")
+	assert_false(g.car_ids().has("pack.buggy"), "gone from the carousel")
+	g.queue_free()
+
+
+func test_garage_hides_packs_in_2p() -> void:
+	_install_buggy()
+	var g: GarageScreen = (load(GARAGE) as PackedScene).instantiate() as GarageScreen
+	g.include_packs = false
+	add_child(g)
+	await await_process_frames(2)
+	assert_false(g.car_ids().has("pack.buggy"), "no packs in 2P")
+	assert_false((g.find_child("LibraryBtn", true, false) as Button).visible, "no library button")
+	g.queue_free()
+
+
+func test_library_rows_follow_install_state() -> void:
+	_install_buggy()
+	var lib: VehicleLibraryScreen = (load(GaragePacksUi.LIBRARY_SCENE) as PackedScene).instantiate()
+	add_child(lib)
+	await await_process_frames(1)
+	lib.library.packs_root = INSTALLED
+	var zip: String = PackFixture.pack_zip("viperish", "viper", "box:")
+	var installed: Dictionary = PackFixture.catalog_entry("buggy", zip)
+	var fresh: Dictionary = PackFixture.catalog_entry("viperish", zip, 1, "viper")
+	lib.library.load_catalog_text(JSON.stringify({"format": 1, "packs": [installed, fresh]}))
+	lib.show_catalog("")
+	assert_eq(lib.rows.size(), 2, "two rows")
+	var b_installed: Button = (lib.rows["buggy"] as Dictionary)["button"] as Button
+	var b_fresh: Button = (lib.rows["viperish"] as Dictionary)["button"] as Button
+	assert_eq(b_installed.text, tr("LIB_INSTALLED"), "installed label")
+	assert_true(b_installed.disabled, "installed button disabled")
+	assert_eq(b_fresh.text, tr("LIB_DOWNLOAD"), "download label")
+	assert_false(b_fresh.disabled, "download enabled")
+	lib.show_catalog("LIB_OFFLINE")
+	assert_eq(lib.status_text(), tr("LIB_OFFLINE"), "offline message")
+	assert_eq(lib.rows.size(), 0, "no rows when offline")
+	lib.queue_free()

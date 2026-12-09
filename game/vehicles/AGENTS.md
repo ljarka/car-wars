@@ -31,25 +31,19 @@
   strobes, crush sparks; driven by `compactor_grab`), the five mounts and `CompactorBay`
   (`0, 0.7, -3.5`, in front of the jaws). `crusher/vehicle_info.gd` (`CrusherCarInfo`).
 
-- `pack/pack_manifest.gd` (`PackManifest`, format 1), `pack/pack_loader.gd` (`PackLoader`: folder
-  scan, `packs.*` limits, `GLTFDocument`, registers physics + car), `pack/pack_visual_fit.gd`
-  (`PackVisualFit`: model -> `Visual/Model`, nose -Z, length, ground; markers mapped base bounds ->
-  pack bounds; base MG if missing). `damage_rig.gd`: model without `body` = dark wear overlay.
+- `pack/` — see `pack/AGENTS.md`. `damage_rig.gd`: a model without `body` gets a wear overlay.
 
 ## Public API
 - `VehicleRegistry.instantiate(id, paint_slot) -> ChassisPhysics` (preferred), `ids()`, `has(id)`,
   `ref_id(id)`, `tuning_prefix(id)`, `special_id(id)`, `special_charges(id)`, `name_key(id)`;
   packs (`pack.<id>`): `base_id(id)`, `is_pack`, `pack_ids()` (`ids()` = roster only),
   `pack_manifest(id)`, `pack_dir(id)`, `register_pack` / `unregister_pack`.
-- `PackLoader.scan(root = PACKS_DIR) -> {folder: problems}`, `load_pack(dir) -> problems`,
-  `unload(vehicle_id)`; `PackVisualFit.model_aabb(node)`.
   `PaintTrim.color(slot)`. Crusher jaws: `CrusherJaws.bind(authority, slot)` (by `CompactorSpecial`).
 - Instance `PrototypeCarInfo.SCENE`; set `Visual.paint_slot` (0 = P1, 1 = P2) before adding it;
   `Visual.set_paint(color)`, `Visual.ride_height()`. Driving API: `game/sim/chassis/AGENTS.md`.
 
 ## Tests
-- `tests/unit/test_vehicle_pack.gd`, `tests/sim/test_vehicle_pack.gd` (fixtures:
-  `tests/support/pack_fixture.gd`); look `tests/capture/vehicle_pack_capture.tscn`.
+- Vehicle packs: `pack/AGENTS.md`.
 - `tests/sim/test_crusher_compactor.gd` (registry, mounts); look `tests/capture/crusher_still.tscn`.
 - `tests/sim/test_sandbox.gd`, `tests/sim/test_wheel_steer.gd`; look: `./scripts/capture-scene.sh
   res://tests/capture/prototype_car_capture.tscn car.png --frames 90` (sits on its wheels),

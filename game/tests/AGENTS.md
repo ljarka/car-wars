@@ -15,7 +15,8 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
 - `fixtures/*.gd.txt` / `*.tscn.txt` — deliberately broken inputs (invisible to import/export).
 - `support/chassis_fixture.gd` (`ChassisFixture`) — ground/ramp/car builders for tests
   (`spawn_car(..., vehicle_id)`; a bare `crusher` gets a `CompactorBay`).
-- `support/pack_fixture.gd` (`PackFixture`) — vehicle-pack folders in `user://test_vehicle_packs/`.
+- `support/pack_fixture.gd` (`PackFixture`) — vehicle-pack folders/zips/catalog entries in
+  `user://test_vehicle_packs/`; `support/tiny_http_server.gd` (`TinyHttpServer`, real sockets).
 - `support/fake_nearby_transport.gd` — synchronous Nearby-like fake (weak peer ref) for gate tests.
 - `capture/lobby_*_capture.tscn` — T-023 lobby states: setup/host_waiting/join_list/picking/
   optimizing/error (`lobby_capture.gd` drives `WirelessLobby` with a loopback/fake peer).

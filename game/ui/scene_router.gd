@@ -30,9 +30,21 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	profile = ProfileStore.load_default()
 	profile.apply_locale()
-	if profile.preferred_car in GarageScreen.ROSTER:
+	_load_vehicle_packs()
+	if VehicleRegistry.has(profile.preferred_car):
 		selected_car = profile.preferred_car
 	call_deferred("_wire_boot_scene")
+
+
+## T-027b: installed vehicle packs (ADR 0023) are loaded once at boot; rejected folders are logged.
+func _load_vehicle_packs() -> void:
+	var results: Dictionary = PackLoader.scan()
+	for folder: String in results.keys():
+		var problems: PackedStringArray = results[folder]
+		var line: String = "[packs] %s %s" % [folder, "loaded" if problems.is_empty() else "rejected: " + "; ".join(problems)]
+		print(line)  # logcat / stdout: device-side pack problems without opening DBG
+		if not problems.is_empty():
+			FlightLog.note(FlightRecorder.Category.ERR, line)
 
 
 ## Optional container host for tests so SceneRouter does not replace the test runner scene.

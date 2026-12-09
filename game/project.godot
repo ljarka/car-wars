@@ -161,3 +161,8 @@ common/physics_interpolation=true
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 scaling_3d/scale.android=0.75
+
+[car_wars]
+
+; Vehicle library catalog URL (T-027b, ADR 0023). Empty until the owner hosts the catalog.
+vehicle_library_url=""

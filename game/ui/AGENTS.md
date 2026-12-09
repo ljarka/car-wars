@@ -1,13 +1,11 @@
 # game/ui
 
 ## Scope
-Menus, HUD (`ui/hud/`), `DBG` overlay, `TUNE` panel, Pause, Garage, 2P Lobby. Every
-player-facing string goes through `tr("KEY")` with the key in `translations/strings.csv`
-(checked by `check-boundaries.sh`). One look: shared UI theme from T-007c (ADR 0016).
+Menus, HUD (`ui/hud/`), `DBG`, `TUNE`, Pause, Garage, Vehicle Library, 2P Lobby. Strings via `tr("KEY")`
+(`translations/strings.csv`, checked by `check-boundaries.sh`); shared UI theme (ADR 0016).
 
 ## Files
-- `boot_placeholder.tscn` + `.gd` — main scene until the Title menu (T-019): translated title
-  + engine version. Look at it with `./scripts/capture-scene.sh res://ui/boot_placeholder.tscn boot.png`.
+- `boot_placeholder.tscn` + `.gd` — legacy boot screen (translated title + engine version).
 - `tuning_panel.tscn` + `.gd` — autoload `TuningPanel` (`ui:tuning_panel`, docs/tuning-panel.md);
   rows from `tuning_row.tscn`. Capture: `res://tests/capture/tuning_panel_capture.tscn`.
 - `hud/battle_hud.tscn` + `.gd` (`BattleHud`, `hud:battle`, T-017b) — full Battle HUD: mirrored HP
@@ -16,9 +14,8 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   (`hud/edge_arrow.gd`), `INCOMING!` warning, countdown/KO banners. Driven by `sim_event`/snapshots.
 - `pause_menu.tscn` + `.gd` (`PauseMenu`, `ui:pause`, T-017b) — Resume, Controls ▸ (submenu page),
   `TUNE`, `COPY FOR AI`, Music toggle/track, Quit; overlay-only in 2P.
-- `controls_submenu.tscn` + `.gd` (`ControlsSubmenu`) — shared "Change controls" page used by
-  `PauseMenu` and `SandboxPause`: tilt/stick toggle (writes `controls.tilt_enabled` via `Tuning`,
-  saved immediately) + Re-center tilt, **disabled while tilt is off**, + Back.
+- `controls_submenu.tscn` + `.gd` (`ControlsSubmenu`) — "Change controls" page (Pause + Sandbox):
+  tilt/stick toggle (`controls.tilt_enabled`, saved now), Re-center tilt (off while tilt is off), Back.
 - `debug_overlay.tscn` + `.gd` — autoload `DebugOverlay` (`ui:debug_overlay`, docs/debug-protocol.md):
   `DBG` panel + `COPY FOR AI` (appends the newest plugin `crash_*.txt`, §7). Capture: `res://tests/capture/debug_overlay_capture.tscn`.
 - `wireless_lobby.tscn` + `.gd` — `WirelessLobby` (`ui:lobby.nearby`, T-023/T-024): player 2P screen —
@@ -28,9 +25,14 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
 - `battle_scene.tscn` + `.gd` (`BattleScene`, `ui:battle`, T-017a) — hosts a Best-of-3 match on any
   `ArenaRegistry` arena with 2 cars, `CombatRig`, `MatchController`, `BattleHud` and Pause.
 - `title_screen.tscn` + `.gd` (`TitleScreen`, `ui:title`, T-019) — nickname, W/L stats, Solo / 2P / Settings / Sandbox, `DBG` & `TUNE`.
-- `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — edits `ProfileStore` + local `Tuning` keys, live EN/PL switch.
-- `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`, T-019) — outcome, round score, damage, career W/L, Rematch / Back.
+- `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — `ProfileStore` + local `Tuning`, live EN/PL;
+  `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`) — outcome, score, damage, W/L, Rematch / Back.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX, live Tuning stats, Special desc.
+- T-027b: `garage_carousel.gd` (`GarageCarousel`: cards, pack badge/thumb), `garage_packs_ui.gd`
+  (`GaragePacksUi`: VEHICLE LIBRARY + DELETE), `vehicle_library_screen.tscn` + `.gd`
+  (`VehicleLibraryScreen`, `ui:vehicle_library`, over the Garage). `GarageScreen.include_packs`
+  (false in 2P via `LobbyPickFlow` until T-027c), `car_ids()`, `reload_cars()`, `packs_ui`;
+  `SceneRouter` loads packs at boot (`[packs] <id> loaded/rejected`: stdout + FlightLog).
 - `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p`: Host pick inside the lobby, no bots, host hint + "READY ▸".
 - `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Title → Lobby (picks inside); `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
 
@@ -47,12 +49,11 @@ player-facing string goes through `tr("KEY")` with the key in `translations/stri
   `extra_snapshot: Callable -> Dictionary` (arena, round, `players: [{label, veh, details}]`…),
   `category`, `build_markdown()`, `export_report() -> {markdown, md_path, png_path}`,
   `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
-- `DriveControls`: `bind(controller: PlayerInputController)`; drawing only (knob grows while held).
-- `ControlsSubmenu`: signals `recenter_requested`, `back_requested`, `tilt_toggled(on)`; `refresh()`.
+- `DriveControls`: `bind(controller)` (drawing only); `ControlsSubmenu`: signals `recenter_requested`,
+  `back_requested`, `tilt_toggled(on)`; `refresh()`.
 - `WirelessLobby`: `REF_ID`, `transport`, `is_host`, `pick` (`LobbyPickFlow`: `open_garage`, `open_arena`, `close`, `is_open`, `car`, `arena`, signals `finished`/`cancelled`); picker `configure/set_car/car_changed`; join `set_status/update_hosts/set_scanning`.
 
 ## Tests
-- Loaded/instantiated by the runner's load check; visuals via `capture-scene.sh`.
-- `tests/unit/test_tuning_panel.gd`, `tests/unit/test_debug_overlay.gd`,
-  `tests/unit/test_controls_submenu.gd`, `tests/unit/test_lobby_session.gd` (T-023 lobby/gate);
+- Load check + `capture-scene.sh`; `tests/unit/test_tuning_panel.gd`, `test_debug_overlay.gd`,
+  `test_controls_submenu.gd`, `test_lobby_session.gd` (T-023), `test_vehicle_library_ui.gd`;
   `tests/smoke/test_copy_for_ai.gd` (clipboard + PNG, windowed).

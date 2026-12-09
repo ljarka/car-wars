@@ -3262,5 +3262,14 @@
     "unit": "px",
     "label_en": "Vehicle pack: max texture side",
     "label_pl": "Pakiet auta: maks. bok tekstury"
+  },
+  "packs.max_download_mb": {
+    "type": "int",
+    "min": 1,
+    "max": 128,
+    "step": 1,
+    "unit": "MB",
+    "label_en": "Vehicle pack: max download size",
+    "label_pl": "Pakiet auta: maks. rozmiar pobierania"
   }
 }

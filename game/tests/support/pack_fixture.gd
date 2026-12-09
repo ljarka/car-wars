@@ -2,7 +2,8 @@
 ## `user://test_vehicle_packs/` from a source `.glb` (or a generated wheel-less box model).
 ## Public (static): `ROOT`, `KENNEY_GLB`, `base_physics(base)`, `manifest(id, base, physics)`,
 ## `install(id, base, glb_src, physics, extra) -> String` (pack dir), `write_box_glb(path, size)`,
-## `cleanup()` (unloads every fixture pack and deletes the folder).
+## `write_zip(path, files)`, `pack_zip(id, base, glb_src, version, extra)`, `catalog_entry(...)`,
+## `cleanup()` (unloads every fixture pack, deletes its folder, staging and downloads).
 class_name PackFixture
 extends RefCounted
 
@@ -67,15 +68,41 @@ static func write_box_glb(path: String, size: Vector3) -> void:
 static func cleanup() -> void:
 	for vid: String in VehicleRegistry.pack_ids():
 		PackLoader.unload(vid)
-	_remove_tree(ROOT)
+	PackInstaller.remove_tree(ROOT)
+	PackInstaller.remove_tree(PackInstaller.STAGING_DIR)
+	PackInstaller.remove_tree(VehicleLibrary.DOWNLOAD_DIR)
 
 
-static func _remove_tree(path: String) -> void:
-	var dir: DirAccess = DirAccess.open(path)
-	if dir == null:
-		return
-	for sub: String in dir.get_directories():
-		_remove_tree(path.path_join(sub))
-	for file: String in dir.get_files():
-		DirAccess.remove_absolute(path.path_join(file))
-	DirAccess.remove_absolute(path)
+## Writes a zip of `files` (entry name -> bytes) to `path`.
+static func write_zip(path: String, files: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var zip: ZIPPacker = ZIPPacker.new()
+	zip.open(path)
+	for entry: String in files.keys():
+		zip.start_file(entry)
+		zip.write_file(files[entry])
+		zip.close_file()
+	zip.close()
+
+
+## A pack archive for `id` (installs the pack folder in a scratch dir to reuse `install`, then
+## zips it); `extra` adds or replaces zip entries. Returns the zip path.
+static func pack_zip(id: String, base: String, glb_src: String, version: int = 1,
+		extra: Dictionary = {}) -> String:
+	var src: String = install(id, base, glb_src, base_physics(base), {"version": version})
+	var files: Dictionary = {"manifest.json": FileAccess.get_file_as_bytes(src.path_join("manifest.json")),
+		"model.glb": FileAccess.get_file_as_bytes(src.path_join("model.glb"))}
+	files.merge(extra, true)
+	PackInstaller.remove_tree(src)
+	var path: String = ROOT.path_join("zips").path_join("%s_v%d.zip" % [id, version])
+	write_zip(path, files)
+	return path
+
+
+## A catalog entry for a pack zip (sha256 + size from the file).
+static func catalog_entry(id: String, zip_path: String, version: int = 1, base: String = "bruiser") -> Dictionary:
+	return {"id": id, "name": id.capitalize(), "version": version, "format": 1, "base": base,
+		"chassis": "car", "special": VehicleRegistry.special_id(base),
+		"size_bytes": FileAccess.get_file_as_bytes(zip_path).size(),
+		"sha256": PackInstaller.file_sha256(zip_path), "url": zip_path.get_file(),
+		"thumb_url": "", "physics": base_physics(base)}

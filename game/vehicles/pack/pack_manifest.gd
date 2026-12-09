@@ -5,7 +5,8 @@
 ## `model_forward` is the axis the model's nose points along (glTF default `+z`).
 ## Public: `FORMAT`, `CHASSIS_TYPES`, `SPECIAL_NEEDS_BASE`, fields below, `vehicle_id()`
 ## (`pack.<id>`), `parse(text) -> PackedStringArray` (problems; empty = valid), static
-## `from_dict(data) -> PackManifest`, `to_dict()`. Physics ranges are checked by `TuningPackOverlay`.
+## `from_dict(data) -> PackManifest`, `to_dict()`, `valid_id(text)`, `int_of(dict, key)` (-1 if not
+## an integer). Physics ranges are checked by `TuningPackOverlay`.
 class_name PackManifest
 extends RefCounted
 
@@ -55,20 +56,20 @@ func to_dict() -> Dictionary:
 
 func _read(d: Dictionary) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
-	format = _int(d, "format")
+	format = int_of(d, "format")
 	id = str(d.get("id", ""))
 	name = str(d.get("name", "")).strip_edges()
-	version = _int(d, "version")
+	version = int_of(d, "version")
 	base = str(d.get("base", ""))
 	chassis = str(d.get("chassis", ""))
 	special = str(d.get("special", ""))
-	charges = _int(d, "charges")
+	charges = int_of(d, "charges")
 	model = str(d.get("model", ""))
 	model_forward = str(d.get("model_forward", "+z"))
 	physics = d.get("physics", {}) if d.get("physics") is Dictionary else {}
 	if format != FORMAT:
 		problems.append("manifest: format must be %d" % FORMAT)
-	if not _valid_id(id):
+	if not valid_id(id):
 		problems.append("manifest: id must be 1-32 chars of a-z, 0-9, _")
 	if name.is_empty() or name.length() > MAX_NAME_CHARS:
 		problems.append("manifest: name must be 1-%d chars" % MAX_NAME_CHARS)
@@ -93,14 +94,14 @@ func _read(d: Dictionary) -> PackedStringArray:
 	return problems
 
 
-static func _int(d: Dictionary, key: String) -> int:
+static func int_of(d: Dictionary, key: String) -> int:
 	var v: Variant = d.get(key)
 	if (v is float or v is int) and float(v) == floorf(float(v)):
 		return int(v)
 	return -1
 
 
-static func _valid_id(value: String) -> bool:
+static func valid_id(value: String) -> bool:
 	if value.is_empty() or value.length() > 32:
 		return false
 	for c: String in value:

@@ -4,6 +4,29 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-027b Online vehicle library, download & custom cars in the Garage (done 2026-12-09)
+
+- `VehicleLibrary` (HTTP catalog, one zip download at a time capped by `packs.max_download_mb`,
+  thumbnails), `LibraryCatalog` (`catalog.json`, pack `format` instead of `min_game_version`),
+  `PackArchive` (flat zip whitelist `manifest.json` / `model.glb` / `thumb.png`, PNG + glb magic
+  checks), `PackInstaller` (sha256, staging, atomic replace, a failed update keeps the old version).
+- UI: `VEHICLE LIBRARY` in the Garage header → `VehicleLibraryScreen` (DOWNLOAD / INSTALLED /
+  UPDATE / UPDATE THE GAME, progress + cancel, offline / not-set-up messages, EN + PL); Garage
+  lists packs after the roster with a `DOWNLOADED` badge and `DELETE` (confirm). Garage split:
+  `GarageCarousel`, `GaragePacksUi`. Packs hidden in 2P (`include_packs`) until T-027c.
+  `SceneRouter` scans installed packs at boot (`[packs] <id> loaded/rejected`).
+- `car_wars/vehicle_library_url` in `project.godot` (empty until the owner hosts it); debug
+  override `user://vehicle_library_url.txt`. Owner guide: `docs/vehicle-library.md`; builder:
+  `tools/vehicle_packs/build_catalog.py` (same limits, fails on any problem).
+- Tests: `test_vehicle_library.gd`, `test_vehicle_library_ui.gd`, `net_real/test_vehicle_library_http.gd`
+  (local `TinyHttpServer`: catalog → zip → install; damaged / unreachable). `test_solo_flow.gd`
+  card count now follows `car_ids()` (a dev machine may have packs installed).
+- Emulator (debug APK, local `http.server` at `10.0.2.2:8765`): catalog + thumbnail loaded,
+  DOWNLOAD fetched and installed `dune_buggy` into `files/vehicle_packs/`. **Not yet confirmed on
+  Android:** after a relaunch the Garage did not list it; the emulator was then taken over by
+  another project, so the boot log could not be read. The same pck on the macOS export template
+  logs `[packs] dune_buggy loaded`. Re-check: launch, `adb logcat | grep "\[packs\]"`.
+
 ## T-027a Vehicle pack format, runtime `.glb` loader & dynamic `VehicleRegistry` (done 2026-12-09)
 
 - **ADR 0023 accepted** (owner, 2026-12-09): packs come only from the owner's server, are data

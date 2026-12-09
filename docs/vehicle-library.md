@@ -1,0 +1,52 @@
+# Vehicle Library — hosting the catalog (owner guide)
+
+Downloadable cars (ADR 0023, T-027b) come only from a catalog you host. The game reads one URL:
+`car_wars/vehicle_library_url` in `game/project.godot` (empty = the library says "not set up yet").
+
+## 1. Prepare a pack
+
+One folder per car, folder name = `id`:
+
+```
+packs-src/dune_buggy/
+  manifest.json   # format 1 — see game/vehicles/pack/pack_manifest.gd
+  model.glb       # binary glTF, embedded textures, nose along +Z (or set "model_forward": "-z")
+  thumb.png       # optional, ~320x200 PNG, max 1 MB
+```
+
+`manifest.json` example (physics = the 13 `vehicles.<id>.*` fields, same ranges as the roster):
+
+```json
+{"format": 1, "id": "dune_buggy", "name": "Dune Buggy", "version": 1, "base": "bruiser",
+ "chassis": "car", "special": "spc:bass_quake", "charges": 2, "model": "model.glb",
+ "model_forward": "+z", "physics": {"max_speed": 31.0, "mass_kg": 1400.0, "...": "..."}}
+```
+
+Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 8 MB, ≤ 60 000 triangles,
+textures ≤ 2048 px, download ≤ 16 MB. `spc:compactor` only on a `crusher` base.
+
+## 2. Build
+
+```
+python3 tools/vehicle_packs/build_catalog.py packs-src/ out/
+```
+
+Any problem fails the build (nothing is written to `catalog.json`). Output: `out/catalog.json`,
+`out/packs/<id>-v<version>.zip`, `out/thumbs/<id>.png`. To update a car, raise its `version`.
+
+## 3. Host
+
+Upload the whole `out/` folder anywhere that serves static files over HTTPS, e.g. a public GitHub
+repo (`raw.githubusercontent.com/<user>/<repo>/main/catalog.json`) or GitHub Pages. Urls inside
+the catalog are relative, so the folder can move. Set the URL in `game/project.godot`:
+
+```
+[car_wars]
+vehicle_library_url="https://<host>/catalog.json"
+```
+
+## Testing without hosting
+
+`cd out && python3 -m http.server 8765`, then in a **debug** build point the game at it:
+`adb shell "run-as io.carwars.game.debug sh -c 'echo http://10.0.2.2:8765/catalog.json > files/vehicle_library_url.txt'"`
+(`10.0.2.2` = the Mac from the Android emulator; use the Mac's LAN IP from a phone).

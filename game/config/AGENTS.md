@@ -38,7 +38,7 @@ lifetime/launch, KO explosion scale + trauma, slow-mo vignette). T-013: `vehicle
 `weapons.compactor_*` (reach, cone, phases, damage/ticks, whiff, drive scale, eject, timeout, tilt,
 lag cap, fall height, `simple`), `match.special_*`, `haptics.compactor_crunch_strength`.
 T-023: `net.nearby_upgrade_wait_s`, `net.host_list_empty_after_s` (both `local`).
-T-027a: `packs.max_glb_mb`, `packs.max_triangles`, `packs.max_texture_px` (`local`, new category).
+T-027a/b: `packs.max_glb_mb`, `max_triangles`, `max_texture_px`, `max_download_mb` (`local`).
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

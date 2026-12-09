@@ -12,6 +12,9 @@ extends RefCounted
 const PACKS_DIR: String = "user://vehicle_packs"
 const MANIFEST: String = "manifest.json"
 const MB: int = 1024 * 1024
+## Binary glTF header: magic `glTF`, version, length (checked before the engine parser runs).
+const GLB_MAGIC: String = "glTF"
+const GLB_HEADER_BYTES: int = 12
 
 static var last_problems: PackedStringArray = PackedStringArray()
 
@@ -69,6 +72,9 @@ static func load_model(path: String) -> Node3D:
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	if bytes.size() > Tuning.get_int("packs.max_glb_mb") * MB:
 		last_problems.append("model: file larger than %d MB" % Tuning.get_int("packs.max_glb_mb"))
+		return null
+	if bytes.size() < GLB_HEADER_BYTES or bytes.slice(0, 4).get_string_from_ascii() != GLB_MAGIC:
+		last_problems.append("model: not a binary glTF (.glb) file")
 		return null
 	var doc: GLTFDocument = GLTFDocument.new()
 	var state: GLTFState = GLTFState.new()

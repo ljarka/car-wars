@@ -1,0 +1,179 @@
+## Vehicle Library (`ui:vehicle_library`, T-027b, ADR 0023): the owner's curated catalog of
+## downloadable vehicle packs, opened from the Garage on top of it. One row per pack: thumbnail,
+## name, base car, handling summary (HP · top speed · mass from the pack physics), and an action
+## button `DOWNLOAD` / `INSTALLED` / `UPDATE` / `UPDATE THE GAME`, with a progress bar + cancel
+## while downloading. Errors (offline, no catalog URL, failed install) show in the status line.
+## Public: `REF_ID`, signal `closed`, `library` (`VehicleLibrary`), `rows` (id -> row dict),
+## `status_text()`, `show_catalog(error)` (re-renders from `library.entries`), `press(id)`.
+class_name VehicleLibraryScreen
+extends Control
+
+const REF_ID: String = "ui:vehicle_library"
+const ROW_HEIGHT: float = 128.0
+const THUMB_SIZE: Vector2 = Vector2(176, 112)
+const BUTTON_KEYS: Dictionary = {
+	VehicleLibrary.STATUS_DOWNLOAD: "LIB_DOWNLOAD", VehicleLibrary.STATUS_INSTALLED: "LIB_INSTALLED",
+	VehicleLibrary.STATUS_UPDATE: "LIB_UPDATE", VehicleLibrary.STATUS_UNSUPPORTED: "LIB_UNSUPPORTED",
+}
+
+signal closed
+
+var library: VehicleLibrary = null
+var rows: Dictionary = {}
+
+@onready var _back_btn: Button = $Safe/VBox/Header/BackBtn
+@onready var _title: Label = $Safe/VBox/Header/Title
+@onready var _status: Label = $Safe/VBox/Status
+@onready var _list: VBoxContainer = $Safe/VBox/Scroll/List
+
+
+func _ready() -> void:
+	library = VehicleLibrary.new()
+	add_child(library)
+	library.catalog_loaded.connect(show_catalog)
+	library.install_progress.connect(_on_progress)
+	library.install_finished.connect(_on_finished)
+	library.thumb_loaded.connect(_on_thumb)
+	_back_btn.pressed.connect(_close)
+	_title.text = tr("LIB_TITLE")
+	_back_btn.text = tr("SETTINGS_BACK")
+	_status.text = tr("LIB_LOADING")
+	library.fetch_catalog()
+
+
+func status_text() -> String:
+	return _status.text
+
+
+func show_catalog(error: String) -> void:
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	rows.clear()
+	if not error.is_empty():
+		_status.text = tr(error)
+		return
+	_status.text = tr("LIB_EMPTY") if library.entries.is_empty() else tr("LIB_HINT")
+	for e: Dictionary in library.entries:
+		_add_row(e)
+		library.fetch_thumb(e)
+
+
+## The row's action: download / update (install), cancel while busy; no-op otherwise.
+func press(id: String) -> void:
+	var e: Dictionary = library.entry(id)
+	if e.is_empty():
+		return
+	if library.busy_id == id:
+		library.cancel()
+		return
+	var st: String = library.status(e)
+	if (st == VehicleLibrary.STATUS_DOWNLOAD or st == VehicleLibrary.STATUS_UPDATE) and library.install(e):
+		_set_busy(id, true)
+
+
+func _add_row(e: Dictionary) -> void:
+	var id: String = str(e["id"])
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Row_" + id
+	panel.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	panel.add_theme_stylebox_override("panel", GarageCarousel.card_style(false))
+	var box: HBoxContainer = HBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	panel.add_child(box)
+	var thumb: TextureRect = TextureRect.new()
+	thumb.custom_minimum_size = THUMB_SIZE
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	thumb.texture = load(GarageCarousel.ROSTER_DIR + "thumb_%s.png" % VehicleRegistry.base_id(str(e["base"])))
+	box.add_child(thumb)
+	var text: VBoxContainer = VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(text)
+	text.add_child(_label(str(e["name"]).to_upper(), 26, Color(1.0, 0.84, 0.34)))
+	text.add_child(_label(tr("LIB_BASE") % tr(VehicleRegistry.name_key(str(e["base"]))), 19,
+		Color(0.95, 0.86, 0.78, 0.92)))
+	text.add_child(_label(_summary(e["physics"] as Dictionary), 19, Color(0.95, 0.86, 0.78, 0.92)))
+	var right: VBoxContainer = VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.custom_minimum_size = Vector2(250, 0)
+	box.add_child(right)
+	var btn: Button = Button.new()
+	btn.custom_minimum_size = Vector2(250, 62)
+	btn.add_theme_font_size_override("font_size", 22)
+	btn.pressed.connect(func() -> void: press(id))
+	right.add_child(btn)
+	var bar: ProgressBar = ProgressBar.new()
+	bar.custom_minimum_size = Vector2(250, 14)
+	bar.max_value = 1.0
+	bar.show_percentage = false
+	bar.visible = false
+	right.add_child(bar)
+	_list.add_child(panel)
+	rows[id] = {"panel": panel, "thumb": thumb, "button": btn, "bar": bar}
+	_refresh_row(id)
+
+
+func _refresh_row(id: String) -> void:
+	var row: Dictionary = rows.get(id, {})
+	if row.is_empty():
+		return
+	var st: String = library.status(library.entry(id))
+	var btn: Button = row["button"] as Button
+	var busy: bool = library.busy_id == id
+	btn.text = tr("LIB_CANCEL") if busy else tr(str(BUTTON_KEYS[st]))
+	btn.disabled = not busy and (st == VehicleLibrary.STATUS_INSTALLED or st == VehicleLibrary.STATUS_UNSUPPORTED)
+	(row["bar"] as ProgressBar).visible = busy
+
+
+func _set_busy(id: String, _on: bool) -> void:
+	for rid: String in rows.keys():
+		_refresh_row(rid)
+	_status.text = tr("LIB_DOWNLOADING") % library.entry(id).get("name", id)
+
+
+func _summary(physics: Dictionary) -> String:
+	if physics.is_empty():
+		return ""
+	return tr("LIB_STATS") % [int(physics.get("max_hp", 0)), float(physics.get("max_speed", 0.0)),
+		float(physics.get("mass_kg", 0.0))]
+
+
+func _label(text: String, font_size: int, color: Color) -> Label:
+	var lbl: Label = Label.new()
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return lbl
+
+
+func _on_progress(id: String, fraction: float) -> void:
+	if rows.has(id):
+		((rows[id] as Dictionary)["bar"] as ProgressBar).value = fraction
+
+
+func _on_finished(id: String, problems: PackedStringArray) -> void:
+	for rid: String in rows.keys():
+		_refresh_row(rid)
+	var pack_name: String = str(library.entry(id).get("name", id))
+	_status.text = tr("LIB_INSTALLED_OK") % pack_name if problems.is_empty() \
+		else tr("LIB_FAILED") % [pack_name, problems[0]]
+	if not problems.is_empty():
+		FlightLog.note(FlightRecorder.Category.ERR, "[ui:vehicle_library] %s: %s" % [id, "; ".join(problems)])
+
+
+func _on_thumb(id: String, texture: Texture2D) -> void:
+	if rows.has(id):
+		((rows[id] as Dictionary)["thumb"] as TextureRect).texture = texture
+
+
+func _close() -> void:
+	library.cancel()
+	closed.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
+		_close()

@@ -253,3 +253,24 @@ LOBBY_CHANGE,◀ CHANGE PICK,◀ ZMIEŃ WYBÓR
 LOBBY_WAIT_PICK,Opponent is choosing…,Przeciwnik wybiera…
 ARENA_2P_HOST_HINT,You're the host — this arena is for both players,Jesteś hostem — ta arena obowiązuje obu graczy
 TUNE_TAB_PACKS,Vehicle packs,Pakiety aut
+GARAGE_LIBRARY,VEHICLE LIBRARY,BIBLIOTEKA AUT
+GARAGE_DELETE_PACK,DELETE,USUŃ
+GARAGE_DELETE_CONFIRM,Delete %s from this phone?,Usunąć %s z tego telefonu?
+GARAGE_PACK_BADGE,DOWNLOADED,POBRANE
+LIB_TITLE,VEHICLE LIBRARY,BIBLIOTEKA AUT
+LIB_LOADING,Loading the vehicle library…,Wczytuję bibliotekę aut…
+LIB_HINT,Download a car — it appears in the Garage.,Pobierz auto — pojawi się w Garażu.
+LIB_EMPTY,No cars in the library yet.,W bibliotece nie ma jeszcze aut.
+LIB_OFFLINE,Can't reach the vehicle library. Check your connection.,Brak połączenia z biblioteką aut. Sprawdź internet.
+LIB_NO_URL,The vehicle library is not set up yet.,Biblioteka aut nie jest jeszcze skonfigurowana.
+LIB_BAD_CATALOG,The vehicle library sent a broken list.,Biblioteka aut przysłała uszkodzoną listę.
+LIB_DOWNLOAD,DOWNLOAD,POBIERZ
+LIB_INSTALLED,INSTALLED,ZAINSTALOWANE
+LIB_UPDATE,UPDATE,AKTUALIZUJ
+LIB_UNSUPPORTED,UPDATE THE GAME,ZAKTUALIZUJ GRĘ
+LIB_CANCEL,CANCEL,ANULUJ
+LIB_DOWNLOADING,Downloading %s…,Pobieram %s…
+LIB_INSTALLED_OK,%s is ready in the Garage.,%s czeka w Garażu.
+LIB_FAILED,%s: install failed (%s),%s: instalacja nieudana (%s)
+LIB_BASE,Based on %s,Na bazie: %s
+LIB_STATS,%d HP · %.0f m/s · %.0f kg,%d HP · %.0f m/s · %.0f kg

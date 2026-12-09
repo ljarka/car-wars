@@ -1,14 +1,16 @@
 # T-027c — Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)
 
 - **Status:** queued (after T-027b)
-- **Read first (context budget):** [ADR 0023](../decisions/0023-vehicle-packs-and-chassis-types.md) item 6, [specs/networking.md](../../specs/networking.md) (handshake / lobby), `game/net/AGENTS.md`, `game/vehicles/AGENTS.md` (`VehicleLibrary`), `game/core/AGENTS.md` (`TuningConfig`, reliable codec)
-- **Touch ONLY:** `game/net/` (`match_session.gd` + new `lobby_pack_sync.gd`, `session_handshake.gd`), `game/vehicles/pack/` (transient register), `game/ui/` (lobby download indicator) (+ shared files: `net_codec_reliable.gd`, `strings.csv`, `game/tests/`)
+- **Read first (context budget):** [ADR 0023](../decisions/0023-vehicle-packs-and-chassis-types.md) item 6, [specs/networking.md](../../specs/networking.md) (handshake / lobby), `game/net/AGENTS.md`, `game/vehicles/pack/AGENTS.md` (`VehicleLibrary`), `game/core/AGENTS.md` (`TuningConfig`, reliable codec)
+- **Touch ONLY:** `game/net/` (`match_session.gd` + new `lobby_pack_sync.gd`, `session_handshake.gd`), `game/vehicles/pack/` (transient register), `game/ui/` (`lobby_pick_flow.gd`, `lobby_car_picker.gd`, download indicator) (+ shared files: `net_codec_reliable.gd`, `strings.csv`, `game/tests/`)
 
 ## Goal
 Either player can pick a downloaded car in the 2P lobby. The other phone downloads the same
 pack from the library automatically; both simulate it identically even if the download fails.
 
 ## Requirements
+0. **Offer packs in 2P:** drop `g.include_packs = false` in `lobby_pick_flow.gd` and let
+   `lobby_car_picker.gd` show a pack's name / thumbnail (`GarageCarousel.thumbnail`).
 1. **Lobby:** when `set_car` picks a pack, `lobby_state` carries a `pack_spec` (id, version,
    `sha256` of the zip, base, chassis, Special, charges, physics, name). Cap the encoded size;
    malformed specs give a clear lobby error.

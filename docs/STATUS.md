@@ -17,9 +17,11 @@ pick car & arena), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX 
 Face-Cam PiP (optional).
 
 **Next: vehicle packs (ADR 0023, `T-027a`–`T-028b`).** Cars downloaded from the owner's curated
-server: data only (manifest + `.glb`), own physics, an existing Special. `T-027a` (format, runtime
-loader, physics overlay, dynamic registry) is done; `T-027b` (online library + Garage) is `ready`.
-Open owner decisions: catalog hosting + curation (end of T-027b), first new chassis type (T-028b).
+server: data only (manifest + `.glb`), own physics, an existing Special. Done: `T-027a` (format,
+loader, physics overlay, registry), `T-027b` (Vehicle Library from the Garage, download + verify +
+install, DELETE, boot scan; hidden in 2P). Next `ready`: `T-027c` (packs in 2P).
+Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
+chassis type (T-028b). Pending check: pack boot scan on Android (emulator was busy, see CHANGELOG).
 
 ## Releases
 

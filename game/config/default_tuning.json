@@ -364,5 +364,6 @@
   "weapons.prop_chain_delay_ms": 140,
   "packs.max_glb_mb": 8,
   "packs.max_triangles": 60000,
-  "packs.max_texture_px": 2048
+  "packs.max_texture_px": 2048,
+  "packs.max_download_mb": 16
 }

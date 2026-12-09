@@ -1,7 +1,8 @@
 ## 3D Turntable Vehicle Garage (`ui:garage`, T-020, specs/game-design.md §1, §5).
-## Displays all 5 roster cars on a rotating 3D pedestal in a SubViewport (P1 trim), a bottom
-## thumbnail carousel with left/right arrows and orange selection border, live stat bars from
-## the active TuningConfig, Special name & description, and a `TUNE` button.
+## Displays all 5 roster cars + installed vehicle packs (T-027b; hidden with `include_packs =
+## false`, e.g. in 2P until T-027c) on a rotating 3D pedestal in a SubViewport (P1 trim), a bottom
+## thumbnail carousel (`GarageCarousel`), live stat bars from the active TuningConfig, Special name
+## & description, `VEHICLE LIBRARY` (opens `VehicleLibraryScreen` on top) and `DELETE` for packs.
 class_name GarageScreen
 extends Control
 
@@ -30,6 +31,7 @@ signal back_requested
 var selected_car: String = VehicleRegistry.CRUSHER
 var next_label_key: String = "GARAGE_NEXT"
 var profile: ProfileStore = null
+var include_packs: bool = true
 
 @onready var _safe: MarginContainer = $Safe
 @onready var _back_btn: Button = $Safe/VBox/Header/BackBtn
@@ -49,7 +51,8 @@ var profile: ProfileStore = null
 @onready var _next_btn: Button = $Safe/VBox/Body/InfoCard/InfoBox/NextBtn
 
 var _stat_rows: Dictionary = {}
-var _car_cards: Dictionary = {}
+var _carousel: GarageCarousel = null
+var packs_ui: GaragePacksUi = null
 var _preview_car: Node3D = null
 var _drop_anim: GarageDropAnim = GarageDropAnim.new()
 var _sfx_player: AudioStreamPlayer = null
@@ -63,7 +66,10 @@ func _ready() -> void:
 	add_child(_sfx_player)
 	_back_wall_mat = GarageDropAnim.build_room_walls(_garage_room)
 	_build_stat_bars()
-	_build_car_carousel()
+	_carousel = GarageCarousel.new(_car_strip, _carousel_scroll)
+	_style_arrows()
+	packs_ui = GaragePacksUi.new(self, $Safe/VBox/Header, $Safe/VBox/Body/InfoCard/InfoBox, _next_btn)
+	_carousel.build(car_ids(), select_car)
 	_back_btn.pressed.connect(func() -> void: back_requested.emit())
 	_dbg_btn.pressed.connect(DebugOverlay.toggle)
 	_prev_car_btn.pressed.connect(func() -> void: step_car(-1))
@@ -73,7 +79,7 @@ func _ready() -> void:
 	var env_car: String = OS.get_environment("CARWARS_GARAGE_CAR").strip_edges().to_lower()
 	if env_car in ROSTER:
 		selected_car = env_car
-	elif profile != null and profile.preferred_car in ROSTER:
+	elif profile != null and car_ids().has(profile.preferred_car):
 		selected_car = profile.preferred_car
 	select_car(selected_car)
 
@@ -89,14 +95,29 @@ func _process(delta: float) -> void:
 
 func set_profile(p: ProfileStore) -> void:
 	profile = p
-	if p != null and p.preferred_car in ROSTER:
+	if p != null and car_ids().has(p.preferred_car):
 		selected_car = p.preferred_car
 		if is_node_ready():
 			select_car(selected_car)
 
 
+## Roster ids, then installed vehicle packs when `include_packs`.
+func car_ids() -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray(ROSTER)
+	if include_packs:
+		out.append_array(VehicleRegistry.pack_ids())
+	return out
+
+
+## Rebuilds the carousel after packs were installed / deleted (keeps the selection if it exists).
+func reload_cars() -> void:
+	_carousel.build(car_ids(), select_car)
+	_last_spawned_id = ""
+	select_car(selected_car)
+
+
 func select_car(id: String) -> void:
-	var next_id: String = id if id in ROSTER else VehicleRegistry.CRUSHER
+	var next_id: String = id if car_ids().has(id) else VehicleRegistry.CRUSHER
 	var should_drop: bool = not _last_spawned_id.is_empty() and next_id != _last_spawned_id
 	selected_car = next_id
 	_spawn_preview(selected_car, should_drop)
@@ -105,11 +126,9 @@ func select_car(id: String) -> void:
 
 
 func step_car(delta: int) -> void:
-	var idx: int = ROSTER.find(selected_car)
-	if idx < 0:
-		idx = 0
-	var next_idx: int = posmod(idx + delta, ROSTER.size())
-	select_car(str(ROSTER[next_idx]))
+	var ids: PackedStringArray = car_ids()
+	var idx: int = maxi(ids.find(selected_car), 0)
+	select_car(ids[posmod(idx + delta, ids.size())])
 
 
 func _spawn_preview(id: String, drop_in: bool = false) -> void:
@@ -132,9 +151,9 @@ func _spawn_preview(id: String, drop_in: bool = false) -> void:
 	_preview_car = car
 	_last_spawned_id = id
 	if _back_wall_mat != null:
-		_back_wall_mat.albedo_texture = load(ROSTER_DIR + "wall_%s.png" % id) as Texture2D
+		_back_wall_mat.albedo_texture = load(ROSTER_DIR + "wall_%s.png" % VehicleRegistry.base_id(id)) as Texture2D
 	var mass_kg: float = Tuning.get_float(VehicleRegistry.tuning_prefix(id) + "mass_kg")
-	_drop_anim.bind(car, base_y, _turntable, mass_kg, drop_in, _sfx_player, id)
+	_drop_anim.bind(car, base_y, _turntable, mass_kg, drop_in, _sfx_player, VehicleRegistry.base_id(id))
 
 
 func _build_stat_bars() -> void:
@@ -167,67 +186,17 @@ func _build_stat_bars() -> void:
 		_stat_rows[str(spec["id"])] = {"lbl": lbl, "key": str(spec["key"]), "bar": bar, "val": val}
 
 
-func _build_car_carousel() -> void:
-	var arrow_sb: StyleBoxFlat = _carousel_card_style(false)
+func _style_arrows() -> void:
+	var arrow_sb: StyleBoxFlat = GarageCarousel.card_style(false)
 	arrow_sb.border_color = Color(0.92, 0.56, 0.14, 0.85)
 	for abtn: Button in [_prev_car_btn, _next_car_btn]:
 		for st: String in ["normal", "hover", "pressed", "focus"]:
 			abtn.add_theme_stylebox_override(st, arrow_sb)
-	for id: String in ROSTER:
-		var card: PanelContainer = PanelContainer.new()
-		card.custom_minimum_size = Vector2(156, 136)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.gui_input.connect(func(ev: InputEvent) -> void:
-			if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed \
-					and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-				select_car(id))
-		var vbox: VBoxContainer = VBoxContainer.new()
-		vbox.add_theme_constant_override("separation", 4)
-		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var thumb: TextureRect = TextureRect.new()
-		thumb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		thumb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		thumb.texture = load(ROSTER_DIR + "thumb_%s.png" % id) as Texture2D
-		var name_lbl: Label = Label.new()
-		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_lbl.add_theme_font_size_override("font_size", 17)
-		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vbox.add_child(thumb)
-		vbox.add_child(name_lbl)
-		card.add_child(vbox)
-		_car_strip.add_child(card)
-		_car_cards[id] = {"panel": card, "lbl": name_lbl}
-
-
-static func _carousel_card_style(selected: bool) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.18, 0.11, 0.07, 0.98) if selected else Color(0.10, 0.06, 0.05, 0.92)
-	sb.border_color = Color(1.0, 0.56, 0.10, 1.0) if selected else Color(0.38, 0.25, 0.18, 0.75)
-	sb.set_border_width_all(4 if selected else 2)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
-	return sb
 
 
 func _scroll_selected_into_view() -> void:
-	if not is_node_ready() or not _car_cards.has(selected_car):
-		return
-	var card: Control = (_car_cards[selected_car] as Dictionary)["panel"] as Control
-	var view_w: float = _carousel_scroll.size.x
-	if view_w <= 0.0:
-		return
-	var target_x: float = card.position.x + card.size.x * 0.5 - view_w * 0.5
-	var max_scroll: float = maxf(0.0, _car_strip.size.x - view_w)
-	_carousel_scroll.scroll_horizontal = int(clampf(target_x, 0.0, max_scroll))
+	if is_node_ready():
+		_carousel.scroll_into_view(selected_car)
 
 
 func refresh_labels() -> void:
@@ -249,14 +218,8 @@ func refresh_labels() -> void:
 	var sp_info: Dictionary = SPECIAL_KEYS.get(sp_id, {})
 	_special_title.text = tr("GARAGE_SPECIAL_PREFIX") % tr(str(sp_info.get("name", "HUD_SPECIAL")))
 	_special_desc.text = tr(str(sp_info.get("desc", "")))
-	for id: String in ROSTER:
-		var entry: Dictionary = _car_cards[id] as Dictionary
-		var is_sel: bool = (id == selected_car)
-		var lbl: Label = entry["lbl"] as Label
-		lbl.text = tr(VehicleRegistry.name_key(id))
-		lbl.add_theme_color_override("font_color",
-				Color(1.0, 0.84, 0.34, 1.0) if is_sel else Color(0.88, 0.80, 0.72, 0.85))
-		(entry["panel"] as PanelContainer).add_theme_stylebox_override("panel", _carousel_card_style(is_sel))
+	_carousel.refresh(selected_car)
+	packs_ui.refresh(selected_car, include_packs)
 
 
 func _set_stat(id: String, value: float, text: String) -> void:

@@ -1,0 +1,39 @@
+# game/vehicles/pack
+
+## Scope
+Vehicle packs (ADR 0023): data-only cars (`manifest.json` + `model.glb` + optional `thumb.png`)
+on a roster `base`, downloaded only from the owner's curated library. Never code.
+
+## Files
+- `pack_manifest.gd` (`PackManifest`, format 1, id `pack.<id>`), `pack_loader.gd` (`PackLoader`:
+  scans `user://vehicle_packs/<id>/`, `packs.*` limits, glb magic check, `GLTFDocument`, registers
+  physics in `Tuning.config.packs` + the car in `VehicleRegistry`), `pack_visual_fit.gd`
+  (`PackVisualFit`: model -> `Visual/Model`, nose -Z, length, ground; markers mapped from base to
+  pack model bounds; base MG + muzzle when missing) — T-027a.
+- `pack_archive.gd` (`PackArchive`: flat zip, whitelist, size caps, PNG check),
+  `pack_installer.gd` (`PackInstaller`: sha256, staging, atomic replace, a failed update keeps the
+  old version), `library_catalog.gd` (`LibraryCatalog`), `vehicle_library.gd` (`VehicleLibrary`
+  Node: HTTP catalog / zip / thumbnails, one download at a time) — T-027b.
+- Catalog builder (owner): `tools/vehicle_packs/build_catalog.py`; hosting: `docs/vehicle-library.md`.
+
+## Public API
+- `PackLoader.scan(root = PACKS_DIR) -> {folder: problems}`, `load_pack(dir) -> problems`,
+  `unload(vehicle_id)`, `load_model(path)`, `triangle_count(root)`; `PackVisualFit.apply(car,
+  manifest, model)`, `model_aabb(node)`; `PackManifest.parse(text)`, `from_dict`, `valid_id`.
+- `PackInstaller.install_zip(zip, id, sha256, root)`, `uninstall(vehicle_id, root)`,
+  `installed_version(id, root)`, `file_sha256(path)`, `remove_tree(path)`.
+- `VehicleLibrary` (add to the tree): `catalog_url()` (`car_wars/vehicle_library_url`; debug
+  override file `user://vehicle_library_url.txt`), `fetch_catalog()`, `load_catalog_text(text)`,
+  `entries`, `entry(id)`, `status(e)` (`download/installed/update/unsupported`), `install(e)`,
+  `install_from_file(e, zip)`, `cancel()`, `fetch_thumb(e)`, `busy_id`, `packs_root`; signals
+  `catalog_loaded(error_key)`, `install_progress(id, f)`, `install_finished(id, problems)`,
+  `thumb_loaded(id, tex)`.
+- Registry side: `VehicleRegistry.register_pack / unregister_pack / pack_ids / is_pack /
+  base_id / pack_manifest / pack_dir` (`game/vehicles/AGENTS.md`).
+
+## Tests
+- `tests/unit/test_vehicle_pack.gd`, `tests/sim/test_vehicle_pack.gd`, `tests/unit/test_vehicle_library.gd`,
+  `tests/unit/test_vehicle_library_ui.gd`, `tests/net_real/test_vehicle_library_http.gd`
+  (fixtures: `tests/support/pack_fixture.gd`, `tiny_http_server.gd`).
+- Look: `tests/capture/vehicle_pack_capture.tscn`, `tests/capture/vehicle_library_capture.tscn`
+  (`CARWARS_CAPTURE_LIBRARY=1` for the library screen).
