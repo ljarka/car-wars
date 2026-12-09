@@ -4,6 +4,16 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-027e Vehicle Library card grid + thumbnails rendered from the real model (done 2026-12-09)
+
+- Library screen is a responsive grid of cards (picture, name, base, stats, action + progress);
+  a dark placeholder until the server's picture arrives (no more base-car picture).
+- `tools/vehicle_packs/render_thumb.py` (Pillow, no GPU): glTF node transforms, base colour x
+  texture at UV centre, flat key/fill light, painter's order, soft shadow, transparent PNG.
+  `build_catalog.py` uses it when a pack has no thumb.png (picture also goes into the zip); the
+  Docker image installs Pillow. The sample pack's old thumb.png was the roster Viper picture, not
+  its model - removed. Live capture: `CARWARS_CAPTURE_LIBRARY=live` + URL/KEY env.
+
 ## Vehicle library server in Docker (owner request, 2026-12-09)
 
 - `tools/vehicle_packs/server/`: stdlib `server.py` (API key via `X-API-Key` / Bearer, only

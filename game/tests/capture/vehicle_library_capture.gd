@@ -1,9 +1,10 @@
 ## Capture scene (T-027b): the Garage with an installed vehicle pack selected (badge, DELETE,
 ## VEHICLE LIBRARY) — or, with `SHOW_LIBRARY`, the Vehicle Library listing a fixture catalog
-## (installed / download / needs-game-update rows).
+## (installed / download / needs-game-update cards).
 ## `./scripts/capture-scene.sh res://tests/capture/vehicle_library_capture.tscn lib.png --frames 60`
 ## `CARWARS_CAPTURE_LIBRARY=1 ./scripts/capture-scene.sh ...` shows the library screen;
-## `CARWARS_CAPTURE_LIBRARY=server` also opens the SERVER dialog (T-027d).
+## `CARWARS_CAPTURE_LIBRARY=server` also opens the SERVER dialog (T-027d);
+## `CARWARS_CAPTURE_LIBRARY=live` + `CARWARS_CAPTURE_URL` / `CARWARS_CAPTURE_KEY` loads a real server.
 extends Control
 
 const INSTALLED: String = PackFixture.ROOT + "/installed"
@@ -17,11 +18,15 @@ func _ready() -> void:
 	add_child(garage)
 	garage.select_car("pack.dune_buggy")
 	var mode: String = OS.get_environment("CARWARS_CAPTURE_LIBRARY")
-	if mode != "1" and mode != "server":
+	if mode != "1" and mode != "server" and mode != "live":
 		return
 	var lib: VehicleLibraryScreen = garage.packs_ui.open_library()
 	await get_tree().process_frame
 	lib.library.packs_root = INSTALLED
+	if mode == "live":
+		LibraryServer.save(OS.get_environment("CARWARS_CAPTURE_URL"), OS.get_environment("CARWARS_CAPTURE_KEY"))
+		lib.reload()
+		return
 	var installed: Dictionary = PackFixture.catalog_entry("dune_buggy", zip)
 	installed["name"] = "Dune Buggy"
 	var fresh: Dictionary = PackFixture.catalog_entry("road_viper", zip, 1, "viper")

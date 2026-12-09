@@ -4,7 +4,8 @@
 Each source folder `<src>/<id>/` holds `manifest.json`, `model.glb` and optionally `thumb.png`
 (folder name = manifest id). Output in `<out>/`:
   packs/<id>-v<version>.zip   flat zip of exactly those files
-  thumbs/<id>.png             copy of the thumbnail (when present)
+  thumbs/<id>.png             the pack's thumb.png, else one rendered from model.glb (T-027e,
+                              render_thumb.py, needs Pillow) — also put into the zip
   catalog.json                {"format": 1, "packs": [...]} with relative urls, size + sha256
 
 The same limits as the game (`packs.*` in game/config/default_tuning.json, PackArchive caps)
@@ -15,9 +16,9 @@ Usage: python3 tools/vehicle_packs/build_catalog.py <src_dir> <out_dir>
 Then upload <out_dir> and set `car_wars/vehicle_library_url` to <base>/catalog.json.
 """
 import hashlib
+import io
 import json
 import re
-import shutil
 import struct
 import sys
 import zipfile
@@ -34,6 +35,11 @@ PACK_FORMAT = 1
 ID_RE = re.compile(r"^[a-z0-9_]{1,32}$")
 ROSTER = ["prototype", "crusher", "interceptor", "bruiser", "viper"]
 SPECIALS = {"spc:star_cannon", "spc:compactor", "spc:twin_plasma", "spc:bass_quake", "spc:swarm_storm"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import render_thumb
+except ImportError:  # Pillow missing: packs without thumb.png get no picture
+    render_thumb = None
 FIELDS = sorted(k.split(".")[2] for k in SCHEMA if k.startswith("vehicles.prototype."))
 
 
@@ -125,6 +131,24 @@ def check_pack(folder: Path) -> tuple[dict, list[str]]:
     return m, problems
 
 
+def thumb_png(folder: Path, m: dict) -> bytes:
+    """The author's thumb.png, else a render of the real model; b"" when neither is possible."""
+    if (folder / "thumb.png").is_file():
+        return (folder / "thumb.png").read_bytes()
+    if render_thumb is None:
+        print(f"warn {m['id']}: no thumb.png and Pillow is not installed - no picture")
+        return b""
+    try:
+        img = render_thumb.render((folder / "model.glb").read_bytes(), str(m.get("model_forward", "+z")))
+    except Exception as err:  # a picture must never fail the build
+        print(f"warn {m['id']}: thumbnail render failed ({err})")
+        return b""
+    buf = io.BytesIO()
+    img.save(buf, "PNG", optimize=True)
+    print(f"     {m['id']}: thumbnail rendered from model.glb")
+    return buf.getvalue()
+
+
 def build(src: Path, out: Path) -> int:
     entries, failed = [], False
     (out / "packs").mkdir(parents=True, exist_ok=True)
@@ -136,17 +160,19 @@ def build(src: Path, out: Path) -> int:
             print(f"FAIL {folder.name}:\n  " + "\n  ".join(problems))
             continue
         zip_name = f"packs/{m['id']}-v{m['version']}.zip"
+        thumb = thumb_png(folder, m)
         with zipfile.ZipFile(out / zip_name, "w", zipfile.ZIP_DEFLATED) as zf:
-            for name in ("manifest.json", "model.glb", "thumb.png"):
-                if (folder / name).is_file():
-                    zf.write(folder / name, name)
+            for name in ("manifest.json", "model.glb"):
+                zf.write(folder / name, name)
+            if thumb:
+                zf.writestr("thumb.png", thumb)
         blob = (out / zip_name).read_bytes()
         entry = {"id": m["id"], "name": m["name"], "version": m["version"], "format": m["format"],
                  "base": m["base"], "chassis": m["chassis"], "special": m["special"],
                  "size_bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest(),
                  "url": zip_name, "thumb_url": "", "physics": m["physics"]}
-        if (folder / "thumb.png").is_file():
-            shutil.copyfile(folder / "thumb.png", out / f"thumbs/{m['id']}.png")
+        if thumb:
+            (out / f"thumbs/{m['id']}.png").write_bytes(thumb)
             entry["thumb_url"] = f"thumbs/{m['id']}.png"
         entries.append(entry)
         print(f"ok   {m['id']} v{m['version']} ({len(blob)} bytes)")

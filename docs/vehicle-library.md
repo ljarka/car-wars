@@ -12,7 +12,8 @@ One folder per car, folder name = `id`:
 packs-src/dune_buggy/
   manifest.json   # format 1 — see game/vehicles/pack/pack_manifest.gd
   model.glb       # binary glTF, embedded textures, nose along +Z (or set "model_forward": "-z")
-  thumb.png       # optional, ~320x200 PNG, max 1 MB
+  thumb.png       # optional, ~320x200 PNG, max 1 MB; without it the build renders the real
+                  # model (tools/vehicle_packs/render_thumb.py, needs Pillow - the Docker image has it)
 ```
 
 `manifest.json` example (physics = the 13 `vehicles.<id>.*` fields, same ranges as the roster):

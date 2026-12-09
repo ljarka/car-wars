@@ -1,6 +1,6 @@
 ## Vehicle packs in the UI (T-027b): the Garage lists installed packs after the roster with a
 ## badge and DELETE (hidden in 2P until T-027c), opens the Vehicle Library, and the library screen
-## renders catalog rows with the right action per pack.
+## renders catalog cards (grid) with the right action per pack.
 extends TestCase
 
 const GARAGE: String = "res://ui/garage_screen.tscn"
@@ -60,7 +60,7 @@ func test_garage_hides_packs_in_2p() -> void:
 	g.queue_free()
 
 
-func test_library_rows_follow_install_state() -> void:
+func test_library_cards_follow_install_state() -> void:
 	_install_buggy()
 	var lib: VehicleLibraryScreen = (load(GaragePacksUi.LIBRARY_SCENE) as PackedScene).instantiate()
 	add_child(lib)
@@ -71,16 +71,20 @@ func test_library_rows_follow_install_state() -> void:
 	var fresh: Dictionary = PackFixture.catalog_entry("viperish", zip, 1, "viper")
 	lib.library.load_catalog_text(JSON.stringify({"format": 1, "packs": [installed, fresh]}))
 	lib.show_catalog("")
-	assert_eq(lib.rows.size(), 2, "two rows")
-	var b_installed: Button = (lib.rows["buggy"] as Dictionary)["button"] as Button
-	var b_fresh: Button = (lib.rows["viperish"] as Dictionary)["button"] as Button
+	assert_eq(lib.cards.size(), 2, "two cards")
+	var b_installed: Button = (lib.cards["buggy"] as Dictionary)["button"] as Button
+	var b_fresh: Button = (lib.cards["viperish"] as Dictionary)["button"] as Button
 	assert_eq(b_installed.text, tr("LIB_INSTALLED"), "installed label")
 	assert_true(b_installed.disabled, "installed button disabled")
 	assert_eq(b_fresh.text, tr("LIB_DOWNLOAD"), "download label")
 	assert_false(b_fresh.disabled, "download enabled")
+	var grid: GridContainer = lib.find_child("Grid", true, false) as GridContainer
+	assert_true(grid.columns >= 2, "cards side by side in a grid (%d columns)" % grid.columns)
+	assert_true(((lib.cards["viperish"] as Dictionary)["thumb"] as TextureRect).texture == null,
+			"placeholder until the server picture arrives, not the base car")
 	lib.show_catalog("LIB_OFFLINE")
 	assert_eq(lib.status_text(), tr("LIB_OFFLINE"), "offline message")
-	assert_eq(lib.rows.size(), 0, "no rows when offline")
+	assert_eq(lib.cards.size(), 0, "no cards when offline")
 	lib.queue_free()
 
 

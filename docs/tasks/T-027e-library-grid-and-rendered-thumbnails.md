@@ -1,6 +1,6 @@
 # T-027e — Vehicle Library as a card grid + thumbnails rendered from the real model
 
-- **Status:** in progress (Claude Code, 2026-12-09)
+- **Status:** done (Claude Code, 2026-12-09)
 - **Read first (context budget):** `game/vehicles/pack/AGENTS.md`, `game/ui/AGENTS.md`, [docs/vehicle-library.md](../vehicle-library.md)
 - **Touch ONLY:** `game/ui/vehicle_library_screen.*`, `tools/vehicle_packs/` (catalog build, thumbnail renderer, server image) (+ shared files: `strings.csv`, `game/tests/`, docs)
 
