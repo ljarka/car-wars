@@ -12,6 +12,9 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   `LIB_UNAUTHORIZED`. Library header SERVER → `LibraryServerDialog` (URL, masked key + SHOW, SAVE
   re-fetches). Tests: `test_library_server.gd`, net_real `test_api_key_required_by_server`, UI
   dialog test; capture `CARWARS_CAPTURE_LIBRARY=server`. Guide: `docs/vehicle-library.md`.
+- Android emulator: typed URL + key via SERVER against a local server that answers 401 without
+  `X-API-Key`; catalog, thumbnail and pack zip all authorised, pack installed, 0 SCRIPT ERROR.
+  Dialog pinned to the top so the phone keyboard does not cover SAVE.
 
 ## Release `v1.4.0` (2026-12-09)
 
