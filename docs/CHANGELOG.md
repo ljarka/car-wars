@@ -4,6 +4,14 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Vehicle library server in Docker (owner request, 2026-12-09)
+
+- `tools/vehicle_packs/server/`: stdlib `server.py` (API key via `X-API-Key` / Bearer, only
+  catalog/zip/png paths, rebuilds the catalog from `packs-src/` on change, a failed build keeps the
+  last good one), Dockerfile (build context = repo), `docker-compose.yml` + `example.env` laid out
+  like picfort-server. Running on the owner's Mac from `~/car-wars-server` (port 8765); checked:
+  401 without/with a wrong key, 200 with the key, `.env`/traversal 404, add/remove/broken pack.
+
 ## T-027d Vehicle Library server URL + API key in the game (done 2026-12-09)
 
 - Owner request: set the server in the game instead of `project.godot`. `LibraryServer`

@@ -1,0 +1,5 @@
+*
+!game/config/default_tuning.json
+!game/config/tuning_schema.json
+!tools/vehicle_packs/build_catalog.py
+!tools/vehicle_packs/server/server.py

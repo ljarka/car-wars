@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Car Wars vehicle library server (T-027d follow-up, ADR 0023).
+
+Serves the catalog built from `$DATA_DIR/packs-src/<id>/` (manifest.json + model.glb + thumb.png)
+into `$DATA_DIR/public/` (catalog.json, packs/*.zip, thumbs/*.png). The catalog is rebuilt with
+`tools/vehicle_packs/build_catalog.py` at start and whenever `packs-src/` changes (checked on each
+catalog request); a failed build keeps the last good catalog and logs the problems.
+
+With `CARWARS_API_KEY` set, every request needs `X-API-Key: <key>` or
+`Authorization: Bearer <key>` (the game sends both), otherwise 401. GET/HEAD only, only the
+three file kinds above, no directory listing.
+
+Env: CARWARS_API_KEY (empty = open), DATA_DIR (default /data), PORT (default 8765).
+"""
+import hmac
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BUILD_SCRIPT = HERE.parent / "build_catalog.py"
+DATA = Path(os.environ.get("DATA_DIR", "/data"))
+SRC = DATA / "packs-src"
+PUBLIC = DATA / "public"
+API_KEY = os.environ.get("CARWARS_API_KEY", "").strip()
+PORT = int(os.environ.get("PORT", "8765"))
+ALLOWED = [
+    (re.compile(r"^/catalog\.json$"), "application/json"),
+    (re.compile(r"^/packs/[a-z0-9_]{1,32}-v\d+\.zip$"), "application/zip"),
+    (re.compile(r"^/thumbs/[a-z0-9_]{1,32}\.png$"), "image/png"),
+]
+
+_build_lock = threading.Lock()
+_built_fingerprint: object = None
+
+
+def log(msg: str) -> None:
+    print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
+
+
+def fingerprint() -> tuple:
+    if not SRC.is_dir():
+        return ()
+    return tuple(sorted((str(p.relative_to(SRC)), p.stat().st_mtime_ns, p.stat().st_size)
+                        for p in SRC.rglob("*") if p.is_file()))
+
+
+def rebuild_if_changed() -> None:
+    global _built_fingerprint
+    with _build_lock:
+        fp = fingerprint()
+        if fp == _built_fingerprint:
+            return
+        _built_fingerprint = fp
+        SRC.mkdir(parents=True, exist_ok=True)
+        tmp = DATA / ".public-new"
+        shutil.rmtree(tmp, ignore_errors=True)
+        run = subprocess.run([sys.executable, str(BUILD_SCRIPT), str(SRC), str(tmp)],
+                             capture_output=True, text=True)
+        for line in (run.stdout + run.stderr).splitlines():
+            log(f"[build] {line}")
+        if run.returncode != 0:
+            shutil.rmtree(tmp, ignore_errors=True)
+            log("[build] FAILED - still serving the previous catalog")
+            return
+        old = DATA / ".public-old"
+        shutil.rmtree(old, ignore_errors=True)
+        if PUBLIC.exists():
+            PUBLIC.rename(old)
+        tmp.rename(PUBLIC)
+        shutil.rmtree(old, ignore_errors=True)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CarWarsLibrary/1"
+
+    def do_HEAD(self) -> None:
+        self._serve(send_body=False)
+
+    def do_GET(self) -> None:
+        self._serve(send_body=True)
+
+    def _authorized(self) -> bool:
+        if not API_KEY:
+            return True
+        given = self.headers.get("X-API-Key", "")
+        auth = self.headers.get("Authorization", "")
+        if not given and auth.startswith("Bearer "):
+            given = auth[len("Bearer "):]
+        return hmac.compare_digest(given.encode(), API_KEY.encode())
+
+    def _serve(self, send_body: bool) -> None:
+        path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if not self._authorized():
+            return self._empty(401)
+        ctype = next((t for rx, t in ALLOWED if rx.match(path)), None)
+        if ctype is None:
+            return self._empty(404)
+        if path == "/catalog.json":
+            rebuild_if_changed()
+        file = PUBLIC / path.lstrip("/")
+        if not file.is_file():
+            return self._empty(404)
+        data = file.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        if send_body:
+            self.wfile.write(data)
+
+    def _empty(self, code: int) -> None:
+        self.send_response(code)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, fmt: str, *args) -> None:
+        log(f"{self.client_address[0]} {fmt % args}")
+
+
+def main() -> None:
+    rebuild_if_changed()
+    log(f"Car Wars vehicle library on :{PORT}/catalog.json "
+        f"({'API key required' if API_KEY else 'open, no API key'}), data {DATA}")
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -16,7 +16,8 @@ on a roster `base`, downloaded only from the owner's curated library. Never code
   Node: HTTP catalog / zip / thumbnails, one download at a time) — T-027b.
 - `library_server.gd` (`LibraryServer`: URL + API key typed in the game, `user://vehicle_library.cfg`;
   key sent as `Authorization: Bearer` + `X-API-Key` only to the catalog's origin) — T-027d.
-- Catalog builder (owner): `tools/vehicle_packs/build_catalog.py`; hosting: `docs/vehicle-library.md`.
+- Catalog builder (owner): `tools/vehicle_packs/build_catalog.py`; own server (Docker, API key,
+  auto-rebuild): `tools/vehicle_packs/server/`; hosting: `docs/vehicle-library.md`.
 
 ## Public API
 - `PackLoader.scan(root = PACKS_DIR) -> {folder: problems}`, `load_pack(dir) -> problems`,

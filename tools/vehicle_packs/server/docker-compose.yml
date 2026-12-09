@@ -1,0 +1,27 @@
+# Car Wars server: the vehicle library (cars to download in the game).
+#
+#   mkdir ~/car-wars-server && cd ~/car-wars-server
+#   cp ~/car-wars/tools/vehicle_packs/server/docker-compose.yml .
+#   cp ~/car-wars/tools/vehicle_packs/server/example.env .env
+#   (set CARWARS_API_KEY in .env)
+#   docker compose up -d --build
+#
+# Cars: put each in ${DATA_LOCATION}/packs-src/<id>/ (manifest.json + model.glb + thumb.png);
+# the catalog rebuilds itself on the next request. Logs: docker compose logs -f
+# Don't expose this port to the internet without CARWARS_API_KEY (and HTTPS in front).
+
+name: car-wars
+
+services:
+  car-wars-server:
+    container_name: car_wars_server
+    image: car-wars-server:${CARWARS_VERSION:-local}
+    build:
+      context: ${CAR_WARS_REPO:-../car-wars}
+      dockerfile: tools/vehicle_packs/server/Dockerfile
+    env_file: .env
+    ports:
+      - "${CARWARS_PORT:-8765}:8765"
+    volumes:
+      - ${DATA_LOCATION:-./data}:/data
+    restart: always

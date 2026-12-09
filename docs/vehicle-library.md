@@ -46,6 +46,23 @@ the catalog are relative, so the folder can move. Set the URL in `game/project.g
 vehicle_library_url="https://<host>/catalog.json"
 ```
 
+## Own server (Docker, like picfort-server)
+
+`tools/vehicle_packs/server/` (Dockerfile, `server.py`, `docker-compose.yml`, `example.env`):
+
+```
+mkdir ~/car-wars-server && cd ~/car-wars-server
+cp ~/car-wars/tools/vehicle_packs/server/docker-compose.yml .
+cp ~/car-wars/tools/vehicle_packs/server/example.env .env   # set CARWARS_API_KEY
+docker compose up -d --build                               # restart: always
+```
+
+Cars go to `data/packs-src/<id>/`; the server rebuilds `data/public/` (same `build_catalog.py`)
+at start and on the next catalog request after `packs-src/` changes. A broken pack fails the
+build and the last good catalog stays online (`docker compose logs -f` shows why). Only
+`catalog.json`, `packs/*.zip`, `thumbs/*.png` are served; with `CARWARS_API_KEY` set, everything
+needs the key (401 otherwise). After changing the repo code: `docker compose up -d --build`.
+
 ## In the game: URL + API key (T-027d)
 
 Garage → VEHICLE LIBRARY → **SERVER**: type the catalog URL (`http://` or `https://`) and an
