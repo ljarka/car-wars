@@ -88,6 +88,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-027a Vehicle pack format, runtime `.glb` loader & dynamic `VehicleRegistry`](T-027a-vehicle-pack-format-and-runtime-loader.md) | 7.1 (post-MVP / vehicle packs) | `game/vehicles/`, `game/core/` | done (Claude Code, 2026-12-09) |
 | [T-027b Online vehicle library: catalog, download, verify & custom cars in the Garage](T-027b-online-vehicle-library.md) | 7.2 | `game/vehicles/pack/`, `game/ui/` | done (Claude Code, 2026-12-09; waiting for owner: catalog hosting) |
 | [T-027d Vehicle Library server URL + API key set in the game](T-027d-library-server-settings-in-game.md) | 7.2b | `game/vehicles/pack/`, `game/ui/` | done (Claude Code, 2026-12-09) |
+| [T-027e Vehicle Library card grid + thumbnails rendered from the real model](T-027e-library-grid-and-rendered-thumbnails.md) | 7.2c | `game/ui/`, `tools/vehicle_packs/` | in progress (Claude Code, 2026-12-09) |
 | [T-027c Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)](T-027c-vehicle-packs-in-2p.md) | 7.3 | `game/net/`, `game/vehicles/pack/` | ready |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
