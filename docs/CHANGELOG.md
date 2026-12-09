@@ -4,6 +4,17 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-029 Garage: rotate the car by touch + landing sound in sync (done 2026-12-09)
+
+- `GarageTurntableDrag`: drag over the 3D view turns the pedestal (`controls.garage_drag_deg_per_px`),
+  short fling on release, auto-spin eases back after `controls.garage_resume_delay_s`.
+- Landing sound was late on the phone: the files start within 60 ms, but the stream was loaded
+  from disk at touchdown and Android adds ~100+ ms output latency. Now preloaded on spawn and
+  started `audio.garage_drop_lead_ms` (120, TUNE) before the predicted touchdown on mobile;
+  desktop uses `AudioServer.get_output_latency()`. Test: `test_garage_turntable.gd`.
+- Android emulator: hold-drag turns the Crusher ~105° with the finger, auto-spin resumes after
+  release, 0 SCRIPT ERROR (sound timing needs the owner's ear on the phone).
+
 ## T-027e Vehicle Library card grid + thumbnails rendered from the real model (done 2026-12-09)
 
 - Library screen is a responsive grid of cards (picture, name, base, stats, action + progress);

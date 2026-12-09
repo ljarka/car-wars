@@ -1,6 +1,6 @@
 # T-029 — Garage: rotate the car by touch + landing sound in sync on the phone
 
-- **Status:** in progress (Claude Code, 2026-12-09)
+- **Status:** done (Claude Code, 2026-12-09)
 - **Read first (context budget):** `game/ui/AGENTS.md` (Garage), `game/ui/garage_drop_anim.gd`, `game/config/AGENTS.md`
 - **Touch ONLY:** `game/ui/garage_screen.*`, `game/ui/garage_drop_anim.gd`, a new `game/ui/garage_turntable_drag.gd` (+ shared files: tuning JSONs, `game/tests/`, docs)
 

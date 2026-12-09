@@ -3,6 +3,7 @@
 ## false`, e.g. in 2P until T-027c) on a rotating 3D pedestal in a SubViewport (P1 trim), a bottom
 ## thumbnail carousel (`GarageCarousel`), live stat bars from the active TuningConfig, Special name
 ## & description, `VEHICLE LIBRARY` (opens `VehicleLibraryScreen` on top) and `DELETE` for packs.
+## Dragging over the 3D view turns the car; auto-spin resumes after release (`turntable_drag`, T-029).
 class_name GarageScreen
 extends Control
 
@@ -23,7 +24,6 @@ const SPECIAL_KEYS: Dictionary = {
 	"spc:swarm_storm": {"name": "SPC_SWARM_STORM", "desc": "SPC_DESC_SWARM_STORM"},
 	"spc:star_cannon": {"name": "SPC_STAR_CANNON", "desc": "SPC_DESC_STAR_CANNON"},
 }
-const TURNTABLE_RAD_PER_S: float = 0.55
 
 signal car_confirmed(vehicle_id: String)
 signal back_requested
@@ -55,6 +55,7 @@ var _carousel: GarageCarousel = null
 var packs_ui: GaragePacksUi = null
 var _preview_car: Node3D = null
 var _drop_anim: GarageDropAnim = GarageDropAnim.new()
+var turntable_drag: GarageTurntableDrag = null
 var _sfx_player: AudioStreamPlayer = null
 var _back_wall_mat: StandardMaterial3D = null
 var _last_spawned_id: String = ""
@@ -65,6 +66,11 @@ func _ready() -> void:
 	_sfx_player = AudioStreamPlayer.new()
 	add_child(_sfx_player)
 	_back_wall_mat = GarageDropAnim.build_room_walls(_garage_room)
+	turntable_drag = GarageTurntableDrag.new(_turntable)
+	var view: Control = $Safe/VBox/Body/LeftCol/ViewportFrame/SubViewportContainer
+	view.gui_input.connect(func(e: InputEvent) -> void:
+		if turntable_drag.handle(e):
+			view.accept_event())
 	_build_stat_bars()
 	_carousel = GarageCarousel.new(_car_strip, _carousel_scroll)
 	_style_arrows()
@@ -89,7 +95,7 @@ func _exit_tree() -> void:
 		Tuning.tuning_changed.disconnect(_on_tuning_changed)
 
 func _process(delta: float) -> void:
-	_turntable.rotate_y(TURNTABLE_RAD_PER_S * delta)
+	turntable_drag.step(delta)
 	_drop_anim.step(delta)
 
 

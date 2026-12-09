@@ -53,6 +53,7 @@ var _mass_t: float = 0.5
 var _roll_dir: float = 1.0
 var _vehicle_id: String = "prototype"
 var _sfx_player: AudioStreamPlayer = null
+var _sfx_started: bool = false
 
 
 func bind(car: Node3D, base_y: float, turntable: Node3D, mass_kg: float,
@@ -73,6 +74,7 @@ func bind(car: Node3D, base_y: float, turntable: Node3D, mass_kg: float,
 	_reset_state()
 	_apply_car_transform(0.0)
 	_capture_wheels()
+	_preload_landing_sfx()
 	if drop_in:
 		_active = true
 		_falling = true
@@ -101,6 +103,8 @@ func step(delta: float) -> void:
 		_drop_y += _drop_vel * dt
 		if _drop_y <= 0.0:
 			_on_touchdown(absf(_drop_vel))
+		elif not _sfx_started and time_to_touchdown() <= sound_lead_s():
+			_play_landing_sfx()
 		_apply_pose()
 		return
 	# Stiff 3-DOF spring-damper with a per-car mechanical bump-stop matching wheel-arch clearance.
@@ -138,17 +142,43 @@ func _on_touchdown(hit_speed: float) -> void:
 	_heave_vel = -slam
 	_pitch_vel = -2.8 * lerpf(0.95, 1.15, _mass_t)
 	_roll_vel = 1.65 * _roll_dir
-	_play_landing_sfx()
+	if not _sfx_started:
+		_play_landing_sfx()
+
+
+## Seconds until the falling car touches the pedestal (0 once landed / not falling).
+func time_to_touchdown() -> float:
+	if not _falling:
+		return 0.0
+	var v_down: float = -_drop_vel
+	return (-v_down + sqrt(v_down * v_down + 2.0 * GRAVITY_MPS2 * _drop_y)) / GRAVITY_MPS2 if _drop_y > 0.0 else 0.0
+
+
+## How early the landing sound starts so it is heard on impact (T-029): the phone's audio output
+## latency (`audio.garage_drop_lead_ms`, Android reports none), on desktop the driver's own.
+static func sound_lead_s() -> float:
+	if OS.has_feature("mobile"):
+		return Tuning.get_float("audio.garage_drop_lead_ms") / 1000.0
+	return AudioServer.get_output_latency()
+
+
+func is_sound_started() -> bool:
+	return _sfx_started
+
+
+## Loads the car's landing sound when it spawns, so touchdown never waits for the disk (T-029).
+func _preload_landing_sfx() -> void:
+	_sfx_started = false
+	if _sfx_player == null or not is_instance_valid(_sfx_player):
+		return
+	_sfx_player.stop()
+	_sfx_player.stream = AudioCatalog.load_stream(AudioCatalog.garage_drop_for(_vehicle_id), false)
 
 
 func _play_landing_sfx() -> void:
-	if _sfx_player == null or not is_instance_valid(_sfx_player):
+	_sfx_started = true
+	if _sfx_player == null or not is_instance_valid(_sfx_player) or _sfx_player.stream == null:
 		return
-	var path: String = AudioCatalog.garage_drop_for(_vehicle_id)
-	var stream: AudioStream = AudioCatalog.load_stream(path, false)
-	if stream == null:
-		return
-	_sfx_player.stream = stream
 	_sfx_player.pitch_scale = 1.0
 	_sfx_player.volume_db = lerpf(0.0, 3.0, _mass_t) + Tuning.get_float("audio.sfx_volume_db")
 	_sfx_player.play()

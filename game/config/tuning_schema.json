@@ -3271,5 +3271,32 @@
     "unit": "MB",
     "label_en": "Vehicle pack: max download size",
     "label_pl": "Pakiet auta: maks. rozmiar pobierania"
+  },
+  "controls.garage_drag_deg_per_px": {
+    "type": "float",
+    "min": 0.05,
+    "max": 2.0,
+    "step": 0.05,
+    "unit": "°/px",
+    "label_en": "Garage: car turn per finger pixel",
+    "label_pl": "Garaż: obrót auta na piksel palca"
+  },
+  "controls.garage_resume_delay_s": {
+    "type": "float",
+    "min": 0.0,
+    "max": 5.0,
+    "step": 0.1,
+    "unit": "s",
+    "label_en": "Garage: auto-spin resumes after",
+    "label_pl": "Garaż: obrót wraca po"
+  },
+  "audio.garage_drop_lead_ms": {
+    "type": "float",
+    "min": 0.0,
+    "max": 400.0,
+    "step": 10.0,
+    "unit": "ms",
+    "label_en": "Garage landing sound lead (phone)",
+    "label_pl": "Wyprzedzenie dźwięku lądowania w garażu (telefon)"
   }
 }
