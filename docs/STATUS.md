@@ -21,7 +21,8 @@ server: data only (manifest + `.glb`), own physics, an existing Special. Done: `
 loader, physics overlay, registry), `T-027b` (Vehicle Library from the Garage, download + verify +
 install, DELETE, boot scan; hidden in 2P). Next `ready`: `T-027c` (packs in 2P).
 Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
-chassis type (T-028b). Pending check: pack boot scan on Android (emulator was busy, see CHANGELOG).
+chassis type (T-028b).
+Packs confirmed on the Android emulator (download, boot load, Garage, solo match).
 
 ## Releases
 

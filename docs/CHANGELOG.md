@@ -21,11 +21,12 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - Tests: `test_vehicle_library.gd`, `test_vehicle_library_ui.gd`, `net_real/test_vehicle_library_http.gd`
   (local `TinyHttpServer`: catalog → zip → install; damaged / unreachable). `test_solo_flow.gd`
   card count now follows `car_ids()` (a dev machine may have packs installed).
-- Emulator (debug APK, local `http.server` at `10.0.2.2:8765`): catalog + thumbnail loaded,
-  DOWNLOAD fetched and installed `dune_buggy` into `files/vehicle_packs/`. **Not yet confirmed on
-  Android:** after a relaunch the Garage did not list it; the emulator was then taken over by
-  another project, so the boot log could not be read. The same pck on the macOS export template
-  logs `[packs] dune_buggy loaded`. Re-check: launch, `adb logcat | grep "\[packs\]"`.
+- Emulator (debug APK, local `http.server` at `10.0.2.2:8765`), confirmed 2026-12-09: catalog +
+  thumbnail load, DOWNLOAD installs `dune_buggy`, relaunch logs `[packs] dune_buggy loaded`, Garage
+  shows it (badge, own stats, DELETE) and a solo match runs with it (HUD "Dune Buggy", 2 Special
+  charges, 0 `SCRIPT ERROR`). A first attempt left 0-byte files because the emulator was killed
+  right after the install (not flushed to disk): the boot scan rejected it ("manifest.json missing")
+  and the library offered DOWNLOAD again, which repaired it.
 
 ## T-027a Vehicle pack format, runtime `.glb` loader & dynamic `VehicleRegistry` (done 2026-12-09)
 
