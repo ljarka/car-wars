@@ -252,3 +252,4 @@ GARAGE_NEXT_WAIT,READY ▸,GOTOWE ▸
 LOBBY_CHANGE,◀ CHANGE PICK,◀ ZMIEŃ WYBÓR
 LOBBY_WAIT_PICK,Opponent is choosing…,Przeciwnik wybiera…
 ARENA_2P_HOST_HINT,You're the host — this arena is for both players,Jesteś hostem — ta arena obowiązuje obu graczy
+TUNE_TAB_PACKS,Vehicle packs,Pakiety aut

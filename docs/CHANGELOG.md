@@ -4,6 +4,24 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-027a Vehicle pack format, runtime `.glb` loader & dynamic `VehicleRegistry` (done 2026-12-09)
+
+- **ADR 0023 accepted** (owner, 2026-12-09): packs come only from the owner's server, are data
+  only, pick an existing Special and chassis type; 2P sends the physics, a peer downloads the model.
+- `PackManifest` (format 1, `pack.<id>`), `PackLoader` (`user://vehicle_packs/<id>/`, folder = id,
+  `packs.max_glb_mb` / `max_triangles` / `max_texture_px`, `GLTFDocument` from buffer), physics in
+  `TuningConfig.packs` (`TuningPackOverlay`: template `vehicles.prototype.*` ranges, all-or-nothing,
+  outside `sim_*_hash`, own `pack_hash`), `VehicleRegistry` pack entries on a roster base.
+- `PackVisualFit`: model in `Visual/Model`, nose -Z, scaled to `2 * half_length_m`, on the ground;
+  mount markers mapped from the base model's bounds to the pack's; base MG + muzzle when missing;
+  reverse lenses at the model's rear. `damage_rig.gd`: wear overlay for models without `body`.
+  Pack engine / garage-drop sounds = base car (`AudioCatalog`).
+- Tests: `test_vehicle_pack.gd` (unit + sim: drives with own mass/collider, wheel-less box model,
+  limits and bad packs). Look: `tests/capture/vehicle_pack_capture.tscn` (Bruiser, Kenney-style pack
+  on Bruiser, box pack on Viper). Emulator: debug APK boots, 0 `SCRIPT ERROR`.
+- Not yet: no caller scans packs at boot and no UI/2P (T-027b / T-027c); no loopback test because
+  2P support is T-027c. A box-shaped model keeps side mounts inside its body (bounds mapping only).
+
 ## 2P crash fix, splash bar, bigger menu, face-cam tap (owner requests, 2026-12-08, `v1.3.2`–`v1.3.3`)
 
 - **Release crash on Nearby disconnect:** the plugin method `disconnect` clashed with

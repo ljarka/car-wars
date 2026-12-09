@@ -1,8 +1,8 @@
 # T-027a — Vehicle pack format, runtime `.glb` loader & dynamic `VehicleRegistry`
 
-- **Status:** in progress (Claude Code, 2026-12-09)
+- **Status:** done (Claude Code, 2026-12-09)
 - **Read first (context budget):** [ADR 0023](../decisions/0023-vehicle-packs-and-chassis-types.md), `game/vehicles/AGENTS.md`, `game/core/AGENTS.md` (`TuningConfig`), `game/sim/chassis/AGENTS.md`, `game/sim/specials/AGENTS.md`
-- **Touch ONLY:** `game/vehicles/` (new `pack/` folder, `vehicle_registry.gd`, `prototype/prototype_visual.gd`, `prototype/damage_rig.gd`), `game/core/tuning_config.gd` (+ a split helper if it passes 300 lines) (+ shared files: tuning JSONs, `tuning_schema.gd` category list, `game/tests/`)
+- **Touch ONLY:** `game/vehicles/` (new `pack/` folder, `vehicle_registry.gd`, `prototype/prototype_visual.gd`, `prototype/damage_rig.gd`), `game/core/tuning_config.gd` + `tuning_pack_overlay.gd`, `game/sim/audio_catalog.gd` (pack engine = base car's) (+ shared files: tuning JSONs, `tuning_schema.gd` category list, `strings.csv`, `game/tests/`)
 
 ## Goal
 Load a vehicle pack from `user://vehicle_packs/<id>/` at runtime and drive it like any roster car:

@@ -1,6 +1,7 @@
 ## 5-stage physical hull damage rig for roster vehicles (0=CLEAN, 1=LIGHT, 2=SMOKING, 3=BURNING,
 ## 4=WRECKED). Drives `dmg_1..dmg_4` morph targets on `body`, bends then tears off `detach_1..3`
-## exterior parts, dulls/chars the `paint` material, and sags the chassis visual.
+## exterior parts, dulls/chars the `paint` material, and sags the chassis visual. A model without
+## `body` (a vehicle pack, ADR 0023 item 5) gets a dark wear overlay on every mesh instead.
 class_name VehicleDamageRig
 extends RefCounted
 
@@ -18,6 +19,8 @@ const BEND_EULER_DEG: Array[Vector3] = [
 	Vector3(10.0, -8.0, 13.0),
 ]
 const BEND_DROOP_Y: PackedFloat32Array = [-0.03, -0.05, -0.06]
+## Opacity of the black wear overlay per `DARKEN` unit (packs without `body`).
+const WEAR_ALPHA: float = 0.85
 
 var _model: Node3D = null
 var _body: MeshInstance3D = null
@@ -26,6 +29,8 @@ var _fixed_rails: Node3D = null
 var _blend_idx: PackedInt32Array = PackedInt32Array()
 var _detach_nodes: Array[Node3D] = []
 var _detach_rest: Array[Transform3D] = []
+var _wear_meshes: Array[GeometryInstance3D] = []
+var _wear: StandardMaterial3D = null
 
 
 func bind(model: Node3D) -> void:
@@ -43,6 +48,14 @@ func bind(model: Node3D) -> void:
 		var node: Node3D = model.find_child(dname, true, false) as Node3D
 		_detach_nodes.append(node)
 		_detach_rest.append(node.transform if node != null else Transform3D.IDENTITY)
+	_wear_meshes.clear()
+	if _body == null:
+		for found: Node in model.find_children("*", "MeshInstance3D", true, false):
+			_wear_meshes.append(found as GeometryInstance3D)
+		_wear = StandardMaterial3D.new()
+		_wear.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_wear.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_wear.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
 
 
 func mesh_nodes() -> Array[MeshInstance3D]:
@@ -83,6 +96,11 @@ func apply(stage: int, paint: BaseMaterial3D, base_color: Color) -> void:
 			node.transform = Transform3D(rest.basis * rot, rest.origin + Vector3(0.0, BEND_DROOP_Y[i], 0.0))
 		else:
 			node.transform = rest
+	if _wear != null:
+		_wear.albedo_color.a = DARKEN[s] * WEAR_ALPHA
+		for mi: GeometryInstance3D in _wear_meshes:
+			if is_instance_valid(mi):
+				mi.material_overlay = _wear if s > 0 else null
 	if paint != null:
 		paint.albedo_color = base_color.darkened(DARKEN[s]) if DARKEN[s] > 0.0 else base_color
 		paint.roughness = ROUGHNESS[s]

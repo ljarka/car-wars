@@ -5,7 +5,7 @@ Gameplay tuning data + the `Tuning` autoload (ADR 0009). Every gameplay number l
 `default_tuning.json` (values) + `tuning_schema.json` (per key `type` float|int|bool, `min`,
 `max`, `step`, `unit`, `label_en`, `label_pl`), never in code. Keys are `<category>.<name>`
 (`vehicles.<id>.<name>`); category decides the scope: **sim** `driving vehicles weapons slowmo
-match` (synced in 2P) · **local** `controls camera haptics net audio bot`.
+match` (synced in 2P) · **local** `controls camera haptics net audio bot vfx facecam packs`.
 
 ## Files
 - `default_tuning.json`, `tuning_schema.json` — shared, append-only (your task's own keys).
@@ -38,6 +38,7 @@ lifetime/launch, KO explosion scale + trauma, slow-mo vignette). T-013: `vehicle
 `weapons.compactor_*` (reach, cone, phases, damage/ticks, whiff, drive scale, eject, timeout, tilt,
 lag cap, fall height, `simple`), `match.special_*`, `haptics.compactor_crunch_strength`.
 T-023: `net.nearby_upgrade_wait_s`, `net.host_list_empty_after_s` (both `local`).
+T-027a: `packs.max_glb_mb`, `packs.max_triangles`, `packs.max_texture_px` (`local`, new category).
 
 ## Tests
 - `tests/unit/test_tuning_config.gd` (also validates the two project files),

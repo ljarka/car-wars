@@ -6,11 +6,13 @@
 ## `export_diff_json()`, `import_patch_json(text) -> PackedStringArray`, `reset_key/reset_tab/reset_all()`,
 ## `sim_schema_hash()`, `sim_defaults_hash()`, `sim_config_hash()`, `host_sim_diff()`,
 ## `session_config(host_diff) -> PackedStringArray`, `restore_local_overrides()`, `in_session()`,
-## `is_read_only(key)`, `last_errors` (sanitize/import log), `schema` (TuningSchema).
+## `is_read_only(key)`, `last_errors` (sanitize/import log), `schema` (TuningSchema), `packs`
+## (`TuningPackOverlay`, ADR 0023: vehicle-pack physics, read first, outside every hash).
 class_name TuningConfig
 extends RefCounted
 
 var schema: TuningSchema
+var packs: TuningPackOverlay
 var last_errors: PackedStringArray = PackedStringArray()
 var _defaults: Dictionary = {}
 var _overrides: Dictionary = {}
@@ -22,6 +24,7 @@ var _raw_defaults: Dictionary = {}
 
 func _init(schema_dict: Dictionary, defaults_dict: Dictionary) -> void:
 	schema = TuningSchema.new(schema_dict)
+	packs = TuningPackOverlay.new(schema)
 	_raw_defaults = defaults_dict.duplicate(true)
 	for key: String in schema.keys():
 		var value: Variant = schema.coerce(key, defaults_dict.get(key), false)
@@ -58,6 +61,8 @@ func validate() -> PackedStringArray:
 
 
 func get_value(key: String) -> Variant:
+	if packs.has_key(key):
+		return packs.value(key)
 	if _in_session and schema.scope_of(key) == "sim":
 		return _session.get(key, _defaults.get(key))
 	return _overrides.get(key, _defaults.get(key))
@@ -76,6 +81,8 @@ func get_bool(key: String) -> bool:
 
 
 func default_value(key: String) -> Variant:
+	if packs.has_key(key):
+		return packs.value(key)
 	return _defaults.get(key)
 
 

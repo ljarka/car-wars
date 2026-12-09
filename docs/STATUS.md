@@ -1,6 +1,6 @@
 # Car Wars — Status
 
-Updated: 2026-12-08 · Keep this file **short (< 120 lines)**: current state only. Finished-task
+Updated: 2026-12-09 · Keep this file **short (< 120 lines)**: current state only. Finished-task
 hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
@@ -15,6 +15,11 @@ barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Sett
 Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
 pick car & arena), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
 Face-Cam PiP (optional).
+
+**Next: vehicle packs (ADR 0023, `T-027a`–`T-028b`).** Cars downloaded from the owner's curated
+server: data only (manifest + `.glb`), own physics, an existing Special. `T-027a` (format, runtime
+loader, physics overlay, dynamic registry) is done; `T-027b` (online library + Garage) is `ready`.
+Open owner decisions: catalog hosting + curation (end of T-027b), first new chassis type (T-028b).
 
 ## Releases
 

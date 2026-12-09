@@ -1,7 +1,7 @@
 ## Audio asset catalogue for `AudioDirector`: ElevenLabs-generated per-car engines, weapons,
 ## Specials, realistic body impacts, suspension landings, water splash, guardrails, explosions,
 ## pickups and 1970s funk-rock arena music (`tools/assets/sfx/generate_elevenlabs.py`).
-## Public (static): `engine_for(vehicle_id)`, `weapon_for(weapon_id)`, `special_for(ref_id)`,
+## Public (static): `engine_for(vehicle_id)` (a vehicle pack sounds like its base car), `weapon_for(weapon_id)`, `special_for(ref_id)`,
 ## `load_stream(path, loop)`, plus path constants.
 class_name AudioCatalog
 extends RefCounted
@@ -78,11 +78,11 @@ const SPECIALS: Dictionary = {
 
 
 static func engine_for(vehicle_id: String) -> String:
-	return str(ENGINES.get(vehicle_id, ENGINES["prototype"]))
+	return str(ENGINES.get(VehicleRegistry.base_id(vehicle_id), ENGINES["prototype"]))
 
 
 static func garage_drop_for(vehicle_id: String) -> String:
-	return str(GARAGE_DROPS.get(vehicle_id, GARAGE_DROPS["prototype"]))
+	return str(GARAGE_DROPS.get(VehicleRegistry.base_id(vehicle_id), GARAGE_DROPS["prototype"]))
 
 
 static func weapon_for(weapon_id: int) -> String:

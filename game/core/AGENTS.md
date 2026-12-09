@@ -1,23 +1,22 @@
 # game/core
 
 ## Scope
-Pure `RefCounted` models and math: tuning, clocks, throttle/boost, `PlayerInput`, `CarState`;
-later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`, net codecs
-(`net_codec*.gd`, pre-split), profile. **Purity rule:** never reference scene-tree classes,
-`Engine.get_singleton` or `get_tree` (enforced by `scripts/check-boundaries.sh`).
+Pure `RefCounted` models and math (tuning, clocks, input, gestures, aim, events, snapshots, codecs,
+profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singleton` or
+`get_tree` (enforced by `scripts/check-boundaries.sh`).
 
 ## Files
-- `tuning_schema.gd` (`TuningSchema`), `tuning_config.gd` (`TuningConfig`) — ADR 0009.
+- `tuning_schema.gd` (`TuningSchema`), `tuning_config.gd` (`TuningConfig`) — ADR 0009;
+  `tuning_pack_overlay.gd` (`TuningPackOverlay`, ADR 0023: `TuningConfig.packs`).
 - `sim_clock.gd` (`SimClock`), `real_clock.gd` (`RealClock`) — specs/game-design.md §3.
-- `throttle_slider.gd`, `virtual_stick.gd`, `accel_feel.gd` (`AccelFeel`), `boost_meter.gd` (`BoostMeter`).
-- `player_input.gd` (`PlayerInput`), `car_state.gd` (`CarState`).
+- `throttle_slider.gd`, `virtual_stick.gd`, `accel_feel.gd`, `boost_meter.gd`; `player_input.gd`, `car_state.gd`.
 - `gyro_processor.gd` (`GyroProcessor`), `touch_zones.gd` (`TouchZones`) — controls maths
   (T-005, see `game/input/AGENTS.md`).
 - `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 - `net_codec.gd`, `net_codec_{input,snapshot,reliable,facecam}.gd`; `face_cam_mode.gd` (`FaceCamMode`).
-- `aim_assist.gd` (`AimAssist`, T-010 cones); `mortar_math.gd` (`MortarMath`, T-011 lead/scatter/path).
-- `profile_store.gd` (`ProfileStore`, T-019): `user://profile.json` atomic save, schema migration, corruption recovery.
+- `aim_assist.gd` (T-010 cones), `mortar_math.gd` (T-011); `profile_store.gd` (`ProfileStore`, T-019:
+  `user://profile.json` atomic save, schema migration, corruption recovery).
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,
@@ -27,7 +26,8 @@ later gesture/tilt/aim math, `FlightRecorder`, sim event schema, `SnapshotState`
   `sim_schema_hash()`, `sim_defaults_hash()`, `sim_config_hash()`, `host_sim_diff()`,
   `session_config(host_diff) -> PackedStringArray`, `restore_local_overrides()`, `in_session()`,
   `is_read_only(key)`, `.schema` (`TuningSchema`: `scope_of`, `category_of`, `coerce`,
-  `quantize`, `keys`). Gameplay code uses the `Tuning` autoload (`game/config/`) instead.
+  `quantize`, `keys`), `.packs` (`register(id, physics)`, `unregister`, `has`, `fields()`,
+  `pack_hash(id)`; read first, outside every hash). Gameplay code uses the `Tuning` autoload.
 - `SimClock`: `advance(delta)` per physics step (scaled delta), `now_s()`, `ticks()`, `since(t)`.
 - `RealClock` (static): `now_ms()`; virtual in tests (`set_virtual`, `step_virtual_frame`).
 - `ThrottleSlider.new(config)`: `value` (-1..1), `configure(track, knob_r)`, `grab(index, pos, now_ms)` /
