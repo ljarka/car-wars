@@ -133,3 +133,11 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 ### Optional / Post-MVP — Party Polish (ADR 0020)
 - **T-026a** — Circular Face-Cam PiP HUD (Stage 1): Kotlin CameraX front-camera face-centered crop at 15 FPS, retro-styled top-left circle, horizontal swipe (`SELF ↔ OFF`), lazy `CAMERA` permission (can be pulled earlier once HUD is in place).
 - **T-026b** — Circular Face-Cam PiP HUD (Stage 2): low-priority 2P opponent stream (`0x03`, LAN + Nearby), asymmetric privacy toggle, `SELF → OPPONENT → OFF` swipe cycle, adaptive FPS step-down on degraded links.
+
+### Optional / Post-MVP — Vehicle Packs & Chassis Types (ADR 0023)
+- **T-027a** — Data-only vehicle pack format (`manifest.json` + `model.glb`), runtime `GLTFDocument` loader, physics overlay outside the `sim` schema hash, dynamic `VehicleRegistry` entries, visual fallbacks.
+- **T-027b** — Garage import: pick a `.glb` on the phone, choose a base car, preview, name, save; custom cars in Garage, solo and lobby pickers.
+- **T-027c** — Packs in 2P: physics + Special travel in the lobby, `pack_hash` in `match_start`, base-car visual when the peer lacks the model.
+- **T-027d** — Curated online library: static catalog, zip download, `sha256` verify, atomic install (hosting: owner decision).
+- **T-028a** — Chassis type registry & N-wheel suspension with no behaviour change (6-wheel packs).
+- **T-028b** — First new built-in chassis type (hover / tank / motorbike, owner picks).
