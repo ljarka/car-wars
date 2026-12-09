@@ -7,6 +7,8 @@ extends ConfirmationDialog
 
 signal saved
 
+const TOP_MARGIN: int = 24  # pinned near the top: the phone's on-screen keyboard covers the bottom half
+
 var url_edit: LineEdit
 var key_edit: LineEdit
 
@@ -49,6 +51,7 @@ func open() -> void:
 	key_edit.text = LibraryServer.api_key()
 	_error.text = ""
 	popup_centered()
+	position.y = TOP_MARGIN + get_theme_constant("title_height", "Window")
 
 
 func submit() -> bool:
