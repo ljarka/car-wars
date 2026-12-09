@@ -25,8 +25,8 @@ func _init() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
-	box.add_child(_label("LIB_SERVER_URL"))
-	url_edit = _edit("https://example.com/catalog.json")
+	box.add_child(_label("LIB_SERVER_ADDRESS"))
+	url_edit = _edit("192.168.0.10:8765")
 	url_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
 	box.add_child(url_edit)
 	box.add_child(_label("LIB_SERVER_KEY"))

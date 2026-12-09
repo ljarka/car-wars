@@ -3,12 +3,14 @@
 ## scheme + host + port (`headers_for`), so an absolute pack url on another host never sees it.
 ## Public: `CONFIG_PATH`, static `path` (tests point it elsewhere), `url()`, `api_key()`,
 ## `save(url, api_key) -> bool` (false = not an http(s) URL), `clear()`, `valid_url(url)`,
+## `normalize(address)` (`192.168.0.10:8765` -> `http://192.168.0.10:8765/catalog.json`),
 ## `origin(url)`, `headers_for(request_url, catalog_url, api_key) -> PackedStringArray`.
 class_name LibraryServer
 extends RefCounted
 
 const CONFIG_PATH: String = "user://vehicle_library.cfg"
 const SECTION: String = "server"
+const CATALOG_FILE: String = "catalog.json"
 
 static var path: String = CONFIG_PATH
 
@@ -21,9 +23,10 @@ static func api_key() -> String:
 	return str(_load().get_value(SECTION, "api_key", "")).strip_edges()
 
 
-## Empty `server_url` clears the in-game URL (falls back to the built-in one).
+## Empty `server_url` clears the in-game URL (falls back to the built-in one). A bare server
+## address is accepted: it is stored `normalize`d.
 static func save(server_url: String, key: String) -> bool:
-	var u: String = server_url.strip_edges()
+	var u: String = normalize(server_url)
 	if not u.is_empty() and not valid_url(u):
 		return false
 	var cfg: ConfigFile = ConfigFile.new()
@@ -37,7 +40,23 @@ static func clear() -> void:
 		DirAccess.remove_absolute(path)
 
 
+## Server address -> catalog URL: adds `http://` when there is no scheme and `/catalog.json` when
+## the path does not already name a `.json` file. "" stays "".
+static func normalize(address: String) -> String:
+	var u: String = address.strip_edges()
+	if u.is_empty():
+		return u
+	if not u.contains("://"):
+		u = "http://" + u
+	var rest: String = u.substr(u.find("://") + 3).get_slice("?", 0).get_slice("#", 0)
+	if rest.to_lower().ends_with(".json"):
+		return u
+	return u + (CATALOG_FILE if u.ends_with("/") else "/" + CATALOG_FILE)
+
+
 static func valid_url(u: String) -> bool:
+	if u.contains(" ") or u.contains("\t"):
+		return false
 	var lower: String = u.to_lower()
 	for scheme: String in ["http://", "https://"]:
 		if lower.begins_with(scheme) and lower.length() > scheme.length():

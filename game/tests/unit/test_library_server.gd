@@ -18,7 +18,7 @@ func test_save_load_and_reject_bad_urls() -> void:
 	assert_eq(LibraryServer.url(), "https://cars.example.com/lib/catalog.json", "url trimmed")
 	assert_eq(LibraryServer.api_key(), "s3cret", "key trimmed")
 	assert_false(LibraryServer.save("ftp://cars.example.com/catalog.json", "x"), "ftp rejected")
-	assert_false(LibraryServer.save("cars.example.com", "x"), "no scheme rejected")
+	assert_false(LibraryServer.save("not a url", "x"), "spaces rejected")
 	assert_eq(LibraryServer.api_key(), "s3cret", "a rejected save keeps the old values")
 	assert_true(LibraryServer.save("", ""), "empty url clears")
 	assert_eq(LibraryServer.url(), "", "cleared")
@@ -46,3 +46,13 @@ func test_key_only_to_the_catalog_origin() -> void:
 	assert_true(LibraryServer.headers_for("https://cars.example.com:8443@evil.com/a.zip", cat, "k1").is_empty(),
 			"userinfo trick")
 	assert_true(LibraryServer.headers_for(cat, cat, "").is_empty(), "no key, no headers")
+
+
+func test_bare_server_address_becomes_catalog_url() -> void:
+	assert_eq(LibraryServer.normalize("192.168.0.10:8765"), "http://192.168.0.10:8765/catalog.json", "bare ip:port")
+	assert_eq(LibraryServer.normalize(" http://h:8765/ "), "http://h:8765/catalog.json", "trailing slash")
+	assert_eq(LibraryServer.normalize("https://h/lib"), "https://h/lib/catalog.json", "folder")
+	assert_eq(LibraryServer.normalize("https://h/lib/cars.json"), "https://h/lib/cars.json", "full file kept")
+	assert_eq(LibraryServer.normalize(""), "", "empty stays empty")
+	assert_true(LibraryServer.save("cars.example.com", "k"), "bare host accepted")
+	assert_eq(LibraryServer.url(), "http://cars.example.com/catalog.json", "stored normalized")

@@ -65,7 +65,8 @@ needs the key (401 otherwise). After changing the repo code: `docker compose up 
 
 ## In the game: URL + API key (T-027d)
 
-Garage → VEHICLE LIBRARY → **SERVER**: type the catalog URL (`http://` or `https://`) and an
+Garage → VEHICLE LIBRARY → **SERVER**: type the server address — `192.168.0.10:8765` is enough
+(the game adds `http://` and `/catalog.json`; a full `https://…/catalog.json` also works) — and an
 optional API key, SAVE (the catalog reloads). Stored in the app-private `user://vehicle_library.cfg`;
 it wins over the URL in `project.godot`. An empty URL goes back to the built-in one.
 

@@ -282,3 +282,4 @@ LIB_SERVER_KEY,API key (optional),Klucz API (opcjonalny)
 LIB_SERVER_SHOW,SHOW,POKAŻ
 LIB_SERVER_SAVE,SAVE,ZAPISZ
 LIB_SERVER_BAD_URL,The address must start with http:// or https://,Adres musi zaczynać się od http:// lub https://
+LIB_SERVER_ADDRESS,Server address (empty = built-in),Adres serwera (puste = wbudowany)

@@ -8,7 +8,8 @@ catalog request); a failed build keeps the last good catalog and logs the proble
 
 With `CARWARS_API_KEY` set, every request needs `X-API-Key: <key>` or
 `Authorization: Bearer <key>` (the game sends both), otherwise 401. GET/HEAD only, only the
-three file kinds above, no directory listing.
+three file kinds above, no directory listing. `/` and `/catalog` are aliases of `/catalog.json`
+(the game turns a bare `ip:port` into `.../catalog.json` anyway).
 
 Env: CARWARS_API_KEY (empty = open), DATA_DIR (default /data), PORT (default 8765).
 """
@@ -97,6 +98,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _serve(self, send_body: bool) -> None:
         path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if path in ("/", "/catalog"):
+            path = "/catalog.json"
         if not self._authorized():
             return self._empty(401)
         ctype = next((t for rx, t in ALLOWED if rx.match(path)), None)
