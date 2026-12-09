@@ -1,6 +1,8 @@
 ## T-027b over real sockets: the Vehicle Library fetches `catalog.json` from a local HTTP server,
 ## downloads a pack zip (relative url), verifies + installs it, and reports a damaged download
 ## (sha256 mismatch) and an unreachable server as errors instead of installing anything.
+## T-027d: a server that requires the API key answers 401 without it (LIB_UNAUTHORIZED) and
+## serves the catalog + pack when the key typed in the game is sent.
 extends TestCase
 
 const INSTALLED: String = PackFixture.ROOT + "/installed"
@@ -81,3 +83,29 @@ func test_unreachable_server_reports_offline() -> void:
 	_lib.fetch_catalog()
 	await _wait(func() -> bool: return not errors.is_empty())
 	assert_eq(errors, ["LIB_OFFLINE" as String], "offline reported")
+
+
+func test_api_key_required_by_server() -> void:
+	var zip: String = PackFixture.pack_zip("buggy", "bruiser", PackFixture.KENNEY_GLB)
+	var entry: Dictionary = PackFixture.catalog_entry("buggy", zip)
+	entry["url"] = "packs/buggy.zip"
+	_server.routes["/lib/catalog.json"] = JSON.stringify({"format": 1, "packs": [entry]}).to_utf8_buffer()
+	_server.routes["/lib/packs/buggy.zip"] = FileAccess.get_file_as_bytes(zip)
+	_server.required_header = "Authorization: Bearer k-123"
+	var url: String = "http://127.0.0.1:%d/lib/catalog.json" % _port
+	var errors: Array[String] = []
+	_lib.catalog_loaded.connect(func(err: String) -> void: errors.append(err))
+	assert_true(LibraryServer.save(url, ""), "url without key")
+	_lib.fetch_catalog()
+	await _wait(func() -> bool: return not errors.is_empty())
+	assert_eq(errors, ["LIB_UNAUTHORIZED" as String], "401 without the key")
+	errors.clear()
+	assert_true(LibraryServer.save(url, "k-123"), "url + key")
+	_lib.fetch_catalog()
+	await _wait(func() -> bool: return not errors.is_empty())
+	assert_eq(errors, ["" as String], "catalog with the key")
+	var finished: Dictionary = {}
+	_lib.install_finished.connect(func(id: String, problems: PackedStringArray) -> void: finished[id] = problems)
+	assert_true(_lib.install(_lib.entry("buggy")), "download started")
+	await _wait(func() -> bool: return finished.has("buggy"))
+	assert_eq(finished.get("buggy"), PackedStringArray(), "pack download also sent the key")

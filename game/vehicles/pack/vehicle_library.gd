@@ -2,8 +2,10 @@
 ## `catalog.json`, downloads one pack `.zip` at a time (size capped by `packs.max_download_mb`),
 ## then hands it to `PackInstaller` (sha256 + full validation, atomic). Thumbnails are fetched on
 ## request. Add it to the tree where it is used (library screen; T-027c lobby).
-## The catalog URL is the project setting `car_wars/vehicle_library_url`; debug builds may
-## override it with the text file `user://vehicle_library_url.txt` (emulator / local server tests).
+## Catalog URL order: the in-game setting (`LibraryServer`, T-027d) > in debug builds the text file
+## `user://vehicle_library_url.txt` (emulator / local server tests) > the project setting
+## `car_wars/vehicle_library_url`. Requests to the catalog's host carry the API key (T-027d).
+## Catalog errors: `LIB_NO_URL`, `LIB_OFFLINE`, `LIB_UNAUTHORIZED` (HTTP 401/403), `LIB_BAD_CATALOG`.
 ## Public: signals `catalog_loaded(error)`, `install_progress(id, fraction)`,
 ## `install_finished(id, problems)`, `thumb_loaded(id, texture)`; `entries`, `busy_id`,
 ## `catalog_url()`, `fetch_catalog()`, `load_catalog_text(text)`, `entry(id)`, `status(entry)`,
@@ -50,6 +52,9 @@ func _process(_delta: float) -> void:
 
 
 func catalog_url() -> String:
+	var typed: String = LibraryServer.url()
+	if not typed.is_empty():
+		return typed
 	if OS.is_debug_build() and FileAccess.file_exists(URL_OVERRIDE_FILE):
 		var text: String = FileAccess.get_file_as_string(URL_OVERRIDE_FILE).strip_edges()
 		if not text.is_empty():
@@ -62,7 +67,7 @@ func fetch_catalog() -> void:
 	_catalog_req.cancel_request()
 	if url.is_empty():
 		catalog_loaded.emit("LIB_NO_URL")
-	elif _catalog_req.request(url) != OK:
+	elif _catalog_req.request(url, _headers(url)) != OK:
 		catalog_loaded.emit("LIB_OFFLINE")
 
 
@@ -102,7 +107,8 @@ func install(e: Dictionary) -> bool:
 	DirAccess.make_dir_recursive_absolute(DOWNLOAD_DIR)
 	_pack_req.download_file = _zip_path(str(e["id"]))
 	_pack_req.body_size_limit = cap
-	if _pack_req.request(LibraryCatalog.resolve(catalog_url(), str(e["url"]))) != OK:
+	var zip_url: String = LibraryCatalog.resolve(catalog_url(), str(e["url"]))
+	if _pack_req.request(zip_url, _headers(zip_url)) != OK:
 		install_finished.emit(str(e["id"]), PackedStringArray(["download: cannot start"]))
 		return false
 	busy_id = str(e["id"])
@@ -132,10 +138,12 @@ func fetch_thumb(e: Dictionary) -> void:
 
 
 func _on_catalog_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+	if result == HTTPRequest.RESULT_SUCCESS and (code == 401 or code == 403):
+		catalog_loaded.emit("LIB_UNAUTHORIZED")
+	elif result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		catalog_loaded.emit("LIB_OFFLINE")
-		return
-	catalog_loaded.emit(load_catalog_text(body.get_string_from_utf8()))
+	else:
+		catalog_loaded.emit(load_catalog_text(body.get_string_from_utf8()))
 
 
 func _on_pack_done(result: int, code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
@@ -158,7 +166,8 @@ func _on_pack_done(result: int, code: int, _headers: PackedStringArray, _body: P
 func _next_thumb() -> void:
 	while not _thumb_queue.is_empty():
 		var e: Dictionary = _thumb_queue[0]
-		if _thumb_req.request(LibraryCatalog.resolve(catalog_url(), str(e["thumb_url"]))) == OK:
+		var thumb_url: String = LibraryCatalog.resolve(catalog_url(), str(e["thumb_url"]))
+		if _thumb_req.request(thumb_url, _headers(thumb_url)) == OK:
 			return
 		_thumb_queue.pop_front()
 
@@ -175,6 +184,10 @@ func _on_thumb_done(result: int, code: int, _headers: PackedStringArray, body: P
 func _finish_busy() -> void:
 	busy_id = ""
 	_busy_entry = {}
+
+
+func _headers(request_url: String) -> PackedStringArray:
+	return LibraryServer.headers_for(request_url, catalog_url(), LibraryServer.api_key())
 
 
 func _zip_path(id: String) -> String:

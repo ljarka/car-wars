@@ -1,7 +1,8 @@
 # Vehicle Library — hosting the catalog (owner guide)
 
 Downloadable cars (ADR 0023, T-027b) come only from a catalog you host. The game reads one URL:
-`car_wars/vehicle_library_url` in `game/project.godot` (empty = the library says "not set up yet").
+typed in the game (Garage → VEHICLE LIBRARY → SERVER, T-027d), else `car_wars/vehicle_library_url`
+in `game/project.godot` (both empty = the library says "not set up yet").
 
 ## 1. Prepare a pack
 
@@ -44,6 +45,18 @@ the catalog are relative, so the folder can move. Set the URL in `game/project.g
 [car_wars]
 vehicle_library_url="https://<host>/catalog.json"
 ```
+
+## In the game: URL + API key (T-027d)
+
+Garage → VEHICLE LIBRARY → **SERVER**: type the catalog URL (`http://` or `https://`) and an
+optional API key, SAVE (the catalog reloads). Stored in the app-private `user://vehicle_library.cfg`;
+it wins over the URL in `project.godot`. An empty URL goes back to the built-in one.
+
+With a key set, every library request (catalog, zips, thumbnails) carries both
+`Authorization: Bearer <key>` and `X-API-Key: <key>` — only when it goes to the catalog's own
+scheme + host + port, so keep pack urls relative. The server may check either header; HTTP 401 or
+403 on the catalog shows "the library rejected the API key". Static hosts (GitHub Pages) ignore the
+key; it is useful for a private server (e.g. nginx `if ($http_x_api_key != "...") { return 401; }`).
 
 ## Testing without hosting
 

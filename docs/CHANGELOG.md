@@ -4,6 +4,15 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-027d Vehicle Library server URL + API key in the game (done 2026-12-09)
+
+- Owner request: set the server in the game instead of `project.godot`. `LibraryServer`
+  (`user://vehicle_library.cfg`, http(s) only; URL order in-game > debug file > project setting);
+  requests carry `Authorization: Bearer` + `X-API-Key` only to the catalog's origin; 401/403 →
+  `LIB_UNAUTHORIZED`. Library header SERVER → `LibraryServerDialog` (URL, masked key + SHOW, SAVE
+  re-fetches). Tests: `test_library_server.gd`, net_real `test_api_key_required_by_server`, UI
+  dialog test; capture `CARWARS_CAPTURE_LIBRARY=server`. Guide: `docs/vehicle-library.md`.
+
 ## Release `v1.4.0` (2026-12-09)
 
 - Tagged on owner request; signed APK `car-wars-v1.4.0.apk` (version code 1040099) published by

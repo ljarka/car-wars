@@ -274,3 +274,11 @@ LIB_INSTALLED_OK,%s is ready in the Garage.,%s czeka w Garażu.
 LIB_FAILED,%s: install failed (%s),%s: instalacja nieudana (%s)
 LIB_BASE,Based on %s,Na bazie: %s
 LIB_STATS,%d HP · %.0f m/s · %.0f kg,%d HP · %.0f m/s · %.0f kg
+LIB_UNAUTHORIZED,The vehicle library rejected the API key. Check SERVER.,Biblioteka aut odrzuciła klucz API. Sprawdź SERWER.
+LIB_SERVER,SERVER,SERWER
+LIB_SERVER_TITLE,Vehicle library server,Serwer biblioteki aut
+LIB_SERVER_URL,Catalog URL (empty = built-in),Adres katalogu (puste = wbudowany)
+LIB_SERVER_KEY,API key (optional),Klucz API (opcjonalny)
+LIB_SERVER_SHOW,SHOW,POKAŻ
+LIB_SERVER_SAVE,SAVE,ZAPISZ
+LIB_SERVER_BAD_URL,The address must start with http:// or https://,Adres musi zaczynać się od http:// lub https://

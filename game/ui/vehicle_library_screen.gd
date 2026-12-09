@@ -3,8 +3,11 @@
 ## name, base car, handling summary (HP · top speed · mass from the pack physics), and an action
 ## button `DOWNLOAD` / `INSTALLED` / `UPDATE` / `UPDATE THE GAME`, with a progress bar + cancel
 ## while downloading. Errors (offline, no catalog URL, failed install) show in the status line.
+## Header SERVER button (T-027d) opens `LibraryServerDialog` (catalog URL + API key); SAVE
+## re-fetches the catalog.
 ## Public: `REF_ID`, signal `closed`, `library` (`VehicleLibrary`), `rows` (id -> row dict),
-## `status_text()`, `show_catalog(error)` (re-renders from `library.entries`), `press(id)`.
+## `server_dialog`, `status_text()`, `show_catalog(error)` (re-renders from `library.entries`),
+## `press(id)`, `reload()`.
 class_name VehicleLibraryScreen
 extends Control
 
@@ -20,8 +23,10 @@ signal closed
 
 var library: VehicleLibrary = null
 var rows: Dictionary = {}
+var server_dialog: LibraryServerDialog = null
 
 @onready var _back_btn: Button = $Safe/VBox/Header/BackBtn
+@onready var _server_btn: Button = $Safe/VBox/Header/ServerBtn
 @onready var _title: Label = $Safe/VBox/Header/Title
 @onready var _status: Label = $Safe/VBox/Status
 @onready var _list: VBoxContainer = $Safe/VBox/Scroll/List
@@ -37,6 +42,16 @@ func _ready() -> void:
 	_back_btn.pressed.connect(_close)
 	_title.text = tr("LIB_TITLE")
 	_back_btn.text = tr("SETTINGS_BACK")
+	_server_btn.text = tr("LIB_SERVER")
+	server_dialog = LibraryServerDialog.new()
+	add_child(server_dialog)
+	server_dialog.saved.connect(reload)
+	_server_btn.pressed.connect(server_dialog.open)
+	reload()
+
+
+func reload() -> void:
+	library.cancel()
 	_status.text = tr("LIB_LOADING")
 	library.fetch_catalog()
 

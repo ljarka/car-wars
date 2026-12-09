@@ -30,8 +30,8 @@ Menus, HUD (`ui/hud/`), `DBG`, `TUNE`, Pause, Garage, Vehicle Library, 2P Lobby.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX, live Tuning stats, Special desc.
 - T-027b: `garage_carousel.gd` (`GarageCarousel`: cards, pack badge/thumb), `garage_packs_ui.gd`
   (`GaragePacksUi`: VEHICLE LIBRARY + DELETE), `vehicle_library_screen.tscn` + `.gd`
-  (`VehicleLibraryScreen`, `ui:vehicle_library`, over the Garage). `GarageScreen.include_packs`
-  (false in 2P via `LobbyPickFlow` until T-027c), `car_ids()`, `reload_cars()`, `packs_ui`;
+  (`VehicleLibraryScreen`, `ui:vehicle_library`; SERVER = `library_server_dialog.gd` URL + API key,
+  T-027d). `GarageScreen.include_packs` (false in 2P until T-027c), `car_ids()`, `reload_cars()`, `packs_ui`;
   `SceneRouter` loads packs at boot (`[packs] <id> loaded/rejected`: stdout + FlightLog).
 - `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — 4 `ArenaRegistry` cards + bot difficulty; `for_2p`: Host pick inside the lobby, no bots, host hint + "READY ▸".
 - `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Title → Lobby (picks inside); `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.

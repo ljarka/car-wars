@@ -82,3 +82,27 @@ func test_library_rows_follow_install_state() -> void:
 	assert_eq(lib.status_text(), tr("LIB_OFFLINE"), "offline message")
 	assert_eq(lib.rows.size(), 0, "no rows when offline")
 	lib.queue_free()
+
+
+func test_server_dialog_saves_and_refetches() -> void:
+	var lib: VehicleLibraryScreen = (load("res://ui/vehicle_library_screen.tscn") as PackedScene).instantiate() as VehicleLibraryScreen
+	add_child(lib)
+	await await_process_frames(2)
+	assert_eq(lib.status_text(), tr("LIB_NO_URL"), "not set up")
+	var dlg: LibraryServerDialog = lib.server_dialog
+	dlg.open()
+	dlg.url_edit.text = "not a url"
+	assert_false(dlg.submit(), "bad url keeps the dialog open")
+	assert_true(dlg.visible, "still open")
+	dlg.url_edit.text = "http://127.0.0.1:9/catalog.json"
+	dlg.key_edit.text = "abc"
+	assert_true(dlg.submit(), "saved")
+	assert_false(dlg.visible, "closed")
+	assert_eq(LibraryServer.api_key(), "abc", "key stored")
+	assert_eq(lib.library.catalog_url(), "http://127.0.0.1:9/catalog.json", "typed url used")
+	assert_eq(lib.status_text(), tr("LIB_LOADING"), "catalog re-fetched")
+	dlg.open()
+	assert_eq(dlg.key_edit.text, "abc", "dialog shows the saved key")
+	assert_true(dlg.key_edit.secret, "masked")
+	dlg.hide()
+	lib.queue_free()

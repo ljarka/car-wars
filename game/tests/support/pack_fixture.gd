@@ -8,6 +8,7 @@ class_name PackFixture
 extends RefCounted
 
 const ROOT: String = "user://test_vehicle_packs"
+const SERVER_CFG: String = "user://test_vehicle_library.cfg"
 ## An older Kenney-style car: `body` + `wheel-*`, embedded texture, no mounts / MG / damage morphs.
 const KENNEY_GLB: String = "res://assets/generated/cars/viper.glb"
 
@@ -71,6 +72,8 @@ static func cleanup() -> void:
 	PackInstaller.remove_tree(ROOT)
 	PackInstaller.remove_tree(PackInstaller.STAGING_DIR)
 	PackInstaller.remove_tree(VehicleLibrary.DOWNLOAD_DIR)
+	LibraryServer.path = SERVER_CFG  # never read / write the developer's real server settings
+	LibraryServer.clear()
 
 
 ## Writes a zip of `files` (entry name -> bytes) to `path`.

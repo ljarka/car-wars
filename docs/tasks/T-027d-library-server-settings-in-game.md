@@ -1,6 +1,6 @@
 # T-027d — Vehicle Library server URL + API key set in the game
 
-- **Status:** in progress (Claude Code, 2026-12-09)
+- **Status:** done (Claude Code, 2026-12-09)
 - **Read first (context budget):** `game/vehicles/pack/AGENTS.md`, `game/ui/AGENTS.md`, [docs/vehicle-library.md](../vehicle-library.md)
 - **Touch ONLY:** `game/vehicles/pack/` (server settings + request headers), `game/ui/vehicle_library_screen.*`, `game/ui/library_server_dialog.gd` (+ shared files: `strings.csv`, `game/tests/`, docs)
 

@@ -19,7 +19,8 @@ Face-Cam PiP (optional).
 **Next: vehicle packs (ADR 0023, `T-027a`–`T-028b`).** Cars downloaded from the owner's curated
 server: data only (manifest + `.glb`), own physics, an existing Special. Done: `T-027a` (format,
 loader, physics overlay, registry), `T-027b` (Vehicle Library from the Garage, download + verify +
-install, DELETE, boot scan; hidden in 2P). Next `ready`: `T-027c` (packs in 2P).
+install, DELETE, boot scan; hidden in 2P), `T-027d` (server URL + API key typed in the game:
+Library → SERVER). Next `ready`: `T-027c` (packs in 2P).
 Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
 chassis type (T-028b).
 Packs confirmed on the Android emulator (download, boot load, Garage, solo match).
