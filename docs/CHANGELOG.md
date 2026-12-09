@@ -4,6 +4,12 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Release `v1.4.0` (2026-12-09)
+
+- Tagged on owner request; signed APK `car-wars-v1.4.0.apk` (version code 1040099) published by
+  `release.yml`. Contains T-027a + T-027b. `car_wars/vehicle_library_url` is still empty, so the
+  Vehicle Library shows "not set up yet" until the catalog is hosted (`docs/vehicle-library.md`).
+
 ## T-027b Online vehicle library, download & custom cars in the Garage (done 2026-12-09)
 
 - `VehicleLibrary` (HTTP catalog, one zip download at a time capped by `packs.max_download_mb`,
