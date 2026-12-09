@@ -101,7 +101,8 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/catalog"):
             path = "/catalog.json"
         if not self._authorized():
-            return self._empty(401)
+            return self._text(401, "401 - API key required (X-API-Key or Authorization: Bearer).\n"
+                              "Car Wars: Garage > VEHICLE LIBRARY > SERVER.\n")
         ctype = next((t for rx, t in ALLOWED if rx.match(path)), None)
         if ctype is None:
             return self._empty(404)
@@ -118,6 +119,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if send_body:
             self.wfile.write(data)
+
+    def _text(self, code: int, text: str) -> None:
+        body = text.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _empty(self, code: int) -> None:
         self.send_response(code)
