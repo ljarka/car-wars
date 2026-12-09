@@ -1,6 +1,6 @@
 # 0023 — Vehicle packs (data-only) & built-in chassis types
 
-- Status: Proposed (owner request, 2026-12-09; accept before T-027a starts)
+- Status: Accepted (owner, 2026-12-09)
 - Date: 2026-12-09
 
 ## Context

@@ -8,7 +8,7 @@ the ADR's status line.)
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-godot4-text-first-engine.md) | Godot 4 (exact pin), typed GDScript, plain-text scenes, committed `.uid`/`.import` | Accepted (amended by 0013, 0014) |
-| [0002](0002-arcade-raycast-rigidbody-physics.md) | Arcade `RigidBody3D` + 4-ray suspension; time-scale, raycast, collision-layer & ram rules | Accepted (revised; chassis types proposed in 0023) |
+| [0002](0002-arcade-raycast-rigidbody-physics.md) | Arcade `RigidBody3D` + 4-ray suspension; time-scale, raycast, collision-layer & ram rules | Accepted (revised; amended by 0023) |
 | [0003](0003-cc0-glb-and-audio-kits.md) | CC0 `.glb` 3D kits & CC0 `.ogg` audio (Kenney) + visible weapon mounts | Accepted (amended by 0022) |
 | [0004](0004-dual-transport-nearby-and-enet.md) | Dual-transport wireless 2P (`Nearby` + `LAN`) & host-authoritative sync | Accepted (amended by 0012, 0015) |
 | [0005](0005-gyro-gestures-and-dual-weapon-slots.md) | Tilt steering, swipe state machine & dual weapon slots | Accepted (amended by 0011) |
@@ -29,7 +29,7 @@ the ADR's status line.)
 | [0020](0020-face-cam-pip-hud.md) | Circular Face-Cam PiP HUD (local face-crop & 2P opponent stream) | Accepted |
 | [0021](0021-nearby-go-decision-gate-1.md) | Go/no-go gate 1: keep Nearby Connections as the 2P transport | Accepted |
 | [0022](0022-elevenlabs-audio-and-music-pipeline.md) | ElevenLabs API for SFX (per-car engines, weapons, impacts, suspension, Specials) & arena music | Accepted |
-| [0023](0023-vehicle-packs-and-chassis-types.md) | Vehicle packs (data-only: model + physics), 2P physics in the lobby & built-in chassis types | Proposed |
+| [0023](0023-vehicle-packs-and-chassis-types.md) | Vehicle packs (data-only: model + physics), 2P physics in the lobby & built-in chassis types | Accepted |
 
 ## Template
 
