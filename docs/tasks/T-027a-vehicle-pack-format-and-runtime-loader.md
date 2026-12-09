@@ -6,7 +6,8 @@
 
 ## Goal
 Load a vehicle pack from `user://vehicle_packs/<id>/` at runtime and drive it like any roster car:
-its own model and physics values, everything else from its `base` car. No UI yet (T-027b).
+its own model and physics values, everything else from its `base` car. No UI or download yet
+(T-027b installs packs from the server into the same folder).
 
 ## Requirements
 1. **Format v1** (`pack/pack_manifest.gd`, `PackManifest`): `format`, `id`, `name`, `version`,

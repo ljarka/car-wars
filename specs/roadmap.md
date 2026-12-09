@@ -136,8 +136,7 @@ Cut from the top first; never cut 2P, the Crusher, or the `TUNE` / `COPY FOR AI`
 
 ### Optional / Post-MVP — Vehicle Packs & Chassis Types (ADR 0023)
 - **T-027a** — Data-only vehicle pack format (`manifest.json` + `model.glb`), runtime `GLTFDocument` loader, physics overlay outside the `sim` schema hash, dynamic `VehicleRegistry` entries, visual fallbacks.
-- **T-027b** — Garage import: pick a `.glb` on the phone, choose a base car, preview, name, save; custom cars in Garage, solo and lobby pickers.
-- **T-027c** — Packs in 2P: physics + Special travel in the lobby, `pack_hash` in `match_start`, base-car visual when the peer lacks the model.
-- **T-027d** — Curated online library: static catalog, zip download, `sha256` verify, atomic install (hosting: owner decision).
+- **T-027b** — Curated online library (the only source of packs): static catalog, zip download, `sha256` verify, atomic install; custom cars in Garage, solo and lobby pickers (hosting: owner decision).
+- **T-027c** — Packs in 2P: physics + Special travel in the lobby, `pack_hash` in `match_start`, the peer auto-downloads a missing pack (base-car visual until then / offline).
 - **T-028a** — Chassis type registry & N-wheel suspension with no behaviour change (6-wheel packs).
 - **T-028b** — First new built-in chassis type (hover / tank / motorbike, owner picks).

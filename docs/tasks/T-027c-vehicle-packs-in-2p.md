@@ -1,29 +1,32 @@
-# T-027c — Vehicle packs in 2P (physics in the lobby, base-car visual fallback)
+# T-027c — Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)
 
 - **Status:** queued (after T-027b)
-- **Read first (context budget):** [ADR 0023](../decisions/0023-vehicle-packs-and-chassis-types.md) item 6, [specs/networking.md](../../specs/networking.md) (handshake / lobby), `game/net/AGENTS.md`, `game/vehicles/AGENTS.md`, `game/core/AGENTS.md` (`TuningConfig`, reliable codec)
-- **Touch ONLY:** `game/net/` (`match_session.gd`, `session_handshake.gd`), `game/vehicles/pack/` (transient register) (+ shared files: `net_codec_reliable.gd`, `game/tests/`)
+- **Read first (context budget):** [ADR 0023](../decisions/0023-vehicle-packs-and-chassis-types.md) item 6, [specs/networking.md](../../specs/networking.md) (handshake / lobby), `game/net/AGENTS.md`, `game/vehicles/AGENTS.md` (`VehicleLibrary`), `game/core/AGENTS.md` (`TuningConfig`, reliable codec)
+- **Touch ONLY:** `game/net/` (`match_session.gd` + new `lobby_pack_sync.gd`, `session_handshake.gd`), `game/vehicles/pack/` (transient register), `game/ui/` (lobby download indicator) (+ shared files: `net_codec_reliable.gd`, `strings.csv`, `game/tests/`)
 
 ## Goal
-Either player can pick a custom car in the 2P lobby; both phones simulate it identically and
-each shows its model if it has the same one, otherwise the base car's look at the pack's size.
+Either player can pick a downloaded car in the 2P lobby. The other phone downloads the same
+pack from the library automatically; both simulate it identically even if the download fails.
 
 ## Requirements
-1. **Lobby:** when `set_car` picks a pack, `lobby_state` carries a `pack_spec` (manifest minus
-   `model`: base, chassis, Special, charges, physics, name, `model_sha256`). Cap the encoded
-   size; reject malformed specs with a clear lobby error.
-2. **Peer side:** registers the spec as a transient pack (`pack.<id>@peer`, never written to
-   disk) via `register_pack_vehicle`; visual = own model if `model_sha256` matches an installed
-   pack, otherwise the base car with the pack's dimensions; removed on `teardown()`.
-3. **Match start:** `match_start` adds `pack_hash` for both cars; the Guest verifies it like
+1. **Lobby:** when `set_car` picks a pack, `lobby_state` carries a `pack_spec` (id, version,
+   `sha256` of the zip, base, chassis, Special, charges, physics, name). Cap the encoded size;
+   malformed specs give a clear lobby error.
+2. **Auto-download:** a peer without that `id` + `sha256` calls `VehicleLibrary.install` in the
+   background and shows progress next to the opponent's car; never blocks the transport.
+3. **Fallback:** until (or unless) the install finishes, the spec is registered as a transient
+   pack (`pack.<id>@peer`, not on disk) with the base car's visual at the pack's dimensions;
+   physics come from the spec, so the match may start at any time. Removed on `teardown()`.
+4. **Match start:** `match_start` adds `pack_hash` for both cars; the Guest verifies it like
    `sim_config_hash` and rejects with `incompatible_vehicle_pack` on mismatch.
-4. **Unchanged:** snapshots, input batches and `sim_schema_hash` (pack physics stay out of the
-   schema); a match with two roster cars sends exactly the same messages as before.
-5. **Tests:** `tests/sim/test_loopback_vehicle_pack.gd` — Host picks a pack the Guest lacks:
-   the Guest's car node has the pack's `mass` and collider size and the base car visual; drive
-   both for 5 s and compare states; mismatched hash is rejected. Codec round-trip unit test.
+5. **Unchanged:** snapshots, input batches and `sim_schema_hash`; a match with two roster cars
+   sends exactly the same messages as before.
+6. **Tests:** `tests/sim/test_loopback_vehicle_pack.gd` — Host picks a pack the Guest lacks,
+   install stubbed to fail: the Guest's car node has the pack's `mass` and collider and the base
+   visual; with the stub succeeding the Guest shows the pack model; drive 5 s and compare
+   states; mismatched hash rejected. Codec round-trip unit test.
 
 ## Done when
-- Size caps: `match_session.gd` is at 287 lines — put pack handling in a `lobby_pack_sync.gd` helper.
+- Size caps: `match_session.gd` is at 287 lines — pack handling lives in `lobby_pack_sync.gd`.
 - `./scripts/verify.sh` green incl. the loopback test; desktop 2-instance LAN probe with one
-  custom car (`waiting for owner`: 2-phone Nearby check).
+  custom car (`waiting for owner`: 2-phone Nearby check with the hosted library).

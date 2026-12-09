@@ -86,11 +86,10 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-026a Circular Face-Cam PiP HUD (Stage 1: local face-crop)](T-026a-face-cam-local-pip.md) | 6.2 (post-MVP / optional) | `android-plugin/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: phone cam check |
 | [T-026b Circular Face-Cam PiP HUD (Stage 2: 2P opponent stream)](T-026b-face-cam-2p-stream.md) | 6.3 (post-MVP / optional) | `game/net/`, `game/ui/hud/` | done (Antigravity, 2026-12-01); owner: 2P cam check |
 | [T-027a Vehicle pack format, runtime `.glb` loader & dynamic `VehicleRegistry`](T-027a-vehicle-pack-format-and-runtime-loader.md) | 7.1 (post-MVP / vehicle packs) | `game/vehicles/`, `game/core/` | queued (after ADR 0023 is accepted by the owner) |
-| [T-027b Garage: import a `.glb` as a custom car](T-027b-garage-model-import.md) | 7.2 | `game/ui/`, `android-plugin/` (+ `platform/`) | queued (after T-027a) |
-| [T-027c Vehicle packs in 2P (physics in the lobby, visual fallback)](T-027c-vehicle-packs-in-2p.md) | 7.3 | `game/net/`, `game/vehicles/pack/` | queued (after T-027b) |
-| [T-027d Online vehicle library (curated catalog, download & verify)](T-027d-online-vehicle-library.md) | 7.4 | `game/vehicles/pack/`, `game/ui/` | queued (after T-027c); waiting for owner: hosting + curation |
-| [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.5 | `game/sim/chassis/` | queued (after T-027a) |
-| [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.6 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
+| [T-027b Online vehicle library: catalog, download, verify & custom cars in the Garage](T-027b-online-vehicle-library.md) | 7.2 | `game/vehicles/pack/`, `game/ui/` | queued (after T-027a); waiting for owner: hosting + curation |
+| [T-027c Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)](T-027c-vehicle-packs-in-2p.md) | 7.3 | `game/net/`, `game/vehicles/pack/` | queued (after T-027b) |
+| [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
+| [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 
 Statuses: `ready` (start now; at most one) · `queued (after T-xxx)` · `in progress` ·
 `blocked: reason` · `waiting for owner: what` · `done` (the commit is found with
