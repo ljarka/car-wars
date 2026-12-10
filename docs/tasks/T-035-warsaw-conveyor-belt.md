@@ -1,6 +1,6 @@
 # T-035 — Warsaw: moving conveyor belt that carries cars
 
-- **Status:** queued (after T-034)
+- **Status:** in progress (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/sim/props/AGENTS.md`, `game/sim/props/garage_door.gd`, `tools/assets/warsaw_kit/make_layout.py`
 - **Touch ONLY:** `game/sim/props/`, `game/arenas/`, `tools/assets/warsaw_kit/`, tuning json, `game/tests/`, docs
 
