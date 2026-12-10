@@ -1,7 +1,7 @@
 ## Settings Screen (`ui:settings`, T-019, specs/game-design.md §1, §10).
 ## Edits ProfileStore fields and writes local TuningConfig keys (`controls.tilt_enabled`,
 ## `controls.gyro_max_tilt_deg`, `controls.debug_gestures`, `audio.music_enabled`,
-## `haptics.master_strength`) with zero duplication. All strings via `tr()`.
+## `haptics.master_strength`) with zero duplication. All strings via `tr()`. Credits overlay (T-036).
 class_name SettingsScreen
 extends Control
 
@@ -20,6 +20,7 @@ var profile: ProfileStore = null
 var _labels: Dictionary = {}
 var _buttons: Dictionary = {}
 var _nick_edit: LineEdit = null
+var _credits: CreditsPanel = null
 
 
 func _ready() -> void:
@@ -56,6 +57,11 @@ func _build_rows() -> void:
 	_add_button_row(_right_col, "haptics", "SETTINGS_HAPTICS", _toggle_haptics)
 	_add_button_row(_right_col, "dbg_overlay", "SETTINGS_DBG_OVERLAY", _toggle_dbg_overlay)
 	_add_button_row(_right_col, "dbg_gestures", "SETTINGS_DBG_GESTURES", _toggle_dbg_gestures)
+	_add_button_row(_right_col, "credits", "SETTINGS_CREDITS", open_credits)
+	_credits = CreditsPanel.new()
+	_credits.name = "Credits"
+	_credits.visible = false
+	add_child(_credits)
 
 
 func _add_button_row(col: VBoxContainer, id: String, label_key: String, cb: Callable) -> void:
@@ -102,6 +108,7 @@ func refresh_labels() -> void:
 	_set_btn("haptics", _on_off(profile.haptics_enabled))
 	_set_btn("dbg_overlay", _on_off(profile.debug_overlay))
 	_set_btn("dbg_gestures", _on_off(Tuning.get_bool("controls.debug_gestures")))
+	_set_btn("credits", tr("SETTINGS_CREDITS_SHOW"))
 
 
 func _set_btn(id: String, text: String) -> void:
@@ -210,7 +217,20 @@ func _toggle_dbg_gestures() -> void:
 	refresh_labels()
 
 
+## Opens the Credits overlay (CC BY authors, ADR 0003).
+func open_credits() -> void:
+	if _credits != null:
+		_credits.open()
+
+
+func credits_panel() -> CreditsPanel:
+	return _credits
+
+
 func _on_back() -> void:
+	if _credits != null and _credits.visible:
+		_credits.close()
+		return
 	if profile != null:
 		profile.save()
 	back_requested.emit()

@@ -1008,7 +1008,7 @@
       "scale": 1.35
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
       "pos": [
         -74,
         0,
@@ -1018,7 +1018,7 @@
       "scale": 1.35
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
       "pos": [
         -66,
         0,
@@ -1028,7 +1028,7 @@
       "scale": 1.25
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_b.glb",
       "pos": [
         74,
         0,
@@ -1038,7 +1038,7 @@
       "scale": 1.35
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_b.glb",
       "pos": [
         66,
         0,
@@ -1048,7 +1048,7 @@
       "scale": 1.25
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
       "pos": [
         74,
         0,
@@ -1058,7 +1058,7 @@
       "scale": 1.3
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
       "pos": [
         76,
         0,
@@ -1068,7 +1068,7 @@
       "scale": 1.2
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
       "pos": [
         -74,
         0,
@@ -1078,7 +1078,7 @@
       "scale": 1.3
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_b.glb",
       "pos": [
         -76,
         0,
@@ -1088,7 +1088,7 @@
       "scale": 1.2
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_b.glb",
       "pos": [
         -16,
         0,
@@ -1098,7 +1098,7 @@
       "scale": 1.15
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
       "pos": [
         16,
         0,
@@ -1108,7 +1108,7 @@
       "scale": 1.15
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
       "pos": [
         -94,
         0,
@@ -1118,7 +1118,7 @@
       "scale": 1.55
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_b.glb",
       "pos": [
         94,
         0,
@@ -1128,7 +1128,7 @@
       "scale": 1.55
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
       "pos": [
         -38,
         0,
@@ -1138,7 +1138,7 @@
       "scale": 1.5
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_b.glb",
       "pos": [
         38,
         0,
@@ -1148,7 +1148,7 @@
       "scale": 1.5
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
       "pos": [
         -92,
         0,
@@ -1158,7 +1158,7 @@
       "scale": 1.5
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
       "pos": [
         92,
         0,
@@ -1168,7 +1168,7 @@
       "scale": 1.5
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
       "pos": [
         98,
         0,
@@ -1178,7 +1178,7 @@
       "scale": 1.6
     },
     {
-      "scene": "res://assets/generated/foliage/pine_tree.glb",
+      "scene": "res://assets/quaternius_trees/pine_b.glb",
       "pos": [
         -98,
         0,
@@ -1398,7 +1398,7 @@
       "scale": 1.2
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_b.glb",
       "pos": [
         -25.4,
         0,
@@ -1408,7 +1408,7 @@
       "scale": 1.25
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
       "pos": [
         -22.4,
         0,
@@ -1438,7 +1438,7 @@
       "scale": 1.05
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
       "pos": [
         25.4,
         0,
@@ -1448,7 +1448,7 @@
       "scale": 1.25
     },
     {
-      "scene": "res://assets/generated/foliage/oak_tree.glb",
+      "scene": "res://assets/quaternius_trees/oak_b.glb",
       "pos": [
         22.4,
         0,
@@ -1476,6 +1476,1576 @@
       ],
       "yaw_deg": 30,
       "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        6.1,
+        0.0,
+        28.0
+      ],
+      "yaw_deg": 176,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        4.5,
+        0.0,
+        31.0
+      ],
+      "yaw_deg": 9,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        0.6,
+        0.0,
+        33.9
+      ],
+      "yaw_deg": 102,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -2.8,
+        0.0,
+        32.5
+      ],
+      "yaw_deg": 40,
+      "scale": 0.86
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -5.0,
+        0.0,
+        29.7
+      ],
+      "yaw_deg": 65,
+      "scale": 1.02
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -5.8,
+        0.0,
+        26.9
+      ],
+      "yaw_deg": 31,
+      "scale": 1.14
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -2.8,
+        0.0,
+        22.6
+      ],
+      "yaw_deg": 9,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        1.3,
+        0.0,
+        22.1
+      ],
+      "yaw_deg": 263,
+      "scale": 0.99
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        3.4,
+        0.0,
+        23.9
+      ],
+      "yaw_deg": 309,
+      "scale": 0.99
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        5.9,
+        0.0,
+        29.3
+      ],
+      "yaw_deg": 268,
+      "scale": 0.77
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -2.9,
+        0.0,
+        33.7
+      ],
+      "yaw_deg": 345,
+      "scale": 0.94
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -2.0,
+        0.0,
+        22.2
+      ],
+      "yaw_deg": 87,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        5.3,
+        0.0,
+        -27.8
+      ],
+      "yaw_deg": 26,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        3.6,
+        0.0,
+        -24.1
+      ],
+      "yaw_deg": 110,
+      "scale": 1.21
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        1.5,
+        0.0,
+        -22.6
+      ],
+      "yaw_deg": 199,
+      "scale": 0.99
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -2.4,
+        0.0,
+        -22.6
+      ],
+      "yaw_deg": 242,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -5.0,
+        0.0,
+        -26.5
+      ],
+      "yaw_deg": 153,
+      "scale": 0.89
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -5.0,
+        0.0,
+        -30.3
+      ],
+      "yaw_deg": 206,
+      "scale": 1.23
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -3.4,
+        0.0,
+        -32.3
+      ],
+      "yaw_deg": 291,
+      "scale": 1.09
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        1.0,
+        0.0,
+        -33.1
+      ],
+      "yaw_deg": 161,
+      "scale": 0.89
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        4.4,
+        0.0,
+        -31.0
+      ],
+      "yaw_deg": 355,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        6.7,
+        0.0,
+        -29.3
+      ],
+      "yaw_deg": 279,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -3.1,
+        0.0,
+        -22.4
+      ],
+      "yaw_deg": 176,
+      "scale": 1.13
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -1.5,
+        0.0,
+        -34.6
+      ],
+      "yaw_deg": 307,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -23.9,
+        0.0,
+        1.6
+      ],
+      "yaw_deg": 242,
+      "scale": 1.11
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -25.2,
+        0.0,
+        5.2
+      ],
+      "yaw_deg": 119,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -29.5,
+        0.0,
+        7.2
+      ],
+      "yaw_deg": 45,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -33.0,
+        0.0,
+        7.6
+      ],
+      "yaw_deg": 114,
+      "scale": 0.94
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -35.6,
+        0.0,
+        3.1
+      ],
+      "yaw_deg": 49,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -35.8,
+        0.0,
+        -0.4
+      ],
+      "yaw_deg": 140,
+      "scale": 0.91
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -32.9,
+        0.0,
+        -3.1
+      ],
+      "yaw_deg": 37,
+      "scale": 0.93
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -29.4,
+        0.0,
+        -3.5
+      ],
+      "yaw_deg": 334,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        -26.2,
+        0.0,
+        -2.4
+      ],
+      "yaw_deg": 249,
+      "scale": 1.09
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -24.2,
+        0.0,
+        2.1
+      ],
+      "yaw_deg": 18,
+      "scale": 0.83
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -32.6,
+        0.0,
+        8.0
+      ],
+      "yaw_deg": 91,
+      "scale": 1.14
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -33.1,
+        0.0,
+        -4.1
+      ],
+      "yaw_deg": 132,
+      "scale": 1.02
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        35.5,
+        0.0,
+        -1.9
+      ],
+      "yaw_deg": 77,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        35.0,
+        0.0,
+        1.5
+      ],
+      "yaw_deg": 103,
+      "scale": 0.93
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        31.7,
+        0.0,
+        4.1
+      ],
+      "yaw_deg": 58,
+      "scale": 1.08
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        26.9,
+        0.0,
+        2.4
+      ],
+      "yaw_deg": 39,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        25.0,
+        0.0,
+        0.5
+      ],
+      "yaw_deg": 35,
+      "scale": 1.13
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        24.7,
+        0.0,
+        -4.0
+      ],
+      "yaw_deg": 56,
+      "scale": 0.93
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        26.7,
+        0.0,
+        -6.0
+      ],
+      "yaw_deg": 325,
+      "scale": 1.21
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        30.6,
+        0.0,
+        -7.5
+      ],
+      "yaw_deg": 241,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/reed_clump.glb",
+      "pos": [
+        35.4,
+        0.0,
+        -5.2
+      ],
+      "yaw_deg": 166,
+      "scale": 1.07
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        36.9,
+        0.0,
+        -1.9
+      ],
+      "yaw_deg": 95,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        28.3,
+        0.0,
+        3.6
+      ],
+      "yaw_deg": 216,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        26.0,
+        0.0,
+        -7.0
+      ],
+      "yaw_deg": 191,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -71.2,
+        0.0,
+        -71.8
+      ],
+      "yaw_deg": 229,
+      "scale": 1.34
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -72.4,
+        0.0,
+        -77.9
+      ],
+      "yaw_deg": 192,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -68.2,
+        0.0,
+        -76.7
+      ],
+      "yaw_deg": 294,
+      "scale": 0.99
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -68.8,
+        0.0,
+        -75.5
+      ],
+      "yaw_deg": 39,
+      "scale": 1.27
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        74.3,
+        0.0,
+        70.9
+      ],
+      "yaw_deg": 331,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        73.6,
+        0.0,
+        71.1
+      ],
+      "yaw_deg": 317,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        64.5,
+        0.0,
+        78.0
+      ],
+      "yaw_deg": 205,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        65.3,
+        0.0,
+        79.5
+      ],
+      "yaw_deg": 176,
+      "scale": 0.91
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        75.8,
+        0.0,
+        -72.7
+      ],
+      "yaw_deg": 56,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        73.7,
+        0.0,
+        -76.5
+      ],
+      "yaw_deg": 66,
+      "scale": 1.09
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        78.1,
+        0.0,
+        -66.8
+      ],
+      "yaw_deg": 177,
+      "scale": 1.02
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        72.3,
+        0.0,
+        -64.6
+      ],
+      "yaw_deg": 9,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -71.0,
+        0.0,
+        75.6
+      ],
+      "yaw_deg": 356,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -72.6,
+        0.0,
+        71.9
+      ],
+      "yaw_deg": 265,
+      "scale": 1.07
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -73.8,
+        0.0,
+        64.8
+      ],
+      "yaw_deg": 150,
+      "scale": 1.33
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -76.2,
+        0.0,
+        66.7
+      ],
+      "yaw_deg": 190,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -17.7,
+        0.0,
+        -73.2
+      ],
+      "yaw_deg": 103,
+      "scale": 1.42
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -13.7,
+        0.0,
+        -71.5
+      ],
+      "yaw_deg": 283,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        13.8,
+        0.0,
+        77.9
+      ],
+      "yaw_deg": 143,
+      "scale": 1.33
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        18.3,
+        0.0,
+        73.3
+      ],
+      "yaw_deg": 53,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -40.9,
+        0.0,
+        -2.1
+      ],
+      "yaw_deg": 301,
+      "scale": 1.31
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -34.7,
+        0.0,
+        -5.7
+      ],
+      "yaw_deg": 91,
+      "scale": 0.94
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        39.3,
+        0.0,
+        3.1
+      ],
+      "yaw_deg": 195,
+      "scale": 0.93
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        40.7,
+        0.0,
+        2.9
+      ],
+      "yaw_deg": 155,
+      "scale": 1.14
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -57.8,
+        0.0,
+        -36.0
+      ],
+      "yaw_deg": 114,
+      "scale": 1.09
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -58.5,
+        0.0,
+        -31.3
+      ],
+      "yaw_deg": 288,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        56.1,
+        0.0,
+        29.9
+      ],
+      "yaw_deg": 123,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        58.8,
+        0.0,
+        31.0
+      ],
+      "yaw_deg": 255,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -79.8,
+        0.0,
+        -40.8
+      ],
+      "yaw_deg": 270,
+      "scale": 1.29
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -79.7,
+        0.0,
+        -38.6
+      ],
+      "yaw_deg": 274,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        75.3,
+        0.0,
+        42.5
+      ],
+      "yaw_deg": 158,
+      "scale": 1.29
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        73.3,
+        0.0,
+        40.3
+      ],
+      "yaw_deg": 278,
+      "scale": 1.11
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -77.8,
+        0.0,
+        20.5
+      ],
+      "yaw_deg": 132,
+      "scale": 0.91
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -79.2,
+        0.0,
+        16.5
+      ],
+      "yaw_deg": 317,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        74.5,
+        0.0,
+        -20.5
+      ],
+      "yaw_deg": 234,
+      "scale": 1.29
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        73.0,
+        0.0,
+        -18.2
+      ],
+      "yaw_deg": 324,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -26.8,
+        0.0,
+        -78.8
+      ],
+      "yaw_deg": 197,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -27.9,
+        0.0,
+        -80.3
+      ],
+      "yaw_deg": 54,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        26.0,
+        0.0,
+        78.1
+      ],
+      "yaw_deg": 93,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        26.0,
+        0.0,
+        78.1
+      ],
+      "yaw_deg": 175,
+      "scale": 0.92
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        45.7,
+        0.0,
+        -39.2
+      ],
+      "yaw_deg": 276,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -46.3,
+        0.0,
+        44.6
+      ],
+      "yaw_deg": 354,
+      "scale": 1.18
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -47.5,
+        0.0,
+        41.1
+      ],
+      "yaw_deg": 275,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -3.3,
+        0.0,
+        -67.8
+      ],
+      "yaw_deg": 247,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        73.5,
+        0.0,
+        -0.1
+      ],
+      "yaw_deg": 320,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        75.7,
+        0.0,
+        -11.8
+      ],
+      "yaw_deg": 206,
+      "scale": 1.5
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        59.6,
+        0.0,
+        71.8
+      ],
+      "yaw_deg": 21,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        29.8,
+        0.0,
+        67.1
+      ],
+      "yaw_deg": 115,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -52.2,
+        0.0,
+        -59.3
+      ],
+      "yaw_deg": 203,
+      "scale": 1.03
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -73.8,
+        0.0,
+        -62.9
+      ],
+      "yaw_deg": 1,
+      "scale": 1.45
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -18.7,
+        0.0,
+        -68.3
+      ],
+      "yaw_deg": 290,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -65.6,
+        0.0,
+        51.6
+      ],
+      "yaw_deg": 358,
+      "scale": 1.07
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -60.0,
+        0.0,
+        -70.8
+      ],
+      "yaw_deg": 95,
+      "scale": 1.28
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -44.3,
+        0.0,
+        23.6
+      ],
+      "yaw_deg": 180,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -64.8,
+        0.0,
+        -38.4
+      ],
+      "yaw_deg": 15,
+      "scale": 1.34
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -39.1,
+        0.0,
+        -69.4
+      ],
+      "yaw_deg": 183,
+      "scale": 0.99
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        23.3,
+        0.0,
+        -13.9
+      ],
+      "yaw_deg": 325,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -75.7,
+        0.0,
+        13.9
+      ],
+      "yaw_deg": 299,
+      "scale": 1.11
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -9.4,
+        0.0,
+        74.2
+      ],
+      "yaw_deg": 65,
+      "scale": 1.49
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -60.0,
+        0.0,
+        -55.2
+      ],
+      "yaw_deg": 19,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        56.9,
+        0.0,
+        55.3
+      ],
+      "yaw_deg": 52,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        0.3,
+        0.0,
+        -74.2
+      ],
+      "yaw_deg": 297,
+      "scale": 1.16
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -74.9,
+        0.0,
+        -35.3
+      ],
+      "yaw_deg": 347,
+      "scale": 1.44
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -65.6,
+        0.0,
+        -8.2
+      ],
+      "yaw_deg": 25,
+      "scale": 1.48
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        53.8,
+        0.0,
+        21.4
+      ],
+      "yaw_deg": 209,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -9.3,
+        0.0,
+        51.5
+      ],
+      "yaw_deg": 251,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -75.7,
+        0.0,
+        -61.0
+      ],
+      "yaw_deg": 260,
+      "scale": 1.38
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -27.9,
+        0.0,
+        -46.8
+      ],
+      "yaw_deg": 335,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -72.8,
+        0.0,
+        -71.1
+      ],
+      "yaw_deg": 100,
+      "scale": 1.47
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -37.9,
+        0.0,
+        -55.0
+      ],
+      "yaw_deg": 32,
+      "scale": 1.36
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -26.4,
+        0.0,
+        34.5
+      ],
+      "yaw_deg": 121,
+      "scale": 1.49
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        71.0,
+        0.0,
+        22.4
+      ],
+      "yaw_deg": 265,
+      "scale": 1.44
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        61.6,
+        0.0,
+        55.4
+      ],
+      "yaw_deg": 198,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        75.8,
+        0.0,
+        -3.6
+      ],
+      "yaw_deg": 185,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -69.0,
+        0.0,
+        23.0
+      ],
+      "yaw_deg": 132,
+      "scale": 1.07
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        27.2,
+        0.0,
+        33.4
+      ],
+      "yaw_deg": 6,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -35.7,
+        0.0,
+        72.8
+      ],
+      "yaw_deg": 272,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        63.9,
+        0.0,
+        -31.8
+      ],
+      "yaw_deg": 88,
+      "scale": 1.14
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -39.5,
+        0.0,
+        23.5
+      ],
+      "yaw_deg": 261,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        21.7,
+        0.0,
+        49.7
+      ],
+      "yaw_deg": 275,
+      "scale": 1.27
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -25.2,
+        0.0,
+        65.3
+      ],
+      "yaw_deg": 322,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -38.9,
+        0.0,
+        -21.2
+      ],
+      "yaw_deg": 119,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -56.1,
+        0.0,
+        60.7
+      ],
+      "yaw_deg": 294,
+      "scale": 1.44
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -62.0,
+        0.0,
+        -22.9
+      ],
+      "yaw_deg": 300,
+      "scale": 1.06
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        64.3,
+        0.0,
+        53.1
+      ],
+      "yaw_deg": 350,
+      "scale": 1.01
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -28.8,
+        0.0,
+        -55.2
+      ],
+      "yaw_deg": 358,
+      "scale": 1.38
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        64.1,
+        0.0,
+        -36.1
+      ],
+      "yaw_deg": 188,
+      "scale": 1.11
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -6.0,
+        0.0,
+        69.2
+      ],
+      "yaw_deg": 132,
+      "scale": 1.27
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -57.2,
+        0.0,
+        71.2
+      ],
+      "yaw_deg": 154,
+      "scale": 1.06
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        45.6,
+        0.0,
+        62.5
+      ],
+      "yaw_deg": 216,
+      "scale": 1.21
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        43.3,
+        0.0,
+        -55.6
+      ],
+      "yaw_deg": 93,
+      "scale": 1.23
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -63.1,
+        0.0,
+        -26.7
+      ],
+      "yaw_deg": 132,
+      "scale": 1.42
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -56.6,
+        0.0,
+        -0.1
+      ],
+      "yaw_deg": 39,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        62.3,
+        0.0,
+        47.2
+      ],
+      "yaw_deg": 69,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        75.4,
+        0.0,
+        -18.8
+      ],
+      "yaw_deg": 129,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -34.0,
+        0.0,
+        -35.6
+      ],
+      "yaw_deg": 155,
+      "scale": 1.44
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -61.3,
+        0.0,
+        56.6
+      ],
+      "yaw_deg": 111,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -54.3,
+        0.0,
+        -64.7
+      ],
+      "yaw_deg": 107,
+      "scale": 1.18
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -26.6,
+        0.0,
+        73.8
+      ],
+      "yaw_deg": 199,
+      "scale": 1.39
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        46.2,
+        0.0,
+        73.7
+      ],
+      "yaw_deg": 35,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -50.9,
+        0.0,
+        68.1
+      ],
+      "yaw_deg": 103,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -57.9,
+        0.0,
+        -39.5
+      ],
+      "yaw_deg": 160,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        17.2,
+        0.0,
+        7.8
+      ],
+      "yaw_deg": 355,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        69.2,
+        0.0,
+        -13.1
+      ],
+      "yaw_deg": 199,
+      "scale": 1.43
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -69.7,
+        0.0,
+        -72.6
+      ],
+      "yaw_deg": 7,
+      "scale": 1.14
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -37.3,
+        0.0,
+        -14.9
+      ],
+      "yaw_deg": 193,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -59.4,
+        0.0,
+        -45.9
+      ],
+      "yaw_deg": 81,
+      "scale": 1.46
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -59.6,
+        0.0,
+        -3.7
+      ],
+      "yaw_deg": 176,
+      "scale": 1.31
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        72.7,
+        0.0,
+        37.6
+      ],
+      "yaw_deg": 60,
+      "scale": 1.16
     }
   ],
   "waypoints": {

@@ -1,0 +1,129 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://sim/props/car_lift.gd" id="1_lift"]
+[ext_resource type="Material" path="res://assets/look/surface_ramp.tres" id="2_hazard"]
+
+[sub_resource type="BoxShape3D" id="deck_shape"]
+size = Vector3(6, 0.36, 6.8)
+
+[sub_resource type="BoxMesh" id="deck_mesh"]
+size = Vector3(6, 0.36, 6.8)
+
+[sub_resource type="StandardMaterial3D" id="deck_mat"]
+albedo_color = Color(0.24, 0.26, 0.29, 1)
+metallic = 0.55
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="trim_mesh"]
+size = Vector3(0.28, 0.08, 6.8)
+
+[sub_resource type="BoxMesh" id="rail_col_mesh"]
+size = Vector3(0.32, 33.4, 0.32)
+
+[sub_resource type="BoxShape3D" id="rail_col_shape"]
+size = Vector3(0.32, 33.4, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="steel_mat"]
+albedo_color = Color(0.42, 0.45, 0.49, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="beam_mesh"]
+size = Vector3(6.8, 0.38, 0.38)
+
+[sub_resource type="BoxMesh" id="bracket_mesh"]
+size = Vector3(0.22, 0.22, 1.1)
+
+[sub_resource type="BoxMesh" id="beacon_mesh"]
+size = Vector3(0.28, 0.28, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="beacon_mat"]
+albedo_color = Color(1, 0.68, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.62, 0.08, 1)
+emission_energy_multiplier = 2.0
+roughness = 0.3
+
+[node name="CarLift" type="Node3D"]
+script = ExtResource("1_lift")
+
+[node name="Platform" type="AnimatableBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = true
+
+[node name="DeckCol" type="CollisionShape3D" parent="Platform"]
+position = Vector3(0, -0.12, 0)
+shape = SubResource("deck_shape")
+
+[node name="DeckMesh" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, -0.12, 0)
+mesh = SubResource("deck_mesh")
+material_override = SubResource("deck_mat")
+
+[node name="TrimL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-2.86, 0.07, 0)
+mesh = SubResource("trim_mesh")
+material_override = ExtResource("2_hazard")
+
+[node name="TrimR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(2.86, 0.07, 0)
+mesh = SubResource("trim_mesh")
+material_override = ExtResource("2_hazard")
+
+[node name="BeaconL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-2.86, 0.24, 3.2)
+mesh = SubResource("beacon_mesh")
+material_override = SubResource("beacon_mat")
+
+[node name="BeaconR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(2.86, 0.24, 3.2)
+mesh = SubResource("beacon_mesh")
+material_override = SubResource("beacon_mat")
+
+[node name="GuideFrame" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ColL" type="CollisionShape3D" parent="GuideFrame"]
+position = Vector3(-3.24, 16.7, -2.9)
+shape = SubResource("rail_col_shape")
+
+[node name="ColR" type="CollisionShape3D" parent="GuideFrame"]
+position = Vector3(3.24, 16.7, -2.9)
+shape = SubResource("rail_col_shape")
+
+[node name="RailL" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(-3.24, 16.7, -2.9)
+mesh = SubResource("rail_col_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="RailR" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(3.24, 16.7, -2.9)
+mesh = SubResource("rail_col_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="TopBeam" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(0, 33.4, -2.9)
+mesh = SubResource("beam_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="BracketL1" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(-3.24, 10, -3.4)
+mesh = SubResource("bracket_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="BracketR1" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(3.24, 10, -3.4)
+mesh = SubResource("bracket_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="BracketL2" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(-3.24, 22, -3.4)
+mesh = SubResource("bracket_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="BracketR2" type="MeshInstance3D" parent="GuideFrame"]
+position = Vector3(3.24, 22, -3.4)
+mesh = SubResource("bracket_mesh")
+material_override = SubResource("steel_mat")

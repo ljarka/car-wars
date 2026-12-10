@@ -15,6 +15,13 @@ const SCENERY_COLLIDERS: Dictionary = {
 	"farm_kit/windmill.glb": ["cyl", 1.35, 12.5, Vector3(0.0, 6.25, 0.0)],
 	"foliage/oak_tree.glb": ["cyl", 0.65, 5.5, Vector3(0.0, 2.75, 0.0)],
 	"foliage/pine_tree.glb": ["cyl", 0.55, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"quaternius_trees/oak_a.glb": ["cyl", 0.55, 5.5, Vector3(0.0, 2.75, 0.0)],
+	"quaternius_trees/oak_b.glb": ["cyl", 0.55, 5.5, Vector3(0.0, 2.75, 0.0)],
+	"quaternius_trees/birch_a.glb": ["cyl", 0.45, 5.5, Vector3(0.0, 2.75, 0.0)],
+	"quaternius_trees/pine_a.glb": ["cyl", 0.50, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"quaternius_trees/pine_b.glb": ["cyl", 0.50, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"jagobo_elms/elm_a.glb": ["cyl", 0.50, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"jagobo_elms/elm_b.glb": ["cyl", 0.55, 6.5, Vector3(0.0, 3.25, 0.0)],
 	"foliage/joshua_tree.glb": ["cyl", 0.5, 5.0, Vector3(0.0, 2.5, 0.0)],
 	"arena_kit/saguaro_a.glb": ["cyl", 0.38, 5.5, Vector3(0.0, 2.75, 0.0)],
 	"arena_kit/saguaro_b.glb": ["cyl", 0.38, 6.0, Vector3(0.0, 3.0, 0.0)],
@@ -30,6 +37,15 @@ const SCENERY_COLLIDERS: Dictionary = {
 	"warsaw_kit/swing_set.glb": ["box", Vector3(3.9, 2.4, 1.9), Vector3(0.0, 1.2, 0.0)],
 	"warsaw_kit/slide.glb": ["box", Vector3(1.5, 2.9, 5.2), Vector3(0.0, 1.45, -1.0)],
 	"warsaw_kit/lamp_post.glb": ["cyl", 0.12, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"warsaw_kit/parked_sedan.glb": ["box", Vector3(1.82, 1.44, 4.46), Vector3(0.0, 0.72, 0.0)],
+	"warsaw_kit/parked_hatchback.glb": ["box", Vector3(1.78, 1.48, 4.06), Vector3(0.0, 0.74, 0.0)],
+	"warsaw_kit/parked_estate.glb": ["box", Vector3(1.82, 1.48, 4.56), Vector3(0.0, 0.74, 0.0)],
+	"warsaw_kit/parked_van.glb": ["box", Vector3(1.94, 1.98, 4.86), Vector3(0.0, 0.99, 0.0)],
+	"sketchfab_cars/car_01.glb": ["box", Vector3(1.81, 1.72, 4.20), Vector3(0.0, 0.86, 0.0)],
+	"sketchfab_cars/car_02.glb": ["box", Vector3(2.41, 1.96, 4.75), Vector3(0.0, 0.98, 0.0)],
+	"sketchfab_cars/car_03.glb": ["box", Vector3(1.81, 1.42, 4.55), Vector3(0.0, 0.71, 0.0)],
+	"sketchfab_cars/car_04.glb": ["box", Vector3(1.91, 1.32, 4.50), Vector3(0.0, 0.66, 0.0)],
+	"sketchfab_cars/car_05.glb": ["box", Vector3(2.50, 1.76, 4.65), Vector3(0.0, 0.88, 0.0)],
 	"kenney_car-kit/sedan.glb": ["box", Vector3(1.5, 1.4, 2.55), Vector3(0.0, 0.4, 0.0)],
 	"kenney_car-kit/suv.glb": ["box", Vector3(1.5, 1.4, 2.55), Vector3(0.0, 0.4, 0.07)],
 	"kenney_car-kit/hatchback-sports.glb": ["box", Vector3(1.3, 1.25, 2.85), Vector3(0.0, 0.33, 0.0)],
@@ -42,23 +58,18 @@ static func place_scenery(root: Node3D, items: Array, anim: SceneryAnimator) -> 
 	var holder := Node3D.new()
 	holder.name = "Scenery"
 	root.add_child(holder)
+	SceneryBatcher.place_batched(
+		holder, items, anim, _is_light_scenery, _is_detail_scenery, _disable_shadows
+	)
 	for it: Variant in items:
 		var d: Dictionary = it
 		var path: String = str(d["scene"])
-		var node: Node3D = (load(path) as PackedScene).instantiate() as Node3D
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
-		node.position = pos
-		node.rotation_degrees.y = float(d.get("yaw_deg", 0.0))
-		var sc: Variant = d.get("scale", 1.0)
-		node.scale = LayoutSchema.vec3(sc) if sc is Array else Vector3.ONE * float(sc)
-		holder.add_child(node)
-		var default_shadow: bool = Vector2(pos.x, pos.z).length() <= 85.0 and not _is_light_scenery(path)
-		if not bool(d.get("cast_shadow", default_shadow)):
-			_disable_shadows(node)
 		if absf(pos.x) <= PLAYABLE_COLLIDER_BOUND_M and absf(pos.z) <= PLAYABLE_COLLIDER_BOUND_M:
-			_add_scenery_collider(holder, path, pos, node.rotation_degrees.y, node.scale)
-		if anim != null:
-			anim.register_scenery(node, path)
+			var yaw_deg: float = float(d.get("yaw_deg", 0.0))
+			var sc_raw: Variant = d.get("scale", 1.0)
+			var sc: Vector3 = LayoutSchema.vec3(sc_raw) if sc_raw is Array else Vector3.ONE * float(sc_raw)
+			_add_scenery_collider(holder, path, pos, yaw_deg, sc)
 
 
 static func build_roads(root: Node3D, roads: Array) -> void:
@@ -176,7 +187,15 @@ static func _add_scenery_collider(holder: Node3D, path: String, pos: Vector3, ya
 
 static func _is_light_scenery(path: String) -> bool:
 	for token: String in ["bush_", "desert_bush", "planter_bush", "ranch_fence", "hay_bale",
-			"pole_line", "saguaro_", "solar-panel", "lightPost"]:
+			"pole_line", "saguaro_", "solar-panel", "lightPost", "grass_tuft", "wildflower_",
+			"desert_scrub", "rock_cluster", "reed_clump"]:
+		if path.contains(token):
+			return true
+	return false
+
+
+static func _is_detail_scenery(path: String) -> bool:
+	for token: String in ["grass_tuft", "wildflower_", "desert_scrub", "rock_cluster", "reed_clump"]:
 		if path.contains(token):
 			return true
 	return false

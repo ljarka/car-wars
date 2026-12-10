@@ -64,9 +64,10 @@ func update(state: PhysicsDirectBodyState3D, body: RigidBody3D, cfg: TuningConfi
 		normal_sum += hit_normal
 		corner_compression[i] = compression
 		var offset: Vector3 = from - up * half_h - xform.origin
-		# Spring speed relative to the ground plane under the ray (+ = extending): on a slope,
-		# driving uphill is not mistaken for the body dropping onto the stop (and vice versa).
-		var point_velocity: float = state.get_velocity_at_local_position(offset).dot(hit_normal) \
+		# Spring speed relative to the ground plane (including moving platforms like `CarLift`).
+		var collider_obj: Object = hit.get("collider")
+		var surf_vel: Vector3 = collider_obj.get_meta(&"surface_velocity", Vector3.ZERO) if collider_obj is Node else Vector3.ZERO
+		var point_velocity: float = (state.get_velocity_at_local_position(offset) - surf_vel).dot(hit_normal) \
 			/ maxf(up.dot(hit_normal), MIN_GROUND_NORMAL_Y)
 		var spring: float = stiffness * compression
 		if compression > stop_at:

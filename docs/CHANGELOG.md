@@ -4,6 +4,24 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-036 Denser arena scenery, Warsaw car lift & parked cars, in-game Credits (done 2026-12-10)
+
+- Scenery: Desert 62 → 163 items, Prairie 74 → 231, Scrapyard 51 → 123 (CC0 Quaternius trees,
+  generated grass / wildflower tufts, desert scrub, rock clusters, reeds; `tools/assets/foliage`).
+  `SceneryBatcher` (`arenas/scenery_batcher.gd`) draws repeated scenery as `MultiMeshInstance3D`
+  groups per (scene, shadow, fade); ground details fade out past 95 m. Colliders unchanged.
+- Warsaw: 19 parked cars (Sketchfab "Car" by Elbolillo, CC BY 4.0) along both outer streets, elms
+  (Jagobo, CC BY 4.0) + Quaternius trees in the park, and `CarLift` (`sim/props/car_lift.gd`,
+  prefab `arenas/prefabs/car_lift.tscn`): an `AnimatableBody3D` platform that carries a car to the
+  tower roof on a deterministic cycle; suspension subtracts the platform's `surface_velocity`.
+  Garage doors open closer and slower (`weapons.garage_door_range_m` 11, `open_per_s` 1.0);
+  driving against a conveyor belt drags the car down to 72 % of its top speed.
+- Owner approved CC BY 4.0 with credits: ADR 0003 amended (no NC / ND), `LICENSE-ASSETS.md`
+  updated, Settings → Credits (`ui/credits_panel.gd`, EN/PL) lists authors, titles, links and
+  licenses. `test_credits_panel.gd` fails if a CC BY row is not on the panel.
+  Capture: `tests/capture/credits_capture.tscn`.
+- Released as `v1.7.0` together with T-033..T-035.
+
 ## T-035 Warsaw conveyor belt (done 2026-12-10)
 
 - Owner: "taśma na ziemi jak na lotniskach, ruchoma, przesuwa samochód, szerokości jednego pasa".

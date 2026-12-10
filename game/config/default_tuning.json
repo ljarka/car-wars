@@ -372,6 +372,6 @@
   "audio.garage_drop_lead_ms": 120.0,
   "vfx.turn_signal_steer_min": 0.3,
   "vfx.turn_signal_blink_hz": 1.5,
-  "weapons.garage_door_range_m": 22.0,
-  "weapons.garage_door_open_per_s": 1.6
+  "weapons.garage_door_range_m": 11.0,
+  "weapons.garage_door_open_per_s": 1.0
 }

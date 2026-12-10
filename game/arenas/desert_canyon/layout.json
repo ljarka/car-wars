@@ -1499,6 +1499,1016 @@
       ],
       "yaw_deg": 315,
       "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -75.1,
+        0.0,
+        -45.8
+      ],
+      "yaw_deg": 337,
+      "scale": 1.34
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -74.3,
+        0.0,
+        -47.6
+      ],
+      "yaw_deg": 160,
+      "scale": 1.29
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        76.3,
+        0.0,
+        -54.8
+      ],
+      "yaw_deg": 211,
+      "scale": 1.33
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        76.4,
+        0.0,
+        -52.5
+      ],
+      "yaw_deg": 334,
+      "scale": 1.25
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -74.6,
+        0.0,
+        54.3
+      ],
+      "yaw_deg": 306,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -75.6,
+        0.0,
+        49.1
+      ],
+      "yaw_deg": 354,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        35.6,
+        0.0,
+        78.4
+      ],
+      "yaw_deg": 162,
+      "scale": 1.21
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        39.4,
+        0.0,
+        74.0
+      ],
+      "yaw_deg": 153,
+      "scale": 1.08
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        74.0,
+        0.0,
+        -20.6
+      ],
+      "yaw_deg": 238,
+      "scale": 1.31
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        74.3,
+        0.0,
+        -15.6
+      ],
+      "yaw_deg": 27,
+      "scale": 1.02
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        16.9,
+        0.0,
+        -79.6
+      ],
+      "yaw_deg": 316,
+      "scale": 0.89
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        18.7,
+        0.0,
+        -77.8
+      ],
+      "yaw_deg": 290,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -38.8,
+        0.0,
+        74.8
+      ],
+      "yaw_deg": 271,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -39.7,
+        0.0,
+        73.1
+      ],
+      "yaw_deg": 149,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -76.3,
+        0.0,
+        14.3
+      ],
+      "yaw_deg": 275,
+      "scale": 1.21
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -76.2,
+        0.0,
+        21.7
+      ],
+      "yaw_deg": 44,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        62.4,
+        0.0,
+        76.8
+      ],
+      "yaw_deg": 99,
+      "scale": 1.04
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        62.3,
+        0.0,
+        76.9
+      ],
+      "yaw_deg": 186,
+      "scale": 1.24
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -62.7,
+        0.0,
+        -71.7
+      ],
+      "yaw_deg": 106,
+      "scale": 1.03
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -60.6,
+        0.0,
+        -77.3
+      ],
+      "yaw_deg": 106,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -75.3,
+        0.0,
+        -72.4
+      ],
+      "yaw_deg": 244,
+      "scale": 1.28
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -78.1,
+        0.0,
+        -68.5
+      ],
+      "yaw_deg": 253,
+      "scale": 1.23
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        73.2,
+        0.0,
+        70.8
+      ],
+      "yaw_deg": 351,
+      "scale": 1.16
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        75.5,
+        0.0,
+        67.5
+      ],
+      "yaw_deg": 107,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        75.0,
+        0.0,
+        -65.4
+      ],
+      "yaw_deg": 301,
+      "scale": 1.24
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        76.0,
+        0.0,
+        -69.9
+      ],
+      "yaw_deg": 348,
+      "scale": 0.92
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -72.0,
+        0.0,
+        71.0
+      ],
+      "yaw_deg": 169,
+      "scale": 1.31
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -76.1,
+        0.0,
+        66.4
+      ],
+      "yaw_deg": 347,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -35.7,
+        0.0,
+        -32.3
+      ],
+      "yaw_deg": 311,
+      "scale": 1.17
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -36.3,
+        0.0,
+        -33.1
+      ],
+      "yaw_deg": 240,
+      "scale": 1.0
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        35.8,
+        0.0,
+        34.2
+      ],
+      "yaw_deg": 108,
+      "scale": 1.03
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        35.5,
+        0.0,
+        33.2
+      ],
+      "yaw_deg": 195,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        33.2,
+        0.0,
+        -33.8
+      ],
+      "yaw_deg": 203,
+      "scale": 1.13
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -30.0,
+        0.0,
+        34.1
+      ],
+      "yaw_deg": 41,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -34.9,
+        0.0,
+        33.8
+      ],
+      "yaw_deg": 355,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -59.5,
+        0.0,
+        48.1
+      ],
+      "yaw_deg": 253,
+      "scale": 1.08
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -58.5,
+        0.0,
+        48.1
+      ],
+      "yaw_deg": 275,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        58.3,
+        0.0,
+        -50.8
+      ],
+      "yaw_deg": 332,
+      "scale": 0.86
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        57.1,
+        0.0,
+        -50.8
+      ],
+      "yaw_deg": 12,
+      "scale": 1.23
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -74.2,
+        0.0,
+        -8.6
+      ],
+      "yaw_deg": 235,
+      "scale": 1.32
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -80.1,
+        0.0,
+        -9.3
+      ],
+      "yaw_deg": 228,
+      "scale": 0.99
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        79.4,
+        0.0,
+        11.7
+      ],
+      "yaw_deg": 249,
+      "scale": 1.15
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        74.7,
+        0.0,
+        7.0
+      ],
+      "yaw_deg": 53,
+      "scale": 1.27
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -13.4,
+        0.0,
+        -78.9
+      ],
+      "yaw_deg": 272,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -15.4,
+        0.0,
+        -79.6
+      ],
+      "yaw_deg": 117,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        14.8,
+        0.0,
+        79.3
+      ],
+      "yaw_deg": 68,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        12.7,
+        0.0,
+        76.5
+      ],
+      "yaw_deg": 194,
+      "scale": 1.09
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -78.0,
+        0.0,
+        39.7
+      ],
+      "yaw_deg": 254,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -78.6,
+        0.0,
+        40.4
+      ],
+      "yaw_deg": 292,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        77.1,
+        0.0,
+        -42.9
+      ],
+      "yaw_deg": 60,
+      "scale": 1.02
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        74.7,
+        0.0,
+        -42.7
+      ],
+      "yaw_deg": 46,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -17.8,
+        0.0,
+        13.7
+      ],
+      "yaw_deg": 151,
+      "scale": 1.3
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -16.3,
+        0.0,
+        12.6
+      ],
+      "yaw_deg": 16,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        15.5,
+        0.0,
+        -15.9
+      ],
+      "yaw_deg": 319,
+      "scale": 0.92
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        8.7,
+        0.0,
+        -56.7
+      ],
+      "yaw_deg": 42,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -39.7,
+        0.0,
+        -64.1
+      ],
+      "yaw_deg": 74,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -43.6,
+        0.0,
+        -68.6
+      ],
+      "yaw_deg": 331,
+      "scale": 0.95
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -63.5,
+        0.0,
+        48.5
+      ],
+      "yaw_deg": 153,
+      "scale": 1.1
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -10.5,
+        0.0,
+        32.5
+      ],
+      "yaw_deg": 194,
+      "scale": 1.01
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -39.4,
+        0.0,
+        30.9
+      ],
+      "yaw_deg": 92,
+      "scale": 1.4
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        14.1,
+        0.0,
+        57.1
+      ],
+      "yaw_deg": 206,
+      "scale": 1.07
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -74.1,
+        0.0,
+        30.4
+      ],
+      "yaw_deg": 225,
+      "scale": 1.27
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -71.1,
+        0.0,
+        -40.8
+      ],
+      "yaw_deg": 39,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -16.4,
+        0.0,
+        -48.5
+      ],
+      "yaw_deg": 266,
+      "scale": 1.28
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -63.4,
+        0.0,
+        -49.2
+      ],
+      "yaw_deg": 8,
+      "scale": 1.23
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -3.4,
+        0.0,
+        -72.1
+      ],
+      "yaw_deg": 19,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        46.5,
+        0.0,
+        -75.3
+      ],
+      "yaw_deg": 154,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        39.3,
+        0.0,
+        73.1
+      ],
+      "yaw_deg": 18,
+      "scale": 1.24
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -70.2,
+        0.0,
+        62.3
+      ],
+      "yaw_deg": 201,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -10.2,
+        0.0,
+        67.7
+      ],
+      "yaw_deg": 88,
+      "scale": 1.21
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        61.1,
+        0.0,
+        -40.6
+      ],
+      "yaw_deg": 188,
+      "scale": 1.34
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        41.5,
+        0.0,
+        -72.0
+      ],
+      "yaw_deg": 305,
+      "scale": 1.37
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        53.0,
+        0.0,
+        46.4
+      ],
+      "yaw_deg": 291,
+      "scale": 0.98
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        25.4,
+        0.0,
+        -52.4
+      ],
+      "yaw_deg": 253,
+      "scale": 1.16
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -6.9,
+        0.0,
+        66.7
+      ],
+      "yaw_deg": 34,
+      "scale": 0.86
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -17.7,
+        0.0,
+        63.6
+      ],
+      "yaw_deg": 32,
+      "scale": 1.13
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -17.7,
+        0.0,
+        -26.8
+      ],
+      "yaw_deg": 76,
+      "scale": 1.08
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -18.1,
+        0.0,
+        -8.1
+      ],
+      "yaw_deg": 2,
+      "scale": 1.38
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -13.7,
+        0.0,
+        -55.9
+      ],
+      "yaw_deg": 267,
+      "scale": 1.33
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        45.8,
+        0.0,
+        -56.2
+      ],
+      "yaw_deg": 306,
+      "scale": 1.33
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        73.8,
+        0.0,
+        -52.7
+      ],
+      "yaw_deg": 82,
+      "scale": 1.09
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -61.7,
+        0.0,
+        45.6
+      ],
+      "yaw_deg": 125,
+      "scale": 0.93
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -69.0,
+        0.0,
+        68.6
+      ],
+      "yaw_deg": 307,
+      "scale": 1.36
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -43.8,
+        0.0,
+        4.1
+      ],
+      "yaw_deg": 215,
+      "scale": 1.22
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -34.4,
+        0.0,
+        27.4
+      ],
+      "yaw_deg": 183,
+      "scale": 0.89
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -6.7,
+        0.0,
+        69.3
+      ],
+      "yaw_deg": 333,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -39.9,
+        0.0,
+        -36.9
+      ],
+      "yaw_deg": 127,
+      "scale": 0.97
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        66.9,
+        0.0,
+        47.7
+      ],
+      "yaw_deg": 327,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -38.4,
+        0.0,
+        -18.2
+      ],
+      "yaw_deg": 223,
+      "scale": 0.94
+    },
+    {
+      "scene": "res://assets/generated/foliage/rock_cluster.glb",
+      "pos": [
+        -47.1,
+        0.0,
+        66.9
+      ],
+      "yaw_deg": 59,
+      "scale": 1.01
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -67.8,
+        0.0,
+        -44.2
+      ],
+      "yaw_deg": 196,
+      "scale": 1.18
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -7.9,
+        0.0,
+        -74.2
+      ],
+      "yaw_deg": 273,
+      "scale": 1.18
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        42.8,
+        0.0,
+        71.6
+      ],
+      "yaw_deg": 203,
+      "scale": 0.86
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -59.9,
+        0.0,
+        -21.3
+      ],
+      "yaw_deg": 37,
+      "scale": 0.96
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        66.8,
+        0.0,
+        -61.2
+      ],
+      "yaw_deg": 284,
+      "scale": 0.85
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        55.1,
+        0.0,
+        50.6
+      ],
+      "yaw_deg": 323,
+      "scale": 0.88
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -16.9,
+        0.0,
+        -60.8
+      ],
+      "yaw_deg": 275,
+      "scale": 1.35
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -8.3,
+        0.0,
+        55.1
+      ],
+      "yaw_deg": 26,
+      "scale": 1.16
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -12.9,
+        0.0,
+        60.6
+      ],
+      "yaw_deg": 119,
+      "scale": 1.12
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        74.1,
+        0.0,
+        67.1
+      ],
+      "yaw_deg": 132,
+      "scale": 0.89
+    },
+    {
+      "scene": "res://assets/generated/foliage/desert_scrub.glb",
+      "pos": [
+        -25.7,
+        0.0,
+        63.1
+      ],
+      "yaw_deg": 224,
+      "scale": 1.02
     }
   ],
   "waypoints": {

@@ -13,8 +13,8 @@ every arena folder except `prefabs/`).
   Visuals from `assets/generated/arena_kit|farm_kit/`; shapes on layer `world`.
 - `layout_schema.gd` (`LayoutSchema`, T-015) — `layout.json` keys + validation against the §7.1
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
-- `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: scenery colliders, `roads`
-  strips, rooftop beacons), `scenery_animator.gd` (`SceneryAnimator`: windmill rotors, radars, beacons).
+- `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: colliders, `roads`, beacons),
+  `scenery_batcher.gd` (`SceneryBatcher`: `MultiMeshInstance3D` batching), `scenery_animator.gd`.
 - `arena_registry.gd` (`ArenaRegistry`) — id -> `arena:` id, layout, scene, name key (`DESERT_CANYON`,
   `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`, `WARSAW_BEMOWO`).
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`

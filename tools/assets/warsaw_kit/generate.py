@@ -23,6 +23,7 @@ from _blender_common import out_dir, reset_scene
 from _buildings import block_modern, block_tall, garage_door, parking_podium
 from _school import school
 from _props import basketball_court, basketball_hoop, bench, lamp_post, slide, swing_set
+from _parked_cars import parked_estate, parked_hatchback, parked_sedan, parked_van
 
 # Estate colours (added to the shared material set for this kit only).
 mk.MATERIAL_SPECS.update({
@@ -44,6 +45,16 @@ mk.MATERIAL_SPECS.update({
     "garage_floor": ((0.30, 0.29, 0.27), 0.0, 0.7, (0.55, 0.50, 0.42), 0.35, 0.0),
     "garage_concrete": ((0.58, 0.56, 0.52), 0.0, 0.85, (0.62, 0.57, 0.48), 0.3, 0.0),
     "garage_wall": ((0.20, 0.19, 0.18), 0.0, 0.8, (0.40, 0.36, 0.30), 0.25, 0.0),
+    # Parked European cars (realistic muted metallic paint + dark trim + glass lenses)
+    "car_navy": ((0.11, 0.18, 0.32), 0.55, 0.26, None, 0.0, 0.0),
+    "car_silver": ((0.56, 0.60, 0.64), 0.65, 0.28, None, 0.0, 0.0),
+    "car_green": ((0.10, 0.25, 0.17), 0.50, 0.28, None, 0.0, 0.0),
+    "car_white": ((0.84, 0.85, 0.86), 0.20, 0.32, None, 0.0, 0.0),
+    "car_trim": ((0.09, 0.09, 0.10), 0.10, 0.72, None, 0.0, 0.0),
+    "car_tire": ((0.06, 0.06, 0.07), 0.0, 0.88, None, 0.0, 0.0),
+    "car_alloy": ((0.72, 0.74, 0.77), 0.85, 0.25, None, 0.0, 0.0),
+    "car_headlight": ((0.92, 0.94, 0.96), 0.15, 0.12, None, 0.0, 0.0),
+    "car_taillight": ((0.68, 0.07, 0.06), 0.15, 0.18, None, 0.0, 0.0),
 })
 
 PIECES = {
@@ -59,6 +70,10 @@ PIECES = {
     "slide": (slide, 47, 4000),
     "lamp_post": (lamp_post, 48, 1000),
     "bench": (bench, 49, 1000),
+    "parked_sedan": (parked_sedan, 52, 5500),
+    "parked_hatchback": (parked_hatchback, 53, 5500),
+    "parked_estate": (parked_estate, 54, 5500),
+    "parked_van": (parked_van, 55, 5500),
 }
 
 

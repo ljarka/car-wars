@@ -1,7 +1,9 @@
 # Third-party & generated assets
 
 Every directory under `game/assets/` must be listed here (checked by `scripts/check-boundaries.sh`,
-ADR 0003). Only CC0 / public-domain sources or assets made for this project.
+ADR 0003). CC0 / public-domain sources or assets made for this project; CC BY 4.0 only when the
+author is credited on the in-game Credits panel (`game/ui/credits_panel.gd`, checked by
+`tests/unit/test_credits_panel.gd`). Never NC / ND licenses.
 
 | Path | Source | Version / date | License |
 |---|---|---|---|
@@ -16,6 +18,9 @@ ADR 0003). Only CC0 / public-domain sources or assets made for this project.
 | `kenney_impact-sounds/` | Kenney — Impact Sounds, https://kenney.nl/assets/impact-sounds | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
 | `kenney_interface-sounds/` | Kenney — Interface Sounds, https://kenney.nl/assets/interface-sounds | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
 | `kenney_sci-fi-sounds/` | Kenney — Sci-fi Sounds, https://kenney.nl/assets/sci-fi-sounds | zip downloaded 2026-11-30 | CC0 1.0 (`License.txt` inside) |
+| `quaternius_trees/` | Quaternius — Textured Stylized Trees (May 2020), https://quaternius.com (converted from FBX + Textures to GLB) | zip downloaded 2026-12-10 | CC0 1.0 (`License.txt` inside) |
+| `sketchfab_cars/` | Elbolillo — *Car* on Sketchfab, https://sketchfab.com/3d-models/car-eff4277f263d44fdb4a3f4551d41b3de (5 exterior cars split & normalized) | downloaded 2026-12-10 | CC BY 4.0 (modified: split & resized textures) |
+| `jagobo_elms/` | Jagobo — *High Detail Elm Tree Collection*, https://sketchfab.com/3d-models/high-detail-elm-tree-collection-0fee36ee370244688c91ab430f87b039 (2 elms extracted, bark decimated & textures resized for mobile) | downloaded 2026-12-10 | CC BY 4.0 (modified) |
 | `look/` | Made for this project (T-007c): shared environment, palettes, `world_surface.gdshader`, surface materials, blob shadow | 2026-11-30 | CC0 1.0 |
 | `fonts/` | Russo One (Jovanny Lemonad) + Rubik (The Rubik Project Authors) + Righteous (Astigmatic), https://github.com/google/fonts (`ofl/russoone`, `ofl/rubik`, `ofl/righteous`) | downloaded 2026-11-30 | SIL OFL 1.1 (`OFL-*.txt` beside the fonts) |
 | `generated/` | Own generated assets (ADR 0016 item 6), one folder per generator in `tools/assets/` | 2026-11-30 | CC0 1.0 |

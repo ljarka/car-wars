@@ -20,6 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 OUT = os.path.join(ROOT, "game", "arenas", "warsaw_bemowo", "layout.json")
 KIT = "res://assets/generated/warsaw_kit/"
 FOLIAGE = "res://assets/generated/foliage/"
+QTREES = "res://assets/quaternius_trees/"
+JELMS = "res://assets/jagobo_elms/"
+SCARS = "res://assets/sketchfab_cars/"
 CARS = "res://assets/kenney_car-kit/"
 H = GROUND_H                      # street level
 PZ = -63.0                        # car park centre (z); the tower stands on its north half
@@ -80,7 +83,8 @@ def terrain():
             t.append(box((sx * (hw + TRENCH_L / 2), H + RAIL_H / 2, PZ + sz * (GATE_W / 2 + 0.4)),
                          (TRENCH_L, RAIL_H, 0.2)))
     tower_z = PZ - HL + TOWER_L / 2
-    t.append(box((0, H + TOWER_H / 2, tower_z), (TOWER_W, TOWER_H, TOWER_L)))
+    tower_roof_h = TOWER_H + 0.4  # matches `block_modern` top slab (z = TOWER_H..TOWER_H + 0.4)
+    t.append(box((0, H + tower_roof_h / 2, tower_z), (TOWER_W, tower_roof_h, TOWER_L)))
     # School: body, roof parapets (gap where the landing meets the roof), roof stair house.
     t.append(box((0, H + SCHOOL_ROOF / 2, SZ), (SCHOOL_W, SCHOOL_ROOF, SCHOOL_L)))
     top = H + SCHOOL_ROOF + PARAPET_H / 2
@@ -141,29 +145,48 @@ def scenery():
         s.append({"scene": KIT + "lamp_post.glb", "pos": [-56.5, H, z], "yaw_deg": 270})
         s.append({"scene": KIT + "lamp_post.glb", "pos": [56.5, H, z], "yaw_deg": 90})
     trees = [(-30, -20), (-32, 12), (-30, 40), (30, 42), (32, 16), (-14, -40), (34, -54),
-             (-34, -46), (-6, 22), (12, 26), (16, 16), (-22, 6), (6, -14), (-33, 48),
-             (36, 50), (-50, -74), (48, 60), (-48, 8), (48, -8), (-20, -44), (20, -44)]
+             (-34, -46), (-6, 22), (12, 26), (-22, 6), (-33, 48), (36, 50), (-20, -44), (20, -44)]
+    def on_court(x, z):
+        return 9.0 <= x <= 27.0 and -38.5 <= z <= -5.5
+
+    tree_models = [
+        JELMS + "elm_a.glb", QTREES + "birch_a.glb", QTREES + "pine_a.glb",
+        JELMS + "elm_b.glb", QTREES + "pine_b.glb",
+    ]
     for i, (x, z) in enumerate(trees):
-        s.append({"scene": FOLIAGE + ("oak_tree.glb" if i % 3 else "pine_tree.glb"), "pos": [x, H, z],
-                  "yaw_deg": (i * 47) % 360, "scale": 1.15})
-    for i, (x, z) in enumerate([(-10, -24), (14, 40), (-26, 40), (28, -2)]):
-        s.append({"scene": FOLIAGE + "bush_green.glb", "pos": [x, H, z], "yaw_deg": i * 70})
-    models = ["sedan", "suv", "hatchback-sports", "van", "taxi", "sedan", "suv"]
+        s.append({"scene": tree_models[i % len(tree_models)], "pos": [x, H, z],
+                  "yaw_deg": (i * 47) % 360, "scale": 1.05})
+        # One intentional grass/flower cluster tucked near each tree base
+        ang = i * 2.1
+        tx, tz = round(x + math.cos(ang) * 2.4, 1), round(z + math.sin(ang) * 2.4, 1)
+        if not on_court(tx, tz):
+            piece = "wildflower_tuft.glb" if i % 2 == 0 else "grass_tuft.glb"
+            s.append({"scene": FOLIAGE + piece, "pos": [tx, H, tz],
+                      "yaw_deg": (i * 73) % 360, "scale": round(1.0 + (i % 3) * 0.15, 2)})
+    for i, (x, z) in enumerate([(-10, -24), (14, 40), (-26, 40), (-26, 12), (24, 24)]):
+        if not on_court(x, z):
+            s.append({"scene": FOLIAGE + "bush_green.glb", "pos": [x, H, z], "yaw_deg": i * 70})
+    park_tufts = [(-18, 12), (-25, 22), (-8, 18), (10, 16), (14, 32), (-16, -16), (-24, -24), (-18, 36)]
+    for i, (x, z) in enumerate(park_tufts):
+        if on_court(x, z):
+            continue
+        piece = "wildflower_tuft.glb" if i % 2 == 0 else "grass_tuft.glb"
+        s.append({"scene": FOLIAGE + piece, "pos": [x, H, z],
+                  "yaw_deg": (i * 59) % 360, "scale": round(1.05 + (i % 2) * 0.18, 2)})
+    models = ["car_01", "car_02", "car_03", "car_04", "car_05"]
+    # Fewer, higher-quality parked cars in realistic small clusters along both streets
+    parked_z = (-60, -48, -24, -18, 18, 30, 54, 60)
     k = 0
-    for sx in (-1.0, 1.0):                                         # parking rows by the streets
-        for z in range(-66, 67, 6):
-            if abs(z) < 10 or (sx > 0 and abs(z - 44) < 5) or (sx < 0 and abs(z + 44) < 5):
+    for sx in (-1.0, 1.0):
+        for z in parked_z:
+            if (sx > 0 and abs(z - 44) < 5) or (sx < 0 and abs(z + 44) < 5):
                 continue
-            if (k * 7) % 5 == 0:
-                k += 1
-                continue                                           # a few free bays
-            s.append({"scene": CARS + models[k % len(models)] + ".glb", "pos": [sx * 74, H, z],
-                      "yaw_deg": 90 if sx < 0 else 270, "scale": 1.5})
+            s.append({"scene": SCARS + models[k % len(models)] + ".glb", "pos": [sx * 74, H, z],
+                      "yaw_deg": 90 if sx < 0 else 270})
             k += 1
     for i, x in enumerate((-17.5, -12.5, 12.5, 17.5)):            # cars parked underground
-        s.append({"scene": CARS + models[(i * 3) % len(models)] + ".glb",
-                  "pos": [x, 0, PZ + (8.5 if i % 2 else -8.5)], "yaw_deg": 0 if i % 2 else 180,
-                  "scale": 1.5})
+        s.append({"scene": SCARS + models[(i * 2) % len(models)] + ".glb",
+                  "pos": [x, 0, PZ + (8.5 if i % 2 else -8.5)], "yaw_deg": 0 if i % 2 else 180})
     return s
 
 
@@ -235,7 +258,9 @@ BELT_OFFSET = 2.5          # belt lane centre from the street centre line (stree
 def walls():
     # Roll-up doors at both car park gates (solid; `GarageDoor` rolls them up for near cars).
     w = [{"scene": "garage_door", "pos": [-POD_W / 2 + 0.4, 0, PZ], "yaw_deg": 0},
-         {"scene": "garage_door", "pos": [POD_W / 2 - 0.4, 0, PZ], "yaw_deg": 0}]
+         {"scene": "garage_door", "pos": [POD_W / 2 - 0.4, 0, PZ], "yaw_deg": 0},
+         # Car elevator in front of the modern tower's south facade: lifts cars to the roof.
+         {"scene": "car_lift", "pos": [0.0, H, PZ + 3.4], "yaw_deg": 0}]
     # Conveyor belts (T-035, owner): one lane of each side street, 40 m each, both running toward
     # the cross street at z = 0 (point-symmetric; prefab moves cars along its local -Z).
     for z in (-40, -20):

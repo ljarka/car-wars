@@ -1,6 +1,6 @@
 # T-036 — Denser arena scenery, Warsaw car lift & parked cars, in-game credits for CC BY assets
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/arenas/AGENTS.md`, `game/arenas/arena_decor.gd`, `game/ui/settings_screen.gd`, `docs/decisions/0003-cc0-glb-and-audio-kits.md`
 - **Touch ONLY:** `game/arenas/`, `game/assets/`, `game/sim/props/`, `game/sim/chassis/`, `game/ui/`, `game/translations/`, `tools/assets/`, tuning json, `game/tests/`, docs
 

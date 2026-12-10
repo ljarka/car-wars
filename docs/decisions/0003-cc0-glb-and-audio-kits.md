@@ -1,6 +1,6 @@
 # 0003 — CC0 `.glb` 3D Kits & CC0 `.ogg` Audio (Kenney) + Visible Weapon Mounts
 
-- Status: Accepted (amended by 0016: shared look, more CC0 sources, look-target gate, scripted Blender / local tools allowed for asset generation)
+- Status: Accepted (amended by 0016: shared look, more CC0 sources, look-target gate, scripted Blender / local tools allowed for asset generation; amended 2026-12-10 by the owner, T-036: CC BY 4.0 allowed with in-game credits)
 - Date: 2026-11-29
 
 ## Context
@@ -21,7 +21,12 @@ proprietary licenses.
 3. Collision for terrain/props comes from primitive shapes (`BoxShape3D`, `CylinderShape3D`,
    `CapsuleShape3D`) or from `.glb` import settings — never from inline `ConcavePolygonShape3D` /
    `ConvexPolygonShape3D` data in `.tscn` (ADR 0008 blob rule).
-4. Use **CC0 `.ogg` SFX and music** with `AudioStreamPlayer3D` (engine RPM pitch modulation) and
+4. **CC BY 4.0 amendment (owner, 2026-12-10, T-036):** a CC BY 4.0 model may be committed when
+   its author, title, source URL and "CC BY 4.0 (modified)" appear on the in-game Credits panel
+   (Settings → Credits, `game/ui/credits_panel.gd`) and in `LICENSE-ASSETS.md`. NonCommercial (NC)
+   and NoDerivatives (ND) licenses stay forbidden; the license is checked on the model's source page
+   before import.
+5. Use **CC0 `.ogg` SFX and music** with `AudioStreamPlayer3D` (engine RPM pitch modulation) and
    `GPUParticles3D` effects.
 
 ## Consequences
@@ -37,3 +42,5 @@ proprietary licenses.
 
 - Every directory under `game/assets/` is listed in `LICENSE-ASSETS.md`; `check-boundaries.sh`
   fails on an unlisted asset directory; `godot --headless --path game --import` succeeds cleanly.
+- `tests/unit/test_credits_panel.gd` fails when a CC BY row of `LICENSE-ASSETS.md` is missing from
+  the Credits panel.

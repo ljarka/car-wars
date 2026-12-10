@@ -23,6 +23,8 @@ extends RefCounted
 const MIN_CLIMB_MULT: float = 0.25
 ## Steepest descents raise the target speed at most this much.
 const MAX_SLOPE_MULT: float = 1.5
+## Traction share kept when driving directly against a moving conveyor belt.
+const AGAINST_BELT_SPEED_MULT: float = 0.72
 
 var drifting: bool = false
 var forward_speed: float = 0.0
@@ -60,8 +62,16 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	if throttle > 0.0:
 		var top: float = cfg.get_float(prefix + "max_speed") * speed_mult
 		var engine: float = cfg.get_float(prefix + "engine_force")
-		force = maxf(engine * _taper(top * throttle * slope_mult - forward_speed, top, cfg),
-				minf(engine * _taper(top * throttle - forward_speed, top, cfg), 0.0))
+		var against_belt: bool = ground_velocity.dot(drive_forward) < -0.5
+		var eff_top: float = top * (AGAINST_BELT_SPEED_MULT if against_belt else 1.0)
+		var overspeed: float = forward_speed - eff_top * throttle
+		if overspeed > 0.0 and against_belt:
+			# Fighting an opposing conveyor belt: tyres drag hard with brake_force so entry slows immediately.
+			var brake: float = cfg.get_float(prefix + "brake_force")
+			force = -brake * clampf(overspeed / maxf(eff_top * 0.25, 1.0), 0.0, 1.0)
+		else:
+			force = maxf(engine * _taper(eff_top * throttle * slope_mult - forward_speed, eff_top, cfg),
+					minf(engine * _taper(eff_top * throttle - forward_speed, eff_top, cfg), 0.0))
 	elif throttle < 0.0 and forward_speed > cfg.get_float("driving.brake_to_reverse_speed_mps"):
 		force = -cfg.get_float(prefix + "brake_force") * -throttle
 	elif throttle < 0.0:
