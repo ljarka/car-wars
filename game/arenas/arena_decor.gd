@@ -28,7 +28,7 @@ const SCENERY_COLLIDERS: Dictionary = {
 	"warsaw_kit/block_tall.glb": ["box", Vector3(12.0, 29.9, 34.0), Vector3(0.0, 14.95, 0.0)],
 	"warsaw_kit/basketball_hoop.glb": ["cyl", 0.15, 3.2, Vector3(0.0, 1.6, 0.0)],
 	"warsaw_kit/swing_set.glb": ["box", Vector3(3.9, 2.4, 1.9), Vector3(0.0, 1.2, 0.0)],
-	"warsaw_kit/slide.glb": ["box", Vector3(1.4, 2.5, 4.6), Vector3(0.0, 1.25, -0.2)],
+	"warsaw_kit/slide.glb": ["box", Vector3(1.5, 2.9, 5.2), Vector3(0.0, 1.45, -1.0)],
 	"warsaw_kit/lamp_post.glb": ["cyl", 0.12, 6.0, Vector3(0.0, 3.0, 0.0)],
 	"kenney_car-kit/sedan.glb": ["box", Vector3(1.5, 1.4, 2.55), Vector3(0.0, 0.4, 0.0)],
 	"kenney_car-kit/suv.glb": ["box", Vector3(1.5, 1.4, 2.55), Vector3(0.0, 0.4, 0.07)],

@@ -53,22 +53,35 @@ def swing_set(rng, mats):
 
 
 def slide(rng, mats):
-    """Ladder up to a platform with a roof, slide down along +Y."""
+    """Play tower: ladder on -Y, railed deck under a pitched roof, walled chute down toward +Y."""
+    deck_z, half = 1.3, 0.65
     p = []
     for sx in (1.0, -1.0):
         for sy in (1.0, -1.0):
-            p.append(mk.cylinder("post", (sx * 0.6, sy * 0.6, 1.2), 0.05, 2.4, mats, "paint_teal",
-                                 axis="Z", segments=8))
-        p.append(mk.tube("rail", (sx * 0.3, -1.7, 0.0), (sx * 0.3, -0.6, 1.4), 0.04, mats,
-                         "paint_yellow", 8))
-    p.append(mk.box("deck", (0, 0, 1.4), (1.3, 1.3, 0.08), mats, "wood"))
-    p.append(mk.box("roof", (0, 0, 2.45), (1.5, 1.5, 0.1), mats, "paint_red"))
+            p.append(mk.cylinder("post", (sx * half, sy * half, 1.28), 0.07, 2.56, mats,
+                                 "paint_teal", axis="Z", segments=8))
+        p.append(mk.box("panel", (sx * half, 0, deck_z + 0.35), (0.05, 1.3, 0.5), mats, "paint_red"))
+        p.append(mk.box("roof", (sx * 0.37, 0, 2.75), (0.85, 1.7, 0.08), mats, "paint_red",
+                        rot=(0.0, sx * 0.5, 0.0)))
+        p.append(mk.tube("rail", (sx * 0.3, -1.6, 0.0), (sx * 0.3, -half, deck_z + 0.6), 0.04,
+                         mats, "paint_yellow", 8))
+    p.append(mk.box("deck", (0, 0, deck_z), (1.4, 1.4, 0.1), mats, "wood"))
+    p.append(mk.box("back", (0, -half, deck_z + 0.55), (1.3, 0.05, 0.1), mats, "paint_teal"))
     for i in range(4):
-        z = 0.3 + i * 0.3
-        p.append(mk.box("rung", (0, -1.7 + (z / 1.4) * 1.1, z), (0.6, 0.06, 0.04), mats, "wood"))
-    ang = math.atan2(1.4, 2.6)
-    p.append(mk.box("chute", (0, 1.95, 0.72), (0.6, 2.95, 0.05), mats, "paint_yellow",
-                    rot=(ang, 0.0, 0.0)))
+        z = 0.28 + i * 0.27
+        p.append(mk.box("rung", (0, -1.6 + (z / deck_z) * (1.6 - half), z), (0.6, 0.06, 0.05),
+                        mats, "wood"))
+    run, drop = 2.3, deck_z - 0.3
+    ang, length = math.atan2(drop, run), math.hypot(run, drop)
+    cy, cz = half + run / 2, 0.3 + drop / 2
+    p.append(mk.box("chute", (0, cy, cz), (0.62, length, 0.05), mats, "paint_yellow",
+                    rot=(-ang, 0.0, 0.0)))
+    for sx in (1.0, -1.0):
+        p.append(mk.box("chute_wall", (sx * 0.31, cy, cz + 0.1), (0.05, length, 0.2), mats,
+                        "paint_orange", rot=(-ang, 0.0, 0.0)))
+        p.append(mk.tube("chute_leg", (sx * 0.28, half + run + 0.2, 0.0),
+                         (sx * 0.28, half + run + 0.2, 0.3), 0.04, mats, "steel", 6))
+    p.append(mk.box("runout", (0, half + run + 0.25, 0.3), (0.62, 0.5, 0.05), mats, "paint_yellow"))
     return p
 
 
