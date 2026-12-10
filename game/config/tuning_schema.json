@@ -3298,5 +3298,23 @@
     "unit": "ms",
     "label_en": "Garage landing sound lead (phone)",
     "label_pl": "Wyprzedzenie dźwięku lądowania w garażu (telefon)"
+  },
+  "vfx.turn_signal_steer_min": {
+    "type": "float",
+    "min": 0.05,
+    "max": 1.0,
+    "step": 0.05,
+    "unit": "",
+    "label_en": "Turn signals: steer to start blinking",
+    "label_pl": "Kierunkowskazy: skręt, od którego mrugają"
+  },
+  "vfx.turn_signal_blink_hz": {
+    "type": "float",
+    "min": 0.5,
+    "max": 4.0,
+    "step": 0.1,
+    "unit": "Hz",
+    "label_en": "Turn signal blink rate",
+    "label_pl": "Częstotliwość mrugania kierunkowskazów"
   }
 }

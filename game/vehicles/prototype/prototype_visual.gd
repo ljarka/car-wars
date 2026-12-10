@@ -5,12 +5,12 @@
 ## `.glb` (`tools/assets/roster/`, Kenney car-kit space: `body` + `wheel-*`, wheel radius 0.3).
 ## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (so the
 ## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows on hard braking
-## (`vfx.brake_light_decel_mps2`), reverse lights glow while reversing (< -0.5 m/s): the model's
-## `reverse_light` material if any (T-030), else two box lenses. Front wheels steer
+## (`vfx.brake_light_decel_mps2`), reverse lights glow while reversing (< -0.5 m/s) and turn
+## signals blink with the steer (`lamp_rig.gd`, T-030 / T-031). Front wheels steer
 ## (`vfx.wheel_steer_max_deg` / `_response`); PUPPET cars estimate steer and speed from transforms.
 ## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
 ## Wheels stand on the ground under their hubs (`WheelTravel`): droop in the air, tuck in on bumps.
-## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `set_paint(color)`,
+## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `lamps`, `set_paint(color)`,
 ## `ride_height() -> float`, `default_ride_height()`, `set_wheel_bias(wheel, dy)`, `braking`, `reversing`.
 extends Node3D
 
@@ -23,17 +23,12 @@ const BODY_NODE: String = "body"
 ## chrome, glass, rubber and lights keep their own look. Shared by every roster car (T-013: Crusher).
 const PAINT_MATERIAL: String = "paint"
 const TAILLIGHT_MATERIAL: String = "taillight"
-## Lamp glass that glows white while reversing; a model with it gets no box lenses (T-030).
-const REVERSE_MATERIAL: String = "reverse_light"
 const CAR_RENDER_LAYER: int = 2
 const RIM: float = 0.55
 const RIM_TINT: float = 0.35
 const BRAKE_COLOR: Color = Color(1.0, 0.08, 0.05)
 const BRAKE_ON_ENERGY: float = 4.0
 const BRAKE_OFF_ENERGY: float = 0.15
-const REVERSE_LIGHT_COLOR: Color = Color(1.0, 0.96, 0.86)
-const REVERSE_ON_ENERGY: float = 4.5
-const REVERSE_OFF_ENERGY: float = 0.04
 const REVERSE_LENS_SIZE: Vector3 = Vector3(0.076, 0.075, 0.02)
 const REVERSE_LENS_OFFSET: Vector3 = Vector3(0.052, 0.60, -1.361)
 const REVERSE_SPEED_MPS: float = 0.5
@@ -68,6 +63,7 @@ var braking: bool = false
 var reversing: bool = false
 var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
 var _reverse_material: BaseMaterial3D = StandardMaterial3D.new()
+var lamps: VehicleLampRig = VehicleLampRig.new()
 var _paint_material: BaseMaterial3D = null
 var _base_paint_color: Color = Color.WHITE
 var _damage_rig: VehicleDamageRig = VehicleDamageRig.new()
@@ -95,7 +91,8 @@ func _ready() -> void:
 	set_paint(paint)
 	_set_layers(_model)
 	_build_brake_lights()
-	_build_reverse_lights()
+	_reverse_material = lamps.build_reverse(_model, _override_material, reverse_lens_offset, reverse_lens_size)
+	lamps.bind_turn_signals(_override_material)
 	_capture_markers()
 	_place()
 	Tuning.tuning_changed.connect(func(_k: String, _v: Variant) -> void: _place())
@@ -161,36 +158,6 @@ func _build_brake_lights() -> void:
 		_brake_material = m)
 
 
-## The model's `reverse_light` glass when present (one shared instance), else twin white lenses
-## tucked inside the centre of the rear tail-light bar.
-func _build_reverse_lights() -> void:
-	_reverse_material = _override_material(REVERSE_MATERIAL, _reverse_glow)
-	if _reverse_material != null:
-		return
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.82, 0.82, 0.80)
-	mat.roughness = 0.2
-	_reverse_glow(mat)
-	_reverse_material = mat
-	var box := BoxMesh.new()
-	box.size = reverse_lens_size
-	box.material = mat
-	for sx: float in [-1.0, 1.0]:
-		var lens := MeshInstance3D.new()
-		lens.name = "ReverseLightL" if sx < 0.0 else "ReverseLightR"
-		lens.mesh = box
-		lens.position = Vector3(sx * reverse_lens_offset.x, reverse_lens_offset.y, reverse_lens_offset.z)
-		lens.layers = CAR_RENDER_LAYER
-		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_model.add_child(lens)
-
-
-func _reverse_glow(m: BaseMaterial3D) -> void:
-	m.emission_enabled = true
-	m.emission = REVERSE_LIGHT_COLOR
-	m.emission_energy_multiplier = REVERSE_OFF_ENERGY
-
-
 ## Duplicates every surface material named `material_name` on body + detachable parts, lets `edit`
 ## change it and installs it as a surface override (shared by all matching surfaces); returns it.
 func _override_material(material_name: String, edit: Callable) -> BaseMaterial3D:
@@ -219,7 +186,8 @@ func _physics_process(delta: float) -> void:
 	braking = speed > REVERSE_SPEED_MPS and decel > Tuning.get_float("vfx.brake_light_decel_mps2")
 	_last_speed = speed
 	_brake_material.emission_energy_multiplier = BRAKE_ON_ENERGY if braking else BRAKE_OFF_ENERGY
-	_reverse_material.emission_energy_multiplier = REVERSE_ON_ENERGY if reversing else REVERSE_OFF_ENERGY
+	_reverse_material.emission_energy_multiplier = VehicleLampRig.REVERSE_ON_ENERGY if reversing \
+		else VehicleLampRig.REVERSE_OFF_ENERGY
 
 
 func _place() -> void:
@@ -255,14 +223,17 @@ func _capture_markers() -> void:
 
 
 func _process(delta: float) -> void:
-	if _car == null or _wheels.is_empty() or delta <= 0.0:
+	if _car == null or delta <= 0.0:
 		return
 	var puppet: bool = _car.control_mode == ChassisPhysics.ControlMode.PUPPET
 	var speed: float = _measure_puppet(delta) if puppet else _car.forward_speed()
-	var radius: float = MODEL_WHEEL_RADIUS * _model.scale.y
-	_wheel_angle = wrapf(_wheel_angle + speed * delta / radius, -PI, PI)
 	var target: float = _puppet_steer(speed) if puppet else _car.steer_input()
 	_steer = lerpf(_steer, target, 1.0 - exp(-Tuning.get_float("vfx.wheel_steer_response") * delta))
+	lamps.update_turn_signals(_steer, delta)
+	if _wheels.is_empty():
+		return
+	var radius: float = MODEL_WHEEL_RADIUS * _model.scale.y
+	_wheel_angle = wrapf(_wheel_angle + speed * delta / radius, -PI, PI)
 	# Steer +1 = right = negative yaw about the car's up axis (the model's 180° turn keeps Y).
 	var steer_basis: Basis = Basis(Vector3.UP, -_steer * deg_to_rad(Tuning.get_float("vfx.wheel_steer_max_deg")))
 	var spin_basis: Basis = Basis(Vector3.RIGHT, _wheel_angle)

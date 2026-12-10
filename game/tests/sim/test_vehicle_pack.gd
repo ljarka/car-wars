@@ -97,6 +97,27 @@ func test_model_reverse_light_material_replaces_box_lenses() -> void:
 	assert_true(glass.emission_energy_multiplier > off, "glass glows while reversing")
 
 
+func test_turn_signals_blink_on_the_steered_side() -> void:
+	PackFixture.install("blinker", VehicleRegistry.VIPER, "signals:", PackFixture.base_physics(VehicleRegistry.VIPER))
+	assert_eq(PackLoader.load_pack(PackFixture.ROOT.path_join("blinker")), PackedStringArray(), "loads")
+	var car: ChassisPhysics = _spawn("pack.blinker")
+	var lamps: VehicleLampRig = car.get_node("Visual").get("lamps") as VehicleLampRig
+	await await_physics_frames(20)
+	assert_true(lamps.has_turn_signals(), "model's turn_signal_left / _right found (T-031)")
+	var lit: Dictionary = {-1: 0, 1: 0}
+	for i: int in 90:
+		ChassisFixture.drive(car, 0.6, 1.0)
+		await await_physics_frames(1)
+		for side: int in [-1, 1]:
+			lit[side] = int(lit[side]) + (1 if lamps.turn_lit(side) else 0)
+	assert_true(int(lit[1]) > 10 and int(lit[1]) < 80, "right signal blinks while steering right (%s)" % lit)
+	assert_eq(int(lit[-1]), 0, "left signal stays dark")
+	for i: int in 40:
+		ChassisFixture.drive(car, 0.6, 0.0)
+		await await_physics_frames(1)
+	assert_false(lamps.turn_lit(1) or lamps.turn_lit(-1), "dark when driving straight")
+
+
 func test_limits_and_bad_packs_are_rejected() -> void:
 	PackFixture.install("big", VehicleRegistry.BRUISER, PackFixture.KENNEY_GLB,
 			PackFixture.base_physics(VehicleRegistry.BRUISER))

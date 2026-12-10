@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-031 Vehicle packs: turn signals blink while steering (done 2026-12-10)
+
+- Owner request (Ibiza ST pack): model materials `turn_signal_left` / `turn_signal_right` blink
+  amber on the steered side (`vfx.turn_signal_steer_min` 0.3, `vfx.turn_signal_blink_hz` 1.5,
+  both `local`); dim amber otherwise. Uses the visual's smoothed steer, so PUPPET cars (Guest /
+  remote) blink from their estimated steer like the wheels. Visual only, no sim state.
+- New `prototype/lamp_rig.gd` (`VehicleLampRig`): reverse lights moved there from
+  `prototype_visual.gd` (300-line cap) + turn signals; `Visual.lamps` is public. `_process` no
+  longer stops early for wheel-less models (lamps still update).
+- Test: `test_vehicle_pack.gd::test_turn_signals_blink_on_the_steered_side` (fixture `signals:`).
+  Capture: Ibiza turning right, right rear corner amber, left stays red.
+
 ## Release `v1.5.0` (2026-12-10)
 
 - Tagged on owner request. Contains T-027e (library card grid + rendered thumbnails), T-029

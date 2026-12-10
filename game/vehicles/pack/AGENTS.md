@@ -10,7 +10,8 @@ on a roster `base`, downloaded only from the owner's curated library. Never code
   physics in `Tuning.config.packs` + the car in `VehicleRegistry`), `pack_visual_fit.gd`
   (`PackVisualFit`: model -> `Visual/Model`, nose -Z, length, ground; markers mapped from base to
   pack model bounds; base MG + muzzle when missing) — T-027a. Model material `reverse_light`
-  (on `body`) = the car's own reverse lights, no box lenses (`prototype_visual.gd`, T-030).
+  (on `body`) = the car's own reverse lights, no box lenses; `turn_signal_left` / `_right` blink
+  with the steer (`prototype/lamp_rig.gd`, T-030 / T-031).
 - `pack_archive.gd` (`PackArchive`: flat zip, whitelist, size caps, PNG check),
   `pack_installer.gd` (`PackInstaller`: sha256, staging, atomic replace, a failed update keeps the
   old version), `library_catalog.gd` (`LibraryCatalog`), `vehicle_library.gd` (`VehicleLibrary`

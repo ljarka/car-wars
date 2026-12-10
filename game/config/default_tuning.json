@@ -368,5 +368,7 @@
   "packs.max_download_mb": 16,
   "controls.garage_drag_deg_per_px": 0.35,
   "controls.garage_resume_delay_s": 1.2,
-  "audio.garage_drop_lead_ms": 120.0
+  "audio.garage_drop_lead_ms": 120.0,
+  "vfx.turn_signal_steer_min": 0.3,
+  "vfx.turn_signal_blink_hz": 1.5
 }

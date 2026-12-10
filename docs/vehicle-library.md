@@ -28,7 +28,8 @@ Model conventions (all optional; missing ones fall back to the base car, ADR 002
 (+ `wheel-front-left` / `-right`, `wheel-back-left` / `-right` nodes, origin on the axle, spin and
 steer), surface materials on `body`: `paint` (takes the P1/P2 colour), `taillight` (glows on
 braking), `reverse_light` (the car's own reverse-light glass, glows white while reversing — without
-it the game adds two small white box lenses at the rear centre, T-030).
+it the game adds two small white box lenses at the rear centre, T-030), `turn_signal_left` /
+`turn_signal_right` (amber, blink on the side the car steers to, T-031; driver's left / right).
 Weapon mounts: empty nodes `mount_hood`, `mount_roof`, `mount_trunk`, `mount_left`, `mount_right`
 place the base car's mount markers exactly (Sky Mortar + mines use `TrunkMount`, homing missile
 `RoofMount`); missing ones are mapped from the base car's bounds.

@@ -21,7 +21,7 @@ server: data only (manifest + `.glb`), own physics, an existing Special. Done: `
 loader, physics overlay, registry), `T-027b` (Vehicle Library from the Garage, download + verify +
 install, DELETE, boot scan; hidden in 2P), `T-027d` (server URL + API key typed in the game:
 Library → SERVER), `T-030` (a pack model's own `reverse_light` glass replaces the box reverse
-lenses). Next `ready`: `T-027c` (packs in 2P).
+lenses), `T-031` (pack turn signals blink with the steer). Next `ready`: `T-027c` (packs in 2P).
 Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
 chassis type (T-028b).
 Packs confirmed on the Android emulator (download, boot load, Garage, solo match).

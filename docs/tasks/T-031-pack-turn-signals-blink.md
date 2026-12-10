@@ -1,6 +1,6 @@
 # T-031 — Vehicle packs: turn signals blink while steering
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/vehicles/AGENTS.md`, `game/vehicles/pack/AGENTS.md`, `game/vehicles/prototype/prototype_visual.gd`, `game/config/AGENTS.md`
 - **Touch ONLY:** `game/vehicles/prototype/` (new `turn_signals.gd`), `game/config/` tuning JSONs (own keys), `game/tests/`, docs
 
