@@ -4,6 +4,11 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Release `v1.5.0` (2026-12-10)
+
+- Tagged on owner request. Contains T-027e (library card grid + rendered thumbnails), T-029
+  (Garage drag-to-turn, landing sound in sync) and T-030 (pack reverse lights from the model).
+
 ## T-030 Vehicle packs: reverse lights from the model's own lamp glass (done 2026-12-10)
 
 - Owner request while converting a downloaded car (Ibiza ST pack on the owner's server): the two
@@ -16,6 +21,8 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   (fixture `PackFixture` `lamp:` box model); the wheel-less fallback test checks the lenses.
 - Conventions documented in `docs/vehicle-library.md` (`body`, `wheel-*`, `paint`, `taillight`,
   `reverse_light`). Captured on desktop: Ibiza pack reversing, inner lamp segments glow, no boxes.
+- Android emulator (debug APK): Ibiza pack (with `reverse_light`, roof `mount_trunk`) loads at
+  boot and shows in the Garage, 0 SCRIPT ERROR.
 
 ## Release `v1.4.1` (2026-12-09)
 
