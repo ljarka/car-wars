@@ -25,6 +25,16 @@ const SCENERY_COLLIDERS: Dictionary = {
 	"kenney_racing-kit/lightPostModern.glb": ["cyl", 0.08, 0.78, Vector3(0.0, 0.39, 0.05)],
 	"kenney_racing-kit/radarEquipment.glb": ["box", Vector3(0.6, 0.55, 0.42), Vector3(0.45, 0.275, -0.41)],
 	"kenney_city-kit-industrial/water-tower.glb": ["cyl", 0.85, 2.3, Vector3(0.0, 1.15, 0.0)],
+	"warsaw_kit/block_tall.glb": ["box", Vector3(12.0, 29.9, 34.0), Vector3(0.0, 14.95, 0.0)],
+	"warsaw_kit/basketball_hoop.glb": ["cyl", 0.15, 3.2, Vector3(0.0, 1.6, 0.0)],
+	"warsaw_kit/swing_set.glb": ["box", Vector3(3.9, 2.4, 1.9), Vector3(0.0, 1.2, 0.0)],
+	"warsaw_kit/slide.glb": ["box", Vector3(1.4, 2.5, 4.6), Vector3(0.0, 1.25, -0.2)],
+	"warsaw_kit/lamp_post.glb": ["cyl", 0.12, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"kenney_car-kit/sedan.glb": ["box", Vector3(1.5, 1.4, 2.55), Vector3(0.0, 0.4, 0.0)],
+	"kenney_car-kit/suv.glb": ["box", Vector3(1.5, 1.4, 2.55), Vector3(0.0, 0.4, 0.07)],
+	"kenney_car-kit/hatchback-sports.glb": ["box", Vector3(1.3, 1.25, 2.85), Vector3(0.0, 0.33, 0.0)],
+	"kenney_car-kit/van.glb": ["box", Vector3(1.5, 1.45, 2.75), Vector3(0.0, 0.43, -0.12)],
+	"kenney_car-kit/taxi.glb": ["box", Vector3(1.5, 1.65, 2.75), Vector3(0.0, 0.53, 0.0)],
 }
 
 

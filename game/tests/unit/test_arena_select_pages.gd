@@ -16,7 +16,7 @@ func _visible_ids(s: ArenaSelectScreen) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	var grid: GridContainer = s.get_node("Safe/VBox/Pager/ArenaGrid") as GridContainer
 	var ids: PackedStringArray = ArenaRegistry.ids()
-	for i: int in grid.get_child_count():
+	for i: int in ids.size():
 		if (grid.get_child(i) as Control).visible:
 			out.append(ids[i])
 	return out
@@ -53,7 +53,7 @@ func test_selected_arena_page_opens_and_swipe_turns() -> void:
 	for pressed: bool in [true, false]:
 		var ev: InputEventScreenTouch = InputEventScreenTouch.new()
 		ev.pressed = pressed
-		ev.position = Vector2(400.0 if pressed else 200.0, 100.0)
+		ev.position = Vector2(200.0 if pressed else 400.0, 100.0)
 		grid.gui_input.emit(ev)
 	assert_eq(s.page, maxi(0, before - 1), "right swipe goes back a page")
 	assert_eq(s.selected_arena, ids[-1], "turning pages keeps the selection")

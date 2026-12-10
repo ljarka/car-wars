@@ -1,0 +1,30 @@
+## Look-dev capture of `arena:warsaw_bemowo` (T-033). Env `CW_WARSAW_VIEW`: `wide` (default,
+## high overview from the south-east), `podium` (the west ramp down into the car park, tower), `garage` (inside the car park toward the east gate), `court` (park, court, blocks),
+## `school` (school, its roof ramp). Street level is y = 4.4 (car park floor y = 0).
+## `./scripts/capture-scene.sh res://tests/capture/warsaw_preview.tscn warsaw.png --frames 30`
+extends Node3D
+
+const VIEWS: Dictionary = {
+	"wide": [Vector3(70.0, 99.0, 120.0), Vector3(0.0, 4.4, -6.0)],
+	"podium": [Vector3(-52.0, 8.5, -52.0), Vector3(-20.0, 1.5, -63.0)],
+	"garage": [Vector3(-17.0, 1.7, -63.0), Vector3(30.0, 1.2, -63.0)],
+	"court": [Vector3(-20.0, 11.4, 34.0), Vector3(18.0, 7.4, -22.0)],
+	"school": [Vector3(-32.0, 14.0, 22.0), Vector3(0.0, 9.0, 60.0)],
+}
+
+
+func _ready() -> void:
+	var arena: WarsawBemowo = (load(ArenaRegistry.scene_path(ArenaRegistry.WARSAW_BEMOWO)) as PackedScene).instantiate() as WarsawBemowo
+	add_child(arena)
+	var car: ChassisPhysics = VehicleRegistry.instantiate(VehicleRegistry.BRUISER, 0)
+	car.position = Vector3(-24.0, 1.2, -63.0)
+	car.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	add_child(car)
+	var view: String = OS.get_environment("CW_WARSAW_VIEW")
+	var v: Array = VIEWS.get(view, VIEWS["wide"])
+	var cam: Camera3D = Camera3D.new()
+	cam.fov = 60.0
+	cam.far = 900.0
+	add_child(cam)
+	cam.look_at_from_position(v[0] as Vector3, v[1] as Vector3)
+	cam.current = true

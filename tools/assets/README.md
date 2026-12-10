@@ -22,6 +22,7 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 | `crates` | Blender `generate.py` | pickup crates (1 m, centred): `weapon_crate` (wood, white `?` + `WEAPONS`), `repair_crate` (army green, white cross + `REPAIR`), `special_crate` (army green, gold star + `SPECIAL`, gold corners); planks, frame, braces, stencil text from Blender text objects; ≤ 8000 tris |
 | `arena_kit` | Blender `generate.py` | rock formations `mesa_wide`, `mesa_tall`, `butte`, `spire`, `ridge` (material `rock` → strata shader); `fence` (wall prefab), `tank` (pillar), `ramp_wood` (ramp); scenery `saguaro_a..c`, `pole_line`, `billboard`, `gas_station` |
 
+| `warsaw_kit` | Blender `generate.py` + `make_layout.py` (Python 3) | Warsaw Bemowo (T-033): `block_tall` (prefab panel block), `block_modern` (white-frame tower), `parking_podium` (underground car park, ramp trenches, plaza), `school` (roof court, ramp rails), `basketball_court` / `_hoop`, `swing_set`, `slide`, `lamp_post`, `bench`; `make_layout.py` writes `arenas/warsaw_bemowo/layout.json` (colliders from the same `_dims.py`) |
 | `farm_kit` | Blender `generate.py` | Prairie Farm (ADR 0017): `barn` (drive-through, collision in `arenas/prefabs/barn.tscn`), `pond` (UV.x = radial distance for `look/water_surface.gdshader`), `silo`, `windmill`, `hay_bale`, `ranch_fence` |
 
 `_blender_common.py` holds shared helpers (flat shading, outward normals, budget check, GLB export).

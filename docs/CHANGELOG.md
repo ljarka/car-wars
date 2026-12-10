@@ -4,6 +4,27 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-033 Warsaw Bemowo arena (done 2026-12-10)
+
+- Owner request (aerial plan of a Bemowo estate + photos): daytime housing estate, 164 x 164 m.
+  `tools/assets/warsaw_kit/` (Blender): `block_tall` (cream panels, stacked blue balconies),
+  `block_modern` (white slab-and-fin grid, dark recesses, glass rails), `parking_podium`,
+  court + hoops, swings, slide, lamps, benches; Kenney Car Kit cars parked by the side streets.
+- Owner: "an underground car park, with a ramp going down under the ground" — the arena ground
+  plane is y = 0, so the whole street level is raised to 4.4 m (20 terrain boxes over ±300 m with
+  a hole); the car park floor is the real ground. Ramps (14°) go down in concrete trenches from
+  the east and west with rails, "P" signs and hazard lintels; pillars, ceiling lamps and a warm
+  glow inside (no sun reaches it, so it would turn sky-blue); a crate and parked cars inside; the
+  tower stands on the plaza over it (crate on the plaza).
+- Owner photos of a primary school: brick ground floor, two white floors, sign on the street side,
+  blue roof court; a 36 m ramp (14°) along the park side + landing with rails to the roof (crate).
+- `make_layout.py` writes `layout.json` (colliders from the same `_dims.py` as the meshes):
+  4 blocks + school, park paths, court, playground, kicker jump after a boost, 6 crates, 13 pads,
+  16 barrels, 34 waypoints (car park ramps, school ramp, jump). `warsaw_palette.tres` (day, light fog).
+- Tests: `test_all_arenas.gd` covers 5 arenas; every Warsaw waypoint edge driven (down into the car
+  park and out, up to the school roof, jump). Look: `tests/capture/warsaw_preview.tscn` (`wide|podium|garage|court|school`).
+- T-032 follow-up: filler cells keep the 2 x 2 card size on a short last page.
+
 ## T-032 Arena Select: pages switched with left / right arrows (done 2026-12-10)
 
 - Owner request before the 5th arena (T-033 Warsaw): cards on pages of 4 (2 x 2 grid), ◀ / ▶

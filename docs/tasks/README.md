@@ -94,7 +94,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-030 Vehicle packs: reverse lights from the model's own lamp glass](T-030-pack-reverse-lights-from-model.md) | owner request | `game/vehicles/` | done (Claude Code, 2026-12-10) |
 | [T-031 Vehicle packs: turn signals blink while steering](T-031-pack-turn-signals-blink.md) | owner request | `game/vehicles/` | done (Claude Code, 2026-12-10) |
 | [T-032 Arena Select: pages switched with left / right arrows](T-032-arena-select-pages.md) | owner request | `game/ui/` | done (Claude Code, 2026-12-10) |
-| [T-033 Warsaw Bemowo arena (housing estate)](T-033-warsaw-bemowo-arena.md) | owner request | `game/arenas/`, `tools/assets/` | in progress (Claude Code, 2026-12-10) |
+| [T-033 Warsaw Bemowo arena (housing estate)](T-033-warsaw-bemowo-arena.md) | owner request | `game/arenas/`, `tools/assets/` | done (Claude Code, 2026-12-10) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

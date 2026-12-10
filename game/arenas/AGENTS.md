@@ -16,7 +16,7 @@ every arena folder except `prefabs/`).
 - `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: scenery colliders, `roads`
   strips, rooftop beacons), `scenery_animator.gd` (`SceneryAnimator`: windmill rotors, radars, beacons).
 - `arena_registry.gd` (`ArenaRegistry`) — id -> `arena:` id, layout, scene, name key (`DESERT_CANYON`,
-  `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`).
+  `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`, `WARSAW_BEMOWO`).
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`
   (164x164 m, central + 2 flanking mesas, 4 pillars, 18 barrels, 2 pumps, joshua trees & desert bushes).
 - `scrapyard_ring/` — `scrapyard_ring.tscn` + `.gd` (`ScrapyardRing`, `arena:scrapyard_ring`) + `layout.json`
@@ -24,6 +24,9 @@ every arena folder except `prefabs/`).
 - `rooftop_helipad/` — `rooftop_helipad.tscn` + `.gd` (`RooftopHelipad`, `arena:rooftop_helipad`,
   `fall_off_zone`, `setup_hazards`) + `layout.json` (148x148 m dusk roof, bordered `H` pad, 2 side decks,
   4 corner ramps, solar HVACs, rooftop planters, 28 guardrails, 14 barrels, dense skyline).
+- `warsaw_bemowo/` — `.tscn` + `.gd` (`WarsawBemowo`, day `warsaw_palette.tres`) + `layout.json` from
+  `tools/assets/warsaw_kit/make_layout.py` (edit that; T-033): street level raised to 4.4 m, an
+  underground car park (2 ramps down) under the tower plaza, prefab blocks, park, school (roof ramp).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
@@ -47,8 +50,9 @@ every arena folder except `prefabs/`).
 
 ## Tests
 - `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015),
-  `tests/sim/test_all_arenas.gd` (T-016/T-016b: all 4 arenas, every edge, rooftop fall-off, 10 s drive);
-  look: `tests/capture/{desert_canyon,scrapyard,rooftop,prairie}_*.tscn`.
+  `tests/sim/test_all_arenas.gd` (T-016/T-016b/T-033: all 5 arenas, every edge, rooftop fall-off, 10 s drive);
+  look: `tests/capture/{desert_canyon,scrapyard,rooftop,prairie}_*.tscn`, `warsaw_preview.tscn`
+  (`CW_WARSAW_VIEW=wide|podium|garage|court|school`).
 - `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral),
   `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`.
 - Farm look-dev: `res://tests/capture/farm_wide.tscn`, `farm_drive.tscn` (`--frames 215`).

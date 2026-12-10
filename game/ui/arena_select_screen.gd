@@ -17,6 +17,7 @@ const ARENA_DESC_KEYS: Dictionary = {
 	"scrapyard_ring": "ARENA_DESC_SCRAPYARD_RING",
 	"rooftop_helipad": "ARENA_DESC_ROOFTOP_HELIPAD",
 	"prairie_farm": "ARENA_DESC_PRAIRIE_FARM",
+	"warsaw_bemowo": "ARENA_DESC_WARSAW_BEMOWO",
 }
 const DIFF_SPECS: Array = [
 	{"val": BotBrain.Difficulty.EASY, "key": "BOT_EASY"},
@@ -44,6 +45,8 @@ var page: int = 0
 @onready var _fight_btn: Button = $Safe/VBox/Footer/FightBtn
 
 var _cards: Dictionary = {}
+## Empty cells after the last card, so a short last page keeps the 2 x 2 card size.
+var _fillers: Array[Control] = []
 var _diff_btns: Dictionary = {}
 var _swipe_from: float = -1.0
 
@@ -139,6 +142,13 @@ func _build_arena_cards() -> void:
 		panel.add_child(vbox)
 		_grid.add_child(panel)
 		_cards[id] = {"panel": panel, "name": name_lbl, "desc": desc_lbl}
+	for i: int in page_count() * PAGE_SIZE - ArenaRegistry.ids().size():
+		var filler: Control = Control.new()
+		filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		filler.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_grid.add_child(filler)
+		_fillers.append(filler)
 
 
 func _build_difficulty_buttons() -> void:
@@ -164,6 +174,8 @@ func refresh_labels() -> void:
 	_next_btn.visible = page_count() > 1
 	_prev_btn.disabled = page <= 0
 	_next_btn.disabled = page >= page_count() - 1
+	for filler: Control in _fillers:
+		filler.visible = page == page_count() - 1
 	for id: String in ids:
 		var c: Dictionary = _cards[id] as Dictionary
 		(c["panel"] as PanelContainer).visible = page_of(id) == page

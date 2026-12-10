@@ -6,6 +6,7 @@ const SHOTS: Array = [
 	{"id": ArenaRegistry.SCRAPYARD_RING, "pos": Vector3(-28.0, 7.5, 32.0), "look": Vector3(0.0, 1.2, -4.0)},
 	{"id": ArenaRegistry.ROOFTOP_HELIPAD, "pos": Vector3(-26.0, 5.5, 30.0), "look": Vector3(2.0, 1.6, -4.0)},
 	{"id": ArenaRegistry.PRAIRIE_FARM, "pos": Vector3(24.0, 5.0, 32.0), "look": Vector3(-6.0, 2.4, -6.0)},
+	{"id": ArenaRegistry.WARSAW_BEMOWO, "pos": Vector3(-14.0, 20.0, -26.0), "look": Vector3(-22.0, 3.0, -62.0)},
 ]
 
 

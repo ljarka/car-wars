@@ -1,13 +1,13 @@
-## T-016 / T-016b: loads all 4 registered arenas (Desert Canyon, Scrapyard Ring, Rooftop Helipad,
-## Prairie Farm), validates the §7.1 contract (spawns, pads, unique prop_ids < 48, waypoint
-## connectivity), drives every directed waypoint edge on Scrapyard Ring, Rooftop Helipad and
-## Prairie Farm, verifies Rooftop guardrail break + fall-off + respawn, and runs a 10 s drive on
+## T-016 / T-016b / T-033: loads all 5 registered arenas (Desert Canyon, Scrapyard Ring, Rooftop
+## Helipad, Prairie Farm, Warsaw Bemowo), validates the §7.1 contract (spawns, pads, unique prop_ids < 48, waypoint
+## connectivity), drives every directed waypoint edge on Scrapyard Ring, Rooftop Helipad, Prairie
+## Farm and Warsaw Bemowo (car park, courtyard ramp), verifies Rooftop guardrail break + fall-off + respawn, and runs a 10 s drive on
 ## each arena without physics anomalies.
 extends TestCase
 
 const ALL_ARENAS: PackedStringArray = [
 	ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING,
-	ArenaRegistry.ROOFTOP_HELIPAD, ArenaRegistry.PRAIRIE_FARM,
+	ArenaRegistry.ROOFTOP_HELIPAD, ArenaRegistry.PRAIRIE_FARM, ArenaRegistry.WARSAW_BEMOWO,
 ]
 
 var _world: Node3D = null
@@ -32,7 +32,7 @@ func after_each() -> void:
 	Authority.reset()
 
 
-func test_all_four_arenas_match_contract() -> void:
+func test_all_arenas_match_contract() -> void:
 	var ids: PackedStringArray = ArenaRegistry.ids()
 	for id: String in ALL_ARENAS:
 		assert_true(ids.has(id), "%s registered" % id)
@@ -66,6 +66,10 @@ func test_scrapyard_ring_every_waypoint_edge_drivable() -> void:
 
 func test_rooftop_helipad_every_waypoint_edge_drivable() -> void:
 	await _drive_every_edge(ArenaRegistry.ROOFTOP_HELIPAD)
+
+
+func test_warsaw_bemowo_every_waypoint_edge_drivable() -> void:
+	await _drive_every_edge(ArenaRegistry.WARSAW_BEMOWO)
 
 
 func test_prairie_farm_every_waypoint_edge_drivable() -> void:
