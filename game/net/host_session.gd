@@ -93,6 +93,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	_authority.set("local_slot", 0)
 	_authority.call("begin_match", match_id)
 	_authority.set("tick_source", func() -> int: return sim_tick)
+	_authority.set("world_tick_source", func() -> float: return float(sim_tick))
 	_authority.call("set_history_provider", position_history.sample)
 	_writer_cb = Callable(self, "_write_cars_snapshot")
 	_authority.call("register_snapshot_writer", _writer_cb)
@@ -110,6 +111,7 @@ func teardown() -> void:
 	if _authority != null:
 		if _writer_cb.is_valid():
 			_authority.call("unregister_snapshot_writer", _writer_cb)
+		_authority.set("world_tick_source", Callable())
 		if _authority.is_connected("envelope_emitted", _on_envelope_emitted):
 			_authority.disconnect("envelope_emitted", _on_envelope_emitted)
 	if _transport != null and _transport.packet_received.is_connected(_on_packet_received):

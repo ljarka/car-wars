@@ -71,3 +71,34 @@ func test_warsaw_lift_frame_ends_at_roof_and_roof_house_is_solid() -> void:
 			PhysicsRayQueryParameters3D.create(Vector3(-0.5, roof_y + 1.0, -68.5), Vector3(12.0, roof_y + 1.0, -68.5)))
 	assert_true(not side.is_empty() and absf((side["position"] as Vector3).x - 3.0) < 0.1,
 			"a car driving east on the roof hits the house's west wall (%s)" % str(side.get("position")))
+
+
+## T-037: a car rides the real Warsaw lift to the tower roof, drives off north onto the roof and
+## stays on it (no frame to pass through, no fall).
+func test_warsaw_car_rides_lift_and_drives_onto_roof() -> void:
+	tick_budget = 1400
+	var arena: Node3D = (load(ArenaRegistry.scene_path(ArenaRegistry.WARSAW_BEMOWO)) as PackedScene).instantiate() as Node3D
+	_world.add_child(arena)
+	var lift: CarLift = arena.find_children("*", "CarLift", true, false)[0] as CarLift
+	var roof_y: float = lift.global_position.y + lift.travel_height_m
+	var car: ChassisPhysics = VehicleRegistry.instantiate(VehicleRegistry.BRUISER, 0)
+	car.position = lift.global_position + Vector3(0.0, 1.2, 1.0)
+	_world.add_child(car)
+	var frames_to_top: int = ceili((lift.dwell_bottom_s + lift.travel_s + 0.4) * 60.0)
+	for _i: int in frames_to_top:
+		ChassisFixture.drive(car, 0.0, 0.0)
+		await await_physics_frames(1)
+	assert_true(car.global_position.y > roof_y - 0.5, "car at the roof on the lift (y=%.2f, roof %.2f)"
+			% [car.global_position.y, roof_y])
+	var forward: Vector3 = -car.global_transform.basis.z
+	var z0: float = car.global_position.z
+	for _i: int in 90:
+		ChassisFixture.drive(car, 0.6, 0.0)
+		await await_physics_frames(1)
+	for _i: int in 30:
+		ChassisFixture.drive(car, -1.0, 0.0)
+		await await_physics_frames(1)
+	var moved: float = (car.global_position.z - z0) * signf(forward.z)
+	print("[T-037] lift->roof: moved %.1f m, y %.2f (roof %.2f), z %.1f" % [moved, car.global_position.y, roof_y, car.global_position.z])
+	assert_true(car.global_position.z < -64.0, "car drove off the lift onto the roof (z=%.1f)" % car.global_position.z)
+	assert_true(absf(car.global_position.y - roof_y) < 1.5, "car stays on the roof (y=%.2f)" % car.global_position.y)

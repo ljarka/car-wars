@@ -1,6 +1,6 @@
 # T-037 — Warsaw car lift in sync on both phones (shared 2P world clock) + lift-to-roof drive test
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/sim/props/car_lift.gd`, `game/sim/authority.gd`, `game/net/guest_session.gd`, `game/tests/sim/test_loopback_conveyor_belt.gd`
 - **Touch ONLY:** `game/sim/props/`, `game/sim/authority.gd`, `game/net/host_session.gd`, `game/net/guest_session.gd`, `game/arenas/`, `game/assets/generated/warsaw_kit/`, `tools/assets/warsaw_kit/`, `game/tests/`, docs
 

@@ -7,7 +7,7 @@ hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 **Post-MVP polish (`v1.3.0` released 2026-12-06).** All planned tasks `T-001`–`T-026b`, Etap A+B
 arena upgrades, weathered roads, animated boot splash, and `BotTactics` AI + 4-arena nav audit
-are shipped. Latest release tag: **`v1.7.0`** (2026-12-10).
+are shipped. Latest release tag: **`v1.7.1`** (2026-12-10).
 
 What the game has today: 4 combat cars + Nova (`prototype`), 4 arenas (Desert Canyon, Scrapyard
 Ring, Rooftop Helipad, Prairie Farm) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
@@ -32,6 +32,7 @@ Packs confirmed on the Android emulator (download, boot load, Garage, solo match
 
 | Tag | Date | Milestone |
 |---|---|---|
+| `v1.7.1` | 2026-12-10 | Warsaw car lift in sync in 2P (shared world clock), lift frame ends at the roof, solid roof house (T-037) |
 | `v1.7.0` | 2026-12-10 | Warsaw Bemowo arena (car park, conveyor belts, car lift), sandbox any arena / any car, denser arena scenery, in-game Credits (T-033..T-036) |
 | `v1.4.0` | 2026-12-09 | Vehicle packs: Vehicle Library in the Garage, downloadable cars with own physics (T-027a/b) |
 | `v1.4.1` | 2026-12-09 | Vehicle Library server address + API key set in the game (T-027d) |

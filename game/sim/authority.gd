@@ -3,7 +3,8 @@
 ## Solo and Host: `is_authority = true`; Guest: `false`. Every gameplay mutation API starts with
 ## `if not Authority.require(&"api_name"): return` and announces its result with `emit`.
 ## Presentation (VFX/SFX/haptics/HUD/FlightLog) listens to `sim_event` only.
-## Public: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`,
+## Public: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`, `world_tick_source`,
+## `has_world_clock()`, `world_tick()`,
 ## signals `sim_event(kind, data)`, `envelope_emitted(envelope)`, `stale_event_dropped(envelope)`;
 ## `begin_match(id)`, `emit(kind, data) -> bool`, `deliver_remote(wire_envelope) -> bool`,
 ## `require(api) -> bool`, `register/unregister_snapshot_writer/reader(callable)`,
@@ -30,6 +31,9 @@ var match_id: String = ""
 var event_seq: int = 0
 ## `() -> int`: sim tick stamped on emitted envelopes.
 var tick_source: Callable = _physics_tick
+## `() -> float`: shared 2P world clock in sim ticks for timed props (`CarLift`, T-037).
+## Host: its `sim_tick`; Guest: its smoothed estimate of the Host's tick. Unset in Solo.
+var world_tick_source: Callable = Callable()
 
 var _last_remote_seq: int = -1
 var _seen_remote_seqs: Dictionary = {}  # event_seq -> true, pruned to REMOTE_SEQ_WINDOW
@@ -148,11 +152,24 @@ func rewound_position(slot: int, ms: float) -> Vector3:
 	return source.call() if source.is_valid() else Vector3.ZERO
 
 
+## True while a 2P session provides the shared world clock (`world_tick_source`).
+func has_world_clock() -> bool:
+	return world_tick_source.is_valid()
+
+
+## Shared world clock in sim ticks (2P); falls back to `tick_source` in Solo.
+func world_tick() -> float:
+	if world_tick_source.is_valid():
+		return float(world_tick_source.call())
+	return float(tick_source.call())
+
+
 ## Back to Solo defaults with no hooks (tests, leaving a session).
 func reset() -> void:
 	is_authority = true
 	local_slot = 0
 	tick_source = _physics_tick
+	world_tick_source = Callable()
 	begin_match("")
 	_writers.clear()
 	_readers.clear()

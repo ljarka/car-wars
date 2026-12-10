@@ -4,7 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
-## Fix: Warsaw car lift frame and roof house (2026-12-10, after v1.7.0)
+## T-037 Warsaw car lift in sync on both phones (done 2026-12-10, v1.7.1)
+
+- Review of v1.7.0: each phone ran the lift from its own arena load time, so in 2P the platforms
+  could be seconds apart. New shared world clock: `Authority.world_tick()` (Host: `sim_tick`;
+  Guest: `GuestSession.host_tick_estimate`, newest snapshot tick + one RTT, eased in, snaps past
+  30 ticks). `CarLift.clock_s()` uses it in 2P; Solo keeps the local cycle.
+- Tests: `test_loopback_car_lift.gd` (Guest lift loaded 45 ticks late: platform diff 0.40 m = the
+  intended one-RTT lead, prediction error 0.065 m; the old code fails with 3.4 m),
+  `test_car_lift.gd::test_warsaw_car_rides_lift_and_drives_onto_roof` (rides up, drives 14.5 m on the roof).
+- Removed the unused generated `warsaw_kit/parked_*` cars and `_parked_cars.py`.
+
+## Fix: Warsaw car lift frame and roof house (2026-12-10, v1.7.1)
 
 - Owner: the lift frame stuck out above the tower roof and a car drove through it; the rooftop box
   let cars through too. The guide rails now end at roof level (32.3 m) and the top beam (a mesh

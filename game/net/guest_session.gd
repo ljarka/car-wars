@@ -5,7 +5,8 @@
 ## `combat_event`s (own-car immediate, world events at interpolation playhead), and tracks RTT
 ## from `last_input_seq` echoes.
 ## Public: `setup(...)`, `teardown()`, `set_local_input(PlayerInput)`, `prediction`, `interpolator`,
-## `rtt_ms`, `last_rtt_ms`, `local_input_seq`, `snapshots_received`, `synced_time_scale`.
+## `rtt_ms`, `last_rtt_ms`, `local_input_seq`, `snapshots_received`, `synced_time_scale`,
+## `host_tick_estimate`, `world_tick()` (shared world clock, T-037).
 class_name GuestSession
 extends Node
 
@@ -15,6 +16,10 @@ const OWN_SLOT: int = 1
 const REMOTE_SLOT: int = 0
 const RTT_ALPHA: float = 0.2
 const MAX_INPUT_RING: int = 32
+## Host-tick estimate (T-037): snap when off by more than this, else pull in by `CLOCK_GAIN`/tick.
+const CLOCK_SNAP_TICKS: float = 30.0
+const CLOCK_GAIN: float = 0.08
+const CLOCK_MAX_STEP_TICKS: float = 0.5
 
 var match_id: String = "1"
 var match_id_hash: int = 1
@@ -26,6 +31,8 @@ var stale_packet_drops: int = 0
 var rtt_ms: float = 0.0
 var last_rtt_ms: float = 0.0
 var prediction: GuestPrediction = GuestPrediction.new()
+## Smoothed estimate of the Host's current `sim_tick` (shared world clock, T-037); -1 = unknown.
+var host_tick_estimate: float = -1.0
 var interpolator: SnapshotInterpolator = SnapshotInterpolator.new()
 var degradation: LinkDegradation = LinkDegradation.new()
 
@@ -87,6 +94,8 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	_authority.call("begin_match", match_id)
 	_reader_cb = Callable(self, "_read_cars_snapshot")
 	_authority.call("register_snapshot_reader", _reader_cb)
+	host_tick_estimate = -1.0
+	_authority.set("world_tick_source", world_tick)
 	if _transport != null and not _transport.packet_received.is_connected(_on_packet_received):
 		_transport.packet_received.connect(_on_packet_received)
 	_active = true
@@ -98,6 +107,8 @@ func teardown() -> void:
 	_active = false
 	if _authority != null and _reader_cb.is_valid():
 		_authority.call("unregister_snapshot_reader", _reader_cb)
+	if _authority != null:
+		_authority.set("world_tick_source", Callable())
 	if _transport != null and _transport.packet_received.is_connected(_on_packet_received):
 		_transport.packet_received.disconnect(_on_packet_received)
 	if apply_engine_time_scale:
@@ -114,6 +125,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _transport != null:
 		_transport.poll()
+	if host_tick_estimate >= 0.0:
+		host_tick_estimate += 1.0
 	var now_ms: float = RealClock.now_ms()
 	degradation.step(now_ms)
 	interpolator.advance(now_ms)
@@ -206,9 +219,26 @@ func _handle_snapshot(bytes: PackedByteArray) -> void:
 		rtt_ms = sample_rtt if rtt_ms <= 0.0 else lerpf(rtt_ms, sample_rtt, RTT_ALPHA)
 		degradation.record_rtt(sample_rtt)
 	_discard_sent_through(snap.last_input_seq)
+	_update_host_tick_estimate(snap.sim_tick)
 	if _guest_car != null and snap.cars.size() > OWN_SLOT:
 		prediction.reconcile(_guest_car, snap.cars[OWN_SLOT], snap.last_input_seq,
 			local_input_seq, snap.time_scale_percent, now_ms, rtt_ms)
+
+
+## Shared world clock for timed props (`Authority.world_tick_source` on the Guest, T-037).
+func world_tick() -> float:
+	return maxf(host_tick_estimate, 0.0)
+
+
+## The snapshot left the Host ~RTT/2 ago and the Guest's car runs ~RTT/2 ahead of the Host, so the
+## Guest's present is about one RTT past the snapshot's tick. Snaps on a big error, else eases in.
+func _update_host_tick_estimate(snap_tick: int) -> void:
+	var target: float = float(snap_tick) + rtt_ms * 0.001 * SnapshotInterpolator.TICKS_PER_SECOND
+	var err: float = target - host_tick_estimate
+	if host_tick_estimate < 0.0 or absf(err) > CLOCK_SNAP_TICKS:
+		host_tick_estimate = target
+	else:
+		host_tick_estimate += clampf(err * CLOCK_GAIN, -CLOCK_MAX_STEP_TICKS, CLOCK_MAX_STEP_TICKS)
 
 
 func _handle_combat_event(env: Dictionary) -> void:

@@ -23,7 +23,6 @@ from _blender_common import out_dir, reset_scene
 from _buildings import block_modern, block_tall, garage_door, parking_podium
 from _school import school
 from _props import basketball_court, basketball_hoop, bench, lamp_post, slide, swing_set
-from _parked_cars import parked_estate, parked_hatchback, parked_sedan, parked_van
 
 # Estate colours (added to the shared material set for this kit only).
 mk.MATERIAL_SPECS.update({
@@ -70,10 +69,6 @@ PIECES = {
     "slide": (slide, 47, 4000),
     "lamp_post": (lamp_post, 48, 1000),
     "bench": (bench, 49, 1000),
-    "parked_sedan": (parked_sedan, 52, 5500),
-    "parked_hatchback": (parked_hatchback, 53, 5500),
-    "parked_estate": (parked_estate, 54, 5500),
-    "parked_van": (parked_van, 55, 5500),
 }
 
 
