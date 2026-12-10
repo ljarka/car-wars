@@ -7,7 +7,10 @@ const SHOTS: Array = [
 	{"id": ArenaRegistry.ROOFTOP_HELIPAD, "pos": Vector3(-26.0, 5.5, 30.0), "look": Vector3(2.0, 1.6, -4.0)},
 	{"id": ArenaRegistry.PRAIRIE_FARM, "pos": Vector3(24.0, 5.0, 32.0), "look": Vector3(-6.0, 2.4, -6.0)},
 	{"id": ArenaRegistry.WARSAW_BEMOWO, "pos": Vector3(-14.0, 20.0, -26.0), "look": Vector3(-22.0, 3.0, -62.0)},
+	# T-034: the sandbox's own test field (its script stripped: no cars, HUD or pause menu).
+	{"id": "sandbox", "pos": Vector3(-22.0, 7.0, 34.0), "look": Vector3(0.0, 1.0, -4.0)},
 ]
+const TEST_FIELD_SCENE: String = "res://arenas/sandbox/sandbox.tscn"
 
 
 func _ready() -> void:
@@ -24,7 +27,7 @@ func _ready() -> void:
 
 	for spec: Dictionary in SHOTS:
 		var id: String = str(spec["id"])
-		var arena: Node3D = (load(ArenaRegistry.scene_path(id)) as PackedScene).instantiate() as Node3D
+		var arena: Node3D = _instantiate(id)
 		add_child(arena)
 		cam.look_at_from_position(spec["pos"] as Vector3, spec["look"] as Vector3, Vector3.UP)
 		for _i: int in range(8):
@@ -43,3 +46,14 @@ func _ready() -> void:
 
 	print("CARWARS_ARENA_THUMBS_OK count=%d" % SHOTS.size())
 	get_tree().quit(0)
+
+
+func _instantiate(id: String) -> Node3D:
+	if id != SandboxWorld.TEST_FIELD:
+		return (load(ArenaRegistry.scene_path(id)) as PackedScene).instantiate() as Node3D
+	var field: Node3D = (load(TEST_FIELD_SCENE) as PackedScene).instantiate() as Node3D
+	field.set_script(null)
+	var pause: Node = field.get_node("Pause")
+	field.remove_child(pause)
+	pause.free()
+	return field

@@ -3,6 +3,7 @@
 ## `for_2p` (T-023, owner): the Host's pick inside the connected lobby (`LobbyPickFlow`) —
 ## difficulty hidden, host hint, "READY ▸" confirm. Pages of `PAGE_SIZE` cards (T-032): ◀ / ▶
 ## beside the grid or a horizontal swipe over it; the selected arena's page opens first.
+## `for_sandbox` (T-034): the Sandbox pick — the test field card first, no difficulty, "PLAY".
 class_name ArenaSelectScreen
 extends Control
 
@@ -18,6 +19,7 @@ const ARENA_DESC_KEYS: Dictionary = {
 	"rooftop_helipad": "ARENA_DESC_ROOFTOP_HELIPAD",
 	"prairie_farm": "ARENA_DESC_PRAIRIE_FARM",
 	"warsaw_bemowo": "ARENA_DESC_WARSAW_BEMOWO",
+	"sandbox": "ARENA_DESC_TEST_FIELD",
 }
 const DIFF_SPECS: Array = [
 	{"val": BotBrain.Difficulty.EASY, "key": "BOT_EASY"},
@@ -31,6 +33,7 @@ signal back_requested
 var selected_arena: String = ArenaRegistry.DESERT_CANYON
 var selected_difficulty: int = BotBrain.Difficulty.NORMAL
 var for_2p: bool = false
+var for_sandbox: bool = false
 var page: int = 0
 
 @onready var _safe: MarginContainer = $Safe
@@ -65,12 +68,20 @@ func _ready() -> void:
 	refresh_labels()
 
 
+## Arena ids on the cards: the registry, plus the sandbox's own test field first in `for_sandbox`.
+func arena_ids() -> PackedStringArray:
+	var ids: PackedStringArray = ArenaRegistry.ids()
+	if for_sandbox:
+		ids.insert(0, SandboxWorld.TEST_FIELD)
+	return ids
+
+
 func page_count() -> int:
-	return maxi(1, ceili(float(ArenaRegistry.ids().size()) / PAGE_SIZE))
+	return maxi(1, ceili(float(arena_ids().size()) / PAGE_SIZE))
 
 
 func page_of(arena_id: String) -> int:
-	return floori(float(maxi(0, ArenaRegistry.ids().find(arena_id))) / PAGE_SIZE)
+	return floori(float(maxi(0, arena_ids().find(arena_id))) / PAGE_SIZE)
 
 
 func show_page(index: int) -> void:
@@ -93,7 +104,7 @@ func _on_grid_input(ev: InputEvent) -> void:
 
 
 func select_arena(arena_id: String) -> void:
-	if ArenaRegistry.has(arena_id):
+	if arena_ids().has(arena_id):
 		selected_arena = arena_id
 		page = page_of(arena_id)
 	if is_node_ready():
@@ -107,7 +118,7 @@ func select_difficulty(diff: int) -> void:
 
 
 func _build_arena_cards() -> void:
-	for id: String in ArenaRegistry.ids():
+	for id: String in arena_ids():
 		var panel: PanelContainer = PanelContainer.new()
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -142,7 +153,7 @@ func _build_arena_cards() -> void:
 		panel.add_child(vbox)
 		_grid.add_child(panel)
 		_cards[id] = {"panel": panel, "name": name_lbl, "desc": desc_lbl}
-	for i: int in page_count() * PAGE_SIZE - ArenaRegistry.ids().size():
+	for i: int in page_count() * PAGE_SIZE - arena_ids().size():
 		var filler: Control = Control.new()
 		filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -163,12 +174,14 @@ func _build_difficulty_buttons() -> void:
 
 
 func refresh_labels() -> void:
-	_title_lbl.text = tr("ARENA_SELECT_TITLE_2P" if for_2p else "ARENA_SELECT_TITLE")
+	_title_lbl.text = tr("ARENA_SELECT_TITLE_2P" if for_2p else
+			("ARENA_SELECT_TITLE_SANDBOX" if for_sandbox else "ARENA_SELECT_TITLE"))
 	_back_btn.text = tr("SETTINGS_BACK")
-	_diff_lbl.text = tr("ARENA_2P_HOST_HINT") if for_2p else tr("ARENA_DIFFICULTY")
-	_diff_row.visible = not for_2p
-	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else "ARENA_FIGHT")
-	var ids: PackedStringArray = ArenaRegistry.ids()
+	_diff_lbl.text = tr("ARENA_2P_HOST_HINT" if for_2p else
+			("ARENA_SANDBOX_HINT" if for_sandbox else "ARENA_DIFFICULTY"))
+	_diff_row.visible = not for_2p and not for_sandbox
+	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else ("ARENA_PLAY" if for_sandbox else "ARENA_FIGHT"))
+	var ids: PackedStringArray = arena_ids()
 	_page_lbl.text = "%d / %d" % [page + 1, page_count()] if page_count() > 1 else ""
 	_prev_btn.visible = page_count() > 1
 	_next_btn.visible = page_count() > 1
@@ -181,7 +194,7 @@ func refresh_labels() -> void:
 		(c["panel"] as PanelContainer).visible = page_of(id) == page
 		var is_sel: bool = (id == selected_arena)
 		var name_lbl: Label = c["name"] as Label
-		name_lbl.text = tr(ArenaRegistry.name_key(id))
+		name_lbl.text = tr("ARENA_TEST_FIELD" if id == SandboxWorld.TEST_FIELD else ArenaRegistry.name_key(id))
 		name_lbl.add_theme_color_override("font_color",
 				Color(1.0, 0.86, 0.38, 1.0) if is_sel else Color(0.95, 0.88, 0.80, 0.92))
 		(c["desc"] as Label).text = tr(str(ARENA_DESC_KEYS.get(id, "")))

@@ -33,8 +33,8 @@ every arena folder except `prefabs/`).
   `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel;
   Controls ▸ opens the shared `ui/controls_submenu.tscn` page — tilt/stick toggle + gated Re-center),
   `sandbox_vehicles.gd` (`SandboxVehicles`, T-013: `TUNE → CAR` cycles the player's roster car +
-  reloads; wires `REFILL SPECIAL`),
-  `local_input_driver.gd` (`LocalInputDriver`).
+  reloads; wires `REFILL SPECIAL`), `sandbox_world.gd` (`SandboxWorld`, T-034: test field or any
+  `ArenaRegistry` arena, swapping Look/Ground/Props/Scenery), `local_input_driver.gd`.
 
 ## Public API
 - `Sandbox`: `REF_ID`, `PLAYER_SLOT` (0), `TARGET_SLOT` (1), `spawn_points` (Array[Transform3D]),
@@ -53,7 +53,7 @@ every arena folder except `prefabs/`).
   `tests/sim/test_all_arenas.gd` (T-016/T-016b/T-033: all 5 arenas, every edge, rooftop fall-off, 10 s drive);
   look: `tests/capture/{desert_canyon,scrapyard,rooftop,prairie}_*.tscn`, `warsaw_preview.tscn`
   (`CW_WARSAW_VIEW=wide|podium|garage|court|school`).
-- `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral),
+- `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral), `test_sandbox_pick.gd`,
   `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`.
 - Farm look-dev: `res://tests/capture/farm_wide.tscn`, `farm_drive.tscn` (`--frames 215`).
 - Look: `./scripts/capture-scene.sh res://arenas/sandbox/sandbox.tscn sb.png --frames 180`.

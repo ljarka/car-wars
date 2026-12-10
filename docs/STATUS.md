@@ -22,7 +22,8 @@ loader, physics overlay, registry), `T-027b` (Vehicle Library from the Garage, d
 install, DELETE, boot scan; hidden in 2P), `T-027d` (server URL + API key typed in the game:
 Library → SERVER), `T-030` (a pack model's own `reverse_light` glass replaces the box reverse
 lenses), `T-031` (pack turn signals blink with the steer), `T-032` (Arena Select pages ◀ / ▶), `T-033` (Warsaw Bemowo
-arena with a drive-in car park). Next `ready`: `T-027c` (packs in 2P).
+arena with a drive-in car park), `T-034` (Sandbox: pick any car, then any arena or the test field).
+In progress / queued: `T-035` (Warsaw conveyor belt). Next `ready`: `T-027c` (packs in 2P).
 Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
 chassis type (T-028b).
 Packs confirmed on the Android emulator (download, boot load, Garage, solo match).

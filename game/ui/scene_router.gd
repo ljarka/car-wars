@@ -1,7 +1,7 @@
 ## Autoload `SceneRouter` (T-020, specs/game-design.md §1): owns the full Solo navigation loop
 ## (Title -> Garage -> Arena Select -> Battle -> Results -> Rematch / Title) plus Settings,
-## Sandbox and 2P Wireless. Resets `Engine.time_scale`, cancels slow-mo and unpauses on every
-## transition with zero orphan nodes.
+## Sandbox (T-034: Garage -> Arena Select -> Sandbox) and 2P Wireless. Resets
+## `Engine.time_scale`, cancels slow-mo and unpauses on every transition with zero orphan nodes.
 extends Node
 
 const TITLE_SCENE: String = "res://ui/title_screen.tscn"
@@ -140,6 +140,34 @@ func goto_sandbox() -> Node:
 	return scr
 
 
+## T-034: Title -> SANDBOX picks any car (packs too), then any arena or the test field.
+func goto_sandbox_garage() -> GarageScreen:
+	var scr: GarageScreen = goto_garage()
+	_disconnect_all(scr.car_confirmed)
+	scr.car_confirmed.connect(func(car_id: String) -> void:
+		selected_car = car_id
+		call_deferred("goto_sandbox_arena"))
+	return scr
+
+
+func goto_sandbox_arena() -> ArenaSelectScreen:
+	var scr: ArenaSelectScreen = (load(ARENA_SELECT_SCENE) as PackedScene).instantiate() as ArenaSelectScreen
+	scr.for_sandbox = true
+	scr.selected_arena = SandboxWorld.arena_id
+	_swap_to(scr)
+	scr.back_requested.connect(func() -> void: call_deferred("goto_sandbox_garage"))
+	scr.arena_confirmed.connect(func(arena_id: String, _diff: int) -> void:
+		SandboxWorld.arena_id = arena_id
+		SandboxVehicles.player_vehicle = selected_car
+		call_deferred("goto_sandbox"))
+	return scr
+
+
+static func _disconnect_all(sig: Signal) -> void:
+	for c: Dictionary in sig.get_connections():
+		sig.disconnect(c["callable"] as Callable)
+
+
 ## T-023: 2P opens the Shared Lobby first (connect, then pick); the T-008c spike stays in Sandbox.
 func goto_multiplayer() -> Node:
 	var scr: Node = (load(WIRELESS_LOBBY_SCENE) as PackedScene).instantiate()
@@ -162,7 +190,7 @@ func _wire_title(scr: TitleScreen) -> void:
 	scr.solo_pressed.connect(func() -> void: call_deferred("goto_garage"))
 	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_multiplayer"))
 	scr.settings_pressed.connect(func() -> void: call_deferred("goto_settings"))
-	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox"))
+	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox_garage"))
 
 
 func _swap_to(next: Node) -> void:

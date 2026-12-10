@@ -1,6 +1,7 @@
 ## `arena:sandbox` (T-007a/T-010) — flat arena with walls, ramps, pillars, pickup pads, player car
 ## (chase cam, local input, DBG overlay, Pause, CombatRig, live HUD) and target car (`DummyDriver`).
-## Cars come from `VehicleRegistry` via `SandboxVehicles` (T-013: player may drive the Crusher).
+## Cars come from `VehicleRegistry` via `SandboxVehicles` (T-013); the ground from `SandboxWorld`
+## (T-034: the test field or any `ArenaRegistry` arena).
 ## Public API: `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `spawn_points`, `get_car(slot)`,
 ## `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `controller`, `camera`,
 ## `combat`, `hud`, `reset_cars()`, `set_paused(on)`, `explode_ahead()`.
@@ -42,7 +43,7 @@ var _target_driver: DummyDriver = DummyDriver.new(DummyDriver.Mode.CIRCLE)
 
 
 func _ready() -> void:
-	_load_spawns()
+	spawn_points = SandboxWorld.prepare(self, LAYOUT)
 	for slot: int in spawn_points.size():
 		var car: ChassisPhysics = VehicleRegistry.instantiate(SandboxVehicles.vehicle_id(slot), slot)
 		car.name = "Car%s" % LABELS[slot]
@@ -85,8 +86,9 @@ func _ready() -> void:
 	combat = CombatRig.new()
 	combat.name = "CombatRig"
 	add_child(combat)
-	combat.setup(_cars, _meters, CombatRig.SANDBOX_PADS)
+	combat.setup(_cars, _meters, SandboxWorld.pad_specs(), 1337, null, SandboxWorld.prop_specs())
 	combat.set_spawn_points(spawn_points)
+	SandboxWorld.setup_hazards(_cars, combat.hulls, spawn_points)
 	SandboxVehicles.attach(self)
 	hud = (load(HUD_SAMPLE) as PackedScene).instantiate()
 	add_child(hud)
@@ -106,6 +108,7 @@ func _exit_tree() -> void:
 	Tuning.unregister_sandbox_action("explode_barrel")
 	Tuning.unregister_sandbox_action("hit_target")
 	SandboxVehicles.detach()
+	SandboxWorld.arena = null
 
 
 func get_car(slot: int) -> ChassisPhysics:
@@ -219,20 +222,6 @@ func _update_boost(slot: int, car: ChassisPhysics, input: PlayerInput, delta: fl
 				Authority.emit(&"boost_denied", {"player_slot": slot})
 	_last_inputs[slot] = input
 	car.boosting = meter.is_active()
-
-
-func _load_spawns() -> void:
-	var json: JSON = JSON.new()
-	if json.parse(FileAccess.get_file_as_string(LAYOUT)) != OK:
-		push_error("Sandbox: invalid %s: %s" % [LAYOUT, json.get_error_message()])
-		return
-	var spawns: Array = (json.data as Dictionary).get("spawns", [])
-	spawn_points.resize(spawns.size())
-	for entry: Variant in spawns:
-		var spawn: Dictionary = entry
-		var p: Array = spawn["pos"]
-		var basis: Basis = Basis(Vector3.UP, deg_to_rad(float(spawn["yaw_deg"])))
-		spawn_points[int(spawn["slot"])] = Transform3D(basis, Vector3(p[0], p[1], p[2]))
 
 
 func _connect_pause() -> void:

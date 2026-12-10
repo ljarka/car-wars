@@ -32,7 +32,7 @@ static func attach(sandbox: Sandbox) -> void:
 		if _bot == null:
 			_bot = BotBrain.new()
 			_bot.setup(Sandbox.TARGET_SLOT, sandbox.get_car(Sandbox.PLAYER_SLOT),
-					sandbox.combat, null, BotBrain.Difficulty.NORMAL, 1)
+					sandbox.combat, SandboxWorld.waypoints(), BotBrain.Difficulty.NORMAL, 1)
 		if sandbox.get_driver(Sandbox.TARGET_SLOT) != _bot:
 			_prev_driver = sandbox.get_driver(Sandbox.TARGET_SLOT)
 			sandbox.set_car_driver(Sandbox.TARGET_SLOT, _bot)

@@ -285,3 +285,8 @@ LIB_SERVER_BAD_URL,The address must start with http:// or https://,Adres musi za
 LIB_SERVER_ADDRESS,Server address (empty = built-in),Adres serwera (puste = wbudowany)
 ARENA_WARSAW_BEMOWO,Warsaw Bemowo,Warszawa Bemowo
 ARENA_DESC_WARSAW_BEMOWO,Prefab blocks · park & court · drive-in car park,Bloki z wielkiej płyty · park i boisko · wjazd na parking
+ARENA_TEST_FIELD,Test field,Poligon testowy
+ARENA_DESC_TEST_FIELD,"The sandbox's own flat field: ramps, pillars, a dummy target.","Płaski poligon piaskownicy: rampy, filary, cel-manekin."
+ARENA_SANDBOX_HINT,No match: drive around and play. TUNE toggles a bot.,"Bez meczu: jeździsz i się bawisz. TUNE włącza bota."
+ARENA_PLAY,PLAY ▸,JEDŹ ▸
+ARENA_SELECT_TITLE_SANDBOX,CHOOSE ARENA,WYBIERZ ARENĘ

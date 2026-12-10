@@ -4,6 +4,19 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-034 Sandbox: pick any arena and any car (done 2026-12-10)
+
+- Owner: "W sandbox chciałbym móc wybrać dowolną arenę i dowolny samochód tak żeby się pobawić".
+  Title → SANDBOX now opens the Garage (roster cars and installed packs), then Arena Select with
+  `for_sandbox` (title CHOOSE ARENA, a "Test field" card first, no difficulty row, PLAY ▸).
+- `SandboxWorld` (`arenas/sandbox/sandbox_world.gd`): on an arena it removes the test field's
+  Look / Ground / Props / Scenery and instances the arena scene; spawns, pads, props, hazards and
+  the TUNE bot's waypoints come from the arena layout. The test field and the net spike unchanged.
+- Thumbnail `arena_sandbox.png` (`capture_arena_thumbs.gd` strips the sandbox script).
+- Tests: `test_sandbox_pick.gd` (router flow; test field keeps its ground; every arena holds both
+  cars). Look: `tests/capture/sandbox_arena_capture.tscn` (`CW_SANDBOX_ARENA`, `CW_SANDBOX_PICK=1`).
+- Also: the Warsaw play tower slide was rebuilt (its chute rose away from the deck).
+
 ## T-033 Warsaw Bemowo arena (done 2026-12-10)
 
 - Owner request (aerial plan of a Bemowo estate + photos): daytime housing estate, 164 x 164 m.

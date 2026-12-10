@@ -33,8 +33,8 @@ Menus, HUD (`ui/hud/`), `DBG`, `TUNE`, Pause, Garage, Vehicle Library, 2P Lobby.
   (`VehicleLibraryScreen`, `ui:vehicle_library`; SERVER = `library_server_dialog.gd` URL + API key,
   T-027d). `GarageScreen.include_packs` (false in 2P until T-027c), `car_ids()`, `reload_cars()`, `packs_ui`;
   `SceneRouter` loads packs at boot (`[packs] <id> loaded/rejected`: stdout + FlightLog).
-- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — `ArenaRegistry` cards on pages of 4 (◀ / ▶ or swipe, `page`, `show_page(i)`, `page_of(id)`, T-032) + bot difficulty; `for_2p`: Host pick inside the lobby, no bots, host hint + "READY ▸".
-- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; 2P: Title → Lobby (picks inside); `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
+- `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — `ArenaRegistry` cards on pages of 4 (◀ / ▶ or swipe, `page`, `show_page(i)`, `page_of(id)`, T-032) + bot difficulty; `for_2p`: Host pick inside the lobby, no bots, host hint + "READY ▸"; `for_sandbox` (T-034): test field card first, no difficulty, "PLAY ▸".
+- `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; Sandbox (T-034): Title → Garage → Arena Select (`for_sandbox`) → Sandbox; 2P: Title → Lobby (picks inside); `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
 
 ## Public API
 - Screens expose `const REF_ID: String = "ui:<id>"` (canonical ID; fallback = scene file name).

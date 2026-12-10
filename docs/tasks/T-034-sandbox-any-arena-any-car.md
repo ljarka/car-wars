@@ -1,6 +1,6 @@
 # T-034 — Sandbox: pick any arena and any car
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/arenas/sandbox/sandbox.gd`, `game/ui/scene_router.gd`, `game/ui/arena_select_screen.gd`
 - **Touch ONLY:** `game/arenas/sandbox/`, `game/ui/scene_router.gd`, `game/ui/arena_select_screen.*`, `game/translations/strings.csv` (append), `game/tests/`, docs
 
