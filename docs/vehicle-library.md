@@ -29,6 +29,9 @@ Model conventions (all optional; missing ones fall back to the base car, ADR 002
 steer), surface materials on `body`: `paint` (takes the P1/P2 colour), `taillight` (glows on
 braking), `reverse_light` (the car's own reverse-light glass, glows white while reversing — without
 it the game adds two small white box lenses at the rear centre, T-030).
+Weapon mounts: empty nodes `mount_hood`, `mount_roof`, `mount_trunk`, `mount_left`, `mount_right`
+place the base car's mount markers exactly (Sky Mortar + mines use `TrunkMount`, homing missile
+`RoofMount`); missing ones are mapped from the base car's bounds.
 
 Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 8 MB, ≤ 60 000 triangles,
 textures ≤ 2048 px, download ≤ 16 MB. `spc:compactor` only on a `crusher` base.
