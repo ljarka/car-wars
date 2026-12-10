@@ -19,6 +19,7 @@ import _mesh_kit as mk
 from _barn import barn
 from _blender_common import out_dir, reset_scene
 from _farm_props import hay_bale, pond, ranch_fence, silo, windmill
+from _ao_bake import bake_ao_into_base_color
 
 PIECES = {
     # name: (builder, seed, triangle budget)
@@ -29,6 +30,8 @@ PIECES = {
     "hay_bale": (hay_bale, 25, 2000),
     "ranch_fence": (ranch_fence, 26, 8000),
 }
+# T-038: colour x AO baked into a texture (name -> size).
+BAKE_AO = {"barn": 2048, "silo": 512}
 
 
 def main():
@@ -67,6 +70,8 @@ def main():
             tris = mk.triangle_count(obj)
         if tris > budget:
             raise SystemExit(f"{name}: {tris} triangles > budget {budget}")
+        if name in BAKE_AO and os.environ.get("CARWARS_NO_BAKE") != "1":
+            bake_ao_into_base_color(obj, size=BAKE_AO[name], grime=False, distance=3.0)
         bpy.ops.object.select_all(action="DESELECT")
         for eo in export_objs:
             eo.select_set(True)

@@ -2,8 +2,9 @@
 ## recolours sky / fog / ambient from a `LookPalette`, sets the `look_*` global shader uniforms
 ## read by `world_surface.gdshader`, and creates the one shadowed sun. `vfx.low_quality` turns
 ## sun shadows and glow off (Low preset). Arena scenes contain one `ArenaLook` node.
-## Public: `base_environment`, `palette`, `apply(palette)`, `environment`, `sun`, `globals` (the
-## global shader values last set).
+## The sky is `look_sky.gdshader` (procedural gradient + optional painted horizon panorama from
+## `LookPalette.skyline`, T-038). Public: `base_environment`, `palette`, `apply(palette)`,
+## `environment`, `sky_material`, `sun`, `globals` (the global shader values last set).
 class_name ArenaLook
 extends Node
 
@@ -17,7 +18,11 @@ const SHADOW_SPLIT_1: float = 0.3
 const SHADOW_NORMAL_BIAS: float = 1.0
 const SHADOW_FADE_START: float = 0.85
 
+const SKY_SHADER: Shader = preload("res://assets/look/look_sky.gdshader")
+
 var environment: Environment
+## The arena's sky material (`look_sky.gdshader`, T-038).
+var sky_material: ShaderMaterial
 var globals: Dictionary = {}
 var sun: DirectionalLight3D
 var _world: WorldEnvironment
@@ -25,6 +30,15 @@ var _world: WorldEnvironment
 
 func _ready() -> void:
 	environment = base_environment.duplicate(true) as Environment
+	var proc: ProceduralSkyMaterial = environment.sky.sky_material as ProceduralSkyMaterial
+	sky_material = ShaderMaterial.new()
+	sky_material.shader = SKY_SHADER
+	if proc != null:
+		sky_material.set_shader_parameter(&"sky_curve", proc.sky_curve)
+		sky_material.set_shader_parameter(&"ground_curve", proc.ground_curve)
+		sky_material.set_shader_parameter(&"sun_angle_max", deg_to_rad(proc.sun_angle_max))
+		sky_material.set_shader_parameter(&"sun_curve", proc.sun_curve)
+	environment.sky.sky_material = sky_material
 	_world = WorldEnvironment.new()
 	_world.environment = environment
 	add_child(_world)
@@ -43,11 +57,17 @@ func _ready() -> void:
 
 func apply(p: LookPalette) -> void:
 	palette = p
-	var sky: ProceduralSkyMaterial = environment.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = p.sky_top
-	sky.sky_horizon_color = p.sky_horizon
-	sky.ground_horizon_color = p.ground_horizon
-	sky.ground_bottom_color = p.ground_bottom
+	sky_material.set_shader_parameter(&"sky_top_color", p.sky_top)
+	sky_material.set_shader_parameter(&"sky_horizon_color", p.sky_horizon)
+	sky_material.set_shader_parameter(&"ground_horizon_color", p.ground_horizon)
+	sky_material.set_shader_parameter(&"ground_bottom_color", p.ground_bottom)
+	sky_material.set_shader_parameter(&"skyline_enabled", p.skyline != null)
+	sky_material.set_shader_parameter(&"skyline", p.skyline)
+	sky_material.set_shader_parameter(&"skyline_base", deg_to_rad(p.skyline_base_deg))
+	sky_material.set_shader_parameter(&"skyline_span", deg_to_rad(p.skyline_span_deg))
+	sky_material.set_shader_parameter(&"skyline_turn", p.skyline_turn)
+	sky_material.set_shader_parameter(&"skyline_haze", p.skyline_haze)
+	sky_material.set_shader_parameter(&"skyline_haze_color", p.fog_color)
 	environment.ambient_light_energy = p.ambient_energy
 	environment.fog_light_color = p.fog_color
 	environment.fog_density = p.fog_density

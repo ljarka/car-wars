@@ -20,8 +20,12 @@ from _blender_common import out_dir, reset_scene
 from _buildings import billboard, gas_station
 from _props import crate_pad, fence, open_container, pole_line, ramp_wood, saguaro, tank, weapon_crate
 from _terrain import FORMATIONS, formation
+from _ao_bake import bake_ao_into_base_color, bake_ao_vertex_colors
 
 BUDGETS = {"formation": 6000, "prop": 8000, "set_piece": 14000}
+# T-038: baked AO. Formations keep vertex colours (Godot swaps `rock` for surface_rock.tres);
+# props / set pieces get colour x AO textures (name -> size).
+BAKE_TEXTURE = {"gas_station": 1024, "tank": 512, "billboard": 512}
 
 
 def _finish(name, objs, budget):
@@ -62,11 +66,19 @@ def main():
         reset_scene()
         mats = mk.make_materials()
         obj, tris = _finish(name, build(mats), BUDGETS[kind])
+        vcol = "NONE"
+        if os.environ.get("CARWARS_NO_BAKE") != "1":
+            if kind == "formation":
+                bake_ao_vertex_colors(obj)
+                vcol = "ACTIVE"
+            elif name in BAKE_TEXTURE:
+                bake_ao_into_base_color(obj, size=BAKE_TEXTURE[name], grime=False, distance=3.0)
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         path = os.path.join(out, f"{name}.glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
-                                  export_apply=True, export_yup=True, export_extras=False)
+                                  export_apply=True, export_yup=True, export_extras=False,
+                                  export_vertex_color=vcol)
         print(f"generated {path} ({tris} triangles)")
         if preview:
             from _preview import render_views

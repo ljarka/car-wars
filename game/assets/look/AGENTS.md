@@ -15,6 +15,9 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `water_surface.gdshader` + `water_surface.tres` — shallow pond (scrolling-noise ripples, fresnel
   sky tint, UV.x edge fade; no depth/screen textures).
 - `road_surface.gdshader` — weathered dirt/asphalt road strips (ragged edges, worn holes, cracks, ruts).
+- `look_sky.gdshader` (T-038) — arena sky: procedural gradient + sun glow + painted horizon panorama
+  (`LookPalette.skyline`, `generated/skyline/*_skyline.png`), not in the radiance pass. World
+  surfaces multiply by baked vertex-colour AO (`world_surface.gdshader`, T-038).
 - `blob_shadow.tscn` — decal shadow on render layer 1 (cars render on layer 2).
 
 ## Public API

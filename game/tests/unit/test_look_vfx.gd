@@ -63,6 +63,27 @@ func test_arena_look_sets_palette_globals_and_low_preset() -> void:
 	look.queue_free()
 
 
+## T-038: every arena palette paints a horizon panorama in the sky shader (no extra geometry);
+## a palette without one keeps the plain gradient.
+func test_sky_shader_paints_each_arena_panorama() -> void:
+	var look: ArenaLook = ArenaLook.new()
+	look.base_environment = load(ENV)
+	look.palette = load(PALETTE)
+	add_child(look)
+	assert_true(look.environment.sky.sky_material == look.sky_material, "sky uses look_sky.gdshader")
+	for path: String in ["farm", "rooftop", "sandbox", "scrapyard", "warsaw"]:
+		var pal: LookPalette = load("res://assets/look/%s_palette.tres" % path)
+		look.apply(pal)
+		assert_true(pal.skyline != null, path + " has a panorama")
+		assert_true(bool(look.sky_material.get_shader_parameter(&"skyline_enabled")), path + " panorama on")
+		assert_eq(look.sky_material.get_shader_parameter(&"sky_top_color"), pal.sky_top, path + " sky colour")
+	var plain: LookPalette = (load(PALETTE) as LookPalette).duplicate() as LookPalette
+	plain.skyline = null
+	look.apply(plain)
+	assert_false(bool(look.sky_material.get_shader_parameter(&"skyline_enabled")), "no panorama -> plain sky")
+	look.queue_free()
+
+
 func test_explosion_plays_and_frees_itself() -> void:
 	tick_budget = 900
 	var boom: Explosion = (load(Explosion.SCENE) as PackedScene).instantiate()

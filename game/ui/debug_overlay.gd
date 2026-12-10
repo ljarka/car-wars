@@ -167,6 +167,7 @@ func _snapshot() -> Dictionary:
 		"sim_schema_hash": Tuning.config.sim_schema_hash(),
 		"sim_defaults_hash": Tuning.config.sim_defaults_hash(),
 		"tuning_diff_keys": Tuning.config.overrides().size(), "input": _input_line(), "players": [],
+		"render": _render_line(),
 	}
 	if extra_snapshot.is_valid():
 		snap.merge(extra_snapshot.call(), true)
@@ -248,12 +249,31 @@ func _refresh() -> void:
 	if not visible:
 		return
 	var snap: Dictionary = _snapshot()
-	_info.text = "FPS %s (%s ms) · %s / %s · %s · RTT %s\n%s" % [snap["fps"], snap["frame_ms"],
-		snap["screen"], snap["arena"], snap["mode"], snap["rtt"], str(snap["input"]).replace("`", "")]
+	_info.text = "FPS %s (%s ms) · %s / %s · %s · RTT %s\n%s\n%s" % [snap["fps"], snap["frame_ms"],
+		snap["screen"], snap["arena"], snap["mode"], snap["rtt"], snap["render"],
+		str(snap["input"]).replace("`", "")]
 	var lines: PackedStringArray = PackedStringArray()
 	for entry: Dictionary in FlightLog.recorder.entries(EVENTS_SHOWN):
 		lines.append(FlightLog.recorder.format_line(entry))
 	_events.text = "\n".join(lines) if not lines.is_empty() else tr("DBG_NO_EVENTS")
+
+
+## Renderer load for performance checks on phones (T-038): draw calls, primitives, objects in
+## view, CPU process / physics time and video memory.
+func _render_line() -> String:
+	var vp: RID = get_viewport().get_viewport_rid()
+	return "draw %d+%d sh · prims %dk · objs %d · cpu %.1f/%.1f ms · vram %d MB" % [
+		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,
+			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
+			RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)]
 
 
 func _apply_safe_area() -> void:

@@ -4,6 +4,8 @@ piece in `game/assets/generated/warsaw_kit/`: `block_tall` (prefab panel block),
 `shutter` node lifted by the game when a car comes near),
 `school` (brick + white, roof court, ramp rails),
 `basketball_court`, `basketball_hoop`, `swing_set`, `slide`, `lamp_post`, `bench`.
+T-038: `BAKE_AO` pieces get Cycles-baked AO + weathering in their base colour (`_bake.py`);
+`CARWARS_NO_BAKE=1` skips it for quick geometry iterations.
 Collision is primitive boxes / cylinders in `layout.json` (written by `make_layout.py` from the
 same `_dims.py`) or `ArenaDecor.SCENERY_COLLIDERS`. Original designs, CC0.
 
@@ -22,6 +24,7 @@ import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
 from _buildings import block_modern, block_tall, garage_door, parking_podium
 from _school import school
+from _ao_bake import bake_ao_into_base_color
 from _props import basketball_court, basketball_hoop, bench, lamp_post, slide, swing_set
 
 # Estate colours (added to the shared material set for this kit only).
@@ -72,6 +75,10 @@ PIECES = {
 }
 
 
+# Pieces whose AO is baked into the base colour (T-038): name -> texture size.
+BAKE_AO = {"block_tall": 2048, "block_modern": 2048, "school": 1024, "parking_podium": 2048}
+
+
 def main():
     out = out_dir()
     only = os.environ.get("CARWARS_ONLY")
@@ -101,6 +108,8 @@ def main():
             export_objs.append(child)
         if tris > budget:
             raise SystemExit(f"{name}: {tris} triangles > budget {budget}")
+        if name in BAKE_AO and os.environ.get("CARWARS_NO_BAKE") != "1":
+            bake_ao_into_base_color(obj, size=BAKE_AO[name])
         bpy.ops.object.select_all(action="DESELECT")
         for eo in export_objs:
             eo.select_set(True)

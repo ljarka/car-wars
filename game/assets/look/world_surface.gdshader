@@ -47,7 +47,11 @@ float triplanar(vec3 p, vec3 n, float scale) {
 		+ texture(detail, p.xy * scale).r * w.z;
 }
 
+// Baked AO from the Blender generators (T-038); meshes without vertex colours read white.
+varying vec3 baked_ao;
+
 void vertex() {
+	baked_ao = COLOR.rgb;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
@@ -90,7 +94,7 @@ void fragment() {
 	}
 	// Slight top-face lift so plateaus and ramps read against walls under a low sun.
 	col *= 1.0 + max(world_normal.y, 0.0) * 0.08;
-	ALBEDO = col;
+	ALBEDO = col * baked_ao;
 	ROUGHNESS = roughness;
 	SPECULAR = 0.3;
 }

@@ -10,6 +10,15 @@ extends Resource
 @export var sky_horizon: Color = Color(0.85, 0.78, 0.68)
 @export var ground_horizon: Color = Color(0.62, 0.5, 0.4)
 @export var ground_bottom: Color = Color(0.25, 0.2, 0.16)
+@export_group("Horizon panorama")
+## Painted skyline drawn by `look_sky.gdshader` (T-038); null = plain sky.
+@export var skyline: Texture2D
+## Elevation (degrees) of the panorama's bottom row: about -1 at ground level, lower on a roof.
+@export var skyline_base_deg: float = -1.0
+## Degrees covered by the panorama's height (45 keeps square pixels for a 4096 x 512 image).
+@export var skyline_span_deg: float = 45.0
+@export var skyline_turn: float = 0.0
+@export var skyline_haze: float = 0.15
 @export_group("Sun")
 @export var sun_color: Color = Color(1.0, 0.93, 0.8)
 @export var sun_energy: float = 1.2

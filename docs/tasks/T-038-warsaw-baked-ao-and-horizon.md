@@ -1,22 +1,27 @@
-# T-038 — Warsaw look: baked AO in the building textures + painted horizon backdrop
+# T-038 — Arena look: baked AO + painted horizon panoramas (all arenas), new thumbnails, v1.8.0
 
 - **Status:** in progress (Claude Code, 2026-12-10)
-- **Read first (context budget):** `game/assets/look/AGENTS.md`, `tools/assets/warsaw_kit/generate.py`, `tools/assets/_mesh_kit.py`, `game/arenas/warsaw_bemowo/`
-- **Touch ONLY:** `tools/assets/warsaw_kit/`, `tools/assets/textures/`, `game/assets/generated/warsaw_kit/`, `game/assets/generated/textures/`, `game/arenas/warsaw_bemowo/`, `game/arenas/prefabs/`, `game/assets/look/`, `game/tests/`, docs
+- **Read first (context budget):** `game/assets/look/AGENTS.md`, `tools/assets/_ao_bake.py`, `tools/assets/skyline/generate.gd`, `tools/assets/warsaw_kit/generate.py`
+- **Touch ONLY:** `tools/assets/`, `game/assets/generated/`, `game/assets/look/`, `game/arenas/`, `game/tests/`, `README.md`, `docs/screenshots/`, docs
 
 ## Goal
-Owner: "Czy w Godot jesteśmy w stanie uzyskać lepszą grafikę?" → try it on Warsaw and show a
-before/after comparison; also a cheap painted city on the horizon. `LightmapGI` cannot be baked
-from a script and the arena is built at runtime, so ambient occlusion is baked in Blender into
-the generated buildings' base colour (zero runtime cost).
+Owner: "Czy w Godot jesteśmy w stanie uzyskać lepszą grafikę?" → tried on Warsaw with a
+before/after comparison, then (2026-12-11) "Zrób takie usprawnienia dla wszystkich aren …
+zaktualizuj obrazki aren w grze, README w github, screenshoty i wydaj nową wersję. Przeprowadź
+szczegółowe testy na telefonie. Poszukuj błędów i problemów z wydajnością".
+`LightmapGI` cannot be baked from a script and the arenas are assembled at runtime, so AO is
+baked in Blender; the horizon is painted into the sky shader (a geometry ring cost ~10 FPS on
+the owner's phone: discard over most of the sky; the sky pass is free).
 
 ## Requirements
-1. Blender bakes AO (with a temporary ground plane) into one texture per building piece
-   (`block_tall`, `block_modern`, `school`, `parking_podium`); every material keeps its own
-   roughness / metal / emission and samples the baked colour.
-2. `HorizonBackdrop`: an unshaded, shadowless ring far outside the arena with a generated Warsaw
-   skyline texture (own work, CC0); 1–2 draw calls.
-3. Before/after captures from the same views; FPS on the owner's phone before/after.
+1. `tools/assets/_ao_bake.py`: colour x AO (+ optional weathering) textures for buildings that keep
+   their materials (Warsaw blocks / tower / school / car park, farm barn + silo, desert gas
+   station, tank, billboard); vertex-colour AO for rock formations (`world_surface.gdshader`
+   multiplies by `COLOR`). Baked textures imported VRAM-compressed with mipmaps.
+2. `look_sky.gdshader` + `LookPalette.skyline*`: one generated panorama per arena
+   (`tools/assets/skyline/`), excluded from the radiance pass.
+3. Before/after captures; A/B FPS on the owner's phone; new arena thumbnails, README screenshots
+   and README text; phone test pass over every arena (errors, FPS); release `v1.8.0`.
 
 ## Done when
-- `./scripts/verify.sh` green; comparison shown to the owner; FPS not worse by more than ~5.
+- `./scripts/verify.sh` green; FPS within noise of the previous build on the phone; released.

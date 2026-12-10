@@ -4,6 +4,22 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-038 Warsaw look: baked AO + painted horizon (done 2026-12-11)
+
+- Owner: "Czy w Godot jesteśmy w stanie uzyskać lepszą grafikę?" → tried on Warsaw. `LightmapGI`
+  cannot be baked from a script and the arena is assembled at runtime, so Blender bakes instead:
+  `tools/assets/warsaw_kit/_bake.py` unwraps each building, bakes AO (5 m, with a temporary ground
+  plane) and world-space weathering (rain streaks + street dirt band) into the base colour
+  (`block_tall`/`block_modern`/`parking_podium` 2048 px, `school` 1024 px). Materials keep their
+  own roughness / metal / emission. Zero runtime cost.
+- `HorizonBackdrop` (`arenas/horizon_backdrop.gd`, prefab `arenas/prefabs/horizon_backdrop.tscn`,
+  shader `assets/look/horizon_backdrop.gdshader`): a 290 m ring, unshaded, no shadow, alpha
+  scissor, engine fog off + fixed haze (the arena's height fog hid it), one draw call. Texture
+  from `tools/assets/skyline/generate.gd` (own work): hazy far city with a stepped Palace-like
+  tower and glass towers, panel blocks, tree line, 360 degrees once. `CylinderMesh` puts its side
+  in part of the V range only, so the ring is built in code with exact UVs.
+- Tests: `test_horizon_backdrop.gd`. Look: `warsaw_preview` views `street|blocks|horizon` (new).
+
 ## T-037 Warsaw car lift in sync on both phones (done 2026-12-10, v1.7.1)
 
 - Review of v1.7.0: each phone ran the lift from its own arena load time, so in 2P the platforms

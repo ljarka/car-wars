@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="LookPalette" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LookPalette" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://assets/look/look_palette.gd" id="1_pal"]
+[ext_resource type="Texture2D" path="res://assets/generated/skyline/rooftop_skyline.png" id="2_sky"]
 
 [resource]
 script = ExtResource("1_pal")
@@ -8,6 +9,10 @@ sky_top = Color(0.11, 0.14, 0.34, 1)
 sky_horizon = Color(0.86, 0.44, 0.38, 1)
 ground_horizon = Color(0.24, 0.18, 0.26, 1)
 ground_bottom = Color(0.08, 0.08, 0.14, 1)
+skyline = ExtResource("2_sky")
+skyline_base_deg = -8.0
+skyline_span_deg = 45.0
+skyline_haze = 0.06
 sun_color = Color(1, 0.68, 0.48, 1)
 sun_energy = 1.55
 sun_elevation_deg = 18.0
