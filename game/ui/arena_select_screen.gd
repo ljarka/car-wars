@@ -1,11 +1,15 @@
 ## Arena & Bot Difficulty Selector (`ui:arena_select`, T-020, specs/game-design.md §1, §7.2).
 ## Builds one card per arena registered in `ArenaRegistry` plus Easy / Normal / Hard bot selector.
 ## `for_2p` (T-023, owner): the Host's pick inside the connected lobby (`LobbyPickFlow`) —
-## difficulty hidden, host hint, "READY ▸" confirm.
+## difficulty hidden, host hint, "READY ▸" confirm. Pages of `PAGE_SIZE` cards (T-032): ◀ / ▶
+## beside the grid or a horizontal swipe over it; the selected arena's page opens first.
 class_name ArenaSelectScreen
 extends Control
 
 const REF_ID: String = "ui:arena_select"
+const PAGE_SIZE: int = 4
+## Horizontal drag (px) over the grid that turns the page.
+const SWIPE_PX: float = 90.0
 
 const ARENA_TEX_DIR: String = "res://assets/generated/textures/"
 const ARENA_DESC_KEYS: Dictionary = {
@@ -26,17 +30,22 @@ signal back_requested
 var selected_arena: String = ArenaRegistry.DESERT_CANYON
 var selected_difficulty: int = BotBrain.Difficulty.NORMAL
 var for_2p: bool = false
+var page: int = 0
 
 @onready var _safe: MarginContainer = $Safe
 @onready var _back_btn: Button = $Safe/VBox/Header/BackBtn
 @onready var _title_lbl: Label = $Safe/VBox/Header/TitleLabel
-@onready var _grid: GridContainer = $Safe/VBox/ArenaGrid
+@onready var _grid: GridContainer = $Safe/VBox/Pager/ArenaGrid
+@onready var _prev_btn: Button = $Safe/VBox/Pager/PrevBtn
+@onready var _next_btn: Button = $Safe/VBox/Pager/NextBtn
+@onready var _page_lbl: Label = $Safe/VBox/Header/PageLabel
 @onready var _diff_lbl: Label = $Safe/VBox/Footer/DiffLabel
 @onready var _diff_row: HBoxContainer = $Safe/VBox/Footer/DiffRow
 @onready var _fight_btn: Button = $Safe/VBox/Footer/FightBtn
 
 var _cards: Dictionary = {}
 var _diff_btns: Dictionary = {}
+var _swipe_from: float = -1.0
 
 
 func _ready() -> void:
@@ -45,12 +54,45 @@ func _ready() -> void:
 	_build_difficulty_buttons()
 	_back_btn.pressed.connect(func() -> void: back_requested.emit())
 	_fight_btn.pressed.connect(func() -> void: arena_confirmed.emit(selected_arena, selected_difficulty))
+	_prev_btn.pressed.connect(func() -> void: show_page(page - 1))
+	_next_btn.pressed.connect(func() -> void: show_page(page + 1))
+	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
+	_grid.gui_input.connect(_on_grid_input)
+	page = page_of(selected_arena)
 	refresh_labels()
+
+
+func page_count() -> int:
+	return maxi(1, ceili(float(ArenaRegistry.ids().size()) / PAGE_SIZE))
+
+
+func page_of(arena_id: String) -> int:
+	return floori(float(maxi(0, ArenaRegistry.ids().find(arena_id))) / PAGE_SIZE)
+
+
+func show_page(index: int) -> void:
+	page = clampi(index, 0, page_count() - 1)
+	if is_node_ready():
+		refresh_labels()
+
+
+func _on_grid_input(ev: InputEvent) -> void:
+	if ev is InputEventScreenTouch or ev is InputEventMouseButton:
+		var pressed: bool = ev.get("pressed") as bool
+		var x: float = (ev.get("position") as Vector2).x
+		if pressed:
+			_swipe_from = x
+		elif _swipe_from >= 0.0:
+			var dx: float = x - _swipe_from
+			_swipe_from = -1.0
+			if absf(dx) >= SWIPE_PX:
+				show_page(page + (1 if dx < 0.0 else -1))
 
 
 func select_arena(arena_id: String) -> void:
 	if ArenaRegistry.has(arena_id):
 		selected_arena = arena_id
+		page = page_of(arena_id)
 	if is_node_ready():
 		refresh_labels()
 
@@ -116,8 +158,15 @@ func refresh_labels() -> void:
 	_diff_lbl.text = tr("ARENA_2P_HOST_HINT") if for_2p else tr("ARENA_DIFFICULTY")
 	_diff_row.visible = not for_2p
 	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else "ARENA_FIGHT")
-	for id: String in ArenaRegistry.ids():
+	var ids: PackedStringArray = ArenaRegistry.ids()
+	_page_lbl.text = "%d / %d" % [page + 1, page_count()] if page_count() > 1 else ""
+	_prev_btn.visible = page_count() > 1
+	_next_btn.visible = page_count() > 1
+	_prev_btn.disabled = page <= 0
+	_next_btn.disabled = page >= page_count() - 1
+	for id: String in ids:
 		var c: Dictionary = _cards[id] as Dictionary
+		(c["panel"] as PanelContainer).visible = page_of(id) == page
 		var is_sel: bool = (id == selected_arena)
 		var name_lbl: Label = c["name"] as Label
 		name_lbl.text = tr(ArenaRegistry.name_key(id))

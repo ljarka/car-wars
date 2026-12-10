@@ -1,6 +1,6 @@
 # T-032 — Arena Select: pages switched with left / right arrows
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/ui/AGENTS.md` (Arena Select), `game/ui/arena_select_screen.gd`
 - **Touch ONLY:** `game/ui/arena_select_screen.*`, `game/translations/strings.csv` (append), `game/tests/`, docs
 

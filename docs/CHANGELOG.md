@@ -4,6 +4,13 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-032 Arena Select: pages switched with left / right arrows (done 2026-12-10)
+
+- Owner request before the 5th arena (T-033 Warsaw): cards on pages of 4 (2 x 2 grid), ◀ / ▶
+  beside the grid (hidden with one page, disabled at the ends), a horizontal swipe over the grid
+  (90 px) also turns the page, "1 / 2" in the header; the selected arena's page opens first.
+- Test: `tests/unit/test_arena_select_pages.gd`. Capture: with 4 arenas the screen is unchanged.
+
 ## Release `v1.6.1` (2026-12-10)
 
 - Tagged on owner request. Turn-signal fix (dark = model glass colour, lit = amber); emulator:

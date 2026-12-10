@@ -70,7 +70,7 @@ func test_solo_flow_title_to_rematch_leaves_zero_orphan_nodes() -> void:
 
 	# 3. Arena Select: 4 cards registered, pick Prairie Farm + Easy -> Battle
 	var arena_sel: ArenaSelectScreen = SceneRouter.current_screen as ArenaSelectScreen
-	var grid: GridContainer = arena_sel.get_node("Safe/VBox/ArenaGrid") as GridContainer
+	var grid: GridContainer = arena_sel.get_node("Safe/VBox/Pager/ArenaGrid") as GridContainer
 	assert_eq(grid.get_child_count(), ArenaRegistry.ids().size(), "one card per registered arena")
 	assert_eq(grid.get_child_count(), 4, "all 4 MVP arenas shown")
 	arena_sel.select_arena(ArenaRegistry.PRAIRIE_FARM)
