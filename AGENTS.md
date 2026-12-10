@@ -29,7 +29,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **Live Game-Feel `TUNE` Panel & `COPY DIFF JSON`** | [docs/tuning-panel.md](docs/tuning-panel.md) |
 | **In-game AI Debug Overlay (`COPY FOR AI`) & canonical IDs; "fine on desktop, wrong on phone" (§6)** | [docs/debug-protocol.md](docs/debug-protocol.md) |
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
-| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-029`, 43 briefs incl. `a`/`b`/`c` parts) |
+| **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-030`, 44 briefs incl. `a`/`b`/`c` parts) |
 | **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0023`) |
 | **Current status / per-task history** | [docs/STATUS.md](docs/STATUS.md) (short) · [docs/CHANGELOG.md](docs/CHANGELOG.md) (do not read whole) |
 | **Subsystem scope, files & Public API (`< 60` lines each)** | `game/<dir>/AGENTS.md` (+ nested, e.g. `game/sim/chassis/AGENTS.md`), `android-plugin/AGENTS.md` |

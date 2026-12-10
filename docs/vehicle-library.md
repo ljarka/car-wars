@@ -24,6 +24,12 @@ packs-src/dune_buggy/
  "model_forward": "+z", "physics": {"max_speed": 31.0, "mass_kg": 1400.0, "...": "..."}}
 ```
 
+Model conventions (all optional; missing ones fall back to the base car, ADR 0023): `body` mesh
+(+ `wheel-front-left` / `-right`, `wheel-back-left` / `-right` nodes, origin on the axle, spin and
+steer), surface materials on `body`: `paint` (takes the P1/P2 colour), `taillight` (glows on
+braking), `reverse_light` (the car's own reverse-light glass, glows white while reversing — without
+it the game adds two small white box lenses at the rear centre, T-030).
+
 Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 8 MB, ≤ 60 000 triangles,
 textures ≤ 2048 px, download ≤ 16 MB. `spc:compactor` only on a `crusher` base.
 

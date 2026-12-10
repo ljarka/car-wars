@@ -4,11 +4,10 @@
 ## physics. Model content constants (wheel radius, node and material names) describe the roster
 ## `.glb` (`tools/assets/roster/`, Kenney car-kit space: `body` + `wheel-*`, wheel radius 0.3).
 ## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (so the
-## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows while the car
-## decelerates harder than `vfx.brake_light_decel_mps2`, and white reverse lights glow while
-## reversing (`forward_speed < -0.5 m/s`). Front wheels turn with the
-## steer input (`vfx.wheel_steer_max_deg`, smoothed by `vfx.wheel_steer_response`); PUPPET cars
-## (remote / Guest view) estimate steer and speed from their placed transforms.
+## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows on hard braking
+## (`vfx.brake_light_decel_mps2`), reverse lights glow while reversing (< -0.5 m/s): the model's
+## `reverse_light` material if any (T-030), else two box lenses. Front wheels steer
+## (`vfx.wheel_steer_max_deg` / `_response`); PUPPET cars estimate steer and speed from transforms.
 ## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
 ## Wheels stand on the ground under their hubs (`WheelTravel`): droop in the air, tuck in on bumps.
 ## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `set_paint(color)`,
@@ -24,6 +23,8 @@ const BODY_NODE: String = "body"
 ## chrome, glass, rubber and lights keep their own look. Shared by every roster car (T-013: Crusher).
 const PAINT_MATERIAL: String = "paint"
 const TAILLIGHT_MATERIAL: String = "taillight"
+## Lamp glass that glows white while reversing; a model with it gets no box lenses (T-030).
+const REVERSE_MATERIAL: String = "reverse_light"
 const CAR_RENDER_LAYER: int = 2
 const RIM: float = 0.55
 const RIM_TINT: float = 0.35
@@ -66,7 +67,7 @@ var _yaw_rate: float = 0.0
 var braking: bool = false
 var reversing: bool = false
 var _brake_material: BaseMaterial3D = StandardMaterial3D.new()
-var _reverse_material: StandardMaterial3D = StandardMaterial3D.new()
+var _reverse_material: BaseMaterial3D = StandardMaterial3D.new()
 var _paint_material: BaseMaterial3D = null
 var _base_paint_color: Color = Color.WHITE
 var _damage_rig: VehicleDamageRig = VehicleDamageRig.new()
@@ -160,14 +161,16 @@ func _build_brake_lights() -> void:
 		_brake_material = m)
 
 
-## Twin white reverse-light lenses tucked inside the centre of the rear tail-light bar.
+## The model's `reverse_light` glass when present (one shared instance), else twin white lenses
+## tucked inside the centre of the rear tail-light bar.
 func _build_reverse_lights() -> void:
+	_reverse_material = _override_material(REVERSE_MATERIAL, _reverse_glow)
+	if _reverse_material != null:
+		return
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.82, 0.82, 0.80)
 	mat.roughness = 0.2
-	mat.emission_enabled = true
-	mat.emission = REVERSE_LIGHT_COLOR
-	mat.emission_energy_multiplier = REVERSE_OFF_ENERGY
+	_reverse_glow(mat)
 	_reverse_material = mat
 	var box := BoxMesh.new()
 	box.size = reverse_lens_size
@@ -182,9 +185,15 @@ func _build_reverse_lights() -> void:
 		_model.add_child(lens)
 
 
+func _reverse_glow(m: BaseMaterial3D) -> void:
+	m.emission_enabled = true
+	m.emission = REVERSE_LIGHT_COLOR
+	m.emission_energy_multiplier = REVERSE_OFF_ENERGY
+
+
 ## Duplicates every surface material named `material_name` on body + detachable parts, lets `edit`
-## change it and installs it as a surface override (shared by all matching surfaces).
-func _override_material(material_name: String, edit: Callable) -> void:
+## change it and installs it as a surface override (shared by all matching surfaces); returns it.
+func _override_material(material_name: String, edit: Callable) -> BaseMaterial3D:
 	var shared: BaseMaterial3D = null
 	for mesh_node: MeshInstance3D in _damage_rig.mesh_nodes():
 		if mesh_node.mesh == null:
@@ -197,6 +206,7 @@ func _override_material(material_name: String, edit: Callable) -> void:
 				shared = source.duplicate() as BaseMaterial3D
 				edit.call(shared)
 			mesh_node.set_surface_override_material(i, shared)
+	return shared
 
 
 func _physics_process(delta: float) -> void:

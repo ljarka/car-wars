@@ -4,6 +4,19 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-030 Vehicle packs: reverse lights from the model's own lamp glass (done 2026-12-10)
+
+- Owner request while converting a downloaded car (Ibiza ST pack on the owner's server): the two
+  white box lenses that `PackVisualFit` places from the model bounds floated on the tailgate.
+- `prototype_visual.gd`: a surface material named `reverse_light` (on `body` / detachable parts,
+  like `taillight`) is the reverse light — glows `REVERSE_LIGHT_COLOR` while reversing, no box
+  lenses. Models without it keep the lenses (roster cars and older packs unchanged).
+  `_override_material` now returns the shared material.
+- Test: `tests/sim/test_vehicle_pack.gd::test_model_reverse_light_material_replaces_box_lenses`
+  (fixture `PackFixture` `lamp:` box model); the wheel-less fallback test checks the lenses.
+- Conventions documented in `docs/vehicle-library.md` (`body`, `wheel-*`, `paint`, `taillight`,
+  `reverse_light`). Captured on desktop: Ibiza pack reversing, inner lamp segments glow, no boxes.
+
 ## Release `v1.4.1` (2026-12-09)
 
 - Tagged on owner request; signed APK `car-wars-v1.4.1.apk` (version code 1040199). Contains

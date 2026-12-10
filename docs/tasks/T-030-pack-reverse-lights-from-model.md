@@ -1,6 +1,6 @@
 # T-030 — Vehicle packs: reverse lights from the model's own lamp glass
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-10)
 - **Read first (context budget):** `game/vehicles/AGENTS.md`, `game/vehicles/pack/AGENTS.md`, `game/vehicles/prototype/prototype_visual.gd`
 - **Touch ONLY:** `game/vehicles/prototype/prototype_visual.gd`, `game/vehicles/pack/pack_visual_fit.gd` (+ shared files: `game/tests/`, docs, `docs/vehicle-library.md`)
 

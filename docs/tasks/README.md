@@ -91,7 +91,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-027e Vehicle Library card grid + thumbnails rendered from the real model](T-027e-library-grid-and-rendered-thumbnails.md) | 7.2c | `game/ui/`, `tools/vehicle_packs/` | done (Claude Code, 2026-12-09) |
 | [T-027c Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)](T-027c-vehicle-packs-in-2p.md) | 7.3 | `game/net/`, `game/vehicles/pack/` | ready |
 | [T-029 Garage: rotate the car by touch + landing sound in sync on the phone](T-029-garage-touch-rotate-and-drop-sound-sync.md) | owner request | `game/ui/` | done (Claude Code, 2026-12-09) |
-| [T-030 Vehicle packs: reverse lights from the model's own lamp glass](T-030-pack-reverse-lights-from-model.md) | owner request | `game/vehicles/` | in progress (Claude Code, 2026-12-10) |
+| [T-030 Vehicle packs: reverse lights from the model's own lamp glass](T-030-pack-reverse-lights-from-model.md) | owner request | `game/vehicles/` | done (Claude Code, 2026-12-10) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

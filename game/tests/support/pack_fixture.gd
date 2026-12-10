@@ -1,7 +1,8 @@
 ## Vehicle-pack fixtures for tests and captures (T-027a): writes pack folders under
 ## `user://test_vehicle_packs/` from a source `.glb` (or a generated wheel-less box model).
 ## Public (static): `ROOT`, `KENNEY_GLB`, `base_physics(base)`, `manifest(id, base, physics)`,
-## `install(id, base, glb_src, physics, extra) -> String` (pack dir), `write_box_glb(path, size)`,
+## `install(id, base, glb_src, physics, extra) -> String` (pack dir; `box:` / `lamp:` = generated
+## box model), `write_box_glb(path, size, body_material)`,
 ## `write_zip(path, files)`, `pack_zip(id, base, glb_src, version, extra)`, `catalog_entry(...)`,
 ## `cleanup()` (unloads every fixture pack, deletes its folder, staging and downloads).
 class_name PackFixture
@@ -38,8 +39,9 @@ static func install(id: String, base: String, glb_src: String, physics: Dictiona
 	var f: FileAccess = FileAccess.open(dir.path_join("manifest.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
 	f.close()
-	if glb_src.begins_with("box:"):
-		write_box_glb(dir.path_join("model.glb"), Vector3(1.8, 1.2, 4.2))
+	if glb_src.begins_with("box:") or glb_src.begins_with("lamp:"):
+		write_box_glb(dir.path_join("model.glb"), Vector3(1.8, 1.2, 4.2),
+				"reverse_light" if glb_src.begins_with("lamp:") else "")
 	elif not glb_src.is_empty():
 		var out: FileAccess = FileAccess.open(dir.path_join("model.glb"), FileAccess.WRITE)
 		out.store_buffer(FileAccess.get_file_as_bytes(glb_src))
@@ -47,14 +49,18 @@ static func install(id: String, base: String, glb_src: String, physics: Dictiona
 	return dir
 
 
-## A wheel-less box car exported with `GLTFDocument` (no `body`, no wheels, no MG).
-static func write_box_glb(path: String, size: Vector3) -> void:
+## A wheel-less box car exported with `GLTFDocument` (no `body`, no wheels, no MG). With
+## `body_material` the box is named `body` and uses a material of that name (T-030: "lamp:").
+static func write_box_glb(path: String, size: Vector3, body_material: String = "") -> void:
 	var root: Node3D = Node3D.new()
 	root.name = "BoxCar"
 	var mi: MeshInstance3D = MeshInstance3D.new()
-	mi.name = "hull"
+	mi.name = "hull" if body_material.is_empty() else "body"
 	var box: BoxMesh = BoxMesh.new()
 	box.size = size
+	if not body_material.is_empty():
+		box.material = StandardMaterial3D.new()
+		box.material.resource_name = body_material
 	mi.mesh = box
 	mi.position = Vector3(0.0, size.y * 0.5, 0.0)
 	root.add_child(mi)

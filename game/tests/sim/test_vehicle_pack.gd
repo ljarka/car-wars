@@ -74,10 +74,27 @@ func test_wheelless_model_uses_fallbacks() -> void:
 	assert_true(hull != null and hull.material_overlay != null, "wear overlay on a model without body")
 	visual.call(&"apply_damage_stage", 0)
 	assert_true(hull.material_overlay == null, "clean again")
+	assert_true(car.find_child("ReverseLightL", true, false) != null, "box reverse lenses without reverse_light")
 	for i: int in 60:
 		ChassisFixture.drive(car, 1.0)
 		await await_physics_frames(1)
 	assert_true(car.forward_speed() > 3.0, "drives without wheel nodes")
+
+
+func test_model_reverse_light_material_replaces_box_lenses() -> void:
+	PackFixture.install("lamp", VehicleRegistry.VIPER, "lamp:", PackFixture.base_physics(VehicleRegistry.VIPER))
+	assert_eq(PackLoader.load_pack(PackFixture.ROOT.path_join("lamp")), PackedStringArray(), "loads")
+	var car: ChassisPhysics = _spawn("pack.lamp")
+	await await_physics_frames(30)
+	assert_true(car.find_child("ReverseLightL", true, false) == null, "no box lenses (T-030)")
+	var body: MeshInstance3D = car.find_child("body", true, false) as MeshInstance3D
+	var glass: BaseMaterial3D = body.get_surface_override_material(0) as BaseMaterial3D
+	assert_true(glass != null and glass.emission_enabled, "model's reverse_light glass is the lamp")
+	var off: float = glass.emission_energy_multiplier
+	ChassisFixture.drive(car, -1.0, 0.0)
+	await await_physics_frames(45)
+	assert_true(car.get_node("Visual").get("reversing") as bool, "reversing")
+	assert_true(glass.emission_energy_multiplier > off, "glass glows while reversing")
 
 
 func test_limits_and_bad_packs_are_rejected() -> void:
