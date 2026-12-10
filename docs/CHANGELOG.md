@@ -4,6 +4,14 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Fix: Warsaw car lift frame and roof house (2026-12-10, after v1.7.0)
+
+- Owner: the lift frame stuck out above the tower roof and a car drove through it; the rooftop box
+  let cars through too. The guide rails now end at roof level (32.3 m) and the top beam (a mesh
+  with no collider) is gone; the `block_modern` roof house (6 x 4 x 2.6 m) got a box collider in
+  `make_layout.py`. Test: `test_car_lift.gd::test_warsaw_lift_frame_ends_at_roof_and_roof_house_is_solid`.
+  Look: `warsaw_preview` view `roof`.
+
 ## T-036 Denser arena scenery, Warsaw car lift & parked cars, in-game Credits (done 2026-12-10)
 
 - Scenery: Desert 62 → 163 items, Prairie 74 → 231, Scrapyard 51 → 123 (CC0 Quaternius trees,

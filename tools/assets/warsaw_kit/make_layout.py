@@ -85,6 +85,8 @@ def terrain():
     tower_z = PZ - HL + TOWER_L / 2
     tower_roof_h = TOWER_H + 0.4  # matches `block_modern` top slab (z = TOWER_H..TOWER_H + 0.4)
     t.append(box((0, H + tower_roof_h / 2, tower_z), (TOWER_W, tower_roof_h, TOWER_L)))
+    # Rooftop stair / lift house (`block_modern` `roof_box`: Blender x 6, 6 x 4 x 2.6 m) is solid.
+    t.append(box((6.0, H + TOWER_H + 1.3, tower_z), (6.0, 2.6, 4.0)))
     # School: body, roof parapets (gap where the landing meets the roof), roof stair house.
     t.append(box((0, H + SCHOOL_ROOF / 2, SZ), (SCHOOL_W, SCHOOL_ROOF, SCHOOL_L)))
     top = H + SCHOOL_ROOF + PARAPET_H / 2

@@ -46,3 +46,28 @@ func test_car_rides_lift_to_roof_and_back() -> void:
 	assert_true(lift.current_height_m() < 0.5, "lift returned to bottom (%.2f)" % lift.current_height_m())
 	assert_true(car.global_position.y < 2.5 and car.global_position.y > 0.0,
 			"car returned safely to street level (y=%.2f)" % car.global_position.y)
+
+
+## Owner report 2026-12-10: the guide frame stuck out above the roof (car drove through the top
+## beam) and the rooftop house had no collider. Frame now ends at roof level; the house is solid.
+func test_warsaw_lift_frame_ends_at_roof_and_roof_house_is_solid() -> void:
+	var arena: Node3D = (load(ArenaRegistry.scene_path(ArenaRegistry.WARSAW_BEMOWO)) as PackedScene).instantiate() as Node3D
+	_world.add_child(arena)
+	await await_physics_frames(2)
+	var lift: CarLift = arena.find_children("*", "CarLift", true, false)[0] as CarLift
+	var roof_y: float = lift.global_position.y + lift.travel_height_m
+	var frame_top: float = -INF
+	for n: Node in lift.get_node("GuideFrame").get_children():
+		if n is MeshInstance3D:
+			var mi: MeshInstance3D = n as MeshInstance3D
+			frame_top = maxf(frame_top, (mi.global_transform * mi.get_aabb()).end.y)
+	assert_true(frame_top <= roof_y + 0.05, "frame top %.2f not above roof %.2f" % [frame_top, roof_y])
+	var space: PhysicsDirectSpaceState3D = arena.get_world_3d().direct_space_state
+	var house: Dictionary = space.intersect_ray(
+			PhysicsRayQueryParameters3D.create(Vector3(6.0, roof_y + 10.0, -68.5), Vector3(6.0, 0.0, -68.5)))
+	assert_true(not house.is_empty() and (house["position"] as Vector3).y > roof_y + 2.0,
+			"roof house collider tops out above the roof (%s)" % str(house.get("position")))
+	var side: Dictionary = space.intersect_ray(
+			PhysicsRayQueryParameters3D.create(Vector3(-0.5, roof_y + 1.0, -68.5), Vector3(12.0, roof_y + 1.0, -68.5)))
+	assert_true(not side.is_empty() and absf((side["position"] as Vector3).x - 3.0) < 0.1,
+			"a car driving east on the roof hits the house's west wall (%s)" % str(side.get("position")))

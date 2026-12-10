@@ -818,6 +818,21 @@
     {
       "type": "box",
       "pos": [
+        6.0,
+        37.6,
+        -68.5
+      ],
+      "size": [
+        6.0,
+        2.6,
+        4.0
+      ],
+      "material": "concrete",
+      "hidden": true
+    },
+    {
+      "type": "box",
+      "pos": [
         0,
         8.8,
         63.0
