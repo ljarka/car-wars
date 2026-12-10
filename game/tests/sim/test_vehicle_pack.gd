@@ -116,6 +116,9 @@ func test_turn_signals_blink_on_the_steered_side() -> void:
 		ChassisFixture.drive(car, 0.6, 0.0)
 		await await_physics_frames(1)
 	assert_false(lamps.turn_lit(1) or lamps.turn_lit(-1), "dark when driving straight")
+	var body: MeshInstance3D = car.find_child("body", true, false) as MeshInstance3D
+	var right: BaseMaterial3D = body.get_surface_override_material(1) as BaseMaterial3D
+	assert_eq(right.albedo_color, Color.WHITE, "dark signal shows the model's own glass colour")
 
 
 func test_limits_and_bad_packs_are_rejected() -> void:

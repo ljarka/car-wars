@@ -1,9 +1,10 @@
 ## Car lamps besides the brake lights. Reverse lights (T-030): the model's own `reverse_light`
 ## glass when present, else two white box lenses. Turn signals (T-031): model materials
 ## `turn_signal_left` / `turn_signal_right` blink amber on the side the car steers to while the
-## smoothed steer passes `vfx.turn_signal_steer_min`, at `vfx.turn_signal_blink_hz`; dim amber
-## otherwise. Blink time is the visual's process delta (scaled: slows with slow-mo, like the
-## wheel spin). Materials come from the visual's `override(name, edit) -> BaseMaterial3D`.
+## smoothed steer passes `vfx.turn_signal_steer_min`, at `vfx.turn_signal_blink_hz` (lit: amber
+## glass + glow; off: the model's own glass colour, e.g. clear). Blink time is the visual's
+## process delta (scaled: slows with slow-mo, like the wheel spin). Materials come from the
+## visual's `override(name, edit) -> BaseMaterial3D`.
 ## Public: `REVERSE_ON_ENERGY` / `REVERSE_OFF_ENERGY`, `build_reverse(model, override, offset,
 ## size) -> BaseMaterial3D`, `bind_turn_signals(override)`, `has_turn_signals()`,
 ## `update_turn_signals(steer, delta)`, `turn_lit(side) -> bool` (side -1 left / 1 right).
@@ -18,11 +19,13 @@ const LEFT_SIGNAL: String = "turn_signal_left"
 const RIGHT_SIGNAL: String = "turn_signal_right"
 const AMBER: Color = Color(1.0, 0.32, 0.0)
 const SIGNAL_ON_ENERGY: float = 3.0
-const SIGNAL_OFF_ENERGY: float = 0.12
+const SIGNAL_OFF_ENERGY: float = 0.0
 const CAR_RENDER_LAYER: int = 2
 
 var _left: BaseMaterial3D = null
 var _right: BaseMaterial3D = null
+## Model glass colour of each signal material (restored when it goes dark).
+var _unlit: Dictionary = {}
 var _phase: float = 0.0
 ## -1 left lit, 1 right lit, 0 none.
 var _lit: int = 0
@@ -72,14 +75,19 @@ func update_turn_signals(steer: float, delta: float) -> void:
 	else:
 		_phase = fmod(_phase + delta * Tuning.get_float("vfx.turn_signal_blink_hz"), 1.0)
 	_lit = side if _phase < 0.5 else 0
-	if _left != null:
-		_left.emission_energy_multiplier = SIGNAL_ON_ENERGY if _lit < 0 else SIGNAL_OFF_ENERGY
-	if _right != null:
-		_right.emission_energy_multiplier = SIGNAL_ON_ENERGY if _lit > 0 else SIGNAL_OFF_ENERGY
+	_show(_left, _lit < 0)
+	_show(_right, _lit > 0)
 
 
 func turn_lit(side: int) -> bool:
 	return side != 0 and _lit == side
+
+
+func _show(m: BaseMaterial3D, lit: bool) -> void:
+	if m == null:
+		return
+	m.emission_energy_multiplier = SIGNAL_ON_ENERGY if lit else SIGNAL_OFF_ENERGY
+	m.albedo_color = AMBER if lit else _unlit[m] as Color
 
 
 func _reverse_glow(m: BaseMaterial3D) -> void:
@@ -89,6 +97,7 @@ func _reverse_glow(m: BaseMaterial3D) -> void:
 
 
 func _signal_glow(m: BaseMaterial3D) -> void:
+	_unlit[m] = m.albedo_color
 	m.emission_enabled = true
 	m.emission = AMBER
 	m.emission_energy_multiplier = SIGNAL_OFF_ENERGY

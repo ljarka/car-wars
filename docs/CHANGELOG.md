@@ -4,6 +4,12 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-031 fix: dark turn signals keep the model's glass colour (2026-12-10)
+
+- Owner: a dark signal should look like clear glass (real Ibiza lamp), not amber. `VehicleLampRig`
+  now tints the glass amber only while lit (+ glow) and restores the model's albedo when dark;
+  `SIGNAL_OFF_ENERGY` 0. Ibiza pack v9: clear signal glass in the upper outer corner of the lamps.
+
 ## Release `v1.6.0` (2026-12-10)
 
 - Tagged on owner request. Contains T-031 (pack turn signals blink while steering).
