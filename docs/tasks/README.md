@@ -98,6 +98,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-034 Sandbox: pick any arena and any car](T-034-sandbox-any-arena-any-car.md) | owner request | `game/arenas/sandbox/`, `game/ui/` | done (Claude Code, 2026-12-10) |
 | [T-035 Warsaw: moving conveyor belt that carries cars](T-035-warsaw-conveyor-belt.md) | owner request | `game/sim/props/`, `game/arenas/` | done (Claude Code, 2026-12-10) |
 | [T-036 Denser arena scenery, Warsaw car lift & parked cars, in-game credits](T-036-arena-scenery-lift-and-credits.md) | owner request | `game/arenas/`, `game/assets/`, `game/ui/` | done (Claude Code, 2026-12-10) |
+| [T-037 Warsaw car lift in sync on both phones + lift-to-roof test](T-037-car-lift-2p-sync.md) | review of v1.7.0 | `game/sim/props/`, `game/net/` | in progress (Claude Code, 2026-12-10) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 
