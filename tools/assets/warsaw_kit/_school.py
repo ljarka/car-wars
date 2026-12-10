@@ -12,7 +12,7 @@ from _dims import (FLOOR_H, PARAPET_H, RAIL_H, SCHOOL_FLOORS, SCHOOL_L, SCHOOL_L
 
 
 def _sign(text, x, y, z, size, mats, mat):
-    bpy.ops.object.text_add(location=(x, y, z), rotation=(1.5708, 0.0, 3.14159))
+    bpy.ops.object.text_add(location=(x, y, z), rotation=(1.5708, 0.0, 0.0))
     obj = bpy.context.object
     obj.data.body = text
     obj.data.size = size
@@ -50,6 +50,19 @@ def school(rng, mats):
             p.append(mk.box("gf_window", (x, sy * (hl - 0.12), 1.5), (2.8, 0.05, 2.0), mats,
                             "window_dark"))
     p.append(mk.box("lobby_glass", (0, -hl + 0.1, 1.5), (13.0, 0.06, 2.8), mats, "glass_rail"))
+    # Main entrance under the sign: dark portal, two glazed double doors, frames and handles.
+    ey = -hl - 0.04
+    p.append(mk.box("portal", (0, ey, 1.35), (7.4, 0.06, 2.7), mats, "trim_black"))
+    for dx in (-1.8, 1.8):
+        for leaf in (-0.75, 0.75):
+            x = dx + leaf
+            p.append(mk.box("door_glass", (x, ey - 0.03, 1.2), (1.3, 0.04, 2.2), mats, "glass_rail"))
+            p.append(mk.box("door_rail", (x, ey - 0.06, 1.0), (1.3, 0.04, 0.08), mats, "galv"))
+            p.append(mk.box("handle", (x - leaf * 0.75, ey - 0.09, 1.15), (0.05, 0.06, 0.5), mats,
+                            "galv"))
+        p.append(mk.box("door_frame", (dx, ey - 0.05, 2.38), (3.2, 0.06, 0.12), mats, "galv"))
+    p.append(mk.box("mullion", (0, ey - 0.05, 1.3), (0.3, 0.06, 2.6), mats, "brick_red"))
+    p.append(mk.box("step", (0, -hl - 1.2, 0.08), (8.4, 2.4, 0.16), mats, "concrete"))
     p.append(mk.box("canopy", (0, -hl - 1.0, gf + 0.05), (14.0, 2.0, 0.2), mats, "facade_white"))
     p.append(_sign("SZKOŁA PODSTAWOWA", 0, -hl - 0.06, gf + 0.55, 1.15, mats, "balcony_blue"))
     # Roof deck: blue court with white lines, parapets (gap where the landing meets the roof).

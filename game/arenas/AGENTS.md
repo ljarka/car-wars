@@ -14,7 +14,7 @@ every arena folder except `prefabs/`).
 - `layout_schema.gd` (`LayoutSchema`, T-015) — `layout.json` keys + validation against the §7.1
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
 - `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: scenery colliders, `roads`
-  strips, rooftop beacons), `scenery_animator.gd` (`SceneryAnimator`: windmill rotors, radars, beacons).
+  strips, rooftop beacons), `scenery_animator.gd` (`SceneryAnimator`: rotors, radars, beacons, garage doors).
 - `arena_registry.gd` (`ArenaRegistry`) — id -> `arena:` id, layout, scene, name key (`DESERT_CANYON`,
   `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`, `WARSAW_BEMOWO`).
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`

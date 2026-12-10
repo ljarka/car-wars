@@ -151,3 +151,23 @@ def parking_podium(rng, mats):
     for x in (-13.0, 13.0):
         p.append(mk.box("lawn", (x, -hl / 2, GROUND_H + 0.06), (12.0, hl - 2.5, 0.06), mats, "lawn"))
     return p
+
+
+def garage_door(rng, mats):
+    """Roll-up car park door for a gate (across X = the drive direction): a frame with a
+    housing box above, and a `shutter` node of galvanised slats that the game lifts when a car
+    comes near (`SceneryAnimator`). Closed shutter fills the gate; origin = gate floor centre."""
+    hw = GATE_W / 2
+    body = [mk.box("housing", (0, 0, POD_CLEAR - 0.25), (0.6, GATE_W + 0.4, 0.5), mats, "galv")]
+    for sy in (1.0, -1.0):
+        body.append(mk.box("guide", (0, sy * (hw + 0.05), (POD_CLEAR - 0.5) / 2), (0.25, 0.12,
+                                                                                POD_CLEAR - 0.5),
+                           mats, "galv"))
+    shutter = [mk.box("panel", (0, 0, (POD_CLEAR - 0.5) / 2), (0.06, GATE_W, POD_CLEAR - 0.5), mats,
+                      "shutter_grey")]
+    n = 11
+    for i in range(n):
+        z = 0.15 + i * (POD_CLEAR - 0.8) / (n - 1)
+        shutter.append(mk.box("slat", (0.04, 0, z), (0.03, GATE_W, 0.06), mats, "galv"))
+    shutter.append(mk.box("bottom_bar", (0, 0, 0.06), (0.12, GATE_W, 0.12), mats, "paint_yellow"))
+    return {"body": body, "moving": {"shutter": shutter}}

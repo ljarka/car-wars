@@ -110,6 +110,8 @@ def terrain():
 
 def scenery():
     s = [{"scene": KIT + "parking_podium.glb", "pos": [0, 0, PZ]},
+         {"scene": KIT + "garage_door.glb", "pos": [-POD_W / 2 + 0.4, 0, PZ]},
+         {"scene": KIT + "garage_door.glb", "pos": [POD_W / 2 - 0.4, 0, PZ]},
          {"scene": KIT + "block_modern.glb", "pos": [0, H, PZ - HL + TOWER_L / 2]},
          {"scene": KIT + "school.glb", "pos": [0, H, SZ]}]
     for x, z, yaw in TALL:
@@ -180,8 +182,10 @@ def roads():
 
 
 def pads():
-    spec = [("special", (0, H, 0)), ("crate", (-62, H, -44)), ("crate", (62, H, 44)),
-            ("crate", (-8, H + SCHOOL_ROOF, SZ)), ("crate", (26, H, -46)), ("crate", (0, 0, PZ)),
+    # Golden Crate deep in the underground car park (lifted above the painted floor), a crate at
+    # the park centre.
+    spec = [("special", (0, 0.08, PZ)), ("crate", (-62, H, -44)), ("crate", (62, H, 44)),
+            ("crate", (-8, H + SCHOOL_ROOF, SZ)), ("crate", (26, H, -46)), ("crate", (0, H, 0)),
             ("crate", (12, H, PZ + 5.5)), ("repair", (-62, H, 44)), ("repair", (62, H, -44)),
             ("boost", (-30, H, 0)), ("boost", (30, H, 0)), ("boost", (0, H, -26)),
             ("boost", (0, H, 40))]

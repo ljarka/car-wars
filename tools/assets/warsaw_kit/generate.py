@@ -1,6 +1,7 @@
 """Warsaw kit for the Warsaw Bemowo arena (T-033): a daytime 1970s housing estate. One GLB per
 piece in `game/assets/generated/warsaw_kit/`: `block_tall` (prefab panel block), `block_modern`
-(white-frame tower), `parking_podium` (underground car park, ramp trenches, plaza),
+(white-frame tower), `parking_podium` (underground car park, ramp trenches, plaza), `garage_door` (roll-up
+`shutter` node lifted by the game when a car comes near),
 `school` (brick + white, roof court, ramp rails),
 `basketball_court`, `basketball_hoop`, `swing_set`, `slide`, `lamp_post`, `bench`.
 Collision is primitive boxes / cylinders in `layout.json` (written by `make_layout.py` from the
@@ -19,7 +20,7 @@ import bpy
 
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
-from _buildings import block_modern, block_tall, parking_podium
+from _buildings import block_modern, block_tall, garage_door, parking_podium
 from _school import school
 from _props import basketball_court, basketball_hoop, bench, lamp_post, slide, swing_set
 
@@ -38,6 +39,7 @@ mk.MATERIAL_SPECS.update({
     "court_red": ((0.55, 0.24, 0.17), 0.0, 0.85, None, 0.0, 0.0),
     "brick_red": ((0.46, 0.17, 0.12), 0.0, 0.85, None, 0.0, 0.0),
     "paving": ((0.62, 0.61, 0.58), 0.0, 0.85, None, 0.0, 0.0),
+    "shutter_grey": ((0.52, 0.54, 0.56), 0.6, 0.45, None, 0.0, 0.0),
     # Car park interior: no sun reaches it, so a faint warm glow stands in for the ceiling lamps.
     "garage_floor": ((0.30, 0.29, 0.27), 0.0, 0.7, (0.55, 0.50, 0.42), 0.35, 0.0),
     "garage_concrete": ((0.58, 0.56, 0.52), 0.0, 0.85, (0.62, 0.57, 0.48), 0.3, 0.0),
@@ -49,6 +51,7 @@ PIECES = {
     "block_tall": (block_tall, 41, 14000),
     "block_modern": (block_modern, 42, 14000),
     "parking_podium": (parking_podium, 43, 14000),
+    "garage_door": (garage_door, 51, 2000),
     "school": (school, 50, 14000),
     "basketball_court": (basketball_court, 44, 2000),
     "basketball_hoop": (basketball_hoop, 45, 2000),
@@ -69,15 +72,28 @@ def main():
         reset_scene()
         mats = mk.make_materials()
         objs = build(random.Random(seed), mats)
+        moving = {}
+        if isinstance(objs, dict):                  # static body + named moving child nodes
+            moving, objs = objs["moving"], objs["body"]
         mk.bake_transforms(objs)
         obj = mk.join(objs, name) if len(objs) > 1 else objs[0]
         obj.name = name
         mk.shade_sharp(obj, 35.0)
         tris = mk.triangle_count(obj)
+        export_objs = [obj]
+        for child_name, parts in moving.items():
+            mk.bake_transforms(parts)
+            child = mk.join(parts, child_name) if len(parts) > 1 else parts[0]
+            child.name = child_name
+            child.parent = obj
+            mk.shade_sharp(child, 35.0)
+            tris += mk.triangle_count(child)
+            export_objs.append(child)
         if tris > budget:
             raise SystemExit(f"{name}: {tris} triangles > budget {budget}")
         bpy.ops.object.select_all(action="DESELECT")
-        obj.select_set(True)
+        for eo in export_objs:
+            eo.select_set(True)
         path = os.path.join(out, f"{name}.glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
                                   export_apply=False, export_yup=True, export_extras=False)
