@@ -4,6 +4,11 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Release `v1.6.1` (2026-12-10)
+
+- Tagged on owner request. Turn-signal fix (dark = model glass colour, lit = amber); emulator:
+  Ibiza v9 loads in the Garage, 0 SCRIPT ERROR.
+
 ## T-031 fix: dark turn signals keep the model's glass colour (2026-12-10)
 
 - Owner: a dark signal should look like clear glass (real Ibiza lamp), not amber. `VehicleLampRig`
