@@ -4,6 +4,10 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Release `v1.6.0` (2026-12-10)
+
+- Tagged on owner request. Contains T-031 (pack turn signals blink while steering).
+
 ## T-031 Vehicle packs: turn signals blink while steering (done 2026-12-10)
 
 - Owner request (Ibiza ST pack): model materials `turn_signal_left` / `turn_signal_right` blink
@@ -15,6 +19,8 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   longer stops early for wheel-less models (lamps still update).
 - Test: `test_vehicle_pack.gd::test_turn_signals_blink_on_the_steered_side` (fixture `signals:`).
   Capture: Ibiza turning right, right rear corner amber, left stays red.
+- Android emulator (debug APK): Ibiza v8 (left / right signal materials) loads and shows in the
+  Garage, 0 SCRIPT ERROR.
 
 ## Release `v1.5.0` (2026-12-10)
 
