@@ -370,5 +370,7 @@
   "controls.garage_resume_delay_s": 1.2,
   "audio.garage_drop_lead_ms": 120.0,
   "vfx.turn_signal_steer_min": 0.3,
-  "vfx.turn_signal_blink_hz": 1.5
+  "vfx.turn_signal_blink_hz": 1.5,
+  "weapons.garage_door_range_m": 22.0,
+  "weapons.garage_door_open_per_s": 1.6
 }

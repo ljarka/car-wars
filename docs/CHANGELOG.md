@@ -24,9 +24,16 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - Tests: `test_all_arenas.gd` covers 5 arenas; every Warsaw waypoint edge driven (down into the car
   park and out, up to the school roof, jump). Look: `tests/capture/warsaw_preview.tscn` (`wide|podium|garage|court|school`).
 - T-032 follow-up: filler cells keep the 2 x 2 card size on a short last page.
-- Owner follow-ups: roll-up garage doors at both car park gates (`garage_door.glb`, `shutter`
-  node) roll up into their housing while any car is within 22 m and close after it leaves —
-  `SceneryAnimator`, visual only (no collision, no network), test `tests/sim/test_garage_door.gd`;
+- Owner follow-ups: roll-up garage doors at both car park gates that block the way when shut
+  (owner: "a gate that does not block is no gate"): `sim/props/garage_door.gd` (`GarageDoor`,
+  `AnimatableBody3D` on `world`, prefab `arenas/prefabs/garage_door.tscn`) rolls its shutter up
+  while a car is within `weapons.garage_door_range_m` (22) at `weapons.garage_door_open_per_s`
+  (1.6), both `sim`; openness is derived per peer from the cars like `WaterZone` (nothing
+  replicated); the collider is the still-closed part of the shutter. Tests: `test_garage_door.gd`
+  (opens / closes / a shut door stops a car), `test_loopback_garage_door.gd` (Host and Guest open
+  it for the same ticks, prediction error 0.18 m). A test run had saved a door override into the
+  developer's `tuning_overrides.json` (TUNE clamps to the schema min); removed, the test now uses
+  `range_override_m` instead of the tuning;
   the Golden Crate sits in the car park (pad lifted to 0.08 m: its 0.04 m disc z-fought the
   painted floor), a crate at the park centre; school sign no longer mirrored, a glazed double-door
   entrance under it.

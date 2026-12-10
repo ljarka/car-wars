@@ -1057,6 +1057,24 @@
   ],
   "prefabs": [
     {
+      "scene": "garage_door",
+      "pos": [
+        -21.6,
+        0,
+        -63.0
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "garage_door",
+      "pos": [
+        21.6,
+        0,
+        -63.0
+      ],
+      "yaw_deg": 0
+    },
+    {
       "scene": "wall",
       "pos": [
         -60,
@@ -1206,22 +1224,6 @@
       "scene": "res://assets/generated/warsaw_kit/parking_podium.glb",
       "pos": [
         0,
-        0,
-        -63.0
-      ]
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/garage_door.glb",
-      "pos": [
-        -21.6,
-        0,
-        -63.0
-      ]
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/garage_door.glb",
-      "pos": [
-        21.6,
         0,
         -63.0
       ]

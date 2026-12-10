@@ -3316,5 +3316,23 @@
     "unit": "Hz",
     "label_en": "Turn signal blink rate",
     "label_pl": "Częstotliwość mrugania kierunkowskazów"
+  },
+  "weapons.garage_door_range_m": {
+    "type": "float",
+    "min": 5.0,
+    "max": 60.0,
+    "step": 1.0,
+    "unit": "m",
+    "label_en": "Garage door: opens for a car within",
+    "label_pl": "Brama garażu: otwiera się dla auta w promieniu"
+  },
+  "weapons.garage_door_open_per_s": {
+    "type": "float",
+    "min": 0.3,
+    "max": 5.0,
+    "step": 0.1,
+    "unit": "1/s",
+    "label_en": "Garage door roll speed",
+    "label_pl": "Szybkość zwijania bramy garażu"
   }
 }

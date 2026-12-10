@@ -16,6 +16,9 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   at `weapons.guardrail_break_speed_mps` (sensor `guardrail_sensor_m`) or by damage (`guardrail_hp`).
 - `smashable_hay_bale.gd` (`SmashableHayBale`) — Prairie Farm hay bale on `props` only; cars drive
   through and burst it into straw chunks (`weapons.hay_bale_hp`, synced via `intact_props_mask`).
+- `garage_door.gd` (`GarageDoor`, T-033) — solid roll-up car park door (`AnimatableBody3D`, `world`):
+  rolls up while a car is within `weapons.garage_door_range_m` (`sim`), derived per peer like
+  `WaterZone`. Prefab `arenas/prefabs/garage_door.tscn`. Public: `openness`, `range_override_m`.
 - `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest spawn,
   `fall_invuln_s`, event `fall_off_respawn`; keep its top below `weapons.compactor_fall_y`.
 
@@ -32,6 +35,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 - `FallOffZone`: `setup(cars, hulls, spawns, size, auth)`, `nearest_spawn(pos)`, `respawns`.
 
 ## Tests
+- `tests/sim/test_garage_door.gd`, `tests/sim/test_loopback_garage_door.gd` (T-033).
 - `tests/sim/test_water.gd` (slows > 20 %, capped top speed, recovery, zone bookkeeping).
 - `tests/sim/test_loopback_water.gd` (Guest prediction through water, 80 ms RTT profile).
 - `tests/sim/test_loopback_blasts.gd` (Host prop chain + round reset and Bass Quake seen on the Guest).

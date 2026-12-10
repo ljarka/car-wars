@@ -110,8 +110,6 @@ def terrain():
 
 def scenery():
     s = [{"scene": KIT + "parking_podium.glb", "pos": [0, 0, PZ]},
-         {"scene": KIT + "garage_door.glb", "pos": [-POD_W / 2 + 0.4, 0, PZ]},
-         {"scene": KIT + "garage_door.glb", "pos": [POD_W / 2 - 0.4, 0, PZ]},
          {"scene": KIT + "block_modern.glb", "pos": [0, H, PZ - HL + TOWER_L / 2]},
          {"scene": KIT + "school.glb", "pos": [0, H, SZ]}]
     for x, z, yaw in TALL:
@@ -226,7 +224,9 @@ def waypoints():
 
 
 def walls():
-    w = []
+    # Roll-up doors at both car park gates (solid; `GarageDoor` rolls them up for near cars).
+    w = [{"scene": "garage_door", "pos": [-POD_W / 2 + 0.4, 0, PZ], "yaw_deg": 0},
+         {"scene": "garage_door", "pos": [POD_W / 2 - 0.4, 0, PZ], "yaw_deg": 0}]
     for c in (-60, -20, 20, 60):
         w += [{"scene": "wall", "pos": [c, H, -82], "yaw_deg": 0}, {"scene": "wall", "pos": [c, H, 82], "yaw_deg": 0},
               {"scene": "wall", "pos": [-82, H, c], "yaw_deg": 90}, {"scene": "wall", "pos": [82, H, c], "yaw_deg": 90}]
