@@ -11,8 +11,10 @@
 ## (`driving.downhill_speed_gain`, capped at `MAX_SLOPE_MULT`), so the car runs faster down a hill.
 ## Boost from a standstill: `boost_throttle` (`driving.boost_idle_throttle` while boosting) is the
 ## least forward throttle, so a held car still lurches forward when the lever is not pushed.
+## Moving ground (T-035 conveyor belt): every speed is measured relative to `ground_velocity`, so a
+## held car rides along and the throttle adds to the belt's speed.
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult,
-## ground_normal, boost_throttle) -> void`,
+## ground_normal, boost_throttle, ground_velocity) -> void`,
 ## `drifting`, `forward_speed`.
 class_name DriveModel
 extends RefCounted
@@ -28,11 +30,12 @@ var forward_speed: float = 0.0
 
 func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
 		cfg: TuningConfig, prefix: String, grounded_ratio: float, speed_mult: float,
-		grip_mult: float = 1.0, ground_normal: Vector3 = Vector3.UP, boost_throttle: float = 0.0) -> void:
+		grip_mult: float = 1.0, ground_normal: Vector3 = Vector3.UP, boost_throttle: float = 0.0,
+		ground_velocity: Vector3 = Vector3.ZERO) -> void:
 	var basis: Basis = state.transform.basis
 	var forward: Vector3 = -basis.z
 	var right: Vector3 = basis.x
-	var velocity: Vector3 = state.linear_velocity
+	var velocity: Vector3 = state.linear_velocity - ground_velocity
 	forward_speed = velocity.dot(forward)
 	var lateral_speed: float = velocity.dot(right)
 	var steer: float = clampf(input.steer if input != null else 0.0, -1.0, 1.0)

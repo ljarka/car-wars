@@ -1,6 +1,6 @@
 ## Look-dev capture of `arena:warsaw_bemowo` (T-033). Env `CW_WARSAW_VIEW`: `wide` (default,
 ## high overview from the south-east), `podium` (the west ramp down into the car park, tower), `garage` (inside the car park toward the east gate), `court` (park, court, blocks),
-## `playground` (play tower, swings), `school` (school, its roof ramp), `entrance` (school door + sign), `gate_shut` / `gate_open`
+## `playground` (play tower, swings), `belt` (west street conveyor belt), `school` (school, its roof ramp), `entrance` (school door + sign), `gate_shut` / `gate_open`
 ## (east door shut; west door lifted for the car parked by it; use `--frames 120`). Street level is y = 4.4 (car park floor y = 0).
 ## `./scripts/capture-scene.sh res://tests/capture/warsaw_preview.tscn warsaw.png --frames 30`
 extends Node3D
@@ -11,6 +11,7 @@ const VIEWS: Dictionary = {
 	"garage": [Vector3(-17.0, 1.7, -63.0), Vector3(30.0, 1.2, -63.0)],
 	"court": [Vector3(-20.0, 11.4, 34.0), Vector3(18.0, 7.4, -22.0)],
 	"playground": [Vector3(-21.0, 7.4, 33.0), Vector3(-12.0, 5.0, 24.0)],
+	"belt": [Vector3(-55.0, 9.0, -58.0), Vector3(-64.5, 4.4, -28.0)],
 	"school": [Vector3(-32.0, 14.0, 22.0), Vector3(0.0, 9.0, 60.0)],
 	"entrance": [Vector3(6.0, 7.5, 79.0), Vector3(0.0, 7.0, 70.0)],
 	"gate_shut": [Vector3(42.0, 6.0, -60.0), Vector3(22.0, 1.8, -63.0)],

@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://sim/props/conveyor_belt.gd" id="1_belt"]
+[ext_resource type="Shader" path="res://assets/look/conveyor_belt.gdshader" id="2_shader"]
+
+[sub_resource type="BoxShape3D" id="zone_shape"]
+size = Vector3(3.6, 1.4, 20)
+
+[sub_resource type="ShaderMaterial" id="belt_mat"]
+render_priority = 0
+shader = ExtResource("2_shader")
+shader_parameter/speed = 8.0
+shader_parameter/half_width = 1.8
+
+[sub_resource type="BoxMesh" id="belt_mesh"]
+size = Vector3(3.6, 0.06, 20)
+
+[sub_resource type="StandardMaterial3D" id="steel_mat"]
+albedo_color = Color(0.55, 0.57, 0.6, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+size = Vector3(0.18, 0.11, 20)
+
+[sub_resource type="BoxMesh" id="comb_mesh"]
+size = Vector3(3.96, 0.08, 0.5)
+
+[node name="ConveyorBelt" type="Area3D"]
+script = ExtResource("1_belt")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("zone_shape")
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("belt_mesh")
+material_override = SubResource("belt_mat")
+
+[node name="RailL" type="MeshInstance3D" parent="."]
+position = Vector3(-1.89, 0.055, 0)
+mesh = SubResource("rail_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="RailR" type="MeshInstance3D" parent="."]
+position = Vector3(1.89, 0.055, 0)
+mesh = SubResource("rail_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="CombFront" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, -10.25)
+mesh = SubResource("comb_mesh")
+material_override = SubResource("steel_mat")
+
+[node name="CombBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 10.25)
+mesh = SubResource("comb_mesh")
+material_override = SubResource("steel_mat")

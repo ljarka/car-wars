@@ -96,7 +96,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-032 Arena Select: pages switched with left / right arrows](T-032-arena-select-pages.md) | owner request | `game/ui/` | done (Claude Code, 2026-12-10) |
 | [T-033 Warsaw Bemowo arena (housing estate)](T-033-warsaw-bemowo-arena.md) | owner request | `game/arenas/`, `tools/assets/` | done (Claude Code, 2026-12-10) |
 | [T-034 Sandbox: pick any arena and any car](T-034-sandbox-any-arena-any-car.md) | owner request | `game/arenas/sandbox/`, `game/ui/` | done (Claude Code, 2026-12-10) |
-| [T-035 Warsaw: moving conveyor belt that carries cars](T-035-warsaw-conveyor-belt.md) | owner request | `game/sim/props/`, `game/arenas/` | in progress (Claude Code, 2026-12-10) |
+| [T-035 Warsaw: moving conveyor belt that carries cars](T-035-warsaw-conveyor-belt.md) | owner request | `game/sim/props/`, `game/arenas/` | done (Claude Code, 2026-12-10) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

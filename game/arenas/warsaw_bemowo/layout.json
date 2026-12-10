@@ -743,6 +743,66 @@
     {
       "type": "box",
       "pos": [
+        -31.0,
+        4.9,
+        -67.4
+      ],
+      "size": [
+        18.0,
+        1.0,
+        0.2
+      ],
+      "material": "concrete",
+      "hidden": true
+    },
+    {
+      "type": "box",
+      "pos": [
+        -31.0,
+        4.9,
+        -58.6
+      ],
+      "size": [
+        18.0,
+        1.0,
+        0.2
+      ],
+      "material": "concrete",
+      "hidden": true
+    },
+    {
+      "type": "box",
+      "pos": [
+        31.0,
+        4.9,
+        -67.4
+      ],
+      "size": [
+        18.0,
+        1.0,
+        0.2
+      ],
+      "material": "concrete",
+      "hidden": true
+    },
+    {
+      "type": "box",
+      "pos": [
+        31.0,
+        4.9,
+        -58.6
+      ],
+      "size": [
+        18.0,
+        1.0,
+        0.2
+      ],
+      "material": "concrete",
+      "hidden": true
+    },
+    {
+      "type": "box",
+      "pos": [
         0,
         20.35,
         -68.5
@@ -1071,6 +1131,42 @@
         21.6,
         0,
         -63.0
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "conveyor_belt",
+      "pos": [
+        -64.5,
+        4.3999999999999995,
+        -40
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "scene": "conveyor_belt",
+      "pos": [
+        -64.5,
+        4.3999999999999995,
+        -20
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "scene": "conveyor_belt",
+      "pos": [
+        64.5,
+        4.3999999999999995,
+        40
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "scene": "conveyor_belt",
+      "pos": [
+        64.5,
+        4.3999999999999995,
+        20
       ],
       "yaw_deg": 0
     },

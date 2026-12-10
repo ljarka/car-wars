@@ -73,6 +73,12 @@ def terrain():
               "material": "concrete"})
     t.append({"type": "ramp", "pos": [hw, 0, PZ], "size": [GATE_W, H, TRENCH_L], "yaw_deg": 270,
               "material": "concrete"})
+    # Street-level rails along both trench edges (the meshes' `trench_rail`): a car beside the
+    # trench is kept out instead of dropping in sideways.
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            t.append(box((sx * (hw + TRENCH_L / 2), H + RAIL_H / 2, PZ + sz * (GATE_W / 2 + 0.4)),
+                         (TRENCH_L, RAIL_H, 0.2)))
     tower_z = PZ - HL + TOWER_L / 2
     t.append(box((0, H + TOWER_H / 2, tower_z), (TOWER_W, TOWER_H, TOWER_L)))
     # School: body, roof parapets (gap where the landing meets the roof), roof stair house.
@@ -223,10 +229,19 @@ def waypoints():
     return {"nodes": nodes, "edges": edges}
 
 
+BELT_OFFSET = 2.5          # belt lane centre from the street centre line (street 10 m wide)
+
+
 def walls():
     # Roll-up doors at both car park gates (solid; `GarageDoor` rolls them up for near cars).
     w = [{"scene": "garage_door", "pos": [-POD_W / 2 + 0.4, 0, PZ], "yaw_deg": 0},
          {"scene": "garage_door", "pos": [POD_W / 2 - 0.4, 0, PZ], "yaw_deg": 0}]
+    # Conveyor belts (T-035, owner): one lane of each side street, 40 m each, both running toward
+    # the cross street at z = 0 (point-symmetric; prefab moves cars along its local -Z).
+    for z in (-40, -20):
+        w.append({"scene": "conveyor_belt", "pos": [-62 - BELT_OFFSET, H, z], "yaw_deg": 180})
+    for z in (40, 20):
+        w.append({"scene": "conveyor_belt", "pos": [62 + BELT_OFFSET, H, z], "yaw_deg": 0})
     for c in (-60, -20, 20, 60):
         w += [{"scene": "wall", "pos": [c, H, -82], "yaw_deg": 0}, {"scene": "wall", "pos": [c, H, 82], "yaw_deg": 0},
               {"scene": "wall", "pos": [-82, H, c], "yaw_deg": 90}, {"scene": "wall", "pos": [82, H, c], "yaw_deg": 90}]

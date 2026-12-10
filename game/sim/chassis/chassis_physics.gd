@@ -6,7 +6,8 @@
 ## `apply_external_impulse(impulse, torque_impulse)`, `set_puppet_state(CarState)`,
 ## 2P flags `boosting`, `drive_scale`, `frozen_by_special` (+ read-only `drifting`),
 ## `forward_speed()`, `steer_input()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`, shallow water
-## (`set_in_water(on)` from `WaterZone`, `in_water()`: `driving.water_*` speed/grip/drag),
+## (`set_in_water(on)` from `WaterZone`, `in_water()`: `driving.water_*` speed/grip/drag), moving
+## ground (`set_belt(provider, on)` from `ConveyorBelt`, T-035: drive forces act relative to it),
 ## signal `ram_detected(other, closing_speed, dmg)` (damage applied via Authority, T-010).
 class_name ChassisPhysics
 extends RigidBody3D
@@ -56,6 +57,8 @@ var _has_pending_impulse: bool = false
 var _puppet_state: CarState = CarState.new()
 ## Overlapping `WaterZone`s (static arena geometry: Host and Guest derive it identically).
 var _water_zones: int = 0
+## Overlapping conveyor belts (T-035): Callables returning each belt's world velocity.
+var _belts: Array[Callable] = []
 var _last_impact_s: float = -10.0
 var _airborne_s: float = 0.0
 var _peak_fall_mps: float = 0.0
@@ -121,6 +124,21 @@ func in_water() -> bool:
 	return _water_zones > 0
 
 
+func set_belt(provider: Callable, on: bool) -> void:
+	if on and not _belts.has(provider):
+		_belts.append(provider)
+	elif not on:
+		_belts.erase(provider)
+
+
+## Velocity of the ground under the car (sum of the belts it is on; zero elsewhere).
+func ground_velocity() -> Vector3:
+	var v: Vector3 = Vector3.ZERO
+	for provider: Callable in _belts:
+		v += provider.call() as Vector3
+	return v
+
+
 func ram_pre_contact_velocity() -> Vector3:
 	return _ram.pre_contact_velocity
 
@@ -177,7 +195,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			speed_mult *= cfg.get_float("driving.water_speed_mult")
 			grip_mult = cfg.get_float("driving.water_grip_mult")
 		_drive.apply(state, self, _input, cfg, prefix, grounded / 4.0, speed_mult, grip_mult,
-				_suspension.ground_normal, cfg.get_float("driving.boost_idle_throttle") if boosting else 0.0)
+				_suspension.ground_normal, cfg.get_float("driving.boost_idle_throttle") if boosting else 0.0,
+				ground_velocity())
 		drifting = _drive.drifting
 	if in_water() and grounded > 0:
 		# Wading drag on the horizontal velocity (force, scaled by the wet share of the wheels).

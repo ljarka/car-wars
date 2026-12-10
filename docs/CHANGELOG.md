@@ -4,6 +4,21 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-035 Warsaw conveyor belt (done 2026-12-10)
+
+- Owner: "taśma na ziemi jak na lotniskach, ruchoma, przesuwa samochód, szerokości jednego pasa".
+  `ConveyorBelt` (`sim/props/conveyor_belt.gd`) + prefab `arenas/prefabs/conveyor_belt.tscn`
+  (20 x 3.6 m, rubber with yellow chevrons scrolling the way it moves, steel rails and comb plates).
+- Moving ground, not a push: `ChassisPhysics.set_belt` / `ground_velocity()`, and `DriveModel.apply`
+  measures every speed relative to it. A held car rides at the belt speed, throttle adds to it
+  (Bruiser at 0.6 throttle: 15.2 m/s plain, 21.6 with the belt, 2.2 against it).
+  `driving.conveyor_speed_mps` 8 (`sim`, TUNE → DRIVING). Derived per peer like `WaterZone`.
+- Warsaw: 40 m on one lane of each side street (west runs north, east runs south, both toward the
+  cross street). Also fixed: the car park trench rails had no colliders (a fast car beside the
+  trench dropped in sideways and flipped) — now 1 m rail boxes along both edges.
+- Tests: `test_conveyor_belt.gd` (rides, with / against, off the belt), `test_loopback_conveyor_belt.gd`
+  (Guest rides 65 m in 4 s, max prediction error 0.30 m). Look: `warsaw_preview` view `belt`.
+
 ## T-034 Sandbox: pick any arena and any car (done 2026-12-10)
 
 - Owner: "W sandbox chciałbym móc wybrać dowolną arenę i dowolny samochód tak żeby się pobawić".

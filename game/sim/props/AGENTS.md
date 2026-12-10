@@ -19,6 +19,10 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 - `garage_door.gd` (`GarageDoor`, T-033) — solid roll-up car park door (`AnimatableBody3D`, `world`):
   rolls up while a car is within `weapons.garage_door_range_m` (`sim`), derived per peer like
   `WaterZone`. Prefab `arenas/prefabs/garage_door.tscn`. Public: `openness`, `range_override_m`.
+- `conveyor_belt.gd` (`ConveyorBelt`, T-035) — `hazards` `Area3D` over a lane-wide belt; overlapping
+  cars drive on moving ground (`ChassisPhysics.set_belt`) along its local -Z at
+  `driving.conveyor_speed_mps` (`sim`); derived per peer like `WaterZone`. Prefab `arenas/prefabs/conveyor_belt.tscn`
+  (shader `assets/look/conveyor_belt.gdshader`, scrolling chevrons). Public: `belt_velocity()`, `cars_inside()`.
 - `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest spawn,
   `fall_invuln_s`, event `fall_off_respawn`; keep its top below `weapons.compactor_fall_y`.
 
@@ -36,6 +40,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 
 ## Tests
 - `tests/sim/test_garage_door.gd`, `tests/sim/test_loopback_garage_door.gd` (T-033).
+- `tests/sim/test_conveyor_belt.gd`, `tests/sim/test_loopback_conveyor_belt.gd` (T-035).
 - `tests/sim/test_water.gd` (slows > 20 %, capped top speed, recovery, zone bookkeeping).
 - `tests/sim/test_loopback_water.gd` (Guest prediction through water, 80 ms RTT profile).
 - `tests/sim/test_loopback_blasts.gd` (Host prop chain + round reset and Bass Quake seen on the Guest).

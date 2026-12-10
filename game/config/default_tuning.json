@@ -42,6 +42,7 @@
   "driving.angular_drag": 2.0,
   "driving.water_speed_mult": 0.55,
   "driving.water_drag": 0.9,
+  "driving.conveyor_speed_mps": 8.0,
   "driving.water_grip_mult": 0.75,
   "driving.ram_min_closing_mps": 8.0,
   "driving.ram_damage_per_mps": 1.5,

@@ -30,6 +30,8 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
 - `forward_speed()`, `steer_input()` (visual front-wheel angle; stale in PUPPET), `grounded_corners()`, `tilt_deg()`, `sim_clock` (`SimClock`).
 - `set_in_water(on)` / `in_water()` — from `WaterZone` (ADR 0017): top speed and grip scaled by
   `driving.water_speed_mult` / `water_grip_mult`, plus `driving.water_drag` on horizontal speed.
+- `set_belt(provider, on)` / `ground_velocity()` — from `ConveyorBelt` (T-035): `DriveModel.apply`
+  measures every speed relative to the moving ground (held car rides along, throttle adds to it).
 - signal `ram_detected(other, closing_speed, dmg)` — dmg to *this* car (mass-ratio scaled,
   capped, per-pair cooldown); damage is applied via `Authority` (T-010).
 - signal `external_impulse_applied(impulse)` — every `apply_external_impulse`; `HostSession` flags

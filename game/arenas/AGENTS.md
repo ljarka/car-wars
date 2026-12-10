@@ -9,7 +9,7 @@ every arena folder except `prefabs/`).
 - `prefabs/` — `ramp.tscn` (low edge at origin, rises 2.5 m over 10 m along -Z, 8 m wide),
   `wall.tscn` (40 x 3 x 1 m), `pillar.tscn` (r 1.2 m, 5 m), `crate_pad.tscn` (visual pad +
   `CrateSpawn` marker, no crate of its own — `PickupPad` shows it; no collision yet), `barn.tscn` (ADR 0017: 10 x 14 m drive-through barn,
-  6 m lane door to door, box colliders), `open_container.tscn` (drive-through container, 5.4 x 4.25 m clear), `water_pool.tscn` (`WaterZone` r 5.4 m + pond visual).
+  6 m lane door to door, box colliders), `open_container.tscn` (drive-through container, 5.4 x 4.25 m clear), `water_pool.tscn` (`WaterZone` r 5.4 m + pond visual), `conveyor_belt.tscn` (`ConveyorBelt`, 20 x 3.6 m, moves cars along local -Z; T-035).
   Visuals from `assets/generated/arena_kit|farm_kit/`; shapes on layer `world`.
 - `layout_schema.gd` (`LayoutSchema`, T-015) — `layout.json` keys + validation against the §7.1
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
@@ -54,6 +54,6 @@ every arena folder except `prefabs/`).
   look: `tests/capture/{desert_canyon,scrapyard,rooftop,prairie}_*.tscn`, `warsaw_preview.tscn`
   (`CW_WARSAW_VIEW=wide|podium|garage|court|school`).
 - `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral), `test_sandbox_pick.gd`,
-  `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`.
+  `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`, `test_conveyor_belt.gd`.
 - Farm look-dev: `res://tests/capture/farm_wide.tscn`, `farm_drive.tscn` (`--frames 215`).
 - Look: `./scripts/capture-scene.sh res://arenas/sandbox/sandbox.tscn sb.png --frames 180`.
