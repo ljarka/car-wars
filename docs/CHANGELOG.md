@@ -17,6 +17,9 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - Owner: "kółko pod tą skrzynką apteczną miga": pickup base discs (0.04 m) sat exactly on road
   strips (0.04 m + 3 mm steps). Strips now 0.008-0.038 m, disc 0.055 m; unit test keeps the gaps.
 - `warsaw_preview`: `CW_WARSAW_CAM` ad-hoc camera.
+- Owner: "Ta mała satelita się dziwnie kręci … nie wygląda realistycznie": the rooftop radar dish
+  spun about the model origin (~2.5 m off the dish, so it orbited); now it sweeps +-43 deg about
+  its own centre, eased with a dwell at each end, 16 s per cycle.
 
 ## T-045 Warsaw: grassy sledding hill by the basketball court (2026-12-11)
 

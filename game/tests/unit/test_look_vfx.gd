@@ -176,3 +176,15 @@ func test_road_strips_stay_below_pickup_base_disc() -> void:
 	assert_true(PickupPad.BASE_HEIGHT_M - top_strip >= 0.015, "pad disc clear of the highest road")
 	assert_true(ArenaDecor.ROAD_MAX_M + 0.015 <= PickupPad.BASE_HEIGHT_M, "road cap below the disc")
 	assert_true(0.08 - PickupPad.BASE_HEIGHT_M >= 0.02, "disc clear below crate_pad top (0.08 m)")
+
+
+## Rooftop radar dish sweeps in place about its own centre (owner: it orbited the roof, T-046).
+func test_radar_dish_sweeps_about_its_own_centre() -> void:
+	var pivot := Vector3(0.1, 0.0, -1.06)
+	for k: int in 20:
+		var xf: Transform3D = SceneryAnimator.radar_sweep(pivot, float(k) / 20.0)
+		assert_true((xf * pivot).distance_to(pivot) < 0.0001, "pivot stays put")
+		var yaw: float = absf(xf.basis.get_euler().y)
+		assert_true(yaw <= SceneryAnimator.RADAR_SWEEP_RAD + 0.001, "sweep bounded")
+	var mid: float = SceneryAnimator.radar_sweep(pivot, 0.5).basis.get_euler().y
+	assert_near(mid, SceneryAnimator.RADAR_SWEEP_RAD, 0.001, "reaches the far end")
