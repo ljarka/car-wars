@@ -15,6 +15,7 @@ const VIEWS: Dictionary = {
 	"nose": [Vector3(0.0, 0.75, -4.6), Vector3(0.0, 0.55, 0.0)],
 	"nose34": [Vector3(-1.9, 0.8, -3.6), Vector3(0.0, 0.5, -1.2)],
 	"lamp": [Vector3(-1.45, 0.75, -3.1), Vector3(-0.5, 0.45, -1.9)],
+	"bumper": [Vector3(0.9, 0.7, 3.6), Vector3(0.0, 0.45, 1.9)],
 	"under": [Vector3(2.4, 4.4, 2.8), Vector3(0.0, 0.9, 0.0)],
 }
 
