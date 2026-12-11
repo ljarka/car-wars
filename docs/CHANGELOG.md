@@ -4,6 +4,14 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-039 Warsaw facades: lighter weathering (done 2026-12-11)
+
+- Owner on v1.8.0: "elewacja tych budynków w Warszawie wyszła zbyt brudna". `_ao_bake.py` gains
+  `grime_strength` (0 = clean, 1 = the T-038 streaks + street band); the Warsaw kit bakes with
+  `grime_strength=0.3` and AO `strength=0.75` (was 1.0 / 0.9). Farm and arena-kit bakes unchanged.
+- Regenerated `block_tall`, `block_modern`, `school`, `parking_podium` (imports stay VRAM + mipmaps)
+  and the `arena_warsaw_bemowo.png` thumbnail. Look: `warsaw_preview` views `blocks` / `street`.
+
 ## T-038 Arena look: baked AO + painted horizon panoramas, v1.8.0 (done 2026-12-11)
 
 - Owner: "Czy w Godot jesteśmy w stanie uzyskać lepszą grafikę?", then "Zrób takie usprawnienia

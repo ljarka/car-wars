@@ -109,7 +109,8 @@ def main():
         if tris > budget:
             raise SystemExit(f"{name}: {tris} triangles > budget {budget}")
         if name in BAKE_AO and os.environ.get("CARWARS_NO_BAKE") != "1":
-            bake_ao_into_base_color(obj, size=BAKE_AO[name])
+            bake_ao_into_base_color(obj, size=BAKE_AO[name], strength=0.75,
+                                    grime_strength=0.3)
         bpy.ops.object.select_all(action="DESELECT")
         for eo in export_objs:
             eo.select_set(True)

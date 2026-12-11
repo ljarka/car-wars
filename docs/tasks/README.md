@@ -100,7 +100,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-036 Denser arena scenery, Warsaw car lift & parked cars, in-game credits](T-036-arena-scenery-lift-and-credits.md) | owner request | `game/arenas/`, `game/assets/`, `game/ui/` | done (Claude Code, 2026-12-10) |
 | [T-037 Warsaw car lift in sync on both phones + lift-to-roof test](T-037-car-lift-2p-sync.md) | review of v1.7.0 | `game/sim/props/`, `game/net/` | done (Claude Code, 2026-12-10) |
 | [T-038 Arena look: baked AO + horizon panoramas, quality preset, v1.8.0](T-038-warsaw-baked-ao-and-horizon.md) | owner request | `tools/assets/`, `game/assets/look/` | done (Claude Code, 2026-12-11) |
-| [T-039 Warsaw facades: lighter weathering](T-039-warsaw-cleaner-facades.md) | owner feedback | `tools/assets/`, `game/assets/generated/warsaw_kit/` | in progress (Claude Code, 2026-12-11) |
+| [T-039 Warsaw facades: lighter weathering](T-039-warsaw-cleaner-facades.md) | owner feedback | `tools/assets/`, `game/assets/generated/warsaw_kit/` | done (Claude Code, 2026-12-11) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

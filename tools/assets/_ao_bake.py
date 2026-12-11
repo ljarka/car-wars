@@ -139,9 +139,10 @@ def _pixels(image):
 
 
 def bake_ao_into_base_color(obj, size=1024, samples=64, distance=5.0, strength=0.9,
-                            ground=True, margin=0.003, grime=True):
+                            ground=True, margin=0.003, grime=True, grime_strength=1.0):
     """Unwraps `obj`, bakes colour x AO into one image and points every material's base colour at
-    it (image packed into the .glb on export). Returns the image."""
+    it (image packed into the .glb on export). `grime_strength` scales the weathering mask
+    (0 = clean, 1 = full streaks + street band). Returns the image."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -170,7 +171,8 @@ def bake_ao_into_base_color(obj, size=1024, samples=64, distance=5.0, strength=0
     ao = _pixels(ao_img)[..., :1]
     shade = 1.0 - strength * (1.0 - np.clip(ao, 0.0, 1.0))
     if grime_img is not None:
-        shade = shade * np.clip(_pixels(grime_img)[..., :1], 0.0, 1.0)
+        g = np.clip(_pixels(grime_img)[..., :1], 0.0, 1.0)
+        shade = shade * (1.0 - grime_strength * (1.0 - g))
     out = col.copy()
     out[..., :3] = col[..., :3] * shade
     out[..., 3] = 1.0
