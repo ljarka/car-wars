@@ -4,6 +4,25 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-043 Roster cars: more detail, realistic underside (done 2026-12-11)
+
+- Owner: "Tak, zrób to na wszystkich. Dodatkowo spód samochodu powinien wyglądać bardziej
+  realistycznie." All five roster cars (`tools/assets/roster/`), 16-25k triangles (budget 50k):
+  - `_underbody.py`: ladder frame, cross-members, floor ribs, oil pan, gearbox, drive shaft,
+    differential (front-engine cars) or skid plate + transaxle (viper), exhaust run with mufflers
+    into the tailpipes, strapped fuel tank; the tub floor is the new `underbody` material.
+  - `_interior.py`: seats, headrests, dash, steering wheel, wipers; greenhouse gets a dark inner
+    shell (solidify) and see-through tinted glass (alpha 0.62, BLEND); muscle cars get chrome
+    window surrounds and raised white-letter tyres (`stripe` colour: gold on the Interceptor).
+  - Tub subdivided twice (rounder panels), rounder greenhouse bevel, 48-segment tyres, finer rims.
+  - Baked AO in vertex colours (`bake_ao_vertex_colors(..., linear=True)`: byte colours are sRGB,
+    so they are stored pre-encoded or the export would darken the multiplier); Godot's glTF
+    import multiplies the albedo by them, the P1/P2 paint tint keeps working.
+  - Paint clear coat in game (`PrototypeVisual.PAINT_CLEARCOAT`).
+- Phone A/B (Warsaw, Auto 0.6): GPU ~14.7 vs ~14.5 ms, 53-60 vs 52-58 FPS, VRAM +3 MB.
+- Test `test_roster_models.gd`; look `tests/capture/car_closeup.tscn` (front/rear/side/top/under);
+  new garage thumbnails and README screenshots.
+
 ## T-042 Auto render scale 0.6, pack model limit 10 MB (done 2026-12-11)
 
 - Owner on the T-041 study: "60% jest ok". `rendering/scaling_3d/scale.android` 0.75 -> 0.6 (Auto),

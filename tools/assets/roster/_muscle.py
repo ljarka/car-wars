@@ -28,11 +28,13 @@ MUSCLE = {
     "greenhouse": {
         "z_base": 0.70, "z_roof": 1.04, "w_base": 0.67, "w_roof": 0.57, "frame": 0.04,
         "y_base": (-0.44, 0.52, 1.04), "y_roof": (-0.06, 0.38), "deck_drop": 0.0,
+        "chrome_trim": True,
     },
     "front_axle_y": -0.84, "rear_axle_y": 0.84,
     "wheel_x": 0.60, "wheel_z": 0.30, "wheel_radius": 0.30,
     "front_tyre_w": 0.26, "rear_tyre_w": 0.32,
     "arch_radius": 0.37, "arch_inner_x": 0.42,
+    "white_letters": True,
 }
 
 

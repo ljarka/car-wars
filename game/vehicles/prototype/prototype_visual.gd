@@ -22,6 +22,8 @@ const BODY_NODE: String = "body"
 ## P1 / P2 body paint (`PaintTrim`) replaces the albedo of the model's `paint` material only, so
 ## chrome, glass, rubber and lights keep their own look. Shared by every roster car (T-013: Crusher).
 const PAINT_MATERIAL: String = "paint"
+const PAINT_CLEARCOAT: float = 0.7
+const PAINT_CLEARCOAT_ROUGHNESS: float = 0.12
 const TAILLIGHT_MATERIAL: String = "taillight"
 const CAR_RENDER_LAYER: int = 2
 const RIM: float = 0.55
@@ -139,6 +141,10 @@ func set_paint(color: Color) -> void:
 		m.rim_enabled = true
 		m.rim = RIM
 		m.rim_tint = RIM_TINT
+		# T-043: a glossy clear coat over the colour (sharp sky highlight on the panels).
+		m.clearcoat_enabled = true
+		m.clearcoat = PAINT_CLEARCOAT
+		m.clearcoat_roughness = PAINT_CLEARCOAT_ROUGHNESS
 		_paint_material = m)
 
 

@@ -22,13 +22,16 @@ from _blender_common import out_dir, reset_scene
 from _body import build_body, keep_materials_used
 from _buggy import BUGGIES
 from _damage import add_dent_shape_keys, split_detachables
+from _ao_bake import bake_ao_vertex_colors
 from _exhaust import build_exhausts
+from _interior import build_interior, build_wipers
 from _livery import build_livery_decals
 from _mg import build_builtin_mg
 from _mounts import build_mount_markers
 from _muscle import MUSCLES
 from _suspension import build_suspension
 from _trucks import TRUCKS
+from _underbody import build_underbody
 from _wheels import place_wheels
 
 # T-041: raised from 16 000 after a phone test (every car 4x denser, LODs off: ~+0.3 ms GPU, same
@@ -43,12 +46,15 @@ def build_car(car_id, out):
     reset_scene()
     spec, details = CARS[car_id]
     mats = mk.make_materials({"paint": spec["paint"], **spec.get("colors", {})})
+    _tint_glass(mats["glass"])
     shell = build_body(spec, mats)
     parts = details(spec, mats)
     keep_parts, detached, fixed_parts = split_detachables(car_id, parts)
     exhaust_parts, exhaust_markers = build_exhausts(car_id, mats)
     susp_parts = build_suspension(car_id, spec, mats)
     keep_parts = keep_parts + exhaust_parts + susp_parts
+    keep_parts += build_interior(spec, mats) + build_wipers(spec, mats)
+    keep_parts += build_underbody(car_id, spec, mats)
     mk.bake_transforms(shell + keep_parts)
     body = mk.join(shell + keep_parts, "body")
     decals = build_livery_decals(car_id, body)
@@ -58,6 +64,10 @@ def build_car(car_id, out):
     mk.shade_sharp(body, 38.0)
     keep_materials_used(body)
     mount_markers = build_mount_markers(car_id, body)
+    if os.environ.get("CARWARS_NO_BAKE") != "1":
+        # T-043: contact shadows (arches, under bumpers, round details) in COLOR_0; Godot's glTF
+        # import multiplies the albedo by it, so the P1/P2 paint tint keeps working.
+        bake_ao_vertex_colors(body, samples=64, distance=0.7, strength=0.8, linear=True)
     add_dent_shape_keys(body, car_id)
     for d in detached:
         keep_materials_used(d)
@@ -80,12 +90,19 @@ def build_car(car_id, out):
         o.select_set(True)
     path = os.path.join(out, f"{car_id}.glb")
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
-                              export_apply=False, export_yup=True, export_extras=False)
+                              export_apply=False, export_yup=True, export_extras=False,
+                              export_vertex_color="ACTIVE")
     print(f"generated {path} ({tris} triangles)")
     preview = os.environ.get("CARWARS_PREVIEW")
     if preview:
         from _preview import render_views
         render_views(os.path.join(preview, car_id))
+
+
+def _tint_glass(mat):
+    """T-043: see-through tinted glass (the cabin and its dark inner shell show behind it)."""
+    mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.62
+    mat.surface_render_method = "BLENDED"
 
 
 def main():

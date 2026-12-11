@@ -192,7 +192,8 @@ def bake_ao_into_base_color(obj, size=1024, samples=64, distance=5.0, strength=0
     return final
 
 
-def bake_ao_vertex_colors(obj, samples=64, distance=6.0, strength=0.85, ground=True):
+def bake_ao_vertex_colors(obj, samples=64, distance=6.0, strength=0.85, ground=True,
+                          linear=False):
     """Bakes AO into a byte colour attribute (`COLOR_0` on export with `export_vertex_color`
     'ACTIVE'). For pieces whose material Godot replaces (e.g. `rock` -> `surface_rock.tres`):
     `world_surface.gdshader` multiplies its albedo by the vertex colour."""
@@ -217,5 +218,10 @@ def bake_ao_vertex_colors(obj, samples=64, distance=6.0, strength=0.85, ground=T
     attr.data.foreach_get("color", data)
     data = data.reshape(-1, 4)
     data[:, :3] = 1.0 - strength * (1.0 - np.clip(data[:, :3], 0.0, 1.0))
+    if linear:
+        # Byte colours are sRGB: the glTF export decodes them to linear, which would darken the
+        # multiplier (0.87 -> 0.73). `linear` stores the value so the game multiplies by it as is.
+        data[:, :3] = np.where(data[:, :3] <= 0.0031308, data[:, :3] * 12.92,
+                               1.055 * np.power(data[:, :3], 1.0 / 2.4) - 0.055)
     data[:, 3] = 1.0
     attr.data.foreach_set("color", data.ravel())

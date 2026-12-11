@@ -30,8 +30,18 @@ def build_tub(spec, mats):
     rings = [_ring(st, spec["tuck"], spec["crown"]) for st in spec["stations"]]
     # Crease the beltline (index 4 right, 10 left) so the subdivided body keeps a sharp line.
     tub = mk.loft("tub", rings, mats, "paint", crease_cols=(4, 5, 9, 10))
-    mk.subdivide(tub, 1)
+    mk.subdivide(tub, 2)  # T-043: two levels, rounder panels and smoother highlights
+    _underbody_floor(tub, mats)
     return tub
+
+
+def _underbody_floor(tub, mats):
+    """T-043: the downward-facing floor of the tub is underbody grey, not paint."""
+    tub.data.materials.append(mats["underbody"])
+    idx = len(tub.data.materials) - 1
+    for poly in tub.data.polygons:
+        if poly.normal.z < -0.55:
+            poly.material_index = idx
 
 
 def build_greenhouse(spec, mats):
@@ -63,10 +73,21 @@ def build_greenhouse(spec, mats):
     res = bmesh.ops.inset_individual(bm, faces=glass_faces, thickness=g["frame"], depth=-0.012)
     for face in glass_faces:
         face.material_index = 1
+    frame_mat = 4 if g.get("chrome_trim") else 0  # T-043: 70s chrome window surrounds
     for face in res["faces"]:
-        face.material_index = 0
-    gh = mk.new_object("greenhouse", bm, ["paint", "glass"], mats)
-    mk.bevel(gh, 0.025, 2, 25.0)
+        face.material_index = frame_mat
+    # Slots 2-3 and 5-6 are what the solidify shell below maps 0-1 and 3-4 to (offset 2).
+    gh = mk.new_object("greenhouse", bm, ["paint", "glass", "trim_black", "trim_black", "chrome",
+                                          "trim_black", "trim_black"], mats)
+    mk.bevel(gh, 0.04, 3, 25.0)
+    # T-043: a dark inner shell (headliner, pillars) seen through the tinted glass.
+    shell = gh.modifiers.new("interior", "SOLIDIFY")
+    shell.thickness = 0.02
+    shell.offset = -1.0  # behind the faces: inward (normals point out)
+    shell.use_flip_normals = False
+    shell.material_offset = 2
+    shell.material_offset_rim = 2
+    mk.apply_modifiers(gh)
     return gh
 
 

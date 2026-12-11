@@ -20,6 +20,8 @@ MATERIAL_SPECS = {
     "glass": ((0.03, 0.045, 0.06), 0.5, 0.04, None, 0.0, 0.0),
     "trim_black": ((0.025, 0.025, 0.028), 0.0, 0.55, None, 0.0, 0.0),
     "rubber": ((0.03, 0.03, 0.032), 0.0, 0.88, None, 0.0, 0.0),
+    # T-043: car floor pan, frame and underbody parts (road grime grey, not paint).
+    "underbody": ((0.075, 0.072, 0.068), 0.35, 0.78, None, 0.0, 0.0),
     # Lugged tyre carcass with UVs (the game lays a tread normal map on it, `TyreTread`).
     "tyre_lug": ((0.035, 0.035, 0.037), 0.0, 0.85, None, 0.0, 0.0),
     "rim_dark": ((0.10, 0.10, 0.11), 0.85, 0.32, None, 0.0, 0.0),
