@@ -5,7 +5,7 @@
     164,
     164
   ],
-  "notes": "Expanded Desert Canyon (164x164 m): central red-rock mesa (Golden Crate) with N/S ramps & E/W drop-off jumps, two flanking elevated mesas (NW/SE) with ramps & jump-offs, sandstone pillars & boulder clusters, gas station outpost, billboards, saguaros and a full 360-degree layered canyon horizon. Point-symmetric.",
+  "notes": "Expanded Desert Canyon (164x164 m): central red-rock mesa (Golden Crate) with N/S ramps & E/W drop-off jumps, two flanking elevated mesas (NW/SE) with ramps & jump-offs, sandstone pillars & boulder clusters, two destructible gas stations (T-048) in the NW/SE corners, billboards, saguaros and a full 360-degree layered canyon horizon. Point-symmetric.",
   "ground": {
     "size_m": 1600,
     "material": "ground"
@@ -316,9 +316,9 @@
       "id": 18,
       "kind": "gas_pump",
       "pos": [
-        -68,
-        0,
-        12
+        -58.6,
+        0.2,
+        -69.0
       ],
       "yaw_deg": 90,
       "drop": "repair"
@@ -327,12 +327,52 @@
       "id": 19,
       "kind": "gas_pump",
       "pos": [
-        68,
-        0,
-        -12
+        58.6,
+        0.2,
+        69.0
       ],
       "yaw_deg": 270,
       "drop": "crate"
+    },
+    {
+      "id": 20,
+      "kind": "gas_pump",
+      "pos": [
+        55.4,
+        0.2,
+        69.0
+      ],
+      "yaw_deg": 180.0
+    },
+    {
+      "id": 21,
+      "kind": "gas_pump",
+      "pos": [
+        -55.4,
+        0.2,
+        -69.0
+      ],
+      "yaw_deg": 0.0
+    },
+    {
+      "id": 22,
+      "kind": "gas_station",
+      "pos": [
+        53.0,
+        0.0,
+        72.0
+      ],
+      "yaw_deg": 180.0
+    },
+    {
+      "id": 23,
+      "kind": "gas_station",
+      "pos": [
+        -53.0,
+        0.0,
+        -72.0
+      ],
+      "yaw_deg": 0.0
     }
   ],
   "terrain": [
@@ -881,26 +921,6 @@
   ],
   "scenery": [
     {
-      "scene": "res://assets/generated/arena_kit/gas_station.glb",
-      "pos": [
-        -97,
-        0,
-        12
-      ],
-      "yaw_deg": 90,
-      "scale": 1.15
-    },
-    {
-      "scene": "res://assets/generated/arena_kit/gas_station.glb",
-      "pos": [
-        97,
-        0,
-        -12
-      ],
-      "yaw_deg": 270,
-      "scale": 1.15
-    },
-    {
       "scene": "res://assets/generated/arena_kit/billboard.glb",
       "pos": [
         -76,
@@ -1239,26 +1259,6 @@
       ],
       "yaw_deg": 75,
       "scale": 1.05
-    },
-    {
-      "scene": "res://assets/generated/arena_kit/saguaro_c.glb",
-      "pos": [
-        62,
-        0,
-        75
-      ],
-      "yaw_deg": 160,
-      "scale": 1.1
-    },
-    {
-      "scene": "res://assets/generated/arena_kit/saguaro_a.glb",
-      "pos": [
-        -62,
-        0,
-        -75
-      ],
-      "yaw_deg": 210,
-      "scale": 1.0
     },
     {
       "scene": "res://assets/generated/foliage/joshua_tree.glb",
@@ -1663,46 +1663,6 @@
     {
       "scene": "res://assets/generated/foliage/desert_scrub.glb",
       "pos": [
-        62.4,
-        0.0,
-        76.8
-      ],
-      "yaw_deg": 99,
-      "scale": 1.04
-    },
-    {
-      "scene": "res://assets/generated/foliage/desert_scrub.glb",
-      "pos": [
-        62.3,
-        0.0,
-        76.9
-      ],
-      "yaw_deg": 186,
-      "scale": 1.24
-    },
-    {
-      "scene": "res://assets/generated/foliage/desert_scrub.glb",
-      "pos": [
-        -62.7,
-        0.0,
-        -71.7
-      ],
-      "yaw_deg": 106,
-      "scale": 1.03
-    },
-    {
-      "scene": "res://assets/generated/foliage/desert_scrub.glb",
-      "pos": [
-        -60.6,
-        0.0,
-        -77.3
-      ],
-      "yaw_deg": 106,
-      "scale": 0.97
-    },
-    {
-      "scene": "res://assets/generated/foliage/desert_scrub.glb",
-      "pos": [
         -75.3,
         0.0,
         -72.4
@@ -2063,16 +2023,6 @@
     {
       "scene": "res://assets/generated/foliage/desert_scrub.glb",
       "pos": [
-        -43.6,
-        0.0,
-        -68.6
-      ],
-      "yaw_deg": 331,
-      "scale": 0.95
-    },
-    {
-      "scene": "res://assets/generated/foliage/desert_scrub.glb",
-      "pos": [
         -63.5,
         0.0,
         48.5
@@ -2419,16 +2369,6 @@
       ],
       "yaw_deg": 273,
       "scale": 1.18
-    },
-    {
-      "scene": "res://assets/generated/foliage/desert_scrub.glb",
-      "pos": [
-        42.8,
-        0.0,
-        71.6
-      ],
-      "yaw_deg": 203,
-      "scale": 0.86
     },
     {
       "scene": "res://assets/generated/foliage/desert_scrub.glb",

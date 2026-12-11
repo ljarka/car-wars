@@ -4,6 +4,23 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-048 Desert Canyon: destructible gas stations inside the walls (2026-12-11)
+
+- Owner: "Ta stacja benzynowa powinna być wewnątrz ogrodzenia, powinna mieć więcej detali i
+  powinna dać się wysadzić, uszkodzenia podobnie jak samochód 5 stopni i na końcu wielki wybuch".
+- Both stations moved from outside the walls (x = +-97) into the NW/SE corners (+-53, +-72) and
+  became prop kind `gas_station` (`DestructibleStation`, ids 22-23): solid office, canopy posts,
+  deck and sign post. New model pieces (`arena_kit/_station.py`): station with window frames,
+  vending machine, ice chest, bins, air post, AC unit, ladder, wall lamps, bollards, kerbs, oil
+  stains, propane cage, crates and tyres; `_glass`, `_canopy`, `_sign` (price board) and `_ruin`.
+- Damage from weapons, rams (`station_ram_min_mps` 6, 2.5 hp per m/s over) and barrels / pumps
+  going off nearby walks the car's stages: glass out + lights dead, soot + grey smoke, char +
+  fire + black smoke + sagging canopy, then at 0 HP (`station_hp` 300) four staggered bursts,
+  70 dmg / 15 m/s push within 20 m, its pumps chain, KO boom, burning ruin (flames die after 14 s).
+- Real `gas_pump` props now stand on the canopy islands (two per station, ids 18-21).
+- Network: hits batched into `prop_hit` (8 hp or a stage change) so a Guest sums the same stage;
+  `prop_destroyed` + `intact_props_mask` remain the truth for the ruin.
+
 ## T-047 Warsaw: street lamps a car can knock down (2026-12-11)
 
 - Owner: "Lampy powinny być możliwe do zniszczenia przez samochód". The 18 lamp posts were

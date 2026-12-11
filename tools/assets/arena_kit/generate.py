@@ -2,7 +2,9 @@
 `game/assets/generated/arena_kit/`: rock formations (`mesa_wide`, `mesa_tall`, `butte`, `spire`,
 `ridge`; material `rock` -> strata shader), gameplay dressing matching prefab footprints
 (`fence`, `tank`, `ramp_wood`, `weapon_crate`, `crate_pad`) and scenery (`saguaro_a..c`,
-`pole_line`, `billboard`, `gas_station`). Original 1970s-Americana designs, CC0.
+`pole_line`, `billboard`) and the destructible gas station (T-048, `_station.py`: `gas_station`,
+`gas_station_glass`, `gas_station_canopy`, `gas_station_sign`, `gas_station_ruin`). Original
+1970s-Americana designs, CC0.
 
 Run via: ./scripts/build-assets.sh arena_kit   (CARWARS_PREVIEW=<dir> renders previews)
 """
@@ -17,7 +19,8 @@ import bpy
 
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
-from _buildings import billboard, gas_station
+from _buildings import billboard
+from _station import STATION_COLOURS, canopy, glass, ruin, sign, station
 from _props import crate_pad, fence, open_container, pole_line, ramp_wood, saguaro, tank, weapon_crate
 from _terrain import FORMATIONS, formation
 from _ao_bake import bake_ao_into_base_color, bake_ao_vertex_colors
@@ -25,7 +28,9 @@ from _ao_bake import bake_ao_into_base_color, bake_ao_vertex_colors
 BUDGETS = {"formation": 6000, "prop": 8000, "set_piece": 14000}
 # T-038: baked AO. Formations keep vertex colours (Godot swaps `rock` for surface_rock.tres);
 # props / set pieces get colour x AO textures (name -> size).
-BAKE_TEXTURE = {"gas_station": 1024, "tank": 512, "billboard": 512}
+BAKE_TEXTURE = {"gas_station": 1024, "gas_station_canopy": 512, "gas_station_sign": 512,
+                "gas_station_ruin": 1024, "tank": 512, "billboard": 512}
+mk.MATERIAL_SPECS.update(STATION_COLOURS)
 
 
 def _finish(name, objs, budget):
@@ -53,7 +58,11 @@ def pieces():
         yield f"saguaro_{'abc'[i]}", "prop", lambda m, i=i, h=h: saguaro(random.Random(70 + i), m, h)
     yield "pole_line", "set_piece", lambda m: pole_line(random.Random(8), m)
     yield "billboard", "prop", lambda m: billboard(random.Random(9), m)
-    yield "gas_station", "set_piece", lambda m: gas_station(random.Random(10), m)
+    yield "gas_station", "set_piece", lambda m: station(random.Random(10), m)
+    yield "gas_station_glass", "prop", lambda m: glass(random.Random(14), m)
+    yield "gas_station_canopy", "prop", lambda m: canopy(random.Random(15), m)
+    yield "gas_station_sign", "prop", lambda m: sign(random.Random(16), m)
+    yield "gas_station_ruin", "set_piece", lambda m: ruin(random.Random(17), m)
 
 
 def main():

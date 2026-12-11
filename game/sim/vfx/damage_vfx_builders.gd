@@ -1,7 +1,7 @@
 ## Particle and overlay builders for `DamageVfx` (T-012): keeps `damage_vfx.gd` well below the
 ## 300-line cap while keeping its public `build_emitters` / `build_sparks` helpers intact.
 ## Public (static): `damage_overlay(tint, rough, uv_scale)`, `build_emitters(parent)`,
-## `build_sparks(parent)`.
+## `build_sparks(parent)`, `emitter(parent, name, tex, quad_m, amount, lifetime, spec, additive)`.
 class_name DamageVfxBuilders
 extends RefCounted
 
@@ -65,6 +65,12 @@ static func build_emitters(parent: Node) -> Array[GPUParticles3D]:
 
 static func build_sparks(parent: Node) -> GPUParticles3D:
 	return _emitter(parent, "Sparks", "", 0.08, 16, 0.5, SPARKS, true)
+
+
+## A smoke / fire emitter with a custom size (gas station, T-048); `spec` as the presets above.
+static func emitter(parent: Node, node_name: String, tex_path: String, quad_m: float, amount: int,
+		lifetime: float, spec: Dictionary, additive: bool) -> GPUParticles3D:
+	return _emitter(parent, node_name, tex_path, quad_m, amount, lifetime, spec, additive)
 
 
 static func _emitter(parent: Node, node_name: String, tex_path: String, quad_m: float, amount: int,

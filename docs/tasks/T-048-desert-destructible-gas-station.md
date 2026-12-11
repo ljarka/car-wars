@@ -1,6 +1,6 @@
 # T-048 — Desert Canyon: detailed gas stations inside the walls, blown up in 5 damage stages
 
-- **Status:** in progress (Claude Code, 2026-12-11)
+- **Status:** done (Claude Code, 2026-12-11)
 - **Read first (context budget):** `game/sim/props/destructible_prop.gd`, `game/sim/damage_vfx.gd`, `tools/assets/arena_kit/_buildings.py`
 - **Touch ONLY:** `tools/assets/arena_kit/`, `game/assets/generated/arena_kit/`, `game/sim/props/`, `game/sim/weapons/combat_rig.gd`, `game/sim/audio_catalog.gd`, `game/arenas/`, `game/config/`, `game/tests/`, docs
 

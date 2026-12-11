@@ -3047,6 +3047,30 @@
     "label_en": "Guardrail break look-ahead",
     "label_pl": "Barierka: wyprzedzenie przebicia"
   },
+  "weapons.station_hp": {
+    "type": "int", "min": 20, "max": 2000, "step": 10, "unit": "hp",
+    "label_en": "Gas station HP", "label_pl": "Stacja benzynowa: HP"
+  },
+  "weapons.station_radius_m": {
+    "type": "float", "min": 4.0, "max": 40.0, "step": 0.5, "unit": "m",
+    "label_en": "Gas station blast radius", "label_pl": "Stacja benzynowa: zasięg wybuchu"
+  },
+  "weapons.station_damage": {
+    "type": "int", "min": 0, "max": 200, "step": 1, "unit": "hp",
+    "label_en": "Gas station blast damage", "label_pl": "Stacja benzynowa: obrażenia wybuchu"
+  },
+  "weapons.station_impulse": {
+    "type": "float", "min": 0.0, "max": 40.0, "step": 0.5, "unit": "m/s",
+    "label_en": "Gas station blast push", "label_pl": "Stacja benzynowa: siła odrzutu"
+  },
+  "weapons.station_ram_min_mps": {
+    "type": "float", "min": 0.0, "max": 30.0, "step": 0.5, "unit": "m/s",
+    "label_en": "Gas station ram damage from", "label_pl": "Stacja benzynowa: taranowanie od prędkości"
+  },
+  "weapons.station_ram_dmg_per_mps": {
+    "type": "float", "min": 0.0, "max": 20.0, "step": 0.5, "unit": "hp",
+    "label_en": "Gas station ram damage per m/s", "label_pl": "Stacja benzynowa: obrażenia taranu na m/s"
+  },
   "weapons.lamp_hp": {
     "type": "int",
     "min": 1,

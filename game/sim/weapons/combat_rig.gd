@@ -95,7 +95,8 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 	explosions.setup(ExplosionPool.MAX_SIZE)
 	fx.explosions = explosions
 	for i: int in specs.size():
-		props.append(_make_prop(specs[i], int(specs[i].get("id", i)), hidden_pads[i]))
+		props.append(PropFactory.make(self, specs[i], int(specs[i].get("id", i)), hidden_pads[i], _cars, hulls,
+			explosions, _auth))
 	for i: int in cars.size():
 		var dv := DamageVfx.new()
 		cars[i].add_child(dv)
@@ -213,30 +214,6 @@ func reset_round() -> void:
 
 func set_spawn_points(points: Array[Transform3D]) -> void:
 	spawn_points = points
-
-
-## A layout prop spec (`ArenaBuilder.prop_specs`): guardrail segment or barrel / gas pump.
-func _make_prop(spec: Dictionary, id: int, hidden_pad: PickupPad) -> Node:
-	var kind: String = str(spec["kind"])
-	if kind == "guardrail":
-		var g := BreakableGuardrail.new()
-		add_child(g)
-		g.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), float(spec.get("length_m", 4.0)), _cars, _auth)
-		return g
-	if kind == "lamp_post":
-		var lamp := KnockableLamp.new()
-		add_child(lamp)
-		lamp.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), _auth)
-		return lamp
-	if kind == "hay_bale":
-		var h := SmashableHayBale.new()
-		add_child(h)
-		h.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), _auth)
-		return h
-	var p := DestructibleProp.new()
-	add_child(p)
-	p.setup(kind, id, spec["pos"] as Vector3, _cars, hulls, explosions, _auth, hidden_pad)
-	return p
 
 
 ## Slot 2: no charge -> `special_denied`; a Special that misses (Compactor whiff) keeps the charge.

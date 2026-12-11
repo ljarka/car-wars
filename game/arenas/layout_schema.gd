@@ -29,7 +29,7 @@ const PREFABS: Dictionary = {
 	"car_lift": "res://arenas/prefabs/car_lift.tscn",
 }
 const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special"]
-const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale", "lamp_post"]
+const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale", "lamp_post", "gas_station"]
 const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder", "hill"]
 const ROAD_STYLES: PackedStringArray = ["dirt", "asphalt", "hazard", "edge_glow"]
 const EDGE_TYPES: PackedStringArray = ["drive", "ramp", "jump"]

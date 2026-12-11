@@ -114,6 +114,8 @@ static func event_oneshot(kind: StringName, data: Dictionary, rng: RandomNumberG
 			var pkind: String = str(data.get("kind", ""))
 			if pkind == "guardrail":
 				return {"path": GUARDRAIL_BREAK, "db": -1.0, "pitch": rng.randf_range(0.92, 1.08)}
+			if pkind == "gas_station":
+				return {"path": KO_BOOM, "db": 4.0, "pitch": rng.randf_range(0.72, 0.8)}  # on top of the burst explosions
 			if pkind == "lamp_post":
 				return {"path": GUARDRAIL_BREAK, "db": -3.0, "pitch": rng.randf_range(0.7, 0.82)}
 			if pkind == "hay_bale":
