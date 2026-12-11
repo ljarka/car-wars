@@ -75,11 +75,13 @@ def block_modern(rng, mats):
                                 "window_dark"))
     for sy in (1.0, -1.0):
         for x in fins_x:
-            p.append(mk.box("fin", (x, sy * (hl - 0.25), TOWER_H / 2), (0.5, 0.5, TOWER_H), mats,
+            # Fins stand 6 cm proud of the slab edges: coplanar faces z-fought (T-046 follow-up:
+            # flickering dark squares where the baked AO of the slab met the fin).
+            p.append(mk.box("fin", (x, sy * (hl - 0.22), TOWER_H / 2), (0.5, 0.56, TOWER_H), mats,
                             "facade_white"))
     for sx in (1.0, -1.0):
         for y in (-hl + 0.25, 0.0, hl - 0.25):
-            p.append(mk.box("side_fin", (sx * (hw - 0.25), y, TOWER_H / 2), (0.5, 0.5, TOWER_H),
+            p.append(mk.box("side_fin", (sx * (hw - 0.22), y, TOWER_H / 2), (0.56, 0.5, TOWER_H),
                             mats, "facade_white"))
     p.append(mk.box("roof_box", (6.0, 0, TOWER_H + 1.3), (6.0, 4.0, 2.6), mats, "facade_white"))
     return p

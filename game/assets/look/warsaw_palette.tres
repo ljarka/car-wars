@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="LookPalette" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://assets/look/look_palette.gd" id="1_pal"]
-[ext_resource type="Texture2D" path="res://assets/generated/skyline/warsaw_skyline.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/generated/skyline_warsaw/warsaw_skyline.png" id="2_sky"]
 [ext_resource type="Texture2D" path="res://assets/generated/clouds/cumulus_clouds.png" id="3_clouds"]
 
 [resource]
@@ -12,8 +12,8 @@ ground_horizon = Color(0.46, 0.52, 0.38, 1)
 ground_bottom = Color(0.22, 0.24, 0.18, 1)
 skyline = ExtResource("2_sky")
 skyline_base_deg = -1.0
-skyline_span_deg = 45.0
-skyline_haze = 0.12
+skyline_span_deg = 22.5
+skyline_haze = 0.05
 clouds = ExtResource("3_clouds")
 clouds_scale = 0.3
 clouds_opacity = 0.95

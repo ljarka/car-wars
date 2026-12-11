@@ -2,6 +2,7 @@
 ## high overview from the south-east), `podium` (the west ramp down into the car park, tower), `garage` (inside the car park toward the east gate), `court` (park, court, blocks),
 ## `playground` (play tower, swings), `belt` (west street conveyor belt), `school` (school, its roof ramp), `entrance` (school door + sign), `gate_shut` / `gate_open`
 ## `sky` (T-040: looking up at the cloud layer), `hill` (T-045 sledding hill from the court), `plan` (top-down over the court) (east door shut; west door lifted for the car parked by it; use `--frames 120`). Street level is y = 4.4 (car park floor y = 0).
+## `CW_WARSAW_CAM=x,y,z,tx,ty,tz` overrides the view (ad-hoc camera; downtown panorama: `-16,46,-44,-400,50,40`).
 ## `./scripts/capture-scene.sh res://tests/capture/warsaw_preview.tscn warsaw.png --frames 30`
 extends Node3D
 
@@ -35,6 +36,9 @@ func _ready() -> void:
 	add_child(car)
 	var view: String = OS.get_environment("CW_WARSAW_VIEW")
 	var v: Array = VIEWS.get(view, VIEWS["wide"])
+	var custom: PackedFloat64Array = PackedFloat64Array(Array(OS.get_environment("CW_WARSAW_CAM").split_floats(",")))
+	if custom.size() == 6:  # ad-hoc camera: "x,y,z,tx,ty,tz"
+		v = [Vector3(custom[0], custom[1], custom[2]), Vector3(custom[3], custom[4], custom[5])]
 	var cam: Camera3D = Camera3D.new()
 	cam.fov = 60.0
 	cam.far = 900.0

@@ -1,6 +1,6 @@
 # T-046 — Warsaw: more realistic city panorama
 
-- **Status:** in progress (Claude Code, 2026-12-11)
+- **Status:** done (Claude Code, 2026-12-11)
 - **Read first (context budget):** `tools/assets/skyline/generate.gd`, `tools/assets/skyline/_city.gd`, `game/assets/look/look_sky.gdshader`
 - **Touch ONLY:** `tools/assets/skyline/`, `game/assets/generated/skyline/`, `game/assets/look/`, `game/tests/`, docs
 

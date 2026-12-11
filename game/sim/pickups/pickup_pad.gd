@@ -20,9 +20,9 @@ const CRATE_HOVER_M: float = 1.2
 const CRATE_TILT_DEG: float = 12.0
 const CRATE_SCALE: float = 1.25
 
-## Base disc stays clearly below arena drop pads (`crate_pad.glb`, top at 0.08 m): equal heights
-## z-fight (flicker), worst on phones' lower depth precision.
-const BASE_HEIGHT_M: float = 0.04
+## Base disc stays clearly below arena drop pads (`crate_pad.glb`, top at 0.08 m) and clearly
+## above road strips (`ArenaDecor.ROAD_MAX_M`): equal heights z-fight (flicker), worst on phones.
+const BASE_HEIGHT_M: float = 0.055
 var pad_index: int = 0
 var kind: String = "crate"
 var available: bool = true

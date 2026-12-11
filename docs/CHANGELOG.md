@@ -4,6 +4,20 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-046 Warsaw: realistic city panorama + flicker fixes (2026-12-11)
+
+- Owner: "Panorama miasta wygląda jakoś za mało realistycznie" (photo of the Warsaw centre).
+  The flat painted silhouettes are replaced by a Cycles render of an original stylised 3D city
+  (`tools/assets/skyline_warsaw/`): stepped palace tower with pinnacles and a gilded spire, a
+  glass tower with a mast, a twisted white-ribbon tower, glass and concrete offices, panel blocks,
+  a tree belt; lit by the arena's sun, glass reflects the sky, distance haze. 8192 x 512
+  (22.8 px/deg, was 11.4), 5.6 MB in VRAM (was 2.8). Other arenas' panoramas unchanged.
+- Owner: "Na budynku z garażem podziemny widać ruszające się czarne, małe kwadraty": the modern
+  tower's fins were coplanar with the floor-slab edges (z-fighting + baked AO); fins now stand 6 cm proud.
+- Owner: "kółko pod tą skrzynką apteczną miga": pickup base discs (0.04 m) sat exactly on road
+  strips (0.04 m + 3 mm steps). Strips now 0.008-0.038 m, disc 0.055 m; unit test keeps the gaps.
+- `warsaw_preview`: `CW_WARSAW_CAM` ad-hoc camera.
+
 ## T-045 Warsaw: grassy sledding hill by the basketball court (2026-12-11)
 
 - Owner: "W arenie warszawa obok boiska dodaj górkę taką obrośniętą trawą jak do zjeżdżania na

@@ -9,6 +9,10 @@ const LAYER_WORLD: int = 1
 const PLAYABLE_COLLIDER_BOUND_M: float = 84.0
 const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
 const ROAD_SHADER: String = "res://assets/look/road_surface.gdshader"
+## Road strip heights over the ground: lift + idx * step, capped below `PickupPad.BASE_HEIGHT_M`.
+const ROAD_LIFT_M: float = 0.008
+const ROAD_STEP_M: float = 0.0022
+const ROAD_MAX_M: float = 0.038
 ## Primitive colliders (local-space before `node.scale`) for solid playable-area scenery.
 const SCENERY_COLLIDERS: Dictionary = {
 	"farm_kit/silo.glb": ["cyl", 2.4, 14.0, Vector3(0.0, 7.0, 0.0)],
@@ -89,7 +93,8 @@ static func build_roads(root: Node3D, roads: Array) -> void:
 		mi.material_override = mats.get(style, mats["dirt"]) as Material
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# Distinct height per strip prevents coplanar z-fighting at intersections & far camera range.
-		mi.position = pos + Vector3.UP * (0.04 + float(idx) * 0.003)
+		# All strips stay below `PickupPad.BASE_HEIGHT_M` (pads on roads flickered when equal).
+		mi.position = pos + Vector3.UP * minf(ROAD_LIFT_M + float(idx) * ROAD_STEP_M, ROAD_MAX_M)
 		mi.rotation_degrees.y = float(d.get("yaw_deg", 0.0))
 		holder.add_child(mi)
 		idx += 1

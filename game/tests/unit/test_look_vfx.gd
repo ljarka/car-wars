@@ -168,3 +168,11 @@ func test_sandbox_explosion_hook() -> void:
 	sandbox.queue_free()
 	await await_process_frames(1)
 	assert_false(Tuning.sandbox_actions().has("explode_barrel"), "unregistered with the sandbox")
+
+
+## Pickup base discs on road strips z-fought when both sat at 0.04 m (owner report, T-046).
+func test_road_strips_stay_below_pickup_base_disc() -> void:
+	var top_strip: float = minf(ArenaDecor.ROAD_LIFT_M + 13.0 * ArenaDecor.ROAD_STEP_M, ArenaDecor.ROAD_MAX_M)
+	assert_true(PickupPad.BASE_HEIGHT_M - top_strip >= 0.015, "pad disc clear of the highest road")
+	assert_true(ArenaDecor.ROAD_MAX_M + 0.015 <= PickupPad.BASE_HEIGHT_M, "road cap below the disc")
+	assert_true(0.08 - PickupPad.BASE_HEIGHT_M >= 0.02, "disc clear below crate_pad top (0.08 m)")

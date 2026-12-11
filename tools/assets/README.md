@@ -23,6 +23,7 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 | `arena_kit` | Blender `generate.py` | rock formations `mesa_wide`, `mesa_tall`, `butte`, `spire`, `ridge` (material `rock` → strata shader); `fence` (wall prefab), `tank` (pillar), `ramp_wood` (ramp); scenery `saguaro_a..c`, `pole_line`, `billboard`, `gas_station` |
 
 | `warsaw_kit` | Blender `generate.py` + `make_layout.py` (Python 3) | Warsaw Bemowo (T-033): `block_tall` (prefab panel block), `block_modern` (white-frame tower), `parking_podium` (underground car park, ramp trenches, plaza), `school` (roof court, ramp rails), `basketball_court` / `_hoop`, `swing_set`, `slide`, `lamp_post`, `bench`; `make_layout.py` writes `arenas/warsaw_bemowo/layout.json` (colliders from the same `_dims.py`) |
+| `skyline_warsaw` | Blender `generate.py` | `warsaw_skyline.png` (T-046): 8192 x 512 equirectangular band (-1..21.5 deg) of a stylised 3D city rendered in Cycles: stepped palace tower, mast tower, twisted ribbon tower, glass offices, panel blocks, tree belt, distance haze. `CARWARS_SKY_PREVIEW=1` (fast), `CARWARS_SKY_MARKERS=1` (u checks) |
 | `farm_kit` | Blender `generate.py` | Prairie Farm (ADR 0017): `barn` (drive-through, collision in `arenas/prefabs/barn.tscn`), `pond` (UV.x = radial distance for `look/water_surface.gdshader`), `silo`, `windmill`, `hay_bale`, `ranch_fence` |
 
 `_blender_common.py` holds shared helpers (flat shading, outward normals, budget check, GLB export).
