@@ -2,7 +2,9 @@
 `gas_station` (forecourt, office + garage, clutter, pump islands without pumps: the pumps are
 `gas_pump` props), `gas_station_glass` (windows / door, hidden when the glass breaks),
 `gas_station_canopy` (roof on four posts; tilts as it burns), `gas_station_sign` (pole sign +
-price board) and `gas_station_ruin` (burnt shell, collapsed canopy, debris). All share one local
+price board), `gas_station_canopy_fallen` (the charred deck alone, at its intact height: the game
+drops it onto the forecourt when the station blows) and `gas_station_ruin` (burnt shell, buckled
+posts lying low, debris). All share one local
 frame: Blender Z-up, front faces -Y; office centre (5, 4), canopy centre (-4, -3), sign (-10, -7).
 Original design, no real brands or text. CC0.
 """
@@ -153,6 +155,18 @@ def sign(_rnd, mats):
     return p
 
 
+def canopy_fallen(rnd, mats):
+    """Charred canopy deck at its intact height (z = 5); `StationVisual` drops it to the ground."""
+    p = []
+    _box(p, "deck", (CX, CY, 5.0), (9.8, 6.4, 0.4), mats, "char", 0.04)
+    for dy in (-3.22, 3.22):
+        _box(p, "fascia", (CX + rnd.uniform(-0.3, 0.3), CY + dy, 5.0), (9.2, 0.05, 0.3), mats, "soot")
+    for _ in range(6):
+        _box(p, "panel_hole", (CX + rnd.uniform(-4, 4), CY + rnd.uniform(-2.6, 2.6), 4.79), (rnd.uniform(0.6, 1.6),
+             rnd.uniform(0.4, 0.9), 0.02), mats, "ember" if rnd.random() < 0.3 else "trim_black")
+    return p
+
+
 def ruin(rnd, mats):
     """Burnt shell: broken office walls, fallen roof, collapsed canopy, scattered debris."""
     p = []
@@ -171,12 +185,12 @@ def ruin(rnd, mats):
             _box(p, "wall", c, s, mats, rnd.choice(["char", "soot", "soot"]), 0.02)
     _box(p, "roof_fallen", (BX + 0.5, BY + 0.5, 1.1), (OW - 1.0, OD - 1.0, 0.25), mats, "char", 0.02,
          (0.16, -0.12, 0.05))
-    # Canopy down on one side, posts bent.
-    _box(p, "canopy_down", (CX + 0.4, CY - 0.4, 1.05), (9.6, 6.3, 0.4), mats, "char", 0.03, (0.0, 0.2, 0.06))
-    for px, py, lean in ((CX - 3.5, CY - 2.0, 0.9), (CX - 3.5, CY + 2.0, 1.1), (CX + 3.5, CY - 2.0, 0.25),
-                         (CX + 3.5, CY + 2.0, 0.3)):
-        top = (px - math.sin(lean) * 3.0, py + rnd.uniform(-0.3, 0.3), 0.4 + math.cos(lean) * 3.0)
-        p.append(mk.tube("post_bent", (px, py, 0.0), top, 0.15, mats, "soot", 6))
+    # Canopy posts buckled at the base and lying low (the deck itself is `canopy_fallen`, on top).
+    for px, py, dx in ((CX - 3.5, CY - 2.0, -1), (CX - 3.5, CY + 2.0, -1), (CX + 3.5, CY - 2.0, 1),
+                       (CX + 3.5, CY + 2.0, 1)):
+        knee = (px + dx * 0.25, py, 0.55)
+        p.append(mk.tube("post_stub", (px, py, 0.0), knee, 0.15, mats, "soot", 6))
+        p.append(mk.tube("post_bent", knee, (px + dx * 2.6, py + rnd.uniform(-0.6, 0.6), 0.25), 0.15, mats, "soot", 6))
     # Fallen sign post and disc.
     p.append(mk.tube("sign_post", (SX, SY, 0.0), (SX + 7.5, SY + 2.5, 0.3), 0.18, mats, "soot", 8))
     p.append(mk.cylinder("sign_disc", (SX + 8.2, SY + 2.9, 0.35), 1.6, 0.25, mats, "char", "Z", 24))

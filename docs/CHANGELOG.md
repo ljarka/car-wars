@@ -18,6 +18,10 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   fire + black smoke + sagging canopy, then at 0 HP (`station_hp` 300) four staggered bursts,
   70 dmg / 15 m/s push within 20 m, its pumps chain, KO boom, burning ruin (flames die after 14 s).
 - Real `gas_pump` props now stand on the canopy islands (two per station, ids 18-21).
+- Owner follow-up ("Ten walec nie powinien stać zaraz obok stacji … dach … po zniszczeniu unosi się
+  w powietrzu"): the rock pillars beside the stations moved to (+-72, +-42); the ruin no longer
+  has a canopy propped up in mid-air: the charred deck (`gas_station_canopy_fallen`) drops from
+  its height onto the buckled posts (0.75 s free fall, small bounce) and lies flat.
 - Network: hits batched into `prop_hit` (8 hp or a stage change) so a Guest sums the same stage;
   `prop_destroyed` + `intact_props_mask` remain the truth for the ruin.
 

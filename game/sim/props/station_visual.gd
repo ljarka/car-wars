@@ -2,9 +2,11 @@
 ## frame (Godot = Blender (x, z, -y): office centre (5, -4), canopy (-4, 3), sign (-10, 7)), and the
 ## car-like damage stages: LIGHT = glass blown out, canopy lights / neon dead; SMOKING = soot +
 ## grey smoke from the roof; BURNING = char, fire in the office and on the canopy, black smoke,
-## flickering light, canopy and sign sagging; WRECKED = intact pieces hidden, burnt ruin shown,
-## fire + black smoke that die down over `RUIN_FIRE_S`. Local only; driven by the station.
-## Public: `stage`, `canopy_tilt_deg`, `build()`, `apply_stage(stage)`, `smoke_emitting()`,
+## flickering light, canopy and sign sagging; WRECKED = intact pieces hidden, burnt ruin shown, the
+## charred canopy deck falls from its height onto the buckled posts (`FALL_S`, accelerating, small
+## bounce), fire + black smoke die down over `RUIN_FIRE_S`. Local only; driven by the station.
+## Public: `stage`, `canopy_tilt_deg`, `build()`, `apply_stage(stage)`, `deck_fall()`, static
+## `fall_pose(u)`, `smoke_emitting()`,
 ## `fire_emitting()`, `ruin_visible()`.
 class_name StationVisual
 extends Node3D
@@ -16,6 +18,10 @@ const ROOF: Vector3 = Vector3(5.0, 4.0, -4.0)
 const WINDOW: Vector3 = Vector3(2.4, 1.4, -1.6)
 const CANOPY_TOP: Vector3 = Vector3(-4.0, 5.4, 3.0)
 const RUIN_FIRE_S: float = 14.0
+const DECK_CENTRE: Vector3 = Vector3(-4.0, 5.0, 3.0)
+const DECK_DROP_M: float = 4.4          # rests at y ~0.6, on the bent posts and debris
+const DECK_REST_TILT: Vector3 = Vector3(-0.04, 0.07, 0.06)
+const FALL_S: float = 0.75
 const DEAD_LIGHT_NAMES: PackedStringArray = ["lamp", "neon"]
 
 var stage: int = DamageVfx.Stage.CLEAN
@@ -26,6 +32,8 @@ var _glass: Node3D = null
 var _canopy_pivot: Node3D = null
 var _sign_pivot: Node3D = null
 var _ruin: Node3D = null
+var _fallen: Node3D = null
+var _fall_t: float = -1.0
 var _soot: StandardMaterial3D = null
 var _char: StandardMaterial3D = null
 var _dark_glass: StandardMaterial3D = null
@@ -50,6 +58,14 @@ func build() -> void:
 	_ruin = _piece("gas_station_ruin")
 	_ruin.visible = false
 	add_child(_ruin)
+	_fallen = Node3D.new()
+	_fallen.name = "FallenDeck"
+	_fallen.position = DECK_CENTRE
+	_fallen.visible = false
+	add_child(_fallen)
+	var deck: Node3D = _piece("gas_station_canopy_fallen")
+	deck.position = -DECK_CENTRE
+	_fallen.add_child(deck)
 	_soot = DamageVfxBuilders.damage_overlay(Color(0.06, 0.05, 0.04, 0.55), 0.95, 0.18)
 	_char = DamageVfxBuilders.damage_overlay(Color(0.03, 0.025, 0.02, 0.85), 1.0, 0.25)
 	_dark_glass = StandardMaterial3D.new()
@@ -75,7 +91,13 @@ func apply_stage(next: int) -> void:
 	stage = next
 	var wrecked: bool = next == DamageVfx.Stage.WRECKED
 	_intact.visible = not wrecked
+	if wrecked and not _ruin.visible:
+		_fall_t = 0.0
+		_set_fall(0.0)
+	elif not wrecked:
+		_fall_t = -1.0
 	_ruin.visible = wrecked
+	_fallen.visible = wrecked
 	_override(_glass, _dark_glass if next >= DamageVfx.Stage.LIGHT else null)
 	_dead_lights(_intact, next >= DamageVfx.Stage.LIGHT)
 	var overlay: Material = _char if next >= DamageVfx.Stage.BURNING else (_soot if next >= DamageVfx.Stage.SMOKING else null)
@@ -105,7 +127,31 @@ func ruin_visible() -> bool:
 	return _ruin.visible
 
 
+## 0..1 of the deck's fall (1 = resting on the ground).
+func deck_fall() -> float:
+	return 1.0 if _fall_t < 0.0 else clampf(_fall_t / FALL_S, 0.0, 1.0)
+
+
+## Deck pose at fall progress `u`: free fall (u^2) to the ground, then a 12 cm bounce.
+static func fall_pose(u: float) -> Transform3D:
+	var k: float = minf(u / 0.85, 1.0)
+	var drop: float = DECK_DROP_M * k * k
+	if u > 0.85:
+		drop -= 0.12 * sin((u - 0.85) / 0.15 * PI)
+	var tilt: Vector3 = DECK_REST_TILT * k
+	return Transform3D(Basis.from_euler(tilt), DECK_CENTRE + Vector3.DOWN * drop)
+
+
+func _set_fall(u: float) -> void:
+	_fallen.transform = fall_pose(u)
+
+
 func _process(delta: float) -> void:
+	if _fall_t >= 0.0:
+		_fall_t += delta
+		_set_fall(deck_fall())
+		if _fall_t >= FALL_S:
+			_fall_t = -1.0
 	if not _light.visible:
 		return
 	_light.light_energy = 2.2 + 0.9 * sin(RealClock.now_ms() * 0.021) + 0.4 * sin(RealClock.now_ms() * 0.057)

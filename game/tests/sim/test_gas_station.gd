@@ -62,6 +62,12 @@ func test_stages_blast_chain_ruin_and_reset() -> void:
 	assert_true(st.destroyed and st.is_presented_destroyed(), "0 HP blows it up")
 	assert_eq(st.stage, DamageVfx.Stage.WRECKED, "wrecked stage")
 	assert_true(st.visual.ruin_visible(), "ruin shown")
+	assert_near(StationVisual.fall_pose(0.0).origin.y, 5.0, 0.001, "deck starts at canopy height")
+	var rest_y: float = StationVisual.fall_pose(1.0).origin.y
+	assert_true(rest_y > 0.4 and rest_y < 0.9, "deck rests on the ground (centre y %.2f)" % rest_y)
+	for i: int in 11:
+		var y: float = StationVisual.fall_pose(i / 10.0).origin.y
+		assert_true(y <= 5.0 and y >= rest_y - 0.001, "no float above / sink below (%.2f)" % y)
 	assert_true(_rig.hulls[0].hp < hp0 - 20, "nearby car hurt (%d -> %d)" % [hp0, _rig.hulls[0].hp])
 	assert_eq(_rig.hulls[1].hp, hp_far, "far car untouched")
 	await await_physics_frames(40)

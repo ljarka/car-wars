@@ -20,7 +20,7 @@ import bpy
 import _mesh_kit as mk
 from _blender_common import out_dir, reset_scene
 from _buildings import billboard
-from _station import STATION_COLOURS, canopy, glass, ruin, sign, station
+from _station import STATION_COLOURS, canopy, canopy_fallen, glass, ruin, sign, station
 from _props import crate_pad, fence, open_container, pole_line, ramp_wood, saguaro, tank, weapon_crate
 from _terrain import FORMATIONS, formation
 from _ao_bake import bake_ao_into_base_color, bake_ao_vertex_colors
@@ -29,7 +29,7 @@ BUDGETS = {"formation": 6000, "prop": 8000, "set_piece": 14000}
 # T-038: baked AO. Formations keep vertex colours (Godot swaps `rock` for surface_rock.tres);
 # props / set pieces get colour x AO textures (name -> size).
 BAKE_TEXTURE = {"gas_station": 1024, "gas_station_canopy": 512, "gas_station_sign": 512,
-                "gas_station_ruin": 1024, "tank": 512, "billboard": 512}
+                "gas_station_ruin": 1024, "gas_station_canopy_fallen": 512, "tank": 512, "billboard": 512}
 mk.MATERIAL_SPECS.update(STATION_COLOURS)
 
 
@@ -63,6 +63,7 @@ def pieces():
     yield "gas_station_canopy", "prop", lambda m: canopy(random.Random(15), m)
     yield "gas_station_sign", "prop", lambda m: sign(random.Random(16), m)
     yield "gas_station_ruin", "set_piece", lambda m: ruin(random.Random(17), m)
+    yield "gas_station_canopy_fallen", "prop", lambda m: canopy_fallen(random.Random(18), m)
 
 
 def main():
