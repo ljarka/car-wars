@@ -108,6 +108,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-044 Ibiza ST pack v10: T-043 detail on the real-car pack](T-044-ibiza-pack-detail.md) | owner request | `game/config/`, `game/tests/capture/`, server tools | done, deploy after release (Claude Code, 2026-12-11) |
 | [T-045 Warsaw: grassy sledding hill by the court](T-045-warsaw-sledding-hill.md) | owner request | `game/arenas/`, `tools/assets/warsaw_kit/` | done (Claude Code, 2026-12-11) |
 | [T-046 Warsaw: more realistic city panorama](T-046-warsaw-realistic-skyline.md) | owner request | `tools/assets/skyline/`, `game/assets/generated/skyline/` | done (Claude Code, 2026-12-11) |
+| [T-047 Warsaw: street lamps a car can knock down](T-047-warsaw-knockable-lamps.md) | owner request | `game/sim/props/`, `tools/assets/warsaw_kit/` | in progress (Claude Code, 2026-12-11) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 
