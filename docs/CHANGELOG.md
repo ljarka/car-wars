@@ -4,6 +4,24 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-044 Ibiza ST pack v10: T-043 detail on the real-car pack (2026-12-11)
+
+- Owner: "Powinniśmy też wprowadzić te zmiany w Ibiza ST", then photos of the real car: "Takie
+  światła chciałbym z przodu i tak samo przód ma za mało detali". Game: `packs.max_triangles`
+  60 000 -> 150 000. Converter v10 (`~/car-wars-server/tools/convert_seat_ibiza_st.py` +
+  `ibiza_underbody.py`, uses this repo's `_mesh_kit.py` / `_ao_bake.py`): 143k triangles,
+  8.8 MB, 20 materials. Interior, wipers and brake calipers kept; lighter decimation (body 21 %
+  instead of 10 %); front keeps its honeycomb grilles, fog-lamp bezels and headlight insides;
+  headlights are a chrome reflector with the projector lens and a glowing LED strip along the lower
+  edge (was: the whole lamp glowing); front plate; tinted see-through glass; FWD underside
+  (subframe, oil pan, gearbox, drive shafts, exhaust with catalyst + silencer, tank, torsion beam,
+  sills, ribs, spare-wheel well); baked AO; paint red of the owner's photos.
+- Phone (Warsaw, Ibiza as the player car): v10 prims 308k vs v9 234k, GPU ~13.9 vs ~14.7 ms,
+  52-58 FPS both. Garage shows it (pack copied in with `run-as`).
+- `tests/capture/car_closeup.tscn`: `CW_GLB` (a pack model) / `CW_PACK_DIR` (through `PackLoader`),
+  views `nose`, `nose34`. v10 is staged in `~/car-wars-server/data/staging/`: v1.8.0 clients
+  (60k / 8 MB caps) would reject it, so it goes to `packs-src` after the release with T-042/T-044.
+
 ## T-043 Roster cars: more detail, realistic underside (done 2026-12-11)
 
 - Owner: "Tak, zrób to na wszystkich. Dodatkowo spód samochodu powinien wyglądać bardziej
