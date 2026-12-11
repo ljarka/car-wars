@@ -15,7 +15,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 - `breakable_guardrail.gd` (`BreakableGuardrail`) — rail on `barriers` + `props`; breaks before contact
   at `weapons.guardrail_break_speed_mps` (sensor `guardrail_sensor_m`) or by damage (`guardrail_hp`).
 - `knockable_lamp.gd` (`KnockableLamp`, T-047) — Warsaw lamp post on `world` + `props`: solid when slow,
-  topples away from the car at `weapons.lamp_break_speed_mps` or by damage (`lamp_hp`); event carries `yaw`.
+  topples away from the car at `weapons.lamp_break_speed_mps` or by damage (`lamp_hp`); event `pos` = 1 m toward the fall.
 - `smashable_hay_bale.gd` (`SmashableHayBale`) — Prairie Farm hay bale on `props` only; cars drive
   through and burst it into straw chunks (`weapons.hay_bale_hp`, synced via `intact_props_mask`).
 - `garage_door.gd` (`GarageDoor`, T-033) — solid roll-up car park door (`AnimatableBody3D`, `world`):

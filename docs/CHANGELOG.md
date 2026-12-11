@@ -11,7 +11,7 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   slow cars, knocked over just before contact at `weapons.lamp_break_speed_mps` (6 m/s) or by
   weapon damage (`weapons.lamp_hp` 25); the post topples about its base the way the car went
   (0.9 s, small bounce), lies there until the round resets. Synced like the guardrails
-  (`prop_destroyed` with `yaw`, `intact_props_mask`); break sound = guardrail clank, lower pitch.
+  (`prop_destroyed` whose `pos` is 1 m toward the fall, `intact_props_mask`); break sound = guardrail clank, lower pitch.
 
 ## T-046 Warsaw: realistic city panorama + flicker fixes (2026-12-11)
 

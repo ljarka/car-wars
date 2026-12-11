@@ -3,7 +3,8 @@
 ## larger than the pole knocks it over **just before contact** when a car inside moves at
 ## `>= weapons.lamp_break_speed_mps` (the car keeps its speed), and weapon / blast damage
 ## (`weapons.lamp_hp`) does too. Knocked: collider off, the post topples about its base away from
-## the car (`prop_destroyed` kind `lamp_post`, `yaw` = fall direction, on every peer) and lies on
+## the car (`prop_destroyed` kind `lamp_post`, `pos` = 1 m from the base toward the fall: the event
+## schema has no direction field; on every peer) and lies on
 ## the ground until the round resets. Guest truth = snapshot `intact_props_mask` bit `prop_index`
 ## (a lamp lost to a missed event falls away from the arena centre). Same interface as
 ## `BreakableGuardrail` (group `destructible_props`).
@@ -146,8 +147,8 @@ func _knock(yaw: float) -> void:
 	hp = 0
 	fall_yaw = yaw
 	_col.disabled = true  # now, not deferred: the car that hit it must pass this very tick
-	if not _auth.emit(&"prop_destroyed", {"prop_id": prop_index, "kind": prop_kind,
-			"pos": global_position, "yaw": yaw}):
+	var toward: Vector3 = global_position + Vector3(sin(yaw), 0.0, cos(yaw))
+	if not _auth.emit(&"prop_destroyed", {"prop_id": prop_index, "kind": prop_kind, "pos": toward}):
 		present_destroyed()
 
 
@@ -186,7 +187,8 @@ func _away_from_centre() -> float:
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if kind == &"prop_destroyed" and int(data.get("prop_id", -1)) == prop_index:
 		_guard_tick = _last_tick
-		fall_yaw = float(data.get("yaw", _away_from_centre()))
+		var d: Vector3 = (data.get("pos", global_position) as Vector3) - global_position
+		fall_yaw = atan2(d.x, d.z) if Vector2(d.x, d.z).length() > 0.1 else _away_from_centre()
 		present_destroyed()
 
 
