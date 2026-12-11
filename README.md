@@ -11,7 +11,7 @@ salvos, crush rivals inside the **Crusher** garbage truck's hydraulic compactor 
 slow motion**, and duel a friend wirelessly in the same room with 1 tap — no server, no internet,
 no router required.
 
-> **Status:** `v0.3.0` playable milestone — full Solo loop (Title, 3D Garage, 4 Arenas, AI Bot Easy/Normal/Hard, Best-of-3 Battle HUD & Results), 1-tap Nearby + LAN 2P wireless play, 2P Face-Cam PiP, and live `TUNE` / `DBG` tooling.
+> **Status:** `v1.8.0` — full Solo loop (Title, 3D Garage, 6 Arenas, AI Bot Easy/Normal/Hard, Best-of-3 Battle HUD & Results), Sandbox on any arena with any car, downloadable Vehicle Library cars, 1-tap Nearby + LAN 2P wireless play, 2P Face-Cam PiP, and live `TUNE` / `DBG` tooling.
 
 ## Screenshots
 
@@ -24,6 +24,18 @@ no router required.
 | Rooftop Helipad · Compactor Slow-Mo | Scrapyard Ring · Bass Quake | Live `TUNE` & AI Debug (`COPY FOR AI`) |
 |---|---|---|
 | <img src="docs/screenshots/04-rooftop-compactor-slowmo.png" alt="Rooftop Compactor Slow-Mo" width="400"/> | <img src="docs/screenshots/05-scrapyard-bass-quake.png" alt="Scrapyard Bass Quake" width="400"/> | <img src="docs/screenshots/06-tuning-and-debug.png" alt="Live TUNE and DBG" width="400"/> |
+
+### Arenas
+
+*(In-game Arena Select previews, rendered by `tests/capture/capture_arena_thumbs.tscn`: painted horizon panoramas in the sky and AO baked into the buildings.)*
+
+| Desert Canyon | Scrapyard Ring | Rooftop Helipad |
+|---|---|---|
+| <img src="game/assets/generated/textures/arena_desert_canyon.png" alt="Desert Canyon" width="300"/> | <img src="game/assets/generated/textures/arena_scrapyard_ring.png" alt="Scrapyard Ring" width="300"/> | <img src="game/assets/generated/textures/arena_rooftop_helipad.png" alt="Rooftop Helipad" width="300"/> |
+
+| Prairie Farm | Warsaw Bemowo | Sandbox Test Field |
+|---|---|---|
+| <img src="game/assets/generated/textures/arena_prairie_farm.png" alt="Prairie Farm" width="300"/> | <img src="game/assets/generated/textures/arena_warsaw_bemowo.png" alt="Warsaw Bemowo" width="300"/> | <img src="game/assets/generated/textures/arena_sandbox.png" alt="Sandbox Test Field" width="300"/> |
 
 ## Install & Update (Obtainium)
 
@@ -41,6 +53,12 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 - **1-Tap Local Wireless 2P Duels:** Two Android phones in the same room pair over Google Nearby
   Connections (`P2P_POINT_TO_POINT` via Bluetooth/BLE with Wi-Fi Direct upgrade) with zero router/hotspot, plus LAN/UDP
   mode for desktop, emulator (join by IP) & shared Wi-Fi, and **Solo vs. AI Bot** (`Easy / Normal / Hard`).
+- **Six Arenas & Sandbox:** Desert Canyon, Scrapyard Ring, Rooftop Helipad, Prairie Farm (drive-through
+  barns, ponds) and Warsaw Bemowo (panel blocks, drive-in underground car park, roll-up doors,
+  conveyor belts, a car lift to a tower roof). The Sandbox drives any car on any arena.
+- **Mobile-Friendly Good Looks:** ambient occlusion and weathering baked into the buildings in
+  Blender, a painted horizon panorama per arena in the sky shader (no extra geometry), batched
+  foliage, and a `DBG` line with draw calls, GPU / CPU render time and VRAM for phone checks.
 - **Spectacular Destruction & *Burnout* Slow-Mo:** Multi-stage fireball explosions, flying wheels &
   scrap debris, progressive smoke/fire damage, and synchronized **`0.22x`–`0.35x` slow-motion impact
   & takedown cameras** on devastating hits and KOs.
@@ -76,6 +94,6 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 - **Live Game-Feel Tuning Panel:** [docs/tuning-panel.md](docs/tuning-panel.md)
 - **AI Debug & Bug-Report Protocol:** [docs/debug-protocol.md](docs/debug-protocol.md)
 - **Releases & Obtainium:** [docs/release-and-obtainium.md](docs/release-and-obtainium.md)
-- **Architecture Decisions (ADRs):** [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0015`)
-- **MVP Task Queue & Status:** [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-026b`) · [docs/STATUS.md](docs/STATUS.md) · [docs/CHANGELOG.md](docs/CHANGELOG.md)
+- **Architecture Decisions (ADRs):** [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0023`)
+- **MVP Task Queue & Status:** [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-038`) · [docs/STATUS.md](docs/STATUS.md) · [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **AI Agent Guide:** [AGENTS.md](AGENTS.md)

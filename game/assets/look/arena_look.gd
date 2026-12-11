@@ -17,6 +17,9 @@ const SHADOW_DISTANCE_M: float = 80.0
 const SHADOW_SPLIT_1: float = 0.3
 const SHADOW_NORMAL_BIAS: float = 1.0
 const SHADOW_FADE_START: float = 0.85
+## Phones (T-038): the shadow pass was the biggest GPU cost in Warsaw (141 shadow draw calls,
+## ~9 ms). One cascade over a shorter reach draws every caster once instead of twice.
+const MOBILE_SHADOW_DISTANCE_M: float = 55.0
 
 const SKY_SHADER: Shader = preload("res://assets/look/look_sky.gdshader")
 
@@ -44,8 +47,12 @@ func _ready() -> void:
 	add_child(_world)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = SHADOW_DISTANCE_M
+	if _mobile():
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = MOBILE_SHADOW_DISTANCE_M
+	else:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_max_distance = SHADOW_DISTANCE_M
 	sun.directional_shadow_split_1 = SHADOW_SPLIT_1
 	sun.directional_shadow_blend_splits = true
 	sun.directional_shadow_fade_start = SHADOW_FADE_START
@@ -81,6 +88,10 @@ func apply(p: LookPalette) -> void:
 	for key: StringName in globals:
 		RenderingServer.global_shader_parameter_set(key, globals[key])
 	_apply_quality()
+
+
+static func _mobile() -> bool:
+	return OS.has_feature("mobile") or OS.get_environment("CARWARS_MOBILE_SHADOWS") == "1"
 
 
 func _apply_quality() -> void:

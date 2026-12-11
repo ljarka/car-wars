@@ -1,6 +1,6 @@
 # T-038 — Arena look: baked AO + painted horizon panoramas (all arenas), new thumbnails, v1.8.0
 
-- **Status:** in progress (Claude Code, 2026-12-10)
+- **Status:** done (Claude Code, 2026-12-11)
 - **Read first (context budget):** `game/assets/look/AGENTS.md`, `tools/assets/_ao_bake.py`, `tools/assets/skyline/generate.gd`, `tools/assets/warsaw_kit/generate.py`
 - **Touch ONLY:** `tools/assets/`, `game/assets/generated/`, `game/assets/look/`, `game/arenas/`, `game/tests/`, `README.md`, `docs/screenshots/`, docs
 

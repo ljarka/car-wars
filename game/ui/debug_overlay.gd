@@ -258,20 +258,20 @@ func _refresh() -> void:
 	_events.text = "\n".join(lines) if not lines.is_empty() else tr("DBG_NO_EVENTS")
 
 
-## Renderer load for performance checks on phones (T-038): draw calls, primitives, objects in
-## view, CPU process / physics time and video memory.
+## Renderer load for performance checks on phones (T-038): draw calls (+ shadow pass),
+## primitives, objects in view, measured GPU / CPU render time, physics time and video memory.
 func _render_line() -> String:
 	var vp: RID = get_viewport().get_viewport_rid()
-	return "draw %d+%d sh · prims %dk · objs %d · cpu %.1f/%.1f ms · vram %d MB" % [
-		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
-			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var vis: int = RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE
+	return "draw %d+%d sh · prims %dk · objs %d · gpu %.1f · rcpu %.1f · phys %.1f ms · vram %d MB" % [
+		RenderingServer.viewport_get_render_info(vp, vis, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
 		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,
 			RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
-		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
-			RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
-		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,
-			RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
-		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		RenderingServer.viewport_get_render_info(vp, vis, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+		RenderingServer.viewport_get_render_info(vp, vis, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+		RenderingServer.viewport_get_measured_render_time_gpu(vp),
+		RenderingServer.viewport_get_measured_render_time_cpu(vp),
 		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0)]
 

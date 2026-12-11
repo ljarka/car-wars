@@ -30,6 +30,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	profile = ProfileStore.load_default()
 	profile.apply_locale()
+	profile.apply_quality(Tuning.config, get_tree().root, false)
 	_load_vehicle_packs()
 	if VehicleRegistry.has(profile.preferred_car):
 		selected_car = profile.preferred_car

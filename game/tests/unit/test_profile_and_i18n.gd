@@ -197,3 +197,24 @@ func test_title_settings_and_results_screens_translate_en_and_pl() -> void:
 	assert_eq(out_lbl.text, "ZWYCIĘSTWO!", "Results Victory translates to PL")
 	results.queue_free()
 	await await_process_frames(1)
+
+
+## T-038: the Graphics quality preset used to be saved but never applied. Low turns shadows +
+## glow off; switching away turns them back on; desktop keeps the full render scale.
+func test_quality_preset_drives_low_quality_and_render_scale() -> void:
+	var store: ProfileStore = ProfileStore.new()
+	var cfg: TuningConfig = Tuning.config
+	var vp: SubViewport = SubViewport.new()
+	add_child(vp)
+	store.quality_preset = "low"
+	store.apply_quality(cfg, vp, true)
+	assert_true(cfg.get_bool("vfx.low_quality"), "Low -> no shadows / glow")
+	assert_near(vp.scaling_3d_scale, 1.0, 0.001, "desktop renders at full scale")
+	store.quality_preset = "high"
+	store.apply_quality(cfg, vp, true)
+	assert_false(cfg.get_bool("vfx.low_quality"), "High -> shadows / glow back on")
+	store.quality_preset = "auto"
+	cfg.set_value("vfx.low_quality", true)
+	store.apply_quality(cfg, vp, false)
+	assert_true(cfg.get_bool("vfx.low_quality"), "boot keeps a TUNE override with Auto")
+	vp.queue_free()

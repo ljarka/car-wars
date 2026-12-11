@@ -4,21 +4,33 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
-## T-038 Warsaw look: baked AO + painted horizon (done 2026-12-11)
+## T-038 Arena look: baked AO + painted horizon panoramas, v1.8.0 (done 2026-12-11)
 
-- Owner: "Czy w Godot jesteśmy w stanie uzyskać lepszą grafikę?" → tried on Warsaw. `LightmapGI`
-  cannot be baked from a script and the arena is assembled at runtime, so Blender bakes instead:
-  `tools/assets/warsaw_kit/_bake.py` unwraps each building, bakes AO (5 m, with a temporary ground
-  plane) and world-space weathering (rain streaks + street dirt band) into the base colour
-  (`block_tall`/`block_modern`/`parking_podium` 2048 px, `school` 1024 px). Materials keep their
-  own roughness / metal / emission. Zero runtime cost.
-- `HorizonBackdrop` (`arenas/horizon_backdrop.gd`, prefab `arenas/prefabs/horizon_backdrop.tscn`,
-  shader `assets/look/horizon_backdrop.gdshader`): a 290 m ring, unshaded, no shadow, alpha
-  scissor, engine fog off + fixed haze (the arena's height fog hid it), one draw call. Texture
-  from `tools/assets/skyline/generate.gd` (own work): hazy far city with a stepped Palace-like
-  tower and glass towers, panel blocks, tree line, 360 degrees once. `CylinderMesh` puts its side
-  in part of the V range only, so the ring is built in code with exact UVs.
-- Tests: `test_horizon_backdrop.gd`. Look: `warsaw_preview` views `street|blocks|horizon` (new).
+- Owner: "Czy w Godot jesteśmy w stanie uzyskać lepszą grafikę?", then "Zrób takie usprawnienia
+  dla wszystkich aren … zaktualizuj obrazki aren, README, screenshoty i wydaj". `LightmapGI` cannot
+  be baked from a script and the arenas are assembled at runtime, so Blender bakes instead
+  (`tools/assets/_ao_bake.py`): colour x AO (5 m, temporary ground plane) into one texture per
+  building that keeps its materials — Warsaw blocks / tower / car park (2048 px, + world-space
+  rain streaks and a street dirt band), school (1024), farm barn (2048) + silo, desert gas
+  station, tank, billboard — and AO into vertex colours for the desert rock formations
+  (`world_surface.gdshader` multiplies by `COLOR`; meshes without colours read white). Baked
+  textures import VRAM-compressed with mipmaps (lossless 2048 px ones cost ~22 MB VRAM each).
+- `look_sky.gdshader` replaces `ProceduralSkyMaterial` in `ArenaLook`: the same gradient + sun
+  glow plus a painted panorama per arena (`LookPalette.skyline*`, `tools/assets/skyline/`: Warsaw
+  city with a Palace-like tower, farm hills and farmsteads, desert mesas, scrapyard stacks and
+  cranes, dusk city with lit windows), left out of the radiance pass. A first try with a 290 m
+  geometry ring cost ~10 FPS on the owner's phone (alpha discard over most of the sky; the
+  `CylinderMesh` side also covers only part of the V range); the sky pass costs nothing extra
+  (A/B on the phone within noise).
+- `DBG` shows draw calls (+ shadow pass), primitives, objects, measured GPU / CPU render time,
+  physics time and VRAM. New arena thumbnails, README screenshots + arena gallery.
+- Phone test pass found: Settings → Graphics quality was saved but never applied. Now Low =
+  no sun shadows / glow + 60 % 3D scale, Auto = the Android default 75 %, High = 90 %
+  (`ProfileStore.apply_quality`, at boot and on change). The GPU was the limit (11–20 ms, a 120 Hz
+  panel drops to 40 FPS past 16.7 ms); Warsaw's shadow pass (141 draw calls) cost ~9 ms, so phones
+  now use one shadow cascade over 55 m (`ArenaLook.MOBILE_SHADOW_DISTANCE_M`).
+- Tests: `test_look_vfx.gd::test_sky_shader_paints_each_arena_panorama`. Look: `warsaw_preview`
+  views `street|blocks|horizon` (new).
 
 ## T-037 Warsaw car lift in sync on both phones (done 2026-12-10, v1.7.1)
 

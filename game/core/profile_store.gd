@@ -200,6 +200,24 @@ static func apply_tilt_preset(tuning: TuningConfig, preset: String) -> void:
 	tuning.set_value("controls.gyro_max_tilt_deg", float(TILT_DEGREES[key]))
 
 
+## 3D render scale per Graphics quality preset on phones (T-038); "auto" keeps the project's
+## Android default (`rendering/scaling_3d/scale.android`). Desktop always renders at 1.0.
+const QUALITY_SCALE_3D: Dictionary = {"high": 0.9, "low": 0.6}
+
+
+## Applies the Graphics quality preset (T-038; it used to be saved but never read): Low turns
+## sun shadows + glow off (`vfx.low_quality`) and lowers the 3D render scale on phones.
+## `set_low_flag` = false at boot so a `TUNE` override of `vfx.low_quality` is kept.
+func apply_quality(tuning: TuningConfig, root: Viewport, set_low_flag: bool) -> void:
+	if tuning != null and (set_low_flag or quality_preset == "low"):
+		tuning.set_value("vfx.low_quality", quality_preset == "low")
+	if root == null:
+		return
+	var base: float = float(ProjectSettings.get_setting_with_override("rendering/scaling_3d/scale"))
+	var mobile: bool = OS.has_feature("android") or OS.has_feature("ios")
+	root.scaling_3d_scale = float(QUALITY_SCALE_3D.get(quality_preset, base)) if mobile else base
+
+
 static func apply_tilt_enabled(tuning: TuningConfig, on: bool) -> void:
 	if tuning != null:
 		tuning.set_value("controls.tilt_enabled", on)

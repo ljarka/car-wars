@@ -84,6 +84,25 @@ func test_sky_shader_paints_each_arena_panorama() -> void:
 	look.queue_free()
 
 
+## T-038: phones draw shadows in one cascade over 55 m (each caster once); desktop keeps two.
+func test_mobile_shadows_use_one_short_cascade() -> void:
+	OS.set_environment("CARWARS_MOBILE_SHADOWS", "1")
+	var look: ArenaLook = ArenaLook.new()
+	look.base_environment = load(ENV)
+	look.palette = load(PALETTE)
+	add_child(look)
+	assert_eq(look.sun.directional_shadow_mode, DirectionalLight3D.SHADOW_ORTHOGONAL, "one cascade")
+	assert_near(look.sun.directional_shadow_max_distance, ArenaLook.MOBILE_SHADOW_DISTANCE_M, 0.01, "short reach")
+	look.queue_free()
+	OS.unset_environment("CARWARS_MOBILE_SHADOWS")
+	var desk: ArenaLook = ArenaLook.new()
+	desk.base_environment = load(ENV)
+	desk.palette = load(PALETTE)
+	add_child(desk)
+	assert_eq(desk.sun.directional_shadow_mode, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "desktop: two cascades")
+	desk.queue_free()
+
+
 func test_explosion_plays_and_frees_itself() -> void:
 	tick_budget = 900
 	var boom: Explosion = (load(Explosion.SCENE) as PackedScene).instantiate()

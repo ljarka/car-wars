@@ -171,6 +171,8 @@ func _cycle_tilt_preset() -> void:
 func _cycle_quality() -> void:
 	var idx: int = ProfileStore.QUALITY_PRESETS.find(profile.quality_preset)
 	profile.quality_preset = ProfileStore.QUALITY_PRESETS[(idx + 1) % ProfileStore.QUALITY_PRESETS.size()]
+	profile.apply_quality(Tuning.config, get_tree().root, true)
+	Tuning.save_now()
 	profile.save()
 	refresh_labels()
 
