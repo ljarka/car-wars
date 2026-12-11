@@ -3,8 +3,9 @@
 ## read by `world_surface.gdshader`, and creates the one shadowed sun. `vfx.low_quality` turns
 ## sun shadows and glow off (Low preset). Arena scenes contain one `ArenaLook` node.
 ## The sky is `look_sky.gdshader` (procedural gradient + optional painted horizon panorama from
-## `LookPalette.skyline`, T-038). Public: `base_environment`, `palette`, `apply(palette)`,
-## `environment`, `sky_material`, `sun`, `globals` (the global shader values last set).
+## `LookPalette.skyline`, T-038; drifting cloud layer from `LookPalette.clouds`, T-040). Public:
+## `base_environment`, `palette`, `apply(palette)`, `environment`, `sky_material`, `sun`,
+## `cloud_offset`, `globals` (the global shader values last set).
 class_name ArenaLook
 extends Node
 
@@ -26,6 +27,8 @@ const SKY_SHADER: Shader = preload("res://assets/look/look_sky.gdshader")
 var environment: Environment
 ## The arena's sky material (`look_sky.gdshader`, T-038).
 var sky_material: ShaderMaterial
+## Current cloud drift (texture units, 0..1), T-040.
+var cloud_offset: Vector2 = Vector2.ZERO
 var globals: Dictionary = {}
 var sun: DirectionalLight3D
 var _world: WorldEnvironment
@@ -75,6 +78,12 @@ func apply(p: LookPalette) -> void:
 	sky_material.set_shader_parameter(&"skyline_turn", p.skyline_turn)
 	sky_material.set_shader_parameter(&"skyline_haze", p.skyline_haze)
 	sky_material.set_shader_parameter(&"skyline_haze_color", p.fog_color)
+	sky_material.set_shader_parameter(&"clouds_enabled", p.clouds != null)
+	sky_material.set_shader_parameter(&"clouds", p.clouds)
+	sky_material.set_shader_parameter(&"clouds_scale", p.clouds_scale)
+	sky_material.set_shader_parameter(&"clouds_opacity", p.clouds_opacity)
+	sky_material.set_shader_parameter(&"clouds_lit_color", p.clouds_lit)
+	sky_material.set_shader_parameter(&"clouds_shade_color", p.clouds_shade)
 	environment.ambient_light_energy = p.ambient_energy
 	environment.fog_light_color = p.fog_color
 	environment.fog_density = p.fog_density
@@ -88,6 +97,15 @@ func apply(p: LookPalette) -> void:
 	for key: StringName in globals:
 		RenderingServer.global_shader_parameter_set(key, globals[key])
 	_apply_quality()
+
+
+## T-040: cloud drift goes through a global uniform, not the sky shader's TIME (which would make
+## Godot re-render the radiance cubemap every frame). Wrapped to 0..1: the texture tiles.
+func _process(delta: float) -> void:
+	if palette == null or palette.clouds == null:
+		return
+	cloud_offset = (cloud_offset + palette.clouds_drift * delta).posmod(1.0)
+	RenderingServer.global_shader_parameter_set(&"look_cloud_offset", cloud_offset)
 
 
 static func _mobile() -> bool:

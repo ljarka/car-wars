@@ -119,6 +119,11 @@ locale/translations=PackedStringArray("res://translations/strings.en.translation
 
 [shader_globals]
 
+look_cloud_offset={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+
 look_surface_0={
 "type": "color",
 "value": Color(0.72, 0.58, 0.42, 1)

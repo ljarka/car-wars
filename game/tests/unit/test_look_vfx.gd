@@ -84,6 +84,26 @@ func test_sky_shader_paints_each_arena_panorama() -> void:
 	look.queue_free()
 
 
+## T-040: a palette with clouds turns the cloud layer on, and it drifts through the
+## `look_cloud_offset` global (not the sky shader's TIME), wrapped to 0..1.
+func test_cloud_layer_drifts_through_a_global() -> void:
+	var look: ArenaLook = ArenaLook.new()
+	look.base_environment = load(ENV)
+	look.palette = load("res://assets/look/warsaw_palette.tres")
+	add_child(look)
+	assert_true(look.palette.clouds != null, "warsaw has clouds")
+	assert_true(bool(look.sky_material.get_shader_parameter(&"clouds_enabled")), "cloud layer on")
+	assert_false((look.sky_material.shader as Shader).code.contains("TIME"), "no TIME in the sky")
+	look.cloud_offset = Vector2(0.999, 0.5)
+	look._process(1.0)
+	assert_true(look.cloud_offset.x < 0.999 and look.cloud_offset.x >= 0.0, "drift wraps at 1")
+	var clear: LookPalette = (look.palette as LookPalette).duplicate() as LookPalette
+	clear.clouds = null
+	look.apply(clear)
+	assert_false(bool(look.sky_material.get_shader_parameter(&"clouds_enabled")), "no clouds -> clear sky")
+	look.queue_free()
+
+
 ## T-038: phones draw shadows in one cascade over 55 m (each caster once); desktop keeps two.
 func test_mobile_shadows_use_one_short_cascade() -> void:
 	OS.set_environment("CARWARS_MOBILE_SHADOWS", "1")

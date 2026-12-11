@@ -34,6 +34,7 @@ author is credited on the in-game Credits panel (`game/ui/credits_panel.gd`, che
 | `generated/arena_kit/` | `tools/assets/arena_kit/generate.py` (Blender 5.2.3, seeded): rock formations, fence, tank, wooden ramp, cacti, poles, billboard, gas station | 2026-11-30 | CC0 1.0 |
 | `generated/warsaw_kit/` | `tools/assets/warsaw_kit/generate.py` (Blender 5.2.3, seeded): prefab block, modern tower, underground car park, school, basketball court + hoop, swings, slide, street lamp, bench; baked AO + weathering textures (T-038) | 2026-12-10 | CC0 1.0 |
 | `generated/skyline/` | `tools/assets/skyline/generate.gd` (Godot, seeded): painted horizon panoramas for every arena (T-038) | 2026-12-11 | CC0 1.0 |
+| `generated/clouds/` | `tools/assets/clouds/generate.gd` (Godot, seeded): tileable painted cloud layers for the arena skies (T-040) | 2026-12-11 | CC0 1.0 |
 | `generated/farm_kit/` | `tools/assets/farm_kit/generate.py` (Blender 5.2.3, seeded): barn, pond, silo, windmill, hay bale, ranch fence | 2026-11-30 | CC0 1.0 |
 | `generated/foliage/` | `tools/assets/foliage/generate.py` (Blender 5.2.3, seeded): oak tree, pine tree, green bush, desert sagebrush, joshua tree, rooftop planter bush | 2026-12-03 | CC0 1.0 |
 | `generated/cars/` | `tools/assets/cars/generate.py` (Blender 5.2.3, combat upgrades on CC0 Kenney Car Kit) | 2026-11-30 | CC0 1.0 |

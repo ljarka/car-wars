@@ -19,6 +19,16 @@ extends Resource
 @export var skyline_span_deg: float = 45.0
 @export var skyline_turn: float = 0.0
 @export var skyline_haze: float = 0.15
+@export_group("Clouds")
+## Painted cloud layer (T-040, `tools/assets/clouds/`); null = clear sky.
+@export var clouds: Texture2D
+## Texture repeats per unit of the projected cloud plane (bigger = smaller clouds).
+@export var clouds_scale: float = 0.35
+@export var clouds_opacity: float = 0.9
+## Texture units per second the layer drifts (wind).
+@export var clouds_drift: Vector2 = Vector2(0.004, 0.0015)
+@export var clouds_lit: Color = Color(1.0, 1.0, 1.0)
+@export var clouds_shade: Color = Color(0.62, 0.66, 0.74)
 @export_group("Sun")
 @export var sun_color: Color = Color(1.0, 0.93, 0.8)
 @export var sun_energy: float = 1.2
