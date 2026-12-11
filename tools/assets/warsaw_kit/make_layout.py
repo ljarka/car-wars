@@ -172,13 +172,6 @@ def scenery():
     for x, z, yaw in [(-12, 14, 0), (-28, 26, 90), (10, -40, 0), (26, -40, 0), (-8, 46, 180),
                       (8, 46, 180), (-34, -6, 90), (34, 6, 270)]:
         s.append({"scene": KIT + "bench.glb", "pos": [x, H, z], "yaw_deg": yaw})
-    for x in (-50, -32, -14, 14, 32, 50):                          # boulevard lamps
-        s.append({"scene": KIT + "lamp_post.glb", "pos": [x, H, -6.5], "yaw_deg": 180})
-    for x in (-41, -23, 23, 41):
-        s.append({"scene": KIT + "lamp_post.glb", "pos": [x, H, 6.5]})
-    for z in (-48, -16, 16, 48):                                   # street lamps
-        s.append({"scene": KIT + "lamp_post.glb", "pos": [-56.5, H, z], "yaw_deg": 270})
-        s.append({"scene": KIT + "lamp_post.glb", "pos": [56.5, H, z], "yaw_deg": 90})
     trees = [(-30, -20), (-32, 12), (-30, 40), (30, 42), (32, 16), (-31, -34), (34, -54),
              (-34, -46), (-6, 22), (12, 26), (-22, 6), (-33, 48), (36, 50), (-27, -51), (20, -44)]
     def on_court(x, z):
@@ -270,7 +263,14 @@ def props():
     spots = [(-48, -56), (-49.5, -57.2), (-48.4, -58.6), (48, -70), (49.4, -69), (48.6, -71.4),
              (-34, 60), (-35.4, 61.2), (34, 64), (35.4, 62.8), (-36, -40), (36, 40),
              (-10, 78), (10, 78), (-50, 70), (50, -76)]
-    return [{"id": i, "kind": "fuel_barrel", "pos": [x, H, z]} for i, (x, z) in enumerate(spots)]
+    out = [{"id": i, "kind": "fuel_barrel", "pos": [x, H, z]} for i, (x, z) in enumerate(spots)]
+    # Street lamps (T-047): knocked over by a fast car (`KnockableLamp`), solid for slow ones.
+    lamps = [(x, -6.5, 180) for x in (-50, -32, -14, 14, 32, 50)] + [(x, 6.5, 0) for x in (-41, -23, 23, 41)]
+    for z in (-48, -16, 16, 48):
+        lamps += [(-56.5, z, 270), (56.5, z, 90)]
+    for x, z, yaw in lamps:
+        out.append({"id": len(out), "kind": "lamp_post", "pos": [x, H, z], "yaw_deg": yaw})
+    return out
 
 
 def waypoints():

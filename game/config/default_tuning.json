@@ -360,6 +360,8 @@
   "weapons.hay_bale_hp": 8,
   "weapons.guardrail_break_speed_mps": 14.0,
   "weapons.guardrail_sensor_m": 1.4,
+  "weapons.lamp_hp": 25,
+  "weapons.lamp_break_speed_mps": 6.0,
   "weapons.rooftop_fall_damage": 35,
   "weapons.fall_invuln_s": 1.0,
   "weapons.prop_chain_delay_ms": 140,

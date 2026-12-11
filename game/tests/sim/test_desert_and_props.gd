@@ -153,6 +153,37 @@ func test_guardrail_solid_when_slow_breaks_when_fast() -> void:
 	assert_true(-car.linear_velocity.z > v_before * 0.85, "not stopped by the rail (%.1f m/s)" % -car.linear_velocity.z)
 
 
+## T-047: a Warsaw lamp post stops a slow car; a fast one knocks it over (it topples away) and
+## keeps going; it stands again after a round reset.
+func test_lamp_post_solid_when_slow_knocked_down_when_fast() -> void:
+	_flat()
+	var car: ChassisPhysics = _car("prototype", 0, Vector3(0.0, 1.2, 0.0), 0.0)
+	_make_rig([car], [{"id": 0, "kind": "lamp_post", "pos": Vector3(0.0, 0.0, -8.0), "yaw_deg": 90.0}])
+	await await_physics_frames(10)
+	var lamp: KnockableLamp = _rig.props[0]
+	car.queue_correction(CarState.from_transform(car.global_transform, Vector3(0.0, 0.0, -3.0), Vector3.ZERO), 1.0)
+	await await_physics_frames(120)
+	assert_false(lamp.destroyed, "slow car does not knock the lamp over")
+	assert_true(car.global_position.z > -8.0, "slow car stopped by the pole (z %.2f)" % car.global_position.z)
+	var fast: float = Tuning.get_float("weapons.lamp_break_speed_mps") + 8.0
+	car.queue_correction(CarState.from_transform(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, 4.0)),
+			Vector3(0.0, 0.0, -fast), Vector3.ZERO), 1.0)
+	var inp := PlayerInput.new()
+	inp.throttle = 1.0
+	for _i: int in 70:
+		car.set_input(inp)
+		await await_physics_frames(1)
+	assert_true(lamp.destroyed and lamp.is_presented_destroyed(), "fast car knocked the lamp over")
+	assert_true(car.global_position.z < -12.0, "fast car went past (z %.2f)" % car.global_position.z)
+	assert_true(absf(angle_difference(lamp.fall_yaw, PI)) < 0.3, "falls the way the car went (-Z)")
+	assert_true(_events.any(func(e: Dictionary) -> bool: return e["kind"] == &"prop_destroyed"), "prop_destroyed event")
+	await await_process_frames(80)
+	assert_near(lamp.fall_progress(), 1.0, 0.001, "lying on the ground")
+	_rig.reset_round()
+	await await_physics_frames(3)
+	assert_false(lamp.destroyed or lamp.is_presented_destroyed(), "lamp stands again after reset")
+
+
 func test_fall_off_respawn_ko_and_crusher_with_victim() -> void:
 	ChassisFixture.build_ground(_world, 40.0)  # 40 m square, pit beyond x = 20
 	var crusher: ChassisPhysics = _car("crusher", 0, Vector3(0.0, 1.4, 6.0), 0.0)

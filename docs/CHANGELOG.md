@@ -4,6 +4,15 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-047 Warsaw: street lamps a car can knock down (2026-12-11)
+
+- Owner: "Lampy powinny być możliwe do zniszczenia przez samochód". The 18 lamp posts were
+  scenery without a collider. Now prop kind `lamp_post` (`KnockableLamp`, ids 16-33): solid for
+  slow cars, knocked over just before contact at `weapons.lamp_break_speed_mps` (6 m/s) or by
+  weapon damage (`weapons.lamp_hp` 25); the post topples about its base the way the car went
+  (0.9 s, small bounce), lies there until the round resets. Synced like the guardrails
+  (`prop_destroyed` with `yaw`, `intact_props_mask`); break sound = guardrail clank, lower pitch.
+
 ## T-046 Warsaw: realistic city panorama + flicker fixes (2026-12-11)
 
 - Owner: "Panorama miasta wygląda jakoś za mało realistycznie" (photo of the Warsaw centre).

@@ -223,6 +223,11 @@ func _make_prop(spec: Dictionary, id: int, hidden_pad: PickupPad) -> Node:
 		add_child(g)
 		g.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), float(spec.get("length_m", 4.0)), _cars, _auth)
 		return g
+	if kind == "lamp_post":
+		var lamp := KnockableLamp.new()
+		add_child(lamp)
+		lamp.setup(id, spec["pos"] as Vector3, float(spec.get("yaw_deg", 0.0)), _auth)
+		return lamp
 	if kind == "hay_bale":
 		var h := SmashableHayBale.new()
 		add_child(h)

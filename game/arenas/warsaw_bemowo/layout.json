@@ -293,6 +293,186 @@
         4.3999999999999995,
         -76
       ]
+    },
+    {
+      "id": 16,
+      "kind": "lamp_post",
+      "pos": [
+        -50,
+        4.3999999999999995,
+        -6.5
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 17,
+      "kind": "lamp_post",
+      "pos": [
+        -32,
+        4.3999999999999995,
+        -6.5
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 18,
+      "kind": "lamp_post",
+      "pos": [
+        -14,
+        4.3999999999999995,
+        -6.5
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 19,
+      "kind": "lamp_post",
+      "pos": [
+        14,
+        4.3999999999999995,
+        -6.5
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 20,
+      "kind": "lamp_post",
+      "pos": [
+        32,
+        4.3999999999999995,
+        -6.5
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 21,
+      "kind": "lamp_post",
+      "pos": [
+        50,
+        4.3999999999999995,
+        -6.5
+      ],
+      "yaw_deg": 180
+    },
+    {
+      "id": 22,
+      "kind": "lamp_post",
+      "pos": [
+        -41,
+        4.3999999999999995,
+        6.5
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "id": 23,
+      "kind": "lamp_post",
+      "pos": [
+        -23,
+        4.3999999999999995,
+        6.5
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "id": 24,
+      "kind": "lamp_post",
+      "pos": [
+        23,
+        4.3999999999999995,
+        6.5
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "id": 25,
+      "kind": "lamp_post",
+      "pos": [
+        41,
+        4.3999999999999995,
+        6.5
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "id": 26,
+      "kind": "lamp_post",
+      "pos": [
+        -56.5,
+        4.3999999999999995,
+        -48
+      ],
+      "yaw_deg": 270
+    },
+    {
+      "id": 27,
+      "kind": "lamp_post",
+      "pos": [
+        56.5,
+        4.3999999999999995,
+        -48
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "id": 28,
+      "kind": "lamp_post",
+      "pos": [
+        -56.5,
+        4.3999999999999995,
+        -16
+      ],
+      "yaw_deg": 270
+    },
+    {
+      "id": 29,
+      "kind": "lamp_post",
+      "pos": [
+        56.5,
+        4.3999999999999995,
+        -16
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "id": 30,
+      "kind": "lamp_post",
+      "pos": [
+        -56.5,
+        4.3999999999999995,
+        16
+      ],
+      "yaw_deg": 270
+    },
+    {
+      "id": 31,
+      "kind": "lamp_post",
+      "pos": [
+        56.5,
+        4.3999999999999995,
+        16
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "id": 32,
+      "kind": "lamp_post",
+      "pos": [
+        -56.5,
+        4.3999999999999995,
+        48
+      ],
+      "yaw_deg": 270
+    },
+    {
+      "id": 33,
+      "kind": "lamp_post",
+      "pos": [
+        56.5,
+        4.3999999999999995,
+        48
+      ],
+      "yaw_deg": 90
     }
   ],
   "terrain": [
@@ -1622,164 +1802,6 @@
         6
       ],
       "yaw_deg": 270
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -50,
-        4.3999999999999995,
-        -6.5
-      ],
-      "yaw_deg": 180
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -32,
-        4.3999999999999995,
-        -6.5
-      ],
-      "yaw_deg": 180
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -14,
-        4.3999999999999995,
-        -6.5
-      ],
-      "yaw_deg": 180
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        14,
-        4.3999999999999995,
-        -6.5
-      ],
-      "yaw_deg": 180
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        32,
-        4.3999999999999995,
-        -6.5
-      ],
-      "yaw_deg": 180
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        50,
-        4.3999999999999995,
-        -6.5
-      ],
-      "yaw_deg": 180
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -41,
-        4.3999999999999995,
-        6.5
-      ]
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -23,
-        4.3999999999999995,
-        6.5
-      ]
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        23,
-        4.3999999999999995,
-        6.5
-      ]
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        41,
-        4.3999999999999995,
-        6.5
-      ]
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -56.5,
-        4.3999999999999995,
-        -48
-      ],
-      "yaw_deg": 270
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        56.5,
-        4.3999999999999995,
-        -48
-      ],
-      "yaw_deg": 90
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -56.5,
-        4.3999999999999995,
-        -16
-      ],
-      "yaw_deg": 270
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        56.5,
-        4.3999999999999995,
-        -16
-      ],
-      "yaw_deg": 90
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -56.5,
-        4.3999999999999995,
-        16
-      ],
-      "yaw_deg": 270
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        56.5,
-        4.3999999999999995,
-        16
-      ],
-      "yaw_deg": 90
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        -56.5,
-        4.3999999999999995,
-        48
-      ],
-      "yaw_deg": 270
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/lamp_post.glb",
-      "pos": [
-        56.5,
-        4.3999999999999995,
-        48
-      ],
-      "yaw_deg": 90
     },
     {
       "scene": "res://assets/jagobo_elms/elm_a.glb",

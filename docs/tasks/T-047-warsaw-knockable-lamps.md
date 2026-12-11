@@ -1,6 +1,6 @@
 # T-047 — Warsaw: street lamps a car can knock down
 
-- **Status:** in progress (Claude Code, 2026-12-11)
+- **Status:** done (Claude Code, 2026-12-11)
 - **Read first (context budget):** `game/sim/props/breakable_guardrail.gd`, `game/sim/weapons/combat_rig.gd`, `tools/assets/warsaw_kit/make_layout.py`
 - **Touch ONLY:** `game/sim/props/`, `game/sim/weapons/combat_rig.gd`, `game/sim/audio_catalog.gd`, `game/arenas/`, `game/config/`, `tools/assets/warsaw_kit/`, `game/tests/`, docs
 
