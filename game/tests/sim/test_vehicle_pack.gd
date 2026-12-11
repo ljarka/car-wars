@@ -18,6 +18,7 @@ func before_each() -> void:
 func after_each() -> void:
 	PackFixture.cleanup()
 	Tuning.set_value("packs.max_triangles", Tuning.config.default_value("packs.max_triangles"))
+	Tuning.set_value("packs.max_materials", Tuning.config.default_value("packs.max_materials"))
 	_world.queue_free()
 	await await_process_frames(1)
 
@@ -129,6 +130,14 @@ func test_limits_and_bad_packs_are_rejected() -> void:
 	assert_true(problems.size() == 1 and problems[0].contains("triangles"), "triangle cap: %s" % str(problems))
 	assert_false(VehicleRegistry.has("pack.big"), "not registered")
 	assert_false(Tuning.config.packs.has("pack.big"), "physics dropped")
+	Tuning.set_value("packs.max_triangles", Tuning.config.default_value("packs.max_triangles"))
+	PackFixture.install("manymats", VehicleRegistry.BRUISER, PackFixture.KENNEY_GLB,
+			PackFixture.base_physics(VehicleRegistry.BRUISER))
+	Tuning.set_value("packs.max_materials", 1)
+	problems = PackLoader.load_pack(PackFixture.ROOT.path_join("manymats"))
+	assert_true(problems.size() == 1 and problems[0].contains("materials"), "material cap (T-041): %s" % str(problems))
+	assert_false(VehicleRegistry.has("pack.manymats"), "not registered")
+	Tuning.set_value("packs.max_materials", Tuning.config.default_value("packs.max_materials"))
 	PackFixture.install("nomodel", VehicleRegistry.BRUISER, "", PackFixture.base_physics(VehicleRegistry.BRUISER))
 	assert_false(PackLoader.load_pack(PackFixture.ROOT.path_join("nomodel")).is_empty(), "missing model")
 	PackFixture.install("renamed", VehicleRegistry.BRUISER, "box:",

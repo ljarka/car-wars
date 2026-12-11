@@ -3263,6 +3263,15 @@
     "label_en": "Vehicle pack: max triangles",
     "label_pl": "Pakiet auta: maks. trójkątów"
   },
+  "packs.max_materials": {
+    "type": "int",
+    "min": 1,
+    "max": 64,
+    "step": 1,
+    "unit": "",
+    "label_en": "Vehicle pack: max materials",
+    "label_pl": "Pakiet auta: maks. materiałów"
+  },
   "packs.max_texture_px": {
     "type": "int",
     "min": 256,

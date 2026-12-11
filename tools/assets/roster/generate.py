@@ -31,7 +31,10 @@ from _suspension import build_suspension
 from _trucks import TRUCKS
 from _wheels import place_wheels
 
-CAR_TRI_BUDGET = 16000
+# T-041: raised from 16 000 after a phone test (every car 4x denser, LODs off: ~+0.3 ms GPU, same
+# FPS). Materials are capped instead: each one is a draw call plus a shadow draw per car.
+CAR_TRI_BUDGET = 50000
+CAR_MATERIAL_BUDGET = 20
 
 CARS = {**MUSCLES, **TRUCKS, **BUGGIES}
 
@@ -69,6 +72,9 @@ def build_car(car_id, out):
     tris = sum(mk.triangle_count(o) for o in all_objs if o.type == "MESH")
     if tris > CAR_TRI_BUDGET:
         raise SystemExit(f"{car_id}: {tris} triangles > budget {CAR_TRI_BUDGET}")
+    used = {s.material.name for o in all_objs if o.type == "MESH" for s in o.material_slots if s.material}
+    if len(used) > CAR_MATERIAL_BUDGET:
+        raise SystemExit(f"{car_id}: {len(used)} materials > budget {CAR_MATERIAL_BUDGET}")
     bpy.ops.object.select_all(action="DESELECT")
     for o in all_objs:
         o.select_set(True)

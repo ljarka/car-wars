@@ -95,6 +95,11 @@ static func load_model(path: String) -> Node3D:
 		root.free()
 		last_problems.append("model: %d triangles (allowed 1-%d)" % [tris, Tuning.get_int("packs.max_triangles")])
 		return null
+	var mats: int = material_count(root)
+	if mats > Tuning.get_int("packs.max_materials"):
+		root.free()
+		last_problems.append("model: %d materials (allowed %d)" % [mats, Tuning.get_int("packs.max_materials")])
+		return null
 	return root
 
 
@@ -109,6 +114,19 @@ static func triangle_count(root: Node) -> int:
 			var idx: int = am.surface_get_array_index_len(i)
 			tris += floori((idx if idx > 0 else am.surface_get_array_len(i)) / 3.0)
 	return tris
+
+
+## Distinct surface materials (T-041): each is a draw call plus a shadow draw per car.
+static func material_count(root: Node) -> int:
+	var seen: Dictionary = {}
+	for found: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (found as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		for i: int in mesh.get_surface_count():
+			var m: Material = mesh.surface_get_material(i)
+			seen[m.get_instance_id() if m != null else 0] = true
+	return seen.size()
 
 
 static func _drop(manifest: PackManifest, dir: String) -> void:

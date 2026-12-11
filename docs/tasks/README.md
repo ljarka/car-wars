@@ -102,7 +102,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-038 Arena look: baked AO + horizon panoramas, quality preset, v1.8.0](T-038-warsaw-baked-ao-and-horizon.md) | owner request | `tools/assets/`, `game/assets/look/` | done (Claude Code, 2026-12-11) |
 | [T-039 Warsaw facades: lighter weathering](T-039-warsaw-cleaner-facades.md) | owner feedback | `tools/assets/`, `game/assets/generated/warsaw_kit/` | done (Claude Code, 2026-12-11) |
 | [T-040 Arena skies: painted clouds + per-arena sky colours](T-040-arena-sky-clouds.md) | owner request | `tools/assets/clouds/`, `game/assets/look/` | in progress (Claude Code, 2026-12-11) |
-| [T-041 Car detail budget + render-scale study](T-041-car-budget-and-render-scale.md) | owner request | `tools/assets/roster/`, `game/vehicles/pack/`, `game/config/` | in progress (Claude Code, 2026-12-11) |
+| [T-041 Car detail budget + render-scale study](T-041-car-budget-and-render-scale.md) | owner request | `tools/assets/roster/`, `game/vehicles/pack/`, `game/config/` | done (Claude Code, 2026-12-11) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

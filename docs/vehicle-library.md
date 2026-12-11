@@ -34,7 +34,7 @@ Weapon mounts: empty nodes `mount_hood`, `mount_roof`, `mount_trunk`, `mount_lef
 place the base car's mount markers exactly (Sky Mortar + mines use `TrunkMount`, homing missile
 `RoofMount`); missing ones are mapped from the base car's bounds.
 
-Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 8 MB, ≤ 60 000 triangles,
+Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 8 MB, ≤ 60 000 triangles, ≤ 20 materials,
 textures ≤ 2048 px, download ≤ 16 MB. `spc:compactor` only on a `crusher` base.
 
 ## 2. Build

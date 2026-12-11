@@ -74,7 +74,9 @@ UI consistency — all plain-text assets an agent can write once and reuse.
    characters, levels or logos — genre and era only. Style rule changes from "low-poly,
    flat-shaded" to **stylized modern**: bevelled edges, smooth shading with crisp feature lines,
    PBR-lite materials (clear-coat paint, chrome, glass, rust, timber). Triangle budgets: car
-   ≤ 16 000 (body + 4 wheels), prop ≤ 8 000, set piece / formation ≤ 14 000 (still checked by the
+   ≤ 50 000 (body + 4 wheels) and ≤ 20 materials (raised from 16 000 on 2026-12-11, T-041: on the
+   owner's phone every car 4x denser with LODs off cost ~0.3 ms GPU and no FPS; materials, i.e.
+   draw calls + shadow draws, are what costs), prop ≤ 8 000, set piece / formation ≤ 14 000 (still checked by the
    generators). Roster cars come from `tools/assets/roster/`, arena pieces from
    `tools/assets/arena_kit/`.
 8. **Still not used:** a paid, single-style asset pack (everything shipped stays CC0 or our own).

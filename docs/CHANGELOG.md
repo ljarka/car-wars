@@ -4,6 +4,19 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-041 Car detail budget + render-scale study (done 2026-12-11)
+
+- Owner: "Dlaczego ograniczyliśmy skomplikowanie modeli samochodów?" Phone A/B in Warsaw (Auto):
+  every roster car 4x denser (45-64k tris) cost nothing with Godot's import LODs (prims 179k ->
+  204k) and ~+0.3 ms GPU with LODs off (282k), FPS ~40 either way. Roster budget 16 000 -> 50 000
+  triangles + 20 materials (`tools/assets/roster/generate.py`, ADR 0016 item 7); packs get
+  `packs.max_materials` 20 (`PackLoader.material_count`; roster cars use 14-18, hosted packs 10-18).
+- Render-scale study (Warsaw, Auto preset, 2 alternating passes x 4 samples, not shipped):
+  scale 1.0 -> GPU ~21 ms / 39-40 FPS; 0.75 (current Auto) ~18.3 ms / 39-44; 0.6 ~14.5 ms /
+  54-59; 0.5 ~12.5 ms / 57-60 (visible jaggies on shadow edges and poles); 0.6 + FSR 1 looks and
+  costs the same as bilinear 0.6. About 9 ms of the frame does not scale with resolution (shadow
+  map, vertex work), so 0.6 is the step that crosses the 16.7 ms line of the 120 Hz panel.
+
 ## T-039 Warsaw facades: lighter weathering (done 2026-12-11)
 
 - Owner on v1.8.0: "elewacja tych budynków w Warszawie wyszła zbyt brudna". `_ao_bake.py` gains
