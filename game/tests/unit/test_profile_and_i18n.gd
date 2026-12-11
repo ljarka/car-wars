@@ -217,4 +217,8 @@ func test_quality_preset_drives_low_quality_and_render_scale() -> void:
 	cfg.set_value("vfx.low_quality", true)
 	store.apply_quality(cfg, vp, false)
 	assert_true(cfg.get_bool("vfx.low_quality"), "boot keeps a TUNE override with Auto")
+	var auto_scale: float = float(ProjectSettings.get_setting("rendering/scaling_3d/scale.android"))
+	assert_near(auto_scale, 0.6, 0.001, "T-042: Auto renders at 60 % on Android")
+	assert_true(float(ProfileStore.QUALITY_SCALE_3D["low"]) < auto_scale, "Low below Auto")
+	assert_true(float(ProfileStore.QUALITY_SCALE_3D["high"]) > auto_scale, "High above Auto")
 	vp.queue_free()

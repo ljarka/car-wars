@@ -4,6 +4,12 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-042 Auto render scale 0.6, pack model limit 10 MB (done 2026-12-11)
+
+- Owner on the T-041 study: "60% jest ok". `rendering/scaling_3d/scale.android` 0.75 -> 0.6 (Auto),
+  Low 0.6 -> 0.5 (plus no shadows / glow), High stays 0.9 (`ProfileStore.QUALITY_SCALE_3D`).
+  Warsaw on the owner's phone: ~40 -> 54-59 FPS. `packs.max_glb_mb` 8 -> 10.
+
 ## T-041 Car detail budget + render-scale study (done 2026-12-11)
 
 - Owner: "Dlaczego ograniczyliśmy skomplikowanie modeli samochodów?" Phone A/B in Warsaw (Auto):

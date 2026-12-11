@@ -201,8 +201,9 @@ static func apply_tilt_preset(tuning: TuningConfig, preset: String) -> void:
 
 
 ## 3D render scale per Graphics quality preset on phones (T-038); "auto" keeps the project's
-## Android default (`rendering/scaling_3d/scale.android`). Desktop always renders at 1.0.
-const QUALITY_SCALE_3D: Dictionary = {"high": 0.9, "low": 0.6}
+## Android default (`rendering/scaling_3d/scale.android`, 0.6 since T-042: on the owner's phone
+## 0.75 -> 0.6 took Warsaw from ~40 to 54-59 FPS). Desktop always renders at 1.0.
+const QUALITY_SCALE_3D: Dictionary = {"high": 0.9, "low": 0.5}
 
 
 ## Applies the Graphics quality preset (T-038; it used to be saved but never read): Low turns

@@ -363,7 +363,7 @@
   "weapons.rooftop_fall_damage": 35,
   "weapons.fall_invuln_s": 1.0,
   "weapons.prop_chain_delay_ms": 140,
-  "packs.max_glb_mb": 8,
+  "packs.max_glb_mb": 10,
   "packs.max_triangles": 60000,
   "packs.max_materials": 20,
   "packs.max_texture_px": 2048,
