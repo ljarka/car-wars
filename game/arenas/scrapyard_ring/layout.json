@@ -5,7 +5,7 @@
     164,
     164
   ],
-  "notes": "Expanded Scrapyard Ring (164x164 m): sunken central pit at y=0 (Golden Crate ringed by 8 barrels), 4 wide entry ramps, raised concrete perimeter ring at y=2.6 with 4 Boost Pads, real 3D shipping container cover + stacked upper containers, overhead light gantries, cranes, grandstands and a full 360-degree industrial skyline. Point-symmetric.",
+  "notes": "Expanded Scrapyard Ring (164x164 m): sunken central pit at y=0 (Golden Crate ringed by 8 barrels), 4 wide entry ramps, raised concrete perimeter ring at y=2.6 with 4 Boost Pads, real 3D shipping container cover + stacked upper containers, overhead light gantries, cranes, grandstands and a full 360-degree industrial skyline. Point-symmetric. Six oil slicks (T-049) on the ring roads and the pit floor: a short skid.",
   "ground": {
     "size_m": 1600,
     "material": "ground"
@@ -723,6 +723,66 @@
         -49
       ],
       "yaw_deg": 90
+    },
+    {
+      "scene": "oil_slick",
+      "pos": [
+        22,
+        2.6,
+        57
+      ],
+      "yaw_deg": 20,
+      "scale": 1.0
+    },
+    {
+      "scene": "oil_slick",
+      "pos": [
+        -22,
+        2.6,
+        -57
+      ],
+      "yaw_deg": 200,
+      "scale": 1.0
+    },
+    {
+      "scene": "oil_slick",
+      "pos": [
+        57,
+        2.6,
+        -24
+      ],
+      "yaw_deg": 110,
+      "scale": 1.15
+    },
+    {
+      "scene": "oil_slick",
+      "pos": [
+        -57,
+        2.6,
+        24
+      ],
+      "yaw_deg": 290,
+      "scale": 1.15
+    },
+    {
+      "scene": "oil_slick",
+      "pos": [
+        10,
+        0,
+        -12
+      ],
+      "yaw_deg": 60,
+      "scale": 0.85
+    },
+    {
+      "scene": "oil_slick",
+      "pos": [
+        -10,
+        0,
+        12
+      ],
+      "yaw_deg": 240,
+      "scale": 0.85
     }
   ],
   "scenery": [

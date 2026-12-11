@@ -13,9 +13,11 @@
 ## least forward throttle, so a held car still lurches forward when the lever is not pushed.
 ## Moving ground (T-035 conveyor belt): every speed is measured relative to `ground_velocity`, so a
 ## held car rides along and the throttle adds to the belt's speed.
+## Oil (T-049 `OilSlick`): while `slip_left_s` > 0 the lateral grip drops to
+## `driving.oil_grip_mult` and the steering's yaw authority to `driving.oil_steer_mult` (a skid).
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult,
 ## ground_normal, boost_throttle, ground_velocity) -> void`,
-## `drifting`, `forward_speed`.
+## `drifting`, `forward_speed`, `slip_left_s`.
 class_name DriveModel
 extends RefCounted
 
@@ -28,6 +30,7 @@ const AGAINST_BELT_SPEED_MULT: float = 0.72
 
 var drifting: bool = false
 var forward_speed: float = 0.0
+var slip_left_s: float = 0.0
 
 
 func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
@@ -84,6 +87,10 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	state.apply_central_force(drive_forward * force * grounded_ratio)
 	state.apply_torque(right * force * grounded_ratio * cfg.get_float("driving.pitch_transfer_height_m"))
 	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).
+	var oiled: bool = slip_left_s > 0.0
+	slip_left_s = maxf(0.0, slip_left_s - state.step)
+	if oiled:
+		grip_mult *= cfg.get_float("driving.oil_grip_mult")
 	var grip: float = cfg.get_float("driving.drift_grip" if drifting else "driving.lateral_grip") * grip_mult
 	state.apply_central_force(-right * lateral_speed * grip * mass * grounded_ratio)
 	# Steering: yaw-rate target scaled by speed, reversed when rolling backwards.
@@ -92,7 +99,8 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 	var target_yaw: float = -steer * deg_to_rad(cfg.get_float(prefix + "turn_speed")) * speed_factor * direction
 	var up: Vector3 = basis.y
 	var yaw_rate: float = state.angular_velocity.dot(up)
-	var yaw_accel: float = (target_yaw - yaw_rate) * cfg.get_float("driving.yaw_response")
+	var yaw_accel: float = (target_yaw - yaw_rate) * cfg.get_float("driving.yaw_response") \
+			* (cfg.get_float("driving.oil_steer_mult") if oiled else 1.0)
 	state.apply_torque(state.inverse_inertia_tensor.inverse() * (up * yaw_accel * grounded_ratio))
 
 

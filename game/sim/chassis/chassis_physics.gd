@@ -8,6 +8,7 @@
 ## `forward_speed()`, `steer_input()`, `grounded_corners()`, `tilt_deg()`, `sim_clock`, shallow water
 ## (`set_in_water(on)` from `WaterZone`, `in_water()`: `driving.water_*` speed/grip/drag), moving
 ## ground (`set_belt(provider, on)` from `ConveyorBelt`, T-035: drive forces act relative to it),
+## oil (`oil_slip(seconds)` from `OilSlick`, T-049: a short skid, `DriveModel.slip_left_s`),
 ## signal `ram_detected(other, closing_speed, dmg)` (damage applied via Authority, T-010).
 class_name ChassisPhysics
 extends RigidBody3D
@@ -122,6 +123,10 @@ func set_in_water(on: bool) -> void:
 
 func in_water() -> bool:
 	return _water_zones > 0
+
+
+func oil_slip(seconds: float) -> void:
+	_drive.slip_left_s = maxf(_drive.slip_left_s, seconds)
 
 
 func set_belt(provider: Callable, on: bool) -> void:

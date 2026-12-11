@@ -4,6 +4,15 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-049 Scrapyard Ring: oil slicks (2026-12-11)
+
+- Owner: "Na arenie złomowisko powinny być plamy oleju, jak się wjedzie w taką plamę to samochód
+  wpada w krótkotrwały poślizg". Six point-symmetric glossy black slicks (prefab `oil_slick`,
+  `OilSlick`) on the ring roads and the pit floor. Entering one: `driving.oil_slip_s` (1.1 s) of
+  12% lateral grip and 15% steering authority (`DriveModel.slip_left_s`) plus a yaw kick that
+  grows with speed (`driving.oil_spin`): ~36 deg at 16 m/s, then grip returns. Static geometry,
+  derived per peer like shallow water (nothing replicated).
+
 ## T-048 Desert Canyon: destructible gas stations inside the walls (2026-12-11)
 
 - Owner: "Ta stacja benzynowa powinna być wewnątrz ogrodzenia, powinna mieć więcej detali i

@@ -21,6 +21,8 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   ram / nearby-blast damage walks the car's 5 stages (`station_visual.gd`), 0 HP = big multi-burst blast + ruin.
 - `smashable_hay_bale.gd` (`SmashableHayBale`) — Prairie Farm hay bale on `props` only; cars drive
   through and burst it into straw chunks (`weapons.hay_bale_hp`, synced via `intact_props_mask`).
+- `oil_slick.gd` (`OilSlick`, T-049) — Scrapyard puddle (`hazards`): entering car skids (`ChassisPhysics.oil_slip`,
+  `driving.oil_*`) + speed-scaled yaw kick; derived per peer like `WaterZone`. Prefab `arenas/prefabs/oil_slick.tscn`.
 - `garage_door.gd` (`GarageDoor`, T-033) — solid roll-up car park door (`AnimatableBody3D`, `world`):
   rolls up while a car is within `weapons.garage_door_range_m` (`sim`), derived per peer like
   `WaterZone`. Prefab `arenas/prefabs/garage_door.tscn`. Public: `openness`, `range_override_m`.

@@ -389,6 +389,22 @@
     "label_en": "Shallow water grip multiplier",
     "label_pl": "Mnożnik przyczepności w wodzie"
   },
+  "driving.oil_slip_s": {
+    "type": "float", "min": 0.1, "max": 5.0, "step": 0.1, "unit": "s",
+    "label_en": "Oil slick skid time", "label_pl": "Plama oleju: czas poślizgu"
+  },
+  "driving.oil_grip_mult": {
+    "type": "float", "min": 0.0, "max": 1.0, "step": 0.01, "unit": "x",
+    "label_en": "Oil slick grip multiplier", "label_pl": "Plama oleju: mnożnik przyczepności"
+  },
+  "driving.oil_steer_mult": {
+    "type": "float", "min": 0.0, "max": 1.0, "step": 0.01, "unit": "x",
+    "label_en": "Oil slick steering multiplier", "label_pl": "Plama oleju: mnożnik skrętu"
+  },
+  "driving.oil_spin": {
+    "type": "float", "min": 0.0, "max": 1.0, "step": 0.01, "unit": "x",
+    "label_en": "Oil slick spin kick", "label_pl": "Plama oleju: siła obrotu"
+  },
   "driving.angular_drag": {
     "type": "float",
     "min": 0.0,

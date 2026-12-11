@@ -1,6 +1,6 @@
 # T-049 — Scrapyard Ring: oil slicks that send cars into a short skid
 
-- **Status:** in progress (Claude Code, 2026-12-11)
+- **Status:** done (Claude Code, 2026-12-11)
 - **Read first (context budget):** `game/sim/props/water_zone.gd`, `game/sim/chassis/drive_model.gd`, `game/arenas/scrapyard_ring/layout.json`
 - **Touch ONLY:** `game/sim/props/`, `game/sim/chassis/`, `game/arenas/`, `game/config/`, `game/tests/`, docs
 
