@@ -32,6 +32,37 @@ SHL = SCHOOL_L / 2
 RAMP_Z = SZ - SHL - SCHOOL_RAMP_W / 2     # school ramp lane centre (z)
 TALL = [(-44.0, -33.0, 0), (-44.0, 33.0, 0), (44.0, -33.0, 0), (44.0, 33.0, 0)]
 EXTENT = 300.0                    # raised street level reaches the skyline
+# T-045 sledding hill west of the park's main path, across from the basketball court: elliptical
+# base 24 x 22 m, crest 4 m high set 2.5 m west of centre, so the long gentle run faces the court
+# (east) and the back is steeper. Same profile as `ArenaBuilder.hill_height`.
+HILL_C = (-15.5, -39.0)
+HILL_SIZE = (24.0, 4.0, 22.0)
+HILL_CREST = (-2.5, 0.0)
+HILL_SINK = 0.15
+
+
+def hill_height(x, z):
+    """Hill surface height above street level at world (x, z); 0 off the hill."""
+    ax, az = HILL_SIZE[0] / 2, HILL_SIZE[2] / 2
+    cx, cz = HILL_CREST
+    dx, dz = x - HILL_C[0] - cx, z - HILL_C[1] - cz
+    d = math.hypot(dx, dz)
+    if d < 1e-4:
+        return HILL_SIZE[1]
+    ux, uz = dx / d, dz / d
+    qa = ux * ux / (ax * ax) + uz * uz / (az * az)
+    qb = 2 * (cx * ux / (ax * ax) + cz * uz / (az * az))
+    qc = cx * cx / (ax * ax) + cz * cz / (az * az) - 1
+    reach = (-qb + math.sqrt(max(0.0, qb * qb - 4 * qa * qc))) / (2 * qa)
+    t = d / reach
+    if t >= 1:
+        return 0.0
+    return max(0.0, (HILL_SIZE[1] + HILL_SINK) * (math.cos(math.pi * t) + 1) / 2 - HILL_SINK)
+
+
+def on_hill(x, z, margin=1.0):
+    ax, az = HILL_SIZE[0] / 2 + margin, HILL_SIZE[2] / 2 + margin
+    return ((x - HILL_C[0]) / ax) ** 2 + ((z - HILL_C[1]) / az) ** 2 <= 1.0
 
 
 def box(pos, size, material="concrete", hidden=True, yaw=0.0):
@@ -117,6 +148,8 @@ def terrain():
     # Kicker on the park path: boost (0, 40) -> jump north toward the Golden Crate.
     t.append({"type": "ramp", "pos": [0, H, 30], "size": [7.0, 1.35, 7.0], "yaw_deg": 0,
               "material": "ramp"})
+    t.append({"type": "hill", "pos": [HILL_C[0], H, HILL_C[1]], "size": list(HILL_SIZE),
+              "crest": list(HILL_CREST), "material": "grass"})
     return t
 
 
@@ -146,8 +179,8 @@ def scenery():
     for z in (-48, -16, 16, 48):                                   # street lamps
         s.append({"scene": KIT + "lamp_post.glb", "pos": [-56.5, H, z], "yaw_deg": 270})
         s.append({"scene": KIT + "lamp_post.glb", "pos": [56.5, H, z], "yaw_deg": 90})
-    trees = [(-30, -20), (-32, 12), (-30, 40), (30, 42), (32, 16), (-14, -40), (34, -54),
-             (-34, -46), (-6, 22), (12, 26), (-22, 6), (-33, 48), (36, 50), (-20, -44), (20, -44)]
+    trees = [(-30, -20), (-32, 12), (-30, 40), (30, 42), (32, 16), (-31, -34), (34, -54),
+             (-34, -46), (-6, 22), (12, 26), (-22, 6), (-33, 48), (36, 50), (-27, -51), (20, -44)]
     def on_court(x, z):
         return 9.0 <= x <= 27.0 and -38.5 <= z <= -5.5
 
@@ -161,20 +194,32 @@ def scenery():
         # One intentional grass/flower cluster tucked near each tree base
         ang = i * 2.1
         tx, tz = round(x + math.cos(ang) * 2.4, 1), round(z + math.sin(ang) * 2.4, 1)
-        if not on_court(tx, tz):
+        if not on_court(tx, tz) and not on_hill(tx, tz):
             piece = "wildflower_tuft.glb" if i % 2 == 0 else "grass_tuft.glb"
             s.append({"scene": FOLIAGE + piece, "pos": [tx, H, tz],
                       "yaw_deg": (i * 73) % 360, "scale": round(1.0 + (i % 3) * 0.15, 2)})
     for i, (x, z) in enumerate([(-10, -24), (14, 40), (-26, 40), (-26, 12), (24, 24)]):
-        if not on_court(x, z):
+        if not on_court(x, z) and not on_hill(x, z):
             s.append({"scene": FOLIAGE + "bush_green.glb", "pos": [x, H, z], "yaw_deg": i * 70})
     park_tufts = [(-18, 12), (-25, 22), (-8, 18), (10, 16), (14, 32), (-16, -16), (-24, -24), (-18, 36)]
     for i, (x, z) in enumerate(park_tufts):
-        if on_court(x, z):
+        if on_court(x, z) or on_hill(x, z):
             continue
         piece = "wildflower_tuft.glb" if i % 2 == 0 else "grass_tuft.glb"
         s.append({"scene": FOLIAGE + piece, "pos": [x, H, z],
                   "yaw_deg": (i * 59) % 360, "scale": round(1.05 + (i % 2) * 0.18, 2)})
+    # A few grass tufts around the hill's lower slopes (owner: the slopes stay clean, mown grass).
+    rng_k = 0
+    for ring, count in ((0.82, 7),):
+        for j in range(count):
+            a = 2 * math.pi * (j + 0.37 * ring * 7) / count
+            x = HILL_C[0] + HILL_CREST[0] * (1 - ring) + math.cos(a) * ring * HILL_SIZE[0] / 2
+            z = HILL_C[1] + HILL_CREST[1] * (1 - ring) + math.sin(a) * ring * HILL_SIZE[2] / 2
+            piece = "wildflower_tuft.glb" if rng_k == 3 else "grass_tuft.glb"
+            s.append({"scene": FOLIAGE + piece,
+                      "pos": [round(x, 2), round(H + hill_height(x, z) - 0.05, 3), round(z, 2)],
+                      "yaw_deg": (rng_k * 67) % 360, "scale": round(0.9 + (rng_k % 3) * 0.15, 2)})
+            rng_k += 1
     models = ["car_01", "car_02", "car_03", "car_04", "car_05"]
     # Fewer, higher-quality parked cars in realistic small clusters along both streets
     parked_z = (-60, -48, -24, -18, 18, 30, 54, 60)

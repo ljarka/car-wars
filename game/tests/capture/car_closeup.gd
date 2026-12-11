@@ -1,6 +1,6 @@
 ## Look-dev close-up of one roster car in game (T-043), under the sandbox palette. Env `CW_CAR`
 ## (`prototype|crusher|interceptor|bruiser|viper`, default interceptor) and `CW_CAR_VIEW`:
-## `front` (front 3/4), `rear` (rear 3/4), `side`, `top`, `nose` / `nose34` (close on the front),
+## `front` (front 3/4), `rear` (rear 3/4), `side`, `top`, `nose` / `nose34` / `lamp` (close on the front),
 ## `under` (car upside down, as after a roll).
 ## `CW_GLB=/abs/model.glb` shows a vehicle-pack model instead (no physics; packs face +Z);
 ## `CW_PACK_DIR=/abs/<pack>` loads a whole pack through `PackLoader` (T-044) and shows it in game.
@@ -14,6 +14,7 @@ const VIEWS: Dictionary = {
 	"top": [Vector3(2.2, 4.6, 2.6), Vector3(0.0, 0.4, 0.0)],
 	"nose": [Vector3(0.0, 0.75, -4.6), Vector3(0.0, 0.55, 0.0)],
 	"nose34": [Vector3(-1.9, 0.8, -3.6), Vector3(0.0, 0.5, -1.2)],
+	"lamp": [Vector3(-1.45, 0.75, -3.1), Vector3(-0.5, 0.45, -1.9)],
 	"under": [Vector3(2.4, 4.4, 2.8), Vector3(0.0, 0.9, 0.0)],
 }
 

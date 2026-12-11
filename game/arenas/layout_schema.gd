@@ -3,10 +3,11 @@
 ## Layout keys: `id` (`arena:*`), `size_m` [w, d], `ground` {size_m, material}, `spawns`
 ## [{slot, pos, yaw_deg}], `pads` [{id, kind: crate|repair|boost|special, pos}], `props`
 ## [{id, kind: fuel_barrel|gas_pump|guardrail, pos, yaw_deg?, length_m?, drop?}], `terrain`
-## [{type: box|ramp|cylinder, pos, size, yaw_deg?, material}], `prefabs` [{scene, pos, yaw_deg?}],
+## [{type: box|ramp|cylinder|hill, pos, size, yaw_deg?, material, crest?}], `prefabs` [{scene, pos, yaw_deg?}],
 ## `scenery` [{scene, pos, yaw_deg?, scale?}] (visual only), `waypoints` {nodes [{id, pos}],
 ## edges [{a, b, type: drive|ramp|jump, oneway?}]}. Ramp `pos` = centre of the low edge, rising
-## `size.y` over `size.z` along local -Z.
+## `size.y` over `size.z` along local -Z. Hill (T-045) `pos` = centre of its elliptical base
+## (`size.x` x `size.z`), peak `size.y` at local `crest` [x, z] (default the centre).
 ## Public (static): `MATERIALS`, `PREFABS`, `validate(layout, contract := true) -> PackedStringArray`,
 ## `vec3(value) -> Vector3`, `load_file(path) -> Dictionary` (empty on a parse error).
 class_name LayoutSchema
@@ -16,6 +17,7 @@ const MATERIALS: Dictionary = {
 	"ground": "res://assets/look/surface_ground.tres", "rock": "res://assets/look/surface_rock.tres",
 	"concrete": "res://assets/look/surface_concrete.tres", "ramp": "res://assets/look/surface_ramp.tres",
 	"metal": "res://assets/look/surface_metal.tres", "accent": "res://assets/look/surface_accent.tres",
+	"grass": "res://assets/look/surface_grass.tres",
 }
 const PREFABS: Dictionary = {
 	"wall": "res://arenas/prefabs/wall.tscn", "pillar": "res://arenas/prefabs/pillar.tscn",
@@ -28,7 +30,7 @@ const PREFABS: Dictionary = {
 }
 const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special"]
 const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale"]
-const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder"]
+const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder", "hill"]
 const ROAD_STYLES: PackedStringArray = ["dirt", "asphalt", "hazard", "edge_glow"]
 const EDGE_TYPES: PackedStringArray = ["drive", "ramp", "jump"]
 const MAX_PADS: int = 16

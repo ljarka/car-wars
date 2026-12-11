@@ -4,6 +4,22 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-045 Warsaw: grassy sledding hill by the basketball court (2026-12-11)
+
+- Owner: "W arenie warszawa obok boiska dodaj górkę taką obrośniętą trawą jak do zjeżdżania na
+  sankach średniej wielkości", then "Trochę za bardzo obrośnięta roślinami ta górka".
+- New terrain type `hill` (`LayoutSchema`, `ArenaBuilder._hill` / `hill_height`): elliptical base,
+  cosine fall-off from an off-centre `crest`, foot sunk 0.15 m below the ground; trimesh collision
+  = the visual mesh (24 rings x 64 segments, ~3k triangles).
+- New surface material `grass` (`surface_grass.tres`: ground slot, lusher `tint`, few dirt
+  patches). `world_surface.gdshader` gained `tint`, weighted by vertex `COLOR.a`, so the hill fades
+  into the park ground at its foot (RGB stays the baked-AO channel).
+- `make_layout.py`: hill 24 x 22 m, 4 m high, west of the park's main path across from the court
+  (crest 2.5 m west of centre: long gentle run toward the court, steeper back); two trees moved
+  off it; 7 grass tufts round its lower slopes only. `warsaw_preview` views `hill`, `plan`.
+- Test `test_warsaw_sledding_hill_collides_and_is_drivable` (crest ray height, car drives up the
+  east run and over the top without flipping); every Warsaw waypoint edge still drivable.
+
 ## T-044 Ibiza ST pack v10: T-043 detail on the real-car pack (2026-12-11)
 
 - Owner: "Powinniśmy też wprowadzić te zmiany w Ibiza ST", then photos of the real car: "Takie
@@ -21,6 +37,10 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - `tests/capture/car_closeup.tscn`: `CW_GLB` (a pack model) / `CW_PACK_DIR` (through `PackLoader`),
   views `nose`, `nose34`. v10 is staged in `~/car-wars-server/data/staging/`: v1.8.0 clients
   (60k / 8 MB caps) would reject it, so it goes to `packs-src` after the release with T-042/T-044.
+- Follow-up (owner photos of the real lamp, "pasek led w kształcie litery L"): converter v11 —
+  segmented LED daytime light shaped like an L (14 segments on a black channel: lower edge, then up
+  the tall outer edge, just behind the cover glass); turn signal moved to the lamp's inner pointed
+  part. Staged as manifest version 11. `car_closeup` view `lamp`.
 
 ## T-043 Roster cars: more detail, realistic underside (done 2026-12-11)
 

@@ -27,9 +27,13 @@ uniform float strata_every_m = 0.0;
 uniform float strata_strength = 0.0;
 // > 0: desert floor patches — darker cracked hardpan and pale wind-blown sand at two scales.
 uniform float patch_strength = 0.0;
+// T-045: per-material colour multiplier on the palette slot (grass hill: lusher than the ground),
+// weighted by vertex COLOR.a (1 on meshes without colours; the hill fades it out at its foot).
+uniform vec3 tint = vec3(1.0);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying float tint_w;
 
 vec4 slot_color() {
 	if (surface_slot == 1) return look_surface_1;
@@ -54,10 +58,11 @@ void vertex() {
 	baked_ao = COLOR.rgb;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	tint_w = COLOR.a;
 }
 
 void fragment() {
-	vec3 base = slot_color().rgb;
+	vec3 base = slot_color().rgb * mix(vec3(1.0), tint, tint_w);
 	float d = triplanar(world_pos, world_normal, detail_scale);
 	float big = texture(detail, world_pos.xz * variation_scale).r;
 	vec3 col = base * mix(1.0, d * 1.45, detail_strength);

@@ -150,6 +150,54 @@ func test_ten_second_drive_on_all_four_arenas() -> void:
 		await await_physics_frames(3)
 
 
+## T-045: the Warsaw sledding hill is solid at its crest height and a car can drive up the long
+## east run and over the top without flipping.
+func test_warsaw_sledding_hill_collides_and_is_drivable() -> void:
+	var holder := Node3D.new()
+	_world.add_child(holder)
+	var layout: Dictionary = ArenaRegistry.load_layout(ArenaRegistry.WARSAW_BEMOWO)
+	var hill: Dictionary = {}
+	for t: Variant in layout["terrain"]:
+		if str((t as Dictionary)["type"]) == "hill":
+			hill = t
+	assert_false(hill.is_empty(), "Warsaw has a hill")
+	ArenaBuilder.build(holder, layout)
+	await await_physics_frames(2)
+	var base: Vector3 = LayoutSchema.vec3(hill["pos"])
+	var size: Vector3 = LayoutSchema.vec3(hill["size"])
+	var crest: Vector3 = base + Vector3(float(hill["crest"][0]), 0.0, float(hill["crest"][1]))
+	var space: PhysicsDirectSpaceState3D = holder.get_world_3d().direct_space_state
+	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			crest + Vector3.UP * 20.0, crest + Vector3.DOWN * 5.0, ArenaBuilder.LAYER_WORLD))
+	assert_false(hit.is_empty(), "ray hits the hill crest")
+	if not hit.is_empty():
+		assert_true(absf((hit["position"] as Vector3).y - (base.y + size.y)) < 0.15,
+				"crest collision at %.2f m (want %.2f)" % [(hit["position"] as Vector3).y, base.y + size.y])
+	var car: ChassisPhysics = VehicleRegistry.instantiate("prototype", 0)
+	holder.add_child(car)
+	var start := Vector3(base.x + size.x * 0.5 + 8.0, base.y + 1.0, crest.z)
+	car.queue_correction(CarState.from_transform(Transform3D(Basis.looking_at(Vector3.LEFT, Vector3.UP), start),
+			Vector3.ZERO, Vector3.ZERO), 1.0)
+	await await_physics_frames(3)
+	var inp := PlayerInput.new()
+	inp.throttle = 1.0
+	var top: float = -INF
+	var flipped: bool = false
+	for _i: int in 420:
+		car.set_input(inp)
+		await await_physics_frames(1)
+		top = maxf(top, car.global_position.y)
+		if car.global_transform.basis.y.y < 0.2:
+			flipped = true
+		if car.global_position.x < base.x - size.x * 0.5 - 4.0:
+			break
+	assert_true(top > base.y + size.y - 0.5, "car climbed the hill (peak y %.2f)" % top)
+	assert_true(car.global_position.x < crest.x, "car went over the crest (x %.1f)" % car.global_position.x)
+	assert_false(flipped, "car did not flip on the hill")
+	holder.queue_free()
+	await await_physics_frames(2)
+
+
 func _drive_every_edge(arena_id: String) -> void:
 	var holder := Node3D.new()
 	_world.add_child(holder)

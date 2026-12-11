@@ -1,10 +1,10 @@
 ## Shared arena builder (T-015, ADR 0008 item 2): places an arena from its validated `layout.json`
-## (`LayoutSchema`) — ground, terrain primitives (box / ramp wedge / cylinder, primitive collision on
+## (`LayoutSchema`) — ground, terrain primitives (box / ramp wedge / cylinder / grassy hill (T-045), primitive collision on
 ## `world`, shared `world_surface` materials), prefab scenes, and visual-only scenery — and reads
 ## the gameplay data the arena hands to `CombatRig` / bots. Same layout on Host and Guest = same
 ## static world (nothing to replicate).
 ## Public (static): `LAYER_WORLD`, `build(parent, layout) -> Node3D`, `spawn_points(layout)`,
-## `pad_specs(layout)`, `prop_specs(layout)`, `waypoints(layout) -> WaypointPath`,
+## `pad_specs(layout)`, `prop_specs(layout)`, `hill_height(size, crest, p)`, `waypoints(layout) -> WaypointPath`,
 ## `debug_draw(parent, path) -> Node3D` (graph lines + node ids, for captures).
 class_name ArenaBuilder
 extends RefCounted
@@ -37,6 +37,12 @@ static func build(parent: Node3D, layout: Dictionary) -> Node3D:
 				_cylinder(terrain, "Cylinder%d" % i, pos, size, mat, hidden)
 			"ramp":
 				_ramp(terrain, "Ramp%d" % i, pos, size, yaw, mat, hidden)
+			"hill":
+				var crest: Vector3 = Vector3.ZERO
+				var c: Array = d.get("crest", []) as Array
+				if c.size() == 2:
+					crest = Vector3(float(c[0]), 0.0, float(c[1]))
+				_hill(terrain, "Hill%d" % i, pos, size, yaw, crest, mat, hidden)
 		i += 1
 	_place_prefabs(root, layout.get("prefabs", []))
 	var anim := SceneryAnimator.new()
@@ -194,5 +200,75 @@ static func _ramp(parent: Node3D, node_name: String, pos: Vector3, size: Vector3
 		st.add_vertex(v)
 	st.generate_normals()
 	var body: StaticBody3D = _body(parent, node_name, shape, st.commit(), mat, hidden)
+	body.position = pos
+	body.rotation_degrees.y = yaw
+
+
+## T-045 grassy hill: rounded mound on an elliptical footprint (`size.x` x `size.z`, centred at
+## `pos`), peak `size.y` at `crest` (local x/z offset from the centre, inside the footprint). The
+## height falls off as a cosine from the crest to the foot along each ray, so the top is round and
+## the foot meets the ground smoothly. Trimesh collision = the visual mesh.
+const HILL_RINGS: int = 24
+const HILL_SEGMENTS: int = 64
+const HILL_SINK: float = 0.15   # foot dips below the ground so the edge does not z-fight
+
+
+## Height of a hill above its base at local `p` (x, z in the hill frame); 0 outside the footprint.
+static func hill_height(size: Vector3, crest: Vector3, p: Vector2) -> float:
+	var d := Vector2(p.x - crest.x, p.y - crest.z)
+	var len: float = d.length()
+	if len < 0.0001:
+		return size.y
+	var reach: float = _hill_reach(size, crest, d / len)
+	var t: float = len / reach
+	if t >= 1.0:
+		return 0.0
+	return maxf(0.0, (size.y + HILL_SINK) * (cos(PI * t) + 1.0) * 0.5 - HILL_SINK)
+
+
+## Distance from the crest to the footprint ellipse along unit direction `dir`.
+static func _hill_reach(size: Vector3, crest: Vector3, dir: Vector2) -> float:
+	var ax: float = size.x * 0.5
+	var az: float = size.z * 0.5
+	var qa: float = (dir.x * dir.x) / (ax * ax) + (dir.y * dir.y) / (az * az)
+	var qb: float = 2.0 * ((crest.x * dir.x) / (ax * ax) + (crest.z * dir.y) / (az * az))
+	var qc: float = (crest.x * crest.x) / (ax * ax) + (crest.z * crest.z) / (az * az) - 1.0
+	return (-qb + sqrt(maxf(0.0, qb * qb - 4.0 * qa * qc))) / (2.0 * qa)
+
+
+static func _hill(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, yaw: float, crest: Vector3, mat: String, hidden: bool = false) -> void:
+	var verts := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var cols := PackedColorArray()   # A = tint weight (RGB = baked AO, white): full on the slopes, fading out at the foot
+	verts.append(Vector3(crest.x, size.y, crest.z))
+	cols.append(Color.WHITE)
+	for r: int in range(1, HILL_RINGS + 1):
+		var t: float = float(r) / float(HILL_RINGS)
+		var y: float = (size.y + HILL_SINK) * (cos(PI * t) + 1.0) * 0.5 - HILL_SINK
+		for s: int in HILL_SEGMENTS:
+			var a: float = TAU * float(s) / float(HILL_SEGMENTS)
+			var dir := Vector2(cos(a), sin(a))
+			var p: Vector2 = dir * _hill_reach(size, crest, dir) * t
+			verts.append(Vector3(crest.x + p.x, y, crest.z + p.y))
+			var w: float = 1.0 - smoothstep(0.62, 1.0, t)
+			cols.append(Color(1.0, 1.0, 1.0, w))
+	for s: int in HILL_SEGMENTS:   # crest fan
+		idx.append_array([0, 1 + s, 1 + (s + 1) % HILL_SEGMENTS])
+	for r: int in range(HILL_RINGS - 1):
+		var i0: int = 1 + r * HILL_SEGMENTS
+		var i1: int = i0 + HILL_SEGMENTS
+		for s: int in HILL_SEGMENTS:
+			var n: int = (s + 1) % HILL_SEGMENTS
+			idx.append_array([i0 + s, i1 + n, i0 + n, i0 + s, i1 + s, i1 + n])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for vi: int in verts.size():
+		st.set_color(cols[vi])
+		st.add_vertex(verts[vi])
+	for k: int in idx:
+		st.add_index(k)
+	st.generate_normals()
+	var mesh: ArrayMesh = st.commit()
+	var body: StaticBody3D = _body(parent, node_name, mesh.create_trimesh_shape(), mesh, mat, hidden)
 	body.position = pos
 	body.rotation_degrees.y = yaw

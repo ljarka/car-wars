@@ -1128,6 +1128,24 @@
       ],
       "yaw_deg": 0,
       "material": "ramp"
+    },
+    {
+      "type": "hill",
+      "pos": [
+        -15.5,
+        4.3999999999999995,
+        -39.0
+      ],
+      "size": [
+        24.0,
+        4.0,
+        22.0
+      ],
+      "crest": [
+        -2.5,
+        0.0
+      ],
+      "material": "grass"
     }
   ],
   "prefabs": [
@@ -1866,9 +1884,9 @@
     {
       "scene": "res://assets/jagobo_elms/elm_a.glb",
       "pos": [
-        -14,
+        -31,
         4.3999999999999995,
-        -40
+        -34
       ],
       "yaw_deg": 235,
       "scale": 1.05
@@ -1876,9 +1894,9 @@
     {
       "scene": "res://assets/generated/foliage/grass_tuft.glb",
       "pos": [
-        -15.1,
+        -32.1,
         4.3999999999999995,
-        -42.1
+        -36.1
       ],
       "yaw_deg": 5,
       "scale": 1.3
@@ -2026,9 +2044,9 @@
     {
       "scene": "res://assets/jagobo_elms/elm_b.glb",
       "pos": [
-        -20,
+        -27,
         4.3999999999999995,
-        -44
+        -51
       ],
       "yaw_deg": 251,
       "scale": 1.05
@@ -2036,9 +2054,9 @@
     {
       "scene": "res://assets/generated/foliage/grass_tuft.glb",
       "pos": [
-        -21.3,
+        -28.3,
         4.3999999999999995,
-        -42.0
+        -49.0
       ],
       "yaw_deg": 229,
       "scale": 1.15
@@ -2187,6 +2205,76 @@
       ],
       "yaw_deg": 53,
       "scale": 1.23
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -19.19,
+        4.523,
+        -30.48
+      ],
+      "yaw_deg": 0,
+      "scale": 0.9
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -25.23,
+        4.523,
+        -36.01
+      ],
+      "yaw_deg": 67,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -24.29,
+        4.523,
+        -43.79
+      ],
+      "yaw_deg": 134,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -17.06,
+        4.523,
+        -47.96
+      ],
+      "yaw_deg": 201,
+      "scale": 0.9
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -9.0,
+        4.523,
+        -45.38
+      ],
+      "yaw_deg": 268,
+      "scale": 1.05
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -6.17,
+        4.523,
+        -38.0
+      ],
+      "yaw_deg": 335,
+      "scale": 1.2
+    },
+    {
+      "scene": "res://assets/generated/foliage/grass_tuft.glb",
+      "pos": [
+        -10.71,
+        4.523,
+        -31.37
+      ],
+      "yaw_deg": 42,
+      "scale": 0.9
     },
     {
       "scene": "res://assets/sketchfab_cars/car_01.glb",
