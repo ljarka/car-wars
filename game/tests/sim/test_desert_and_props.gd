@@ -188,6 +188,22 @@ func test_lamp_post_solid_when_slow_knocked_down_when_fast() -> void:
 	assert_false(lamp.destroyed or lamp.is_presented_destroyed(), "lamp stands again after reset")
 
 
+func test_knocking_a_lamp_slows_the_car_and_swings_it_toward_the_pole() -> void:
+	_flat()
+	var car: ChassisPhysics = _car("prototype", 0, Vector3(0.0, 1.2, 0.0), 0.0)
+	await await_physics_frames(10)
+	car.linear_velocity = Vector3(0.0, 0.0, -14.0)
+	car.angular_velocity = Vector3.ZERO
+	var pole_right_front: Vector3 = car.global_position + Vector3(0.6, -1.0, -1.8)
+	KnockableLamp.hit_car(car, pole_right_front)
+	var loss: float = minf(14.0 * Tuning.get_float("weapons.lamp_hit_speed_loss"),
+			Tuning.get_float("weapons.lamp_hit_max_loss_mps"))
+	assert_near(car.linear_velocity.length(), 14.0 - loss, 0.01, "speed lost to the pole")
+	assert_true(loss > 2.0, "a hit you can feel (%.2f m/s)" % loss)
+	await await_physics_frames(1)
+	assert_true(car.angular_velocity.y < -0.05, "nose swings right, toward the pole (%.3f)" % car.angular_velocity.y)
+
+
 func test_fall_off_respawn_ko_and_crusher_with_victim() -> void:
 	ChassisFixture.build_ground(_world, 40.0)  # 40 m square, pit beyond x = 20
 	var crusher: ChassisPhysics = _car("crusher", 0, Vector3(0.0, 1.4, 6.0), 0.0)

@@ -4,6 +4,17 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Warsaw: lamp hits you can feel, no "P" signs (2026-12-12)
+
+- Owner: "Jak się rozwala lampę to na samochodzie powinno być czuć jednak jakieś uderzenie".
+  `KnockableLamp.hit_car`: the car that knocks a lamp loses `weapons.lamp_hit_speed_loss` (22 %)
+  of its speed, at most `lamp_hit_max_loss_mps` (4 m/s), and gets a yaw jolt from a backward push
+  at the pole (`lamp_hit_yaw`; right front corner -> nose swings right). Every peer whose own car
+  is within 4 m of a lamp that starts to fall shakes its camera (`vfx.lamp_hit_trauma` 0.35) and
+  plays `landing_thud`. Test `test_knocking_a_lamp_slows_the_car_and_swings_it_toward_the_pole`.
+- Owner: "Mieliśmy też usunąć znaki Parking": the two blue "P" signs by the car-park ramps are gone
+  from `parking_podium` (warsaw_kit `_buildings.py`, regenerated; 272 triangles, one material less).
+
 ## T-052 Vehicle library: each game sees only the cars it can load (2026-12-12)
 
 - Owner: "Tak, dodaj minimalną wersję gry" (1.8.0 phones must not get Ibiza v13). The app does not

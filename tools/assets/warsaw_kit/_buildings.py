@@ -90,7 +90,8 @@ def block_modern(rng, mats):
 def parking_podium(rng, mats):
     """Underground car park (floor at z = 0, the arena's real ground) under the tower's plaza at
     street level (GROUND_H): inner walls with east / west gates, pillars, ceiling lamps, bay
-    lines; the two ramp trenches' retaining walls; street-level rails, "P" signs and plaza lawns.
+    lines; the two ramp trenches' retaining walls; street-level rails and plaza lawns (the "P" signs
+    were removed at the owner's request, 2026-12-12).
     The hole, the plaza slab and the ramps are layout terrain."""
     hw, hl = POD_W / 2, POD_L / 2
     p = [mk.box("floor", (0, 0, 0.02), (POD_W, POD_L, 0.04), mats, "garage_floor"),
@@ -123,16 +124,6 @@ def parking_podium(rng, mats):
         for k in range(5):                                         # hazard chevrons on the lintel
             p.append(mk.box("chevron", (sx * (hw + 0.0), -GATE_W / 2 + 0.8 + k * 1.6, POD_CLEAR - 0.2),
                             (0.06, 0.5, 0.42), mats, "trim_black", rot=(0.6, 0.0, 0.0)))
-        # "P" sign on a post at street level beside the top of the ramp.
-        px, py = sx * (hw + TRENCH_L + 1.0), GATE_W / 2 + 1.4
-        p.append(mk.cylinder("sign_post", (px, py, GROUND_H + 1.4), 0.06, 2.8, mats, "galv",
-                             axis="Z", segments=8))
-        p.append(mk.box("p_sign", (px, py, GROUND_H + 2.6), (0.1, 1.2, 1.2), mats, "sign_blue"))
-        for c, sz in (((-0.25, 0.0), (0.04, 0.2, 0.9)), ((0.0, 0.28), (0.04, 0.5, 0.18)),
-                      ((0.0, -0.02), (0.04, 0.5, 0.18)), ((0.22, 0.13), (0.04, 0.18, 0.48))):
-            for d in (1.0, -1.0):
-                p.append(mk.box("p_letter", (px + d * 0.06, py + c[0] * -d, GROUND_H + 2.6 + c[1]), sz,
-                                mats, "trim_white"))
     for x in PILLAR_X:
         for sy in (1.0, -1.0):
             p.append(mk.cylinder("pillar", (x, sy * PILLAR_ROW, POD_CLEAR / 2), PILLAR_R, POD_CLEAR,

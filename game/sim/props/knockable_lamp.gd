@@ -1,8 +1,12 @@
 ## Street lamp post a car can knock down (T-047, Warsaw Bemowo). Solid pole on `world` + `props`
 ## (slow cars bump into it, hitscan / projectiles hit it). Authority only: an `Area3D` a little
 ## larger than the pole knocks it over **just before contact** when a car inside moves at
-## `>= weapons.lamp_break_speed_mps` (the car keeps its speed), and weapon / blast damage
-## (`weapons.lamp_hp`) does too. Knocked: collider off, the post topples about its base away from
+## `>= weapons.lamp_break_speed_mps` and weapon / blast damage
+## (`weapons.lamp_hp`) does too. The car that knocks it feels the pole (owner: "na samochodzie powinno
+## być czuć jednak jakieś uderzenie"): it loses `weapons.lamp_hit_speed_loss` of its speed (at most
+## `lamp_hit_max_loss_mps`) and gets a yaw jolt from the struck side (`lamp_hit_yaw`); every peer
+## whose own car is next to a falling lamp shakes its camera (`vfx.lamp_hit_trauma`) and vibrates.
+## Knocked: collider off, the post topples about its base away from
 ## the car (`prop_destroyed` kind `lamp_post`, `pos` = 1 m from the base toward the fall: the event
 ## schema has no direction field; on every peer) and lies on
 ## the ground until the round resets. Guest truth = snapshot `intact_props_mask` bit `prop_index`
@@ -25,6 +29,7 @@ const POLE_R: float = 0.16
 const POLE_H: float = 6.0
 const SENSOR_MARGIN_M: float = 1.1
 const FALL_S: float = 0.9
+const FEEL_RADIUS_M: float = 4.0
 const FALL_DEG: float = 87.0   # rests a few degrees up: the head and arm keep it off the ground
 
 var prop_kind: String = "lamp_post"
@@ -127,8 +132,39 @@ func _physics_process(_delta: float) -> void:
 		var car: ChassisPhysics = body as ChassisPhysics
 		if car != null and car.linear_velocity.length() >= limit:
 			var v: Vector3 = car.linear_velocity
+			hit_car(car, global_position)
 			_knock(atan2(v.x, v.z))
 			return
+
+
+## The pole's push on a car that knocks it: speed loss + a yaw jolt about the car's centre from
+## a backward force at the pole (a hit on the right front corner swings the nose right).
+static func hit_car(car: ChassisPhysics, pole: Vector3) -> void:
+	var v: Vector3 = car.linear_velocity
+	var speed: float = v.length()
+	if speed < 0.01:
+		return
+	var loss: float = minf(speed * Tuning.get_float("weapons.lamp_hit_speed_loss"),
+			Tuning.get_float("weapons.lamp_hit_max_loss_mps"))
+	car.linear_velocity = v * ((speed - loss) / speed)
+	var arm: Vector3 = pole - car.global_position
+	arm.y = 0.0
+	var push: Vector3 = -v.normalized() * car.mass * speed * Tuning.get_float("weapons.lamp_hit_yaw")
+	car.apply_torque_impulse(Vector3.UP * arm.cross(push).y)
+
+
+## Camera shake + vibration when this device's own car is the one at the falling lamp.
+func _feel_hit() -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var chase: ChaseCamera = cam.get_parent() as ChaseCamera if cam != null else null
+	if chase == null or chase.target == null or not is_instance_valid(chase.target):
+		return
+	var flat: Vector3 = chase.target.global_position - global_position
+	flat.y = 0.0
+	if flat.length() > FEEL_RADIUS_M:
+		return
+	chase.add_trauma(Tuning.get_float("vfx.lamp_hit_trauma"))
+	HapticsDirector.play(&"landing_thud")
 
 
 func _process(delta: float) -> void:
@@ -159,6 +195,8 @@ func present_destroyed(animate: bool = true) -> void:
 	_col.set_deferred(&"disabled", true)
 	_fall_t = 0.0 if animate else -1.0
 	_apply_tilt(0.0 if animate else fall_angle(FALL_S))
+	if animate:
+		_feel_hit()
 
 
 func present_intact() -> void:
