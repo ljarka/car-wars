@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Wars — logowanie</title>
+<!-- T-051: login form of the /admin panel (admin.py fills in the error). -->
+<style>
+  :root { --bg: #15171c; --card: #1f2229; --line: #30343d; --text: #e8e9ec; --dim: #9aa0ab;
+          --accent: #ff7a1a; --bad: #ff5a5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg);
+         color: var(--text); font: 15px/1.4 system-ui, sans-serif; padding: 16px; }
+  form { width: min(380px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+         padding: 28px; display: grid; gap: 12px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 8px; color: var(--dim); font-size: 13px; }
+  label { color: var(--dim); font-size: 13px; }
+  input { background: #12141a; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+  input:focus { outline: none; border-color: var(--accent); }
+  button { background: var(--accent); border: 0; color: #111; font: inherit; font-weight: 600; border-radius: 8px;
+           padding: 10px; cursor: pointer; margin-top: 4px; }
+  .error { color: var(--bad); margin: 0; font-size: 14px; }
+  .error:empty { display: none; }
+</style>
+</head>
+<body>
+<form method="post" action="/admin/login">
+  <h1>Car Wars — katalog aut</h1>
+  <p class="sub">Panel właściciela serwera paczek.</p>
+  <p class="error" role="alert">{{error}}</p>
+  <label for="password">Hasło</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <button type="submit">Zaloguj</button>
+</form>
+</body>
+</html>

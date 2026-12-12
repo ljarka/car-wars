@@ -6,4 +6,6 @@
 !tools/vehicle_packs/server/admin.py
 !tools/vehicle_packs/server/admin_store.py
 !tools/vehicle_packs/server/admin.html
+!tools/vehicle_packs/server/admin_auth.py
+!tools/vehicle_packs/server/admin_login.html
 !tools/vehicle_packs/render_thumb.py

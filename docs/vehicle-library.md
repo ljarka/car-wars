@@ -76,8 +76,10 @@ needs the key (401 otherwise). After changing the repo code: `docker compose up 
 
 ## Admin panel (T-051)
 
-With `CARWARS_ADMIN_KEY` in `.env` the server has a panel at `http://<server>:8765/admin` (browser,
-any user name, that key as the password; it is not the game's `CARWARS_API_KEY`). It lists the cars
+With `CARWARS_ADMIN_KEY` in `.env` the server has a panel at `http://<server>:8765/admin`: a login
+form on the page asks for that key (it is not the game's `CARWARS_API_KEY`), then a session cookie
+keeps you in for 7 days or until **Wyloguj** / a server restart; 5 wrong passwords lock the address
+out for 15 minutes. It lists the cars
 **in the catalog** (`data/packs-src/`) and **waiting** (`data/staging/`: invisible to players, e.g.
 a pack too big for the released game) with picture, version, triangles, size and the build's
 problems. A car opens a 3D view (drag to turn, wheel to zoom) with its data and buttons:
@@ -90,7 +92,7 @@ problems. A car opens a 3D view (drag to turn, wheel to zoom) with its data and 
 **Wgraj auto** uploads a `model.glb` into waiting: a new id takes name, base car (its physics) and
 special; an existing id keeps its manifest and gets version + 1. The catalog rebuilds after every
 change. The 3D view loads `model-viewer` from `ajax.googleapis.com` (the browser needs internet).
-Tests: `cd tools/vehicle_packs/server && python3 -m unittest test_admin_store`.
+Tests: `cd tools/vehicle_packs/server && python3 -m unittest test_admin_store test_admin_auth`.
 
 ## In the game: URL + API key (T-027d)
 

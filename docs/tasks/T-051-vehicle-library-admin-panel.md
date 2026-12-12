@@ -11,8 +11,8 @@ publish / unpublish / delete, upload a new car. Today the catalog is only folder
 (`data/packs-src/` = live, `data/staging/` = waiting).
 
 ## Requirements
-1. `/admin` on the pack server, HTTP Basic auth with a separate `CARWARS_ADMIN_KEY` (unset = the
-   panel is off, 404); actions are POSTs that need a custom header (no cross-site form posts).
+1. `/admin` on the pack server, a login form on the page (like compose-cast, no browser dialog)
+   + session cookie, password = a separate `CARWARS_ADMIN_KEY` (unset = the panel is off, 404); actions are POSTs that need a custom header (no cross-site form posts).
 2. List of live and waiting cars: picture, name, id, version, triangles, size, problems
    (`build_catalog.check_pack`).
 3. Details: a 3D model the owner can rotate and zoom (auto-turning like the Garage), manifest data.
