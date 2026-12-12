@@ -1,7 +1,7 @@
 ## Look-dev close-up of one roster car in game (T-043), under the sandbox palette. Env `CW_CAR`
 ## (`prototype|crusher|interceptor|bruiser|viper`, default interceptor) and `CW_CAR_VIEW`:
 ## `front` (front 3/4), `rear` (rear 3/4), `side`, `top`, `nose` / `nose34` / `lamp` (close on the front),
-## `under` (car upside down, as after a roll).
+## `under` (car upside down, as after a roll). `CW_HOVER=1`: Drone Crate look (T-053).
 ## `CW_GLB=/abs/model.glb` shows a vehicle-pack model instead (no physics; packs face +Z);
 ## `CW_PACK_DIR=/abs/<pack>` loads a whole pack through `PackLoader` (T-044) and shows it in game.
 ## `CW_CAR=viper CW_CAR_VIEW=under ./scripts/capture-scene.sh res://tests/capture/car_closeup.tscn out.png --frames 20`
@@ -54,6 +54,9 @@ func _ready() -> void:
 		chassis.freeze = true
 		chassis.position = Vector3(0.0, 0.62, 0.0)
 		car = chassis
+	if OS.get_environment("CW_HOVER") == "1" and car is ChassisPhysics:  # T-053 drone look (frozen, lifted)
+		(car as ChassisPhysics).hovering = true
+		car.position.y += 0.9
 	if view == "under":
 		car.position.y += 1.25 if car is ChassisPhysics else 1.45
 		car.rotation_degrees = Vector3(0.0, car.rotation_degrees.y, 180.0)

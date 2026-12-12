@@ -20,6 +20,12 @@ const ENTRIES: Array[Dictionary] = [
 		"license": "CC BY 4.0 (modified)",
 	},
 	{
+		"work": "1985 DeLorean DMC-12 Time Machine BTTF (vehicle library car)",
+		"author": "Ddiaz Design",
+		"url": "https://sketchfab.com/3d-models/1985-delorean-dmc-12-time-machine-bttf-c6d865257d344523be373f543323ae18",
+		"license": "CC BY-NC-SA 4.0 (modified)",
+	},
+	{
 		"work": "Car Kit, Racing Kit, City & audio packs",
 		"author": "Kenney",
 		"url": "https://kenney.nl",
