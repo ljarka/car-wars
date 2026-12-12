@@ -35,6 +35,8 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   and doors. 185k triangles, 11.3 MB, 20 materials. Transferring normals from the full-density
   mesh made jagged dark bands on the coarse roof (rejected). v13 waits in `data/staging/` until a
   release with these caps.
+- Phone (Warsaw, Ibiza as the player car, v13 / v9 alternated twice, 4 samples each): v13 prims
+  363k vs 237k, FPS 51 vs 48, GPU 14.4 vs 15.8 ms (noise), VRAM 229 vs 224 MB: no measurable cost.
 
 ## T-049 Scrapyard Ring: oil slicks (2026-12-11)
 
