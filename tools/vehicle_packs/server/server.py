@@ -11,7 +11,9 @@ With `CARWARS_API_KEY` set, every request needs `X-API-Key: <key>` or
 three file kinds above, no directory listing. `/` and `/catalog` are aliases of `/catalog.json`
 (the game turns a bare `ip:port` into `.../catalog.json` anyway).
 
-Env: CARWARS_API_KEY (empty = open), DATA_DIR (default /data), PORT (default 8765).
+`/admin` is the owner's panel (T-051, `admin.py`): its own key, `CARWARS_ADMIN_KEY` (empty = off).
+
+Env: CARWARS_API_KEY (empty = open), CARWARS_ADMIN_KEY, DATA_DIR (default /data), PORT (default 8765).
 """
 import hmac
 import os
@@ -24,6 +26,9 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import admin
+from admin_store import Store
+
 HERE = Path(__file__).resolve().parent
 BUILD_SCRIPT = HERE.parent / "build_catalog.py"
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
@@ -31,6 +36,7 @@ SRC = DATA / "packs-src"
 PUBLIC = DATA / "public"
 API_KEY = os.environ.get("CARWARS_API_KEY", "").strip()
 PORT = int(os.environ.get("PORT", "8765"))
+STORE = Store(DATA)
 ALLOWED = [
     (re.compile(r"^/catalog\.json$"), "application/json"),
     (re.compile(r"^/packs/[a-z0-9_]{1,32}-v\d+\.zip$"), "application/zip"),
@@ -85,7 +91,16 @@ class Handler(BaseHTTPRequestHandler):
         self._serve(send_body=False)
 
     def do_GET(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/admin") and admin.enabled():
+            return admin.handle_get(self, STORE, path)
         self._serve(send_body=True)
+
+    def do_POST(self) -> None:
+        path, _, query = self.path.partition("?")
+        if not (path.startswith("/admin/") and admin.enabled()):
+            return self._empty(404)
+        admin.handle_post(self, STORE, path, query, rebuild_if_changed)
 
     def _authorized(self) -> bool:
         if not API_KEY:
@@ -140,7 +155,8 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     rebuild_if_changed()
     log(f"Car Wars vehicle library on :{PORT}/catalog.json "
-        f"({'API key required' if API_KEY else 'open, no API key'}), data {DATA}")
+        f"({'API key required' if API_KEY else 'open, no API key'}), data {DATA}, "
+        f"admin panel {'on :' + str(PORT) + '/admin' if admin.enabled() else 'off (no CARWARS_ADMIN_KEY)'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 
 

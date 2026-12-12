@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Wars — katalog aut</title>
+<!-- T-051: the owner's vehicle library panel, served by server.py at /admin (admin.py). -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --bg: #15171c; --card: #1f2229; --line: #30343d; --text: #e8e9ec; --dim: #9aa0ab;
+          --accent: #ff7a1a; --ok: #49c47a; --bad: #ff5a5a; --wait: #e0b341; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  main { padding: 8px 24px 40px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 24px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .card:hover { border-color: var(--accent); }
+  .card img, .card .noimg { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #0e1014; display: block; }
+  .card .noimg { display: grid; place-items: center; color: var(--dim); }
+  .card .meta { padding: 10px 12px; }
+  .card .name { font-weight: 600; }
+  .card .sub { color: var(--dim); font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; margin-top: 6px; }
+  .badge.ok { background: #1d3a29; color: var(--ok); } .badge.bad { background: #3d1f22; color: var(--bad); }
+  .badge.wait { background: #3a3220; color: var(--wait); }
+  .empty { color: var(--dim); }
+  button { background: #2b2f38; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+           padding: 8px 14px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .45; cursor: default; }
+  dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 0;
+           width: min(1100px, 96vw); max-height: 94vh; }
+  dialog::backdrop { background: rgba(0, 0, 0, .6); }
+  .detail { display: grid; grid-template-columns: 1.6fr 1fr; min-height: 560px; }
+  model-viewer:focus { outline: none; }
+  model-viewer { width: 100%; height: 100%; min-height: 560px; background: radial-gradient(#2a2e37, #101216); }
+  .side { padding: 20px; overflow: auto; max-height: 94vh; }
+  .side h3 { margin: 0 0 4px; font-size: 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  td { padding: 4px 0; border-bottom: 1px solid var(--line); } td:last-child { text-align: right; color: var(--dim); }
+  .problems { color: var(--bad); font-size: 13px; padding-left: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  form.upload { padding: 20px; display: grid; gap: 12px; width: min(520px, 92vw); }
+  form.upload label { display: grid; gap: 4px; color: var(--dim); font-size: 13px; }
+  input, select { background: #12141a; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; }
+  .hint { color: var(--dim); font-size: 13px; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #2b2f38;
+           border: 1px solid var(--line); padding: 10px 16px; border-radius: 8px; display: none; max-width: 90vw; }
+  @media (max-width: 760px) { .detail { grid-template-columns: 1fr; } model-viewer { min-height: 340px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Car Wars — katalog aut do pobrania</h1>
+  <button class="primary" id="uploadBtn">Wgraj auto</button>
+</header>
+<main>
+  <h2>W katalogu (gracze mogą pobrać)</h2>
+  <div class="grid" id="live"></div>
+  <h2>Czekające (niewidoczne dla graczy)</h2>
+  <div class="grid" id="staging"></div>
+  <p class="hint" id="limits"></p>
+</main>
+
+<dialog id="detail">
+  <div class="detail">
+    <model-viewer id="viewer" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg"
+      shadow-intensity="1" exposure="1.05" environment-image="neutral" camera-orbit="-35deg 72deg auto"
+      interaction-prompt="none"></model-viewer>
+    <div class="side">
+      <h3 id="dName"></h3>
+      <div class="sub" id="dSub"></div>
+      <div id="dBadge"></div>
+      <ul class="problems" id="dProblems"></ul>
+      <table id="dInfo"></table>
+      <table id="dPhysics"></table>
+      <div class="actions" id="dActions"></div>
+      <p class="hint">Przeciągnij, żeby obrócić; kółko lub dwa palce, żeby przybliżyć.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="upload">
+  <form class="upload" method="dialog" id="uploadForm">
+    <h3 style="margin:0">Wgraj auto</h3>
+    <label>Plik modelu (.glb)<input type="file" id="uFile" accept=".glb,model/gltf-binary" required></label>
+    <label>Nazwa w grze<input id="uName" placeholder="np. Ibiza ST"></label>
+    <label>Id (a-z, 0-9, _)<input id="uId" required pattern="[a-z0-9_]{1,32}"></label>
+    <p class="hint" id="uKnown"></p>
+    <label class="newOnly">Auto bazowe (parametry jazdy i zwykła broń)<select id="uBase"></select></label>
+    <label class="newOnly">Broń specjalna<select id="uSpecial"></select></label>
+    <label>Przód modelu<select id="uForward"><option value="">bez zmian / +z</option>
+      <option value="+z">+z</option><option value="-z">-z</option></select></label>
+    <p class="hint">Auto trafi do „Czekających”. Opublikujesz je z jego szczegółów.</p>
+    <div class="actions"><button type="button" id="uCancel">Anuluj</button>
+      <button type="submit" class="primary" id="uSend">Wgraj</button></div>
+  </form>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let state = { packs: [], roster: [], specials: [], limits: {}, served: {} };
+const SPECIAL_PL = { "spc:star_cannon": "Działo gwiezdne", "spc:compactor": "Zgniatarka", "spc:twin_plasma": "Podwójna plazma",
+                     "spc:bass_quake": "Fala basu", "spc:swarm_storm": "Rój rakiet" };
+const PHYS_PL = { max_speed: "Prędkość maks. (m/s)", reverse_speed: "Wsteczny (m/s)", engine_force: "Siła silnika",
+  brake_force: "Siła hamowania", turn_speed: "Skręt (°/s)", max_hp: "Wytrzymałość (HP)", mass_kg: "Masa (kg)",
+  half_length_m: "Pół długości (m)", half_width_m: "Pół szerokości (m)", body_height_m: "Wysokość nadwozia (m)",
+  wheel_half_track_m: "Pół rozstawu kół (m)", wheel_half_base_m: "Pół rozstawu osi (m)", com_offset_y_m: "Środek masy (m)" };
+const fmtInt = (n) => n.toLocaleString("pl-PL");
+const fmtMB = (b) => (b / 1048576).toLocaleString("pl-PL", { maximumFractionDigits: 1 }) + " MB";
+
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.color = bad ? "var(--bad)" : "var(--text)";
+  t.style.display = "block";
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.style.display = "none"; }, bad ? 9000 : 3500);
+}
+
+async function load() {
+  const r = await fetch(`${location.origin}/admin/api/packs`, { cache: "no-store" });
+  state = await r.json();
+  for (const area of ["live", "staging"]) {
+    const grid = $(area);
+    grid.replaceChildren();
+    const list = state.packs.filter((p) => p.area === area);
+    if (!list.length) grid.innerHTML = '<p class="empty">Brak aut.</p>';
+    for (const p of list) grid.append(card(p));
+  }
+  const L = state.limits;
+  $("limits").textContent = `Limity gry: ${fmtInt(L.max_triangles)} trójkątów, ${L.max_glb_mb} MB modelu, ` +
+    `${L.max_materials} materiałów, tekstury do ${L.max_texture_px} px.`;
+}
+
+function badge(p) {
+  if (p.problems.length) return `<span class="badge bad">${p.problems.length} problem(y)</span>`;
+  if (p.area === "staging") return '<span class="badge wait">czeka</span>';
+  const served = state.served[p.id];
+  if (served !== p.version) return '<span class="badge bad">nie ma w katalogu</span>';
+  return '<span class="badge ok">w katalogu</span>';
+}
+
+function card(p) {
+  const el = document.createElement("div");
+  el.className = "card";
+  const img = document.createElement("img");
+  img.loading = "lazy";
+  img.alt = p.name;
+  img.src = `${location.origin}/admin/thumb/${p.area}/${p.id}.png?v=${p.mtime}`;
+  img.onerror = () => { const n = document.createElement("div"); n.className = "noimg"; n.textContent = "brak zdjęcia"; img.replaceWith(n); };
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerHTML = `<div class="name"></div><div class="sub"></div>${badge(p)}`;
+  meta.querySelector(".name").textContent = p.name;
+  meta.querySelector(".sub").textContent = `${p.id} · v${p.version} · ${fmtInt(p.triangles)} trójkątów · ${fmtMB(p.size_bytes)}`;
+  el.append(img, meta);
+  el.onclick = () => openDetail(p);
+  return el;
+}
+
+function row(table, label, value) {
+  const tr = table.insertRow();
+  tr.insertCell().textContent = label;
+  tr.insertCell().textContent = value;
+}
+
+async function showModel(p) {
+  const v = $("viewer");
+  if (v.src) URL.revokeObjectURL(v.src);
+  v.removeAttribute("src");
+  const r = await fetch(`${location.origin}/admin/model/${p.area}/${p.id}.glb?v=${p.mtime}`, { cache: "no-store" });
+  if (!r.ok) return toast(`Nie udało się wczytać modelu (HTTP ${r.status}).`, true);
+  v.src = URL.createObjectURL(await r.blob());
+}
+
+function openDetail(p) {
+  const v = $("viewer");
+  showModel(p);
+  v.setAttribute("camera-orbit", p.model_forward === "-z" ? "145deg 72deg auto" : "-35deg 72deg auto");
+  $("dName").textContent = p.name;
+  $("dSub").textContent = `${p.id} · wersja ${p.version} · ${p.area === "live" ? "w katalogu" : "czeka"}`;
+  $("dBadge").innerHTML = badge(p);
+  $("dProblems").replaceChildren(...p.problems.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+  const info = $("dInfo");
+  info.replaceChildren();
+  row(info, "Trójkąty", `${fmtInt(p.triangles)} / ${fmtInt(state.limits.max_triangles)}`);
+  row(info, "Rozmiar modelu", `${fmtMB(p.size_bytes)} / ${state.limits.max_glb_mb} MB`);
+  row(info, "Auto bazowe", p.base);
+  row(info, "Broń specjalna", SPECIAL_PL[p.special] || p.special);
+  const phys = $("dPhysics");
+  phys.replaceChildren();
+  for (const [k, label] of Object.entries(PHYS_PL)) if (k in p.physics) row(phys, label, p.physics[k]);
+  const acts = $("dActions");
+  acts.replaceChildren();
+  const btn = (text, cls, fn) => { const b = document.createElement("button"); b.textContent = text; b.className = cls; b.onclick = fn; acts.append(b); return b; };
+  if (p.area === "staging") {
+    const pub = btn("Opublikuj", "primary", () => act(`publish?id=${p.id}`, `Opublikować ${p.name} v${p.version}? Gracze zobaczą je w katalogu.`));
+    pub.disabled = p.problems.length > 0;
+  } else {
+    btn("Wycofaj do czekających", "", () => act(`unpublish?id=${p.id}`, `Wycofać ${p.name} z katalogu? Gracze, którzy je pobrali, zachowają je.`));
+  }
+  btn("Ustaw ten widok jako zdjęcie", "", () => saveThumb(p));
+  btn("Usuń", "danger", () => act(`delete?area=${p.area}&id=${p.id}`, `Usunąć ${p.name} v${p.version}? Trafi do kosza na serwerze (data/trash).`));
+  btn("Zamknij", "", () => $("detail").close());
+  history.replaceState(null, "", `#${p.area}/${p.id}`);
+  $("detail").showModal();
+}
+
+async function post(path, body) {
+  const r = await fetch(`${location.origin}/admin/api/${path}`, { method: "POST", headers: { "X-CarWars-Admin": "1" }, body });
+  const data = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+async function saveThumb(p) {
+  const v = $("viewer");
+  if (!v.loaded) return toast("Model jeszcze się wczytuje.", true);
+  const shot = await createImageBitmap(await v.toBlob({ mimeType: "image/png" }));
+  const out = document.createElement("canvas");
+  out.width = 480;
+  out.height = 300;
+  const scale = Math.min(shot.width / out.width, shot.height / out.height);
+  const sw = out.width * scale, sh = out.height * scale;
+  out.getContext("2d").drawImage(shot, (shot.width - sw) / 2, (shot.height - sh) / 2, sw, sh, 0, 0, out.width, out.height);
+  const png = await new Promise((res) => out.toBlob(res, "image/png"));
+  try {
+    await post(`thumb?area=${p.area}&id=${p.id}`, png);
+    toast("Zdjęcie zapisane.");
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function act(path, question) {
+  if (!confirm(question)) return;
+  try {
+    await post(path);
+    $("detail").close();
+    toast("Gotowe.");
+    await load();
+  } catch (e) { toast(e.message, true); }
+}
+
+function fillSelect(sel, values, labels) {
+  sel.replaceChildren(...values.map((v) => { const o = document.createElement("option"); o.value = v; o.textContent = labels[v] || v; return o; }));
+}
+
+$("uploadBtn").onclick = () => {
+  fillSelect($("uBase"), state.roster, {});
+  fillSelect($("uSpecial"), state.specials, SPECIAL_PL);
+  $("uBase").value = "bruiser";
+  $("uSpecial").value = "spc:bass_quake";
+  $("uploadForm").reset();
+  delete $("uId").dataset.touched;
+  $("uId").oninput();
+  $("upload").showModal();
+};
+$("uCancel").onclick = () => $("upload").close();
+$("uName").oninput = () => {
+  if ($("uId").dataset.touched) return;
+  $("uId").value = $("uName").value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/ł/g, "l").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 32);
+  $("uId").oninput();
+};
+$("uId").oninput = (e) => {
+  if (e) $("uId").dataset.touched = "1";
+  const known = state.packs.filter((p) => p.id === $("uId").value);
+  const top = Math.max(0, ...known.map((p) => p.version));
+  $("uKnown").textContent = known.length ? `To auto już istnieje: nowy model dostanie wersję ${top + 1} i zachowa parametry jazdy oraz broń.` : "";
+  for (const el of document.querySelectorAll(".newOnly")) el.style.display = known.length ? "none" : "";
+  return known.length > 0;
+};
+$("uploadForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const file = $("uFile").files[0];
+  if (!file) return;
+  const isNew = !$("uId").oninput();
+  const q = new URLSearchParams({ id: $("uId").value, name: $("uName").value, forward: $("uForward").value,
+                                  base: isNew ? $("uBase").value : "", special: isNew ? $("uSpecial").value : "" });
+  $("uSend").disabled = true;
+  $("uSend").textContent = "Wysyłam…";
+  try {
+    await post(`upload?${q}`, file);
+    $("upload").close();
+    delete $("uId").dataset.touched;
+    toast("Auto wgrane do czekających.");
+    await load();
+  } catch (err) { toast(err.message, true); }
+  $("uSend").disabled = false;
+  $("uSend").textContent = "Wgraj";
+};
+function openFromHash() {
+  const [area, id] = location.hash.slice(1).split("/");
+  const p = state.packs.find((x) => x.area === area && x.id === id);
+  if (p) openDetail(p);
+}
+$("detail").addEventListener("close", () => { if (location.hash) history.replaceState(null, "", location.pathname); });
+load().then(openFromHash).catch((e) => toast("Nie udało się wczytać listy: " + e.message, true));
+</script>
+</body>
+</html>

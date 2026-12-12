@@ -1,6 +1,6 @@
 # T-051 — Vehicle library: admin panel in the browser
 
-- **Status:** in progress (Claude Code, 2026-12-12)
+- **Status:** done (Claude Code, 2026-12-12)
 - **Read first (context budget):** `tools/vehicle_packs/server/server.py`, `tools/vehicle_packs/build_catalog.py`, `docs/vehicle-library.md`
 - **Touch ONLY:** `tools/vehicle_packs/`, `docs/`
 

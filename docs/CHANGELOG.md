@@ -4,6 +4,23 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-051 Vehicle library: admin panel in the browser (2026-12-12)
+
+- Owner: "Potrzebuję jakiegoś sposobu zarządzania tym katalogiem pojazdów", chose a browser panel:
+  list with pictures, "po kliknięciu szczegóły i widok jak w garażu z obrotem". The pack server
+  (`tools/vehicle_packs/server/`) serves `/admin` (`admin.py` routes, `admin_store.py` folder
+  operations, `admin.html` page) behind HTTP Basic auth with its own `CARWARS_ADMIN_KEY`.
+- Lists cars in the catalog (`packs-src/`) and waiting (`staging/`) with picture, version, triangles,
+  size, `check_pack` problems and whether the served catalog has that version; the detail is a
+  turntable 3D view (`model-viewer` 4.0.0 from ajax.googleapis.com) plus manifest and physics.
+  Actions: publish (refused with problems or a version not above the live one), unpublish, delete
+  (to `data/trash/`, never erased), "use this view as the picture" (writes the pack's `thumb.png`;
+  the server's own render of the 185k-triangle Ibiza had grey blotches), upload a `model.glb`
+  (new id: base car physics; existing id: manifest kept, version + 1). Changes are POSTs with an
+  `X-CarWars-Admin` header (no cross-site posts); the catalog rebuilds after each one.
+- `test_admin_store.py` (5 unittest cases); checked end to end in a throwaway container on a copy
+  of the owner's data with headless Chrome captures of the list and the 3D detail.
+
 ## T-050 Vehicle packs: 200k-triangle / 14 MB caps, smoother Ibiza ST (2026-12-12)
 
 - Owner: "z tyłu samochodu seat ibiza na dachu światło załamuje się nierówno widać trójkąty",

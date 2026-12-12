@@ -34,8 +34,8 @@ Weapon mounts: empty nodes `mount_hood`, `mount_roof`, `mount_trunk`, `mount_lef
 place the base car's mount markers exactly (Sky Mortar + mines use `TrunkMount`, homing missile
 `RoofMount`); missing ones are mapped from the base car's bounds.
 
-Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 10 MB, ≤ 150 000 triangles, ≤ 20 materials,
-textures ≤ 2048 px, download ≤ 16 MB. `spc:compactor` only on a `crusher` base.
+Limits (`packs.*` in `game/config/default_tuning.json`): model ≤ 14 MB, ≤ 200 000 triangles, ≤ 20 materials,
+textures ≤ 2048 px, download ≤ 18 MB. `spc:compactor` only on a `crusher` base.
 
 ## 2. Build
 
@@ -73,6 +73,24 @@ at start and on the next catalog request after `packs-src/` changes. A broken pa
 build and the last good catalog stays online (`docker compose logs -f` shows why). Only
 `catalog.json`, `packs/*.zip`, `thumbs/*.png` are served; with `CARWARS_API_KEY` set, everything
 needs the key (401 otherwise). After changing the repo code: `docker compose up -d --build`.
+
+## Admin panel (T-051)
+
+With `CARWARS_ADMIN_KEY` in `.env` the server has a panel at `http://<server>:8765/admin` (browser,
+any user name, that key as the password; it is not the game's `CARWARS_API_KEY`). It lists the cars
+**in the catalog** (`data/packs-src/`) and **waiting** (`data/staging/`: invisible to players, e.g.
+a pack too big for the released game) with picture, version, triangles, size and the build's
+problems. A car opens a 3D view (drag to turn, wheel to zoom) with its data and buttons:
+
+- **Opublikuj** (waiting -> catalog; refused while the car has problems or its version is not higher
+  than the published one, the old published copy goes to the trash),
+- **Wycofaj do czekających**, **Usuń** (to `data/trash/<area>-<id>-v<version>-<time>/`, never erased),
+- **Ustaw ten widok jako zdjęcie** (the current 3D frame becomes the pack's `thumb.png`).
+
+**Wgraj auto** uploads a `model.glb` into waiting: a new id takes name, base car (its physics) and
+special; an existing id keeps its manifest and gets version + 1. The catalog rebuilds after every
+change. The 3D view loads `model-viewer` from `ajax.googleapis.com` (the browser needs internet).
+Tests: `cd tools/vehicle_packs/server && python3 -m unittest test_admin_store`.
 
 ## In the game: URL + API key (T-027d)
 

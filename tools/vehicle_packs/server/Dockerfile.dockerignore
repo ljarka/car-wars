@@ -3,4 +3,7 @@
 !game/config/tuning_schema.json
 !tools/vehicle_packs/build_catalog.py
 !tools/vehicle_packs/server/server.py
+!tools/vehicle_packs/server/admin.py
+!tools/vehicle_packs/server/admin_store.py
+!tools/vehicle_packs/server/admin.html
 !tools/vehicle_packs/render_thumb.py
