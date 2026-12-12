@@ -15,6 +15,9 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
   lateral grip / drift grip, speed-scaled yaw torque.
 - `ram_detector.gd` (`RamDetector`) — closing speed from start-of-previous-tick velocities.
 - `auto_righting.gd` (`AutoRighting`) — PD torque after `auto_right_angle_deg` for `delay_s`.
+- `hover_model.gd` (`HoverModel`, T-053) — drone flight while `hovering`: 5 down rays hold
+  `driving.hover_height_m`, slow sink (`hover_fall_mps`) with no ground, hovercraft drive (`hover_*`).
+- `impact_probe.gd` (`ImpactProbe`) — cosmetic impact speed (look-ahead ray + contact delta-v).
 
 ## Public API
 - `ChassisPhysics` (`vehicle_id`, default `prototype`): layer `vehicles`, mask
@@ -32,6 +35,7 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
   `driving.water_speed_mult` / `water_grip_mult`, plus `driving.water_drag` on horizontal speed.
 - `set_belt(provider, on)` / `ground_velocity()` — from `ConveyorBelt` (T-035): `DriveModel.apply`
   measures every speed relative to the moving ground (held car rides along, throttle adds to it).
+- `hovering` (2P flag, snapshot `Flag.DRONE`; set by `DroneCrate`) / `hover_has_ground()`.
 - signal `ram_detected(other, closing_speed, dmg)` — dmg to *this* car (mass-ratio scaled,
   capped, per-pair cooldown); damage is applied via `Authority` (T-010).
 - signal `external_impulse_applied(impulse)` — every `apply_external_impulse`; `HostSession` flags
@@ -41,6 +45,7 @@ Arcade raycast chassis (ADR 0002): `RigidBody3D` on Jolt + 4 suspension rays, fo
 ## Tests
 - `tests/sim/test_chassis.gd` (accel, brake/hold, reverse cap, boost, steering, ramp, auto-right,
   ram), `tests/sim/test_chassis_modes.gd` (time-scale 1.0 vs 0.25 flat 0.09 m / ramp 1.8 %,
-  exact correction replay, PUPPET, one-shot impulse), `tests/sim/test_water.gd`, `test_barn.gd`.
+  exact correction replay, PUPPET, one-shot impulse), `tests/sim/test_water.gd`, `test_barn.gd`,
+  `test_drone_crate.gd`.
   Fixture: `tests/support/chassis_fixture.gd`.
 - Look: `./scripts/capture-scene.sh res://tests/capture/chassis_ramp_capture.tscn ramp.png --frames 150`.

@@ -1,6 +1,6 @@
 # T-053 — Drone Crate: the car turns into a low-flying hover drone
 
-- **Status:** in progress (Claude Code, 2026-12-12)
+- **Status:** done (Claude Code, 2026-12-12; waiting for owner: phone feel check)
 - **Read first (context budget):** `game/sim/chassis/chassis_physics.gd`, `game/sim/chassis/drive_model.gd`,
   `game/sim/pickups/pickup_manager.gd`, `game/vehicles/prototype/prototype_visual.gd`,
   `tools/assets/crates/generate.py`, `tools/assets/warsaw_kit/make_layout.py` (`pads()`)

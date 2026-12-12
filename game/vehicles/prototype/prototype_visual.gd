@@ -10,6 +10,7 @@
 ## (`vfx.wheel_steer_max_deg` / `_response`); PUPPET cars estimate steer and speed from transforms.
 ## Mount markers follow the model when tuning changes the ride height (`_capture_markers`).
 ## Wheels stand on the ground under their hubs (`WheelTravel`): droop in the air, tuck in on bumps.
+## Drone Crate flight (T-053): child `DroneRig` folds the wheels flat and spins rotors in them.
 ## Public: `paint_slot`, `reverse_lens_offset` / `reverse_lens_size` (per car), `lamps`, `set_paint(color)`,
 ## `ride_height() -> float`, `default_ride_height()`, `set_wheel_bias(wheel, dy)`, `braking`, `reversing`.
 extends Node3D
@@ -96,6 +97,10 @@ func _ready() -> void:
 	_reverse_material = lamps.build_reverse(_model, _override_material, reverse_lens_offset, reverse_lens_size)
 	lamps.bind_turn_signals(_override_material)
 	_capture_markers()
+	var drone_rig := DroneRig.new()
+	drone_rig.name = "DroneRig"
+	add_child(drone_rig)
+	drone_rig.bind(_car, _wheels, _model)
 	_place()
 	Tuning.tuning_changed.connect(func(_k: String, _v: Variant) -> void: _place())
 

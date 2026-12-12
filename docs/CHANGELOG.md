@@ -4,6 +4,26 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-053 Drone Crate: the car turns into a low-flying hover drone (2026-12-12)
+
+- Owner: "Skrzynka, która przemienia zachowanie samochodu w poduszkowiec albo nisko latający dron
+  ... gdy zlatuje z dużych budynków powinien powoli opadać ... na dachu budynku, do którego prowadzi
+  winda". New pad kind `drone` (`DroneCrate`, `drone_crate.glb`: sky-blue crate, white quadcopter
+  emblem + `DRONE`, hi-vis corners). Warsaw: one on the tower roof (ride the car lift up); sandbox
+  test field: one at (24, 0, -24).
+- `ChassisPhysics.hovering` -> `HoverModel` replaces suspension + drive: holds the body centre
+  `driving.hover_height_m` (1.7 m) over the highest ground under it, sinks at most
+  `hover_fall_mps` (3.2 m/s) with no ground in `hover_reach_m` (roof jumps glide down), hovercraft
+  drive (coasts, low side grip, turns on the spot, leans into turns). `match.drone_duration_s` 20 s,
+  then it lands only once ground is in reach; respawn 30 s; round reset clears. 2P: snapshot
+  `Flag.DRONE` (bit 11) written/read by `PickupManager`, so both cars on the Guest follow it.
+- Look (owner's DeLorean photos): `DroneRig` folds each wheel flat under the sill on a strut
+  (rim down, tyre top swinging out), with a spinning rotor + cyan thrust disc under it (`vfx.drone_*`).
+- `chassis_physics.gd` was at the 300-line cap: impact detection moved to `impact_probe.gd`.
+- Tests `test_drone_crate.gd` (6), `test_loopback_drone.gd`; capture `tests/capture/drone_capture.tscn`
+  (`CW_DRONE_VIEW=low|side`), crates capture shows the new crate. Not done: rotor sound, HUD timer,
+  bots don't seek the pad. Waiting for owner: feel check on the phone (Warsaw roof -> jump off).
+
 ## Warsaw: lamp hits you can feel, no "P" signs (2026-12-12)
 
 - Owner: "Jak się rozwala lampę to na samochodzie powinno być czuć jednak jakieś uderzenie".

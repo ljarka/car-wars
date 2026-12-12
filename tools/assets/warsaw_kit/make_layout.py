@@ -250,12 +250,15 @@ def roads():
 
 def pads():
     # Golden Crate deep in the underground car park (lifted above the painted floor), a crate at
-    # the park centre.
+    # the park centre, the Drone Crate on the tower roof.
     spec = [("special", (0, 0.08, PZ)), ("crate", (-62, H, -44)), ("crate", (62, H, 44)),
             ("crate", (-8, H + SCHOOL_ROOF, SZ)), ("crate", (26, H, -46)), ("crate", (0, H, 0)),
             ("crate", (12, H, PZ + 5.5)), ("repair", (-62, H, 44)), ("repair", (62, H, -44)),
             ("boost", (-30, H, 0)), ("boost", (30, H, 0)), ("boost", (0, H, -26)),
-            ("boost", (0, H, 40))]
+            ("boost", (0, H, 40)),
+            # T-053 Drone Crate on the tower roof, west of the roof house: ride the car lift up,
+            # grab it and glide down off the roof.
+            ("drone", (-8, H + TOWER_H + 0.4, PZ - HL + TOWER_L / 2))]
     return [{"id": i, "kind": k, "pos": list(p)} for i, (k, p) in enumerate(spec)]
 
 

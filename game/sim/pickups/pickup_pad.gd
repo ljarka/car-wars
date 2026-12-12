@@ -1,7 +1,7 @@
 ## Arena pickup pad node (`pickups` layer 4, T-010, specs/game-design.md §6.2).
 ## Kinds: `"crate"` (`?` Weapon Crate), `"repair"` (Repair Kit), `"boost"` (Boost Pad). Crates are
 ## planked wooden / army-green models with stencilled markings (`assets/generated/crates/`;
-## `special_crate.glb` waits for the Golden Special Crate, T-013).
+## `special_crate.glb` is the Golden Special Crate, T-013; `drone_crate.glb` the Drone Crate, T-053).
 ## Authority resolves overlaps in `PickupManager`; Guest hides/shows the icon via `set_available`.
 ## Public: `pad_index`, `kind`, `available`, `area`, `icon`, `configure(index, kind)`, `set_available(on)`.
 class_name PickupPad
@@ -15,6 +15,7 @@ const CRATE_MODELS: Dictionary = {
 	"crate": "res://assets/generated/crates/weapon_crate.glb",
 	"repair": "res://assets/generated/crates/repair_crate.glb",
 	"special": "res://assets/generated/crates/special_crate.glb",
+	"drone": "res://assets/generated/crates/drone_crate.glb",
 }
 const CRATE_HOVER_M: float = 1.2
 const CRATE_TILT_DEG: float = 12.0

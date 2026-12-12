@@ -17,6 +17,7 @@ const SANDBOX_PADS: Array[Dictionary] = [
 	{"kind": "repair", "pos": Vector3(18.0, 0.0, 18.0)},
 	{"kind": "boost", "pos": Vector3(-24.0, 0.0, 0.0)},
 	{"kind": "special", "pos": Vector3(0.0, 0.0, 0.0)},
+	{"kind": "drone", "pos": Vector3(24.0, 0.0, -24.0)},
 ]
 ## Tactical destructible props in sandbox: 2 fuel barrel clusters (chain explosions) + 2 gas pumps.
 const SANDBOX_PROPS: Array[Dictionary] = [

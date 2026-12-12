@@ -9,6 +9,7 @@
 ## (`set_in_water(on)` from `WaterZone`, `in_water()`: `driving.water_*` speed/grip/drag), moving
 ## ground (`set_belt(provider, on)` from `ConveyorBelt`, T-035: drive forces act relative to it),
 ## oil (`oil_slip(seconds)` from `OilSlick`, T-049: a short skid, `DriveModel.slip_left_s`),
+## drone flight (`hovering`, T-053: `HoverModel` replaces suspension + drive; `hover_has_ground()`),
 ## signal `ram_detected(other, closing_speed, dmg)` (damage applied via Authority, T-010).
 class_name ChassisPhysics
 extends RigidBody3D
@@ -26,10 +27,7 @@ enum ControlMode { AUTHORITATIVE, PREDICTED, PUPPET }
 
 const LAYER_VEHICLES: int = 2
 const MASK_WORLD_VEHICLES_BARRIERS: int = 1 | 2 | 128
-const IMPACT_MIN_DV_MPS: float = 2.2
-const IMPACT_COOLDOWN_S: float = 0.22
-## Real-time audio look-ahead (s) to cancel Android's audio output buffer latency on impacts.
-const IMPACT_LEAD_REAL_S: float = 0.10
+const IMPACT_MIN_DV_MPS: float = ImpactProbe.MIN_DV_MPS
 const LAND_MIN_AIR_S: float = 0.12
 const LAND_MIN_FALL_MPS: float = 3.2
 ## Extra downward gravity while falling airborne so ramp drops feel weighty instead of floaty.
@@ -42,6 +40,8 @@ var control_mode: ControlMode = ControlMode.AUTHORITATIVE: set = _set_control_mo
 var boosting: bool = false
 var drive_scale: float = 1.0
 var frozen_by_special: bool = false
+## Drone Crate flight (T-053): set by `DroneCrate` (authority) / the snapshot `Flag.DRONE` (Guest).
+var hovering: bool = false
 var drifting: bool = false
 var sim_clock: SimClock = SimClock.new()
 
@@ -50,6 +50,8 @@ var _suspension: Suspension = Suspension.new()
 var _drive: DriveModel = DriveModel.new()
 var _ram: RamDetector = RamDetector.new()
 var _righting: AutoRighting = AutoRighting.new()
+var _hover: HoverModel = HoverModel.new()
+var _impacts: ImpactProbe = ImpactProbe.new()
 var _pending_correction: CarState = null
 var _pending_blend: float = 0.0
 var _pending_impulse: Vector3 = Vector3.ZERO
@@ -60,7 +62,6 @@ var _puppet_state: CarState = CarState.new()
 var _water_zones: int = 0
 ## Overlapping conveyor belts (T-035): Callables returning each belt's world velocity.
 var _belts: Array[Callable] = []
-var _last_impact_s: float = -10.0
 var _airborne_s: float = 0.0
 var _peak_fall_mps: float = 0.0
 
@@ -149,7 +150,12 @@ func ram_pre_contact_velocity() -> Vector3:
 
 
 func forward_speed() -> float:
-	return _drive.forward_speed
+	return _hover.forward_speed if hovering else _drive.forward_speed
+
+
+## Hovering with ground in sensing reach (`driving.hover_reach_m`); false while sinking off a roof.
+func hover_has_ground() -> bool:
+	return _hover.has_ground
 
 
 ## Last steer input (-1..1, +1 = right) for visuals (front-wheel angle); stale in PUPPET.
@@ -189,6 +195,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		_has_pending_impulse = false
 	var cfg: TuningConfig = Tuning.config
 	var prefix: String = "vehicles.%s." % vehicle_id
+	if hovering:
+		_integrate_hover(state, cfg, prefix)
+		return
 	var grounded: int = _suspension.update(state, self, cfg, prefix)
 	_detect_landing(grounded, state)
 	if frozen_by_special:
@@ -214,39 +223,23 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _detect_impact(state: PhysicsDirectBodyState3D) -> void:
-	var now_s: float = sim_clock.now_s()
-	if now_s - _last_impact_s < IMPACT_COOLDOWN_S:
-		return
-	# Predictive look-ahead (~55 ms real time) so the SFX lands on the exact visual impact frame.
-	var vel: Vector3 = state.linear_velocity
-	var speed: float = vel.length()
-	if speed >= IMPACT_MIN_DV_MPS:
-		var dir: Vector3 = vel / speed
-		var half_l: float = Tuning.get_float("vehicles.%s.half_length_m" % vehicle_id)
-		var lead: float = speed * IMPACT_LEAD_REAL_S * maxf(Engine.time_scale, 0.1)
-		var from: Vector3 = state.transform.origin
-		var q := PhysicsRayQueryParameters3D.create(from, from + dir * (half_l + lead),
-				MASK_WORLD_VEHICLES_BARRIERS, [get_rid()])
-		var hit: Dictionary = state.get_space_state().intersect_ray(q)
-		if not hit.is_empty():
-			var hn: Vector3 = hit["normal"]
-			var closing: float = -vel.dot(hn)
-			if hn.y < Suspension.MIN_GROUND_NORMAL_Y and closing >= IMPACT_MIN_DV_MPS:
-				_last_impact_s = now_s
-				impact_detected.emit(closing)
-				return
-	var count: int = state.get_contact_count()
-	if count <= 0:
-		return
-	var dv: Vector3 = _ram.pre_contact_velocity - state.linear_velocity
-	var max_impact: float = 0.0
-	for i: int in count:
-		var n: Vector3 = state.get_contact_local_normal(i)
-		var closing: float = -_ram.pre_contact_velocity.dot(n)
-		max_impact = maxf(max_impact, maxf(absf(dv.dot(n)), closing))
-	if max_impact >= IMPACT_MIN_DV_MPS:
-		_last_impact_s = now_s
-		impact_detected.emit(max_impact)
+	var speed: float = _impacts.detect(state, self, _ram.pre_contact_velocity, sim_clock.now_s(),
+			Tuning.get_float("vehicles.%s.half_length_m" % vehicle_id))
+	if speed > 0.0:
+		impact_detected.emit(speed)
+
+
+## Drone flight: no suspension, drive, landing or righting; rams and impacts still count.
+func _integrate_hover(state: PhysicsDirectBodyState3D, cfg: TuningConfig, prefix: String) -> void:
+	_suspension.grounded = 0
+	drifting = false
+	_airborne_s = 0.0
+	_peak_fall_mps = 0.0
+	var speed_mult: float = drive_scale * (cfg.get_float("driving.boost_speed_mult") if boosting else 1.0)
+	_hover.apply(state, self, null if frozen_by_special else _input, cfg, prefix, speed_mult)
+	for event: Dictionary in _ram.detect(state, self, cfg, sim_clock.now_s()):
+		ram_detected.emit(event["other"], event["closing_speed"], event["dmg"])
+	_detect_impact(state)
 
 
 func _detect_landing(grounded: int, state: PhysicsDirectBodyState3D) -> void:

@@ -23,7 +23,7 @@ install, DELETE, boot scan; hidden in 2P), `T-027d` (server URL + API key typed 
 Library → SERVER), `T-030` (a pack model's own `reverse_light` glass replaces the box reverse
 lenses), `T-031` (pack turn signals blink with the steer), `T-032` (Arena Select pages ◀ / ▶), `T-033` (Warsaw Bemowo
 arena with a drive-in car park), `T-034` (Sandbox: pick any car, then any arena or the test field),
-`T-035` (Warsaw conveyor belt: moving ground that carries cars). Next `ready`: `T-027c` (packs in 2P).
+`T-035` (Warsaw conveyor belt: moving ground that carries cars), `T-053` (Drone Crate: hover drone mode, on the Warsaw tower roof). Next `ready`: `T-027c` (packs in 2P).
 Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
 chassis type (T-028b).
 Packs confirmed on the Android emulator (download, boot load, Garage, solo match).

@@ -1,7 +1,7 @@
 ## `layout.json` schema (T-015, specs/game-design.md §7.1, ADR 0008 item 2): validation of an arena
 ## layout against the common arena contract, plus typed readers used by `ArenaBuilder`.
 ## Layout keys: `id` (`arena:*`), `size_m` [w, d], `ground` {size_m, material}, `spawns`
-## [{slot, pos, yaw_deg}], `pads` [{id, kind: crate|repair|boost|special, pos}], `props`
+## [{slot, pos, yaw_deg}], `pads` [{id, kind: crate|repair|boost|special|drone, pos}], `props`
 ## [{id, kind: fuel_barrel|gas_pump|guardrail, pos, yaw_deg?, length_m?, drop?}], `terrain`
 ## [{type: box|ramp|cylinder|hill, pos, size, yaw_deg?, material, crest?}], `prefabs` [{scene, pos, yaw_deg?}],
 ## `scenery` [{scene, pos, yaw_deg?, scale?}] (visual only), `waypoints` {nodes [{id, pos}],
@@ -29,7 +29,7 @@ const PREFABS: Dictionary = {
 	"car_lift": "res://arenas/prefabs/car_lift.tscn",
 	"oil_slick": "res://arenas/prefabs/oil_slick.tscn",
 }
-const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special"]
+const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special", "drone"]
 const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale", "lamp_post", "gas_station"]
 const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder", "hill"]
 const ROAD_STYLES: PackedStringArray = ["dirt", "asphalt", "hazard", "edge_glow"]

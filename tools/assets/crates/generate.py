@@ -6,6 +6,8 @@ centred on the origin (Blender Z-up), edge `SIZE` m.
 - `repair_crate`: olive army paint, white cross + `REPAIR` stencil (Repair Kit).
 - `special_crate`: olive army paint, gold star + `SPECIAL` stencil, gold corner caps (Golden
   Special Crate, used from T-013).
+- `drone_crate`: sky-blue paint, white quadcopter (top view: body, X arms, four rotor rings) +
+  `DRONE` stencil, hi-vis orange corner caps (Drone Crate, T-053: the car becomes a hover drone).
 
 Run via: ./scripts/build-assets.sh crates   (CARWARS_PREVIEW=<dir> renders, CARWARS_ONLY=a,b)
 """
@@ -31,7 +33,10 @@ CRATES = {
     "weapon_crate": ("wood", "wood_dark", "stencil", "?", "WEAPONS"),
     "repair_crate": ("crate_green", "crate_green_dark", "stencil", "cross", "REPAIR"),
     "special_crate": ("crate_green", "crate_green_dark", "gold", "star", "SPECIAL"),
+    "drone_crate": ("drone_blue", "drone_navy", "stencil", "drone", "DRONE"),
 }
+# Crate id -> material of the corner caps.
+CORNER_CAPS = {"special_crate": "gold", "drone_crate": "hivis"}
 EXTRA_MATS = {
     "wood": ((0.40, 0.25, 0.12), 0.0, 0.8),
     "wood_dark": ((0.22, 0.13, 0.06), 0.0, 0.85),
@@ -39,6 +44,9 @@ EXTRA_MATS = {
     "crate_green_dark": ((0.12, 0.19, 0.09), 0.05, 0.75),
     "stencil": ((0.88, 0.86, 0.80), 0.0, 0.8),
     "gold": ((1.0, 0.74, 0.2), 0.35, 0.35),
+    "drone_blue": ((0.07, 0.33, 0.60), 0.05, 0.6),
+    "drone_navy": ((0.04, 0.09, 0.19), 0.1, 0.65),
+    "hivis": ((1.0, 0.42, 0.04), 0.1, 0.5),
 }
 
 
@@ -93,7 +101,42 @@ def _star(mats, mat_name, r=0.25):
     return mk.new_object("star", bm, [mat_name], mats)
 
 
+def _ring(mats, mat_name, cx, cz, r_out, r_in, n=16):
+    """Flat one-sided annulus (rotor guard) in the XZ plane facing -Y, like the stencil text."""
+    import bmesh
+    bm = bmesh.new()
+    v = [bm.verts.new((cx + r * math.cos(2 * math.pi * k / n), -0.004,
+                       cz + r * math.sin(2 * math.pi * k / n))) for r in (r_out, r_in) for k in range(n)]
+    for k in range(n):
+        j = (k + 1) % n
+        bm.faces.new((v[k], v[n + k], v[n + j], v[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:  # face -Y (outward), like the other markings
+        if f.normal.y > 0:
+            f.normal_flip()
+    return mk.new_object("ring", bm, [mat_name], mats)
+
+
+def _drone(mats, mat_name):
+    """Quadcopter seen from above: body, two crossed arms, four rotor rings with hubs and blades."""
+    arm = 0.2   # rotor centre offset from the middle (x and z)
+    parts = [mk.box("drone_body", (0, -0.002, 0), (0.15, 0.004, 0.15), mats, mat_name),
+             mk.box("drone_arm1", (0, -0.002, 0), (0.6, 0.004, 0.045), mats, mat_name,
+                    rot=(0.0, math.pi / 4, 0.0)),
+             mk.box("drone_arm2", (0, -0.002, 0), (0.6, 0.004, 0.045), mats, mat_name,
+                    rot=(0.0, -math.pi / 4, 0.0))]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            cx, cz = sx * arm, sz * arm
+            parts.append(_ring(mats, mat_name, cx, cz, 0.125, 0.1))
+            parts.append(mk.box("drone_blade", (cx, -0.002, cz), (0.19, 0.004, 0.03), mats,
+                                mat_name, rot=(0.0, sx * sz * 0.5, 0.0)))
+    return parts
+
+
 def _emblem(kind, mats, mat_name):
+    if kind == "drone":
+        return _drone(mats, mat_name)
     if kind == "cross":
         return [mk.box("cross_v", (0, -0.002, 0.0), (0.14, 0.004, 0.44), mats, mat_name),
                 mk.box("cross_h", (0, -0.002, 0.0), (0.44, 0.004, 0.14), mats, mat_name)]
@@ -161,12 +204,12 @@ def build_crate(crate_id, out):
         obj = mk.join(face, f"face{k}")
         obj.rotation_euler = rot
         parts.append(obj)
-    if crate_id == "special_crate":  # gold corner caps
+    if crate_id in CORNER_CAPS:  # gold / hi-vis corner caps
         for x in (-1, 1):
             for y in (-1, 1):
                 for z in (-1, 1):
                     parts.append(mk.box("cap", (x * (H - 0.03), y * (H - 0.03), z * (H - 0.03)),
-                                        (0.15, 0.15, 0.15), mats, "gold", 0.02))
+                                        (0.15, 0.15, 0.15), mats, CORNER_CAPS[crate_id], 0.02))
     mk.bake_transforms(parts)
     crate = mk.join(parts, "crate")
     mk.shade_sharp(crate, 40.0)

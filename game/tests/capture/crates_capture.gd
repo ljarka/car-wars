@@ -1,11 +1,11 @@
-## Capture scene (crate look pass): `?` Weapon Crate, Repair Kit and the (T-013) Special crate on
+## Capture scene (crate look pass): `?` Weapon Crate, Repair Kit, the (T-013) Special crate and the (T-053) Drone Crate on
 ## their pads next to `veh:prototype` for scale, from a chase-camera-like height.
 ## `./scripts/capture-scene.sh res://tests/capture/crates_capture.tscn crates.png --frames 40`
 ## (env `CW_CRATE_VIEW=close` for a close-up of the first two crates).
 extends Node3D
 
 const CAR_SCENE: String = "res://vehicles/prototype/prototype_car.tscn"
-const KINDS: Array[String] = ["crate", "repair", "special"]
+const KINDS: Array[String] = ["crate", "repair", "special", "drone"]
 const GAP_X: float = 4.0
 
 

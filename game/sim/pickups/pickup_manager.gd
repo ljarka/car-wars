@@ -1,13 +1,15 @@
 ## Authoritative arena pickup controller + Guest bitmask reader (ADR 0015, T-010).
 ## Resolves `?` Crate, Repair Kit, Boost Pad and Golden Special Crate (`GoldenSpecialCrate`, T-013:
-## first spawn delay, refills Slot 2) overlaps only on the authority using a seeded RNG,
-## writes `SnapshotState.active_pickups_mask`, and hides/shows pad visuals on the Guest.
+## first spawn delay, refills Slot 2) and Drone Crate (`DroneCrate`, T-053: hover drone mode)
+## overlaps only on the authority using a seeded RNG, writes `SnapshotState.active_pickups_mask`
+## (+ `Flag.DRONE` per car), and hides/shows pad visuals on the Guest.
 ## Public: `pads`, `setup(cars, hulls, loadouts, meters, seed)`, `teardown()`, `add_pad(kind, pos)`,
-## `consume_pickup(pad_index, slot) -> bool`, `reset_round()`.
+## `consume_pickup(pad_index, slot) -> bool`, `reset_round()`, `drone` (`DroneCrate`).
 class_name PickupManager
 extends Node3D
 
 var pads: Array[PickupPad] = []
+var drone: DroneCrate = DroneCrate.new()
 
 var _cars: Array[ChassisPhysics] = []
 var _hulls: Array[DamageHull] = []
@@ -32,6 +34,7 @@ func setup(cars: Array[ChassisPhysics], hulls: Array[DamageHull], loadouts: Arra
 	_meters = meters
 	_rng.seed = match_seed
 	_boost_cd.clear()
+	drone.setup(cars.size())
 	_respawn_left_s.resize(pads.size())
 	_reset_pads()
 	_writer_cb = Callable(self, "_write_snapshot")
@@ -72,6 +75,7 @@ func reset_round() -> void:
 	if _auth == null or not _auth.require(&"consume_pickup"):
 		return
 	_boost_cd.clear()
+	drone.reset_round(_cars)
 	_reset_pads()
 
 
@@ -125,6 +129,11 @@ func consume_pickup(pad_index: int, slot: int) -> bool:
 				return false
 			pad.set_available(false)
 			_respawn_left_s[pad_index] = GoldenSpecialCrate.respawn_s()
+		DroneCrate.KIND:
+			if not drone.apply(_cars[slot], slot):
+				return false
+			pad.set_available(false)
+			_respawn_left_s[pad_index] = DroneCrate.respawn_s()
 		_:
 			return false
 	_auth.emit(&"pickup_collected", {
@@ -145,6 +154,7 @@ func _physics_process(delta: float) -> void:
 			_boost_cd[key] = left
 	for key: String in expired:
 		_boost_cd.erase(key)
+	drone.tick(_cars, delta)
 	for i: int in pads.size():
 		if not pads[i].available:
 			_respawn_left_s[i] = maxf(0.0, _respawn_left_s[i] - delta)
@@ -165,11 +175,13 @@ func _write_snapshot(state: SnapshotState) -> void:
 		if pads[i].available:
 			mask |= 1 << i
 	state.active_pickups_mask = mask
+	drone.write_snapshot(state, _cars)
 
 
 func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
 	if not _active or newest == null or (_auth != null and _auth.is_authority):
 		return
+	drone.read_snapshot(newest, _cars)
 	var mask: int = newest.active_pickups_mask
 	for i: int in mini(pads.size(), 32):
 		pads[i].set_available(((mask >> i) & 1) == 1)

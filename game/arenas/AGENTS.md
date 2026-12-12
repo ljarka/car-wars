@@ -26,7 +26,7 @@ every arena folder except `prefabs/`).
   4 corner ramps, solar HVACs, rooftop planters, 28 guardrails, 14 barrels, dense skyline).
 - `warsaw_bemowo/` — `.tscn` + `.gd` (`WarsawBemowo`, day `warsaw_palette.tres`) + `layout.json` from
   `tools/assets/warsaw_kit/make_layout.py` (edit that; T-033): street level raised to 4.4 m, an
-  underground car park (2 ramps down) under the tower plaza, prefab blocks, park, school (roof ramp), sledding `hill` (T-045).
+  underground car park (2 ramps down) under the tower plaza, prefab blocks, park, school (roof ramp), sledding `hill` (T-045), roof Drone Crate (T-053).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
