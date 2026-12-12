@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-050 Vehicle packs: 200k-triangle / 14 MB caps, smoother Ibiza ST (2026-12-12)
+
+- Owner: "z tyłu samochodu seat ibiza na dachu światło załamuje się nierówno widać trójkąty",
+  then "Zwiększmy limit trójkątów najpierw i poprawmy" / "Myślałem bardziej o 200 tys".
+  `packs.max_triangles` 150 000 -> 200 000, `packs.max_glb_mb` 10 -> 14, `packs.max_download_mb`
+  16 -> 18 (the server's `build_catalog.py` reads the same values: rebuild its image on deploy).
+- Converter v13 (`~/car-wars-server/tools/convert_seat_ibiza_st.py`): paint panels keep 50 % of
+  their triangles (was 21 %), the roof and its rear lip 60 %: no faceted highlights on the roof
+  and doors. 185k triangles, 11.3 MB, 20 materials. Transferring normals from the full-density
+  mesh made jagged dark bands on the coarse roof (rejected). v13 waits in `data/staging/` until a
+  release with these caps.
+
 ## T-049 Scrapyard Ring: oil slicks (2026-12-11)
 
 - Owner: "Na arenie złomowisko powinny być plamy oleju, jak się wjedzie w taką plamę to samochód
