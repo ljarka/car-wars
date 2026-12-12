@@ -41,6 +41,17 @@ try:
 except ImportError:  # Pillow missing: packs without thumb.png get no picture
     render_thumb = None
 FIELDS = sorted(k.split(".")[2] for k in SCHEMA if k.startswith("vehicles.prototype."))
+CAPS_HEADER = "X-CarWars-Pack-Caps"
+# Pack caps of each game release that changed them (T-052), oldest first. The server offers a game
+# only the packs within the caps it sends in `X-CarWars-Pack-Caps`; a request without the header is
+# a game up to 1.8.0. Add a row (and rename the last one if the release is not 1.8.1) whenever a
+# release changes `packs.*`. `materials` 0 = no cap (1.8.0 had none).
+GAME_CAPS = [
+    ("1.8.0", {"triangles": 60000, "glb_mb": 8, "materials": 0, "texture_px": 2048, "download_mb": 16}),
+    ("1.8.1", {"triangles": TUNING["packs.max_triangles"], "glb_mb": TUNING["packs.max_glb_mb"],
+               "materials": TUNING["packs.max_materials"], "texture_px": TUNING["packs.max_texture_px"],
+               "download_mb": TUNING["packs.max_download_mb"]}),
+]
 
 
 def glb_stats(data: bytes) -> tuple[int, int]:
@@ -64,6 +75,42 @@ def glb_stats(data: bytes) -> tuple[int, int]:
         start = bin_start + view.get("byteOffset", 0)
         largest = max(largest, png_side(data[start:start + view["byteLength"]]))
     return tris, largest
+
+
+def glb_materials(data: bytes) -> int:
+    json_len = struct.unpack_from("<I", data, 12)[0]
+    return max(1, len(json.loads(data[20:20 + json_len]).get("materials", [])))
+
+
+def fits(entry: dict, caps: dict) -> bool:
+    """Whether a catalog entry is within a game's pack caps (keys of `GAME_CAPS` rows)."""
+    return (entry.get("triangles", 0) <= caps["triangles"] and entry.get("glb_bytes", 0) <= caps["glb_mb"] * MB
+            and (not caps["materials"] or entry.get("materials", 0) <= caps["materials"])
+            and entry.get("texture_px", 0) <= caps["texture_px"]
+            and entry.get("size_bytes", 0) <= caps["download_mb"] * MB)
+
+
+def min_game(entry: dict) -> str:
+    """The first game version whose caps take this pack; "" when none does."""
+    return next((version for version, caps in GAME_CAPS if fits(entry, caps)), "")
+
+
+def parse_caps(header: str) -> dict:
+    """`triangles=200000; glb_mb=14; ...` from a game; missing or malformed = the 1.8.0 caps."""
+    caps = dict(GAME_CAPS[0][1])
+    try:
+        for part in (header or "").split(";"):
+            key, _, value = part.strip().partition("=")
+            if key in caps:
+                caps[key] = int(value)
+    except ValueError:
+        return dict(GAME_CAPS[0][1])
+    return caps
+
+
+def filter_catalog(catalog: dict, header: str) -> dict:
+    caps = parse_caps(header)
+    return {**catalog, "packs": [p for p in catalog.get("packs", []) if fits(p, caps)]}
 
 
 def png_side(data: bytes) -> int:
@@ -167,15 +214,18 @@ def build(src: Path, out: Path) -> int:
             if thumb:
                 zf.writestr("thumb.png", thumb)
         blob = (out / zip_name).read_bytes()
+        model = (folder / "model.glb").read_bytes()
+        tris, side = glb_stats(model)
         entry = {"id": m["id"], "name": m["name"], "version": m["version"], "format": m["format"],
                  "base": m["base"], "chassis": m["chassis"], "special": m["special"],
                  "size_bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest(),
-                 "url": zip_name, "thumb_url": "", "physics": m["physics"]}
+                 "url": zip_name, "thumb_url": "", "physics": m["physics"], "triangles": tris,
+                 "materials": glb_materials(model), "glb_bytes": len(model), "texture_px": side}
         if thumb:
             (out / f"thumbs/{m['id']}.png").write_bytes(thumb)
             entry["thumb_url"] = f"thumbs/{m['id']}.png"
         entries.append(entry)
-        print(f"ok   {m['id']} v{m['version']} ({len(blob)} bytes)")
+        print(f"ok   {m['id']} v{m['version']} ({len(blob)} bytes, games {min_game(entry) or 'none'}+)")
     if failed:
         return 1
     (out / "catalog.json").write_text(json.dumps({"format": 1, "packs": entries}, indent=2) + "\n")

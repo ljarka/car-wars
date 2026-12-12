@@ -53,16 +53,21 @@ class Store:
         except (OSError, ValueError) as err:
             m, problems = _read_manifest(folder), [f"manifest.json: {err}"]
         model = folder / "model.glb"
-        tris = 0
+        tris, side, mats = 0, 0, 0
         if model.is_file():
             try:
-                tris = bc.glb_stats(model.read_bytes())[0]
+                data = model.read_bytes()
+                tris, side = bc.glb_stats(data)
+                mats = bc.glb_materials(data)
             except (ValueError, KeyError, IndexError):
                 pass
+        size = model.stat().st_size if model.is_file() else 0
+        # the zip is a little smaller than the model (deflate); the model size is the safe guess
+        needs = {"triangles": tris, "materials": mats, "glb_bytes": size, "texture_px": side, "size_bytes": size}
         return {"area": area, "id": folder.name, "name": m.get("name", folder.name),
                 "version": m.get("version", 0), "base": m.get("base", ""), "special": m.get("special", ""),
                 "model_forward": m.get("model_forward", "+z"), "physics": m.get("physics", {}),
-                "triangles": tris, "size_bytes": model.stat().st_size if model.is_file() else 0,
+                "triangles": tris, "size_bytes": size, "min_game": bc.min_game(needs) if tris else "",
                 "problems": problems, "mtime": int(model.stat().st_mtime) if model.is_file() else 0}
 
     def served(self) -> dict:

@@ -113,7 +113,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-049 Scrapyard Ring: oil slicks (short skid)](T-049-scrapyard-oil-slicks.md) | owner request | `game/sim/props/`, `game/sim/chassis/`, `game/arenas/scrapyard_ring/` | done (Claude Code, 2026-12-11) |
 | [T-050 Vehicle packs: 200k-triangle caps, smoother Ibiza panels](T-050-pack-caps-200k.md) | owner request | `game/config/`, `tools/vehicle_packs/` | done (Claude Code, 2026-12-12) |
 | [T-051 Vehicle library: admin panel in the browser](T-051-vehicle-library-admin-panel.md) | owner request | `tools/vehicle_packs/` | done (Claude Code, 2026-12-12) |
-| [T-052 Vehicle library: each game sees only the cars it can load](T-052-catalog-filters-by-game-caps.md) | owner request | `game/vehicles/pack/`, `tools/vehicle_packs/` | in progress (Claude Code, 2026-12-12) |
+| [T-052 Vehicle library: each game sees only the cars it can load](T-052-catalog-filters-by-game-caps.md) | owner request | `game/vehicles/pack/`, `tools/vehicle_packs/` | done (Claude Code, 2026-12-12) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

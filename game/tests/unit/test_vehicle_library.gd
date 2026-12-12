@@ -40,6 +40,28 @@ func test_catalog_parsing() -> void:
 			"https://cdn.org/a.zip", "absolute url kept")
 
 
+func test_entries_over_this_games_caps_are_unsupported() -> void:
+	var e: Dictionary = {"id": "ibiza", "name": "Ibiza", "version": 13, "format": 1, "base": "bruiser",
+		"size_bytes": 100, "sha256": SHA_ZERO, "url": "packs/ibiza.zip", "triangles": 185381,
+		"materials": 20, "glb_bytes": 11000000, "texture_px": 1024}
+	var too_big: Dictionary = e.duplicate()
+	too_big["id"] = "huge"
+	too_big["triangles"] = Tuning.get_int("packs.max_triangles") + 1
+	var old: Dictionary = e.duplicate()
+	old["id"] = "old"
+	for k: String in ["triangles", "materials", "glb_bytes", "texture_px"]:
+		old.erase(k)
+	var entries: Array = LibraryCatalog.parse(_catalog([e, too_big, old]))["entries"]
+	assert_eq(entries.size(), 3, "all parsed")
+	assert_true(LibraryCatalog.supported(entries[0]), "185k triangles fit the 200k cap")
+	assert_false(LibraryCatalog.supported(entries[1]), "over the triangle cap needs a game update")
+	assert_true(LibraryCatalog.supported(entries[2]), "a catalog without the T-052 fields still works")
+	assert_eq(int(entries[2]["triangles"]), 0, "absent = 0")
+	var header: String = LibraryCatalog.caps_header()
+	assert_true(header.begins_with("X-CarWars-Pack-Caps: triangles=%d;" % Tuning.get_int("packs.max_triangles")),
+			"caps header: " + header)
+
+
 func test_archive_rules() -> void:
 	var ok_zip: String = PackFixture.pack_zip("arc", "bruiser", "box:")
 	var dest: String = PackFixture.ROOT.path_join("out")

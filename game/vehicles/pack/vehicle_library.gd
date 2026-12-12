@@ -187,7 +187,9 @@ func _finish_busy() -> void:
 
 
 func _headers(request_url: String) -> PackedStringArray:
-	return LibraryServer.headers_for(request_url, catalog_url(), LibraryServer.api_key())
+	var headers: PackedStringArray = LibraryServer.headers_for(request_url, catalog_url(), LibraryServer.api_key())
+	headers.append(LibraryCatalog.caps_header())
+	return headers
 
 
 func _zip_path(id: String) -> String:

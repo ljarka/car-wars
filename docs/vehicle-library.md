@@ -74,6 +74,16 @@ build and the last good catalog stays online (`docker compose logs -f` shows why
 `catalog.json`, `packs/*.zip`, `thumbs/*.png` are served; with `CARWARS_API_KEY` set, everything
 needs the key (401 otherwise). After changing the repo code: `docker compose up -d --build`.
 
+## Which game sees which car (T-052)
+
+The game sends its pack caps with every library request (`X-CarWars-Pack-Caps: triangles=…;
+glb_mb=…; materials=…; texture_px=…; download_mb=…`). The Docker server's `/catalog.json` lists
+only the packs within them; a request without the header is a game up to 1.8.0 (60 000 triangles,
+8 MB model). So a pack too big for older games stays invisible to them instead of failing to
+install. Static hosts cannot filter: there the game itself marks such entries "update the game".
+`GAME_CAPS` in `build_catalog.py` holds the caps per release: add a row when a release changes
+`packs.*`. The admin panel shows for each car the first game version that can load it.
+
 ## Admin panel (T-051)
 
 With `CARWARS_ADMIN_KEY` in `.env` the server has a panel at `http://<server>:8765/admin`: a login

@@ -87,6 +87,7 @@ def handle_get(handler, store: Store, path: str) -> None:
     if path == "/admin/api/packs":
         limits = {k.split(".", 1)[1]: v for k, v in bc.TUNING.items() if k.startswith("packs.")}
         return _json(handler, 200, {"packs": store.packs(), "roster": bc.ROSTER, "served": store.served(),
+                                    "games": [v for v, _ in bc.GAME_CAPS],
                                     "specials": sorted(bc.SPECIALS), "limits": limits})
     match = FILE_RX.match(path)
     if not match or (match.group(1) == "model") != (match.group(4) == "glb"):

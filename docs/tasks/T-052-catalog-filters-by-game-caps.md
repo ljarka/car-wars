@@ -1,6 +1,6 @@
 # T-052 — Vehicle library: each game sees only the cars it can load
 
-- **Status:** in progress (Claude Code, 2026-12-12)
+- **Status:** done (Claude Code, 2026-12-12)
 - **Read first (context budget):** `game/vehicles/pack/library_catalog.gd`, `game/vehicles/pack/library_server.gd`, `tools/vehicle_packs/build_catalog.py`
 - **Touch ONLY:** `game/vehicles/pack/`, `game/tests/`, `tools/vehicle_packs/`, docs
 

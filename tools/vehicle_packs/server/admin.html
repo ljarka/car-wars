@@ -106,7 +106,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-let state = { packs: [], roster: [], specials: [], limits: {}, served: {} };
+let state = { packs: [], roster: [], specials: [], limits: {}, served: {}, games: [] };
 const SPECIAL_PL = { "spc:star_cannon": "Działo gwiezdne", "spc:compactor": "Zgniatarka", "spc:twin_plasma": "Podwójna plazma",
                      "spc:bass_quake": "Fala basu", "spc:swarm_storm": "Rój rakiet" };
 const PHYS_PL = { max_speed: "Prędkość maks. (m/s)", reverse_speed: "Wsteczny (m/s)", engine_force: "Siła silnika",
@@ -143,10 +143,15 @@ async function load() {
 
 function badge(p) {
   if (p.problems.length) return `<span class="badge bad">${p.problems.length} problem(y)</span>`;
-  if (p.area === "staging") return '<span class="badge wait">czeka</span>';
+  if (p.area === "staging") return '<span class="badge wait">czeka</span>' + gameBadge(p);
   const served = state.served[p.id];
   if (served !== p.version) return '<span class="badge bad">nie ma w katalogu</span>';
-  return '<span class="badge ok">w katalogu</span>';
+  return '<span class="badge ok">w katalogu</span>' + gameBadge(p);
+}
+
+function gameBadge(p) {
+  if (!p.min_game || p.min_game === state.games[0]) return "";
+  return ` <span class="badge wait" title="Starsze wersje gry nie zobaczą tego auta w katalogu">gra ${p.min_game}+</span>`;
 }
 
 function card(p) {
@@ -195,6 +200,7 @@ function openDetail(p) {
   info.replaceChildren();
   row(info, "Trójkąty", `${fmtInt(p.triangles)} / ${fmtInt(state.limits.max_triangles)}`);
   row(info, "Rozmiar modelu", `${fmtMB(p.size_bytes)} / ${state.limits.max_glb_mb} MB`);
+  row(info, "Dostępne od gry", p.min_game ? `${p.min_game}` : "żadnej (za duże)");
   row(info, "Auto bazowe", p.base);
   row(info, "Broń specjalna", SPECIAL_PL[p.special] || p.special);
   const phys = $("dPhysics");

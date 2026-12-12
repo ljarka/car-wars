@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-052 Vehicle library: each game sees only the cars it can load (2026-12-12)
+
+- Owner: "Tak, dodaj minimalną wersję gry" (1.8.0 phones must not get Ibiza v13). The app does not
+  know its version name at runtime and 1.8.0 sends nothing new, so the filter uses pack caps: the
+  game sends `X-CarWars-Pack-Caps` (`LibraryCatalog.caps_header`), the server's `/catalog.json`
+  keeps only packs within them (`build_catalog.filter_catalog`; no header = the 1.8.0 caps, 60k
+  triangles / 8 MB). Catalog entries carry `triangles`, `materials`, `glb_bytes`, `texture_px`;
+  over-cap entries are `unsupported` in the game (static hosts). `GAME_CAPS` (1.8.0, 1.8.1) gives
+  each pack its first game version, shown in the panel ("Dostępne od gry", badge "gra 1.8.1+").
+- Tests: `test_catalog_caps.py` (3), `test_vehicle_library` over-cap entries + caps header.
+  Checked in a throwaway server: no header -> Ibiza v13 hidden, 1.8.1 caps -> listed.
+
 ## T-051 Vehicle library: admin panel in the browser (2026-12-12)
 
 - Owner: "Potrzebuję jakiegoś sposobu zarządzania tym katalogiem pojazdów", chose a browser panel:

@@ -11,11 +11,15 @@ With `CARWARS_API_KEY` set, every request needs `X-API-Key: <key>` or
 three file kinds above, no directory listing. `/` and `/catalog` are aliases of `/catalog.json`
 (the game turns a bare `ip:port` into `.../catalog.json` anyway).
 
+`/catalog.json` lists only the packs within the requesting game's caps (T-052,
+`X-CarWars-Pack-Caps`; no header = a game up to 1.8.0, see `build_catalog.GAME_CAPS`).
+
 `/admin` is the owner's panel (T-051, `admin.py`): its own key, `CARWARS_ADMIN_KEY` (empty = off).
 
 Env: CARWARS_API_KEY (empty = open), CARWARS_ADMIN_KEY, DATA_DIR (default /data), PORT (default 8765).
 """
 import hmac
+import json
 import os
 import re
 import shutil
@@ -27,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import admin
-from admin_store import Store
+from admin_store import Store, bc
 
 HERE = Path(__file__).resolve().parent
 BUILD_SCRIPT = HERE.parent / "build_catalog.py"
@@ -127,6 +131,9 @@ class Handler(BaseHTTPRequestHandler):
         if not file.is_file():
             return self._empty(404)
         data = file.read_bytes()
+        if path == "/catalog.json":
+            catalog = bc.filter_catalog(json.loads(data), self.headers.get(bc.CAPS_HEADER, ""))
+            data = (json.dumps(catalog, indent=2) + "\n").encode()
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))

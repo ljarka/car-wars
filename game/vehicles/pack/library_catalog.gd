@@ -1,11 +1,13 @@
 ## The online vehicle library's `catalog.json` (T-027b, ADR 0023 item 8), built by
 ## `tools/vehicle_packs/build_catalog.py`:
 ## `{"format": 1, "packs": [{"id", "name", "version", "format", "base", "chassis", "special",
-##   "size_bytes", "sha256", "url", "thumb_url", "physics": {...}}]}`.
+##   "size_bytes", "sha256", "url", "thumb_url", "physics": {...},
+##   "triangles", "materials", "glb_bytes", "texture_px"}]}` (the last four since T-052, 0 if absent).
 ## `url` / `thumb_url` may be relative to the catalog's own URL. Entries with a newer pack
-## `format` than this game reads are kept but marked unsupported ("update the game").
+## `format` than this game reads, or over its `packs.*` caps, are kept but marked unsupported
+## ("update the game"). `caps_header()` tells the server those caps (it hides what does not fit).
 ## Public (static): `FORMAT`, `parse(text) -> {entries: Array[Dictionary], problems}`,
-## `supported(entry) -> bool`, `resolve(catalog_url, url) -> String`.
+## `supported(entry) -> bool`, `resolve(catalog_url, url) -> String`, `caps_header() -> String`.
 class_name LibraryCatalog
 extends RefCounted
 
@@ -36,7 +38,20 @@ static func parse(text: String) -> Dictionary:
 
 
 static func supported(entry: Dictionary) -> bool:
-	return int(entry.get("format", 0)) <= PackManifest.FORMAT
+	if int(entry.get("format", 0)) > PackManifest.FORMAT:
+		return false
+	return int(entry.get("triangles", 0)) <= Tuning.get_int("packs.max_triangles") \
+		and int(entry.get("glb_bytes", 0)) <= Tuning.get_int("packs.max_glb_mb") * PackLoader.MB \
+		and int(entry.get("materials", 0)) <= Tuning.get_int("packs.max_materials") \
+		and int(entry.get("texture_px", 0)) <= Tuning.get_int("packs.max_texture_px")
+
+
+## T-052: this game's pack caps; the server (`build_catalog.parse_caps`) lists only packs within them.
+static func caps_header() -> String:
+	return "X-CarWars-Pack-Caps: triangles=%d; glb_mb=%d; materials=%d; texture_px=%d; download_mb=%d" % [
+		Tuning.get_int("packs.max_triangles"), Tuning.get_int("packs.max_glb_mb"),
+		Tuning.get_int("packs.max_materials"), Tuning.get_int("packs.max_texture_px"),
+		Tuning.get_int("packs.max_download_mb")]
 
 
 static func resolve(catalog_url: String, url: String) -> String:
@@ -55,7 +70,11 @@ static func _entry(raw: Variant) -> Dictionary:
 		"special": str(d.get("special", "")), "size_bytes": PackManifest.int_of(d, "size_bytes"),
 		"sha256": str(d.get("sha256", "")).to_lower(), "url": str(d.get("url", "")),
 		"thumb_url": str(d.get("thumb_url", "")),
-		"physics": d.get("physics") if d.get("physics") is Dictionary else {}}
+		"physics": d.get("physics") if d.get("physics") is Dictionary else {},
+		"triangles": maxi(0, PackManifest.int_of(d, "triangles")),
+		"materials": maxi(0, PackManifest.int_of(d, "materials")),
+		"glb_bytes": maxi(0, PackManifest.int_of(d, "glb_bytes")),
+		"texture_px": maxi(0, PackManifest.int_of(d, "texture_px"))}
 	var ok: bool = PackManifest.valid_id(out["id"]) and not str(out["name"]).is_empty() \
 		and int(out["version"]) >= 1 and int(out["format"]) >= 1 and int(out["size_bytes"]) > 0 \
 		and str(out["sha256"]).length() == SHA256_HEX_CHARS and str(out["sha256"]).is_valid_hex_number() \
