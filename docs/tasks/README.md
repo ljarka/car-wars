@@ -111,6 +111,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-047 Warsaw: street lamps a car can knock down](T-047-warsaw-knockable-lamps.md) | owner request | `game/sim/props/`, `tools/assets/warsaw_kit/` | done (Claude Code, 2026-12-11) |
 | [T-048 Desert Canyon: destructible gas stations inside the walls](T-048-desert-destructible-gas-station.md) | owner request | `tools/assets/arena_kit/`, `game/sim/props/`, `game/arenas/desert_canyon/` | done (Claude Code, 2026-12-11) |
 | [T-049 Scrapyard Ring: oil slicks (short skid)](T-049-scrapyard-oil-slicks.md) | owner request | `game/sim/props/`, `game/sim/chassis/`, `game/arenas/scrapyard_ring/` | done (Claude Code, 2026-12-11) |
+| [T-050 Vehicle packs: 250k-triangle caps, smoother Ibiza panels](T-050-pack-caps-250k.md) | owner request | `game/config/`, `tools/vehicle_packs/` | in progress (Claude Code, 2026-12-12) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 
