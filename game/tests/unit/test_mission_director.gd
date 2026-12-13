@@ -11,6 +11,11 @@ var _missions: Array[Dictionary] = [
 ]
 
 
+func _settle(d: MissionDirector) -> void:
+	for _i: int in MissionDirector.SETTLE_TICKS:
+		d.tick(Vector3(9999, 0, 9999), 0.0)
+
+
 func _director() -> MissionDirector:
 	var p := ProfileStore.new(PROFILE_PATH)
 	var d := MissionDirector.new()
@@ -38,6 +43,7 @@ func test_pass_gives_stars_and_saves() -> void:
 	d.show_mission(0)
 	assert_eq(d.phase, MissionDirector.Phase.INTRO, "intro first")
 	d.go()
+	_settle(d)
 	d.tick(_lane_pos(d, true), 1.0)
 	assert_eq(results.size(), 1, "one result")
 	assert_true(bool(results[0]["passed"]), "passed")
@@ -53,11 +59,13 @@ func test_wrong_then_retry_same_question() -> void:
 	d.show_mission(0)
 	var eq: String = d.quiz.equation()
 	d.go()
+	_settle(d)
 	d.tick(_lane_pos(d, false), 1.0)
 	assert_false(bool(results[0]["passed"]), "wrong lane")
 	assert_eq(str(results[0]["equation"]), eq, "the right result is shown")
 	assert_true(bool(results[0]["can_retry"]), "first miss can retry")
 	d.retry()
+	_settle(d)
 	assert_eq(d.quiz.equation(), eq, "same equation on retry")
 	d.tick(_lane_pos(d, false), 1.0)
 	assert_false(bool(results[1]["can_retry"]), "second miss: only NEXT")
@@ -72,11 +80,13 @@ func test_level_up_and_down() -> void:
 	for _i: int in up:
 		d.show_mission(0)
 		d.go()
+		_settle(d)
 		d.tick(_lane_pos(d, true), 1.0)
 	assert_eq(d.profile.learn_level, 2, "level up after a streak")
 	for _i: int in Tuning.get_int("match.mission_level_down_streak"):
 		d.show_mission(0)
 		d.go()
+		_settle(d)
 		d.tick(_lane_pos(d, false), 1.0)
 	assert_eq(d.profile.learn_level, 1, "level down after misses")
 	d.queue_free()
@@ -88,6 +98,7 @@ func test_summary_and_spawn() -> void:
 	d.summary_shown.connect(func(s: int, mx: int) -> void: summary.append_array([s, mx]))
 	d.show_mission(1)
 	d.go()
+	_settle(d)
 	d.tick(Vector3(50.0, 0.5, 1.0), 1.0)
 	d.next()
 	assert_eq(d.phase, MissionDirector.Phase.SUMMARY, "after the last mission")

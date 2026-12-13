@@ -13,6 +13,10 @@ extends Node
 
 enum Phase { INTRO, RUNNING, RESULT, SUMMARY }
 
+## Physics ticks ignored after `reset_requested`: the car's teleport (`queue_correction`) lands on the
+## next tick, so the first ticks still see the old spot (a retry would re-pick the wrong lane).
+const SETTLE_TICKS: int = 3
+
 signal mission_shown(index: int, total: int, text: String)
 signal goal_started(goal: MissionGoal)
 signal progress_changed(goal: MissionGoal)
@@ -36,6 +40,7 @@ var _mistakes: int = 0
 var _streak_ok: int = 0
 var _streak_bad: int = 0
 var _session_stars: Dictionary = {}
+var _settle_left: int = 0
 
 
 func setup(p_missions: Array[Dictionary], p_profile: ProfileStore, default_spawn: Transform3D,
@@ -86,6 +91,7 @@ func go() -> void:
 		return
 	goal = MissionGoal.create(missions[index], quiz)
 	phase = Phase.RUNNING
+	_settle_left = SETTLE_TICKS
 	reset_requested.emit(spawn_of(missions[index]))
 	goal_started.emit(goal)
 
@@ -95,6 +101,7 @@ func restart_attempt() -> void:
 	if phase != Phase.RUNNING:
 		return
 	goal = MissionGoal.create(missions[index], quiz)
+	_settle_left = SETTLE_TICKS
 	reset_requested.emit(spawn_of(missions[index]))
 	goal_started.emit(goal)
 
@@ -120,6 +127,9 @@ func next() -> void:
 
 func tick(car_pos: Vector3, delta: float) -> void:
 	if phase != Phase.RUNNING or goal == null:
+		return
+	if _settle_left > 0:
+		_settle_left -= 1
 		return
 	elapsed_s += delta
 	goal.tick(car_pos)

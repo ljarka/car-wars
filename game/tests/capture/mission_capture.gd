@@ -17,5 +17,6 @@ func _ready() -> void:
 		var g: MissionGoal = scene.director.goal
 		for z: Dictionary in g.zones:
 			if int(z["value"]) != g.quiz.answer:
-				scene.director.tick(z["pos"] as Vector3, 0.1)
+				for _i: int in MissionDirector.SETTLE_TICKS + 1:
+					scene.director.tick(z["pos"] as Vector3, 0.1)
 				break
