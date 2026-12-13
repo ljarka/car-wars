@@ -373,10 +373,81 @@ def scenery():
     for model, pos, yaw in [
         ("structure_A.gltf", [-116, 0.0, 22], 0), ("structure_B.gltf", [116, 0.0, 22], 90),
         ("structure_A.gltf", [116, 0.0, -24], 180), ("structure_B.gltf", [-28, 0.0, -112], 0),
+        ("structure_C.gltf", [122, 0.0, 108], 0), ("structure_C.gltf", [-122, 0.0, 118], 90),
         ("cannon_base_red.gltf", [-24, 0.0, -48], 45), ("cannon_base_red.gltf", [24, 0.0, -48], 315),
         ("spring_pad_yellow.gltf", [-22, 0.0, 48], 0), ("spring_pad_yellow.gltf", [22, 0.0, 48], 0),
     ]:
         s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.8, "cast_shadow": False})
+
+    # Central Square compass arrows & corner padded railings + floor buttons (sunk flush with road).
+    for model, pos, yaw in [
+        ("platform_arrow_4x4x1_yellow.gltf", [0, -1.45, -14], 0),
+        ("platform_arrow_4x4x1_red.gltf", [0, -1.45, 14], 180),
+        ("platform_arrow_4x4x1_blue.gltf", [-14, -1.45, 0], 90),
+        ("platform_arrow_4x4x1_green.gltf", [14, -1.45, 0], 270),
+        # Runway guide arrows before ramps, Skittles, Coin Street & Paint Workshop.
+        ("platform_arrow_4x4x1_yellow.gltf", [-98, -1.45, -28], 0),
+        ("platform_arrow_4x4x1_blue.gltf", [-58, -1.45, -28], 0),
+        ("platform_arrow_4x4x1_blue.gltf", [-80, -1.45, 42], 180),
+        ("platform_arrow_4x4x1_yellow.gltf", [48, -1.45, 80], 270),
+        ("platform_arrow_4x4x1_red.gltf", [0, -1.45, 74], 180),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 1.6, "cast_shadow": False})
+
+    # Wooden lakefront piers & safety nets at Number Islands (NW).
+    for x in (-112, -84, -72, -44):
+        s.append({"scene": KAY + "floor_wood_4x4.gltf", "pos": [x, -0.25, -36], "yaw_deg": 0, "scale": 2.0, "cast_shadow": False})
+    for model, pos, yaw in [
+        ("safetynet_6x2x1_blue.gltf", [-118, 0.0, -34], 0),
+        ("safetynet_6x2x1_yellow.gltf", [-38, 0.0, -34], 0),
+        ("safetynet_6x2x1_red.gltf", [-92, 0.0, 121], 0),
+        ("safetynet_6x2x1_green.gltf", [-68, 0.0, 121], 0),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.2, "cast_shadow": False})
+
+    # Giant carnival hammers at Skittles + giant windmill swipers at Rooftops plaza.
+    for model, pos, yaw in [
+        ("hammer_large_red.gltf", [-98, 0.0, 56], 0),
+        ("hammer_large_blue.gltf", [-62, 0.0, 56], 180),
+        ("swiper_quad_long_yellow.gltf", [80, 6.0, -118], 0),
+        ("swiper_quad_long_green.gltf", [124, 6.0, -80], 90),
+        ("lever_floor_base_blue.gltf", [-18, 0.0, -64], 0),
+        ("button_base_yellow.gltf", [-10, 0.0, -58], 0),
+        ("button_base_green.gltf", [10, 0.0, -58], 0),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.4, "cast_shadow": False})
+
+    # Numbered Rooftops: padded roof corner railings + decorative corner pillars & bracing.
+    roof_specs = [
+        (58, 10.0, -102, 9.0, "green"),
+        (102, 16.0, -102, 9.0, "blue"),
+        (102, 22.0, -58, 9.0, "red"),
+        (58, 32.3, -58, 10.0, "yellow"),
+    ]
+    for rx, ry, rz, rad, col in roof_specs:
+        for sx, sz, yaw in [(-1, -1, 0), (1, -1, 270), (1, 1, 180), (-1, 1, 90)]:
+            s.append({"scene": KAY + f"railing_corner_padded_{col}.gltf",
+                      "pos": [rx + sx * rad, ry, rz + sz * rad], "yaw_deg": yaw, "scale": 1.6, "cast_shadow": False})
+    for x, z in [(46, -102), (114, -102), (114, -58), (46, -58)]:
+        s.append({"scene": KAY + "pillar_2x2x8.gltf", "pos": [x, 0.0, z], "yaw_deg": 0, "scale": 1.4, "cast_shadow": False})
+    for model, pos, yaw in [
+        ("bracing_large_yellow.gltf", [46, 0.0, -70], 90),
+        ("bracing_large_blue.gltf", [114, 0.0, -70], 90),
+        ("bracing_large_red.gltf", [-20, 0.0, -72], 0),
+        ("bracing_large_green.gltf", [20, 0.0, -72], 0),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.2, "cast_shadow": False})
+
+    # Paint Workshop (South Square): 4 colourful Willy-Wonka paint pipes feeding into the roof + paint buttons!
+    for i, col in enumerate(["red", "blue", "green", "yellow"]):
+        px = -6.0 + i * 4.0
+        s.append({"scene": KAY + f"pipe_straight_A_{col}.gltf", "pos": [px, 1.5, 104.5], "yaw_deg": 0, "scale": 2.2, "cast_shadow": False})
+        s.append({"scene": KAY + f"pipe_90_A_{col}.gltf", "pos": [px, 6.2, 104.5], "yaw_deg": 180, "scale": 2.2, "cast_shadow": False})
+        s.append({"scene": KAY + f"button_base_{col}.gltf", "pos": [-9.0 + i * 6.0, 0.0, 77.5], "yaw_deg": 0, "scale": 1.5, "cast_shadow": False})
+    s.append({"scene": KAY + "pipe_180_B_yellow.gltf", "pos": [0.0, 0.0, 112.0], "yaw_deg": 0, "scale": 3.5, "cast_shadow": False})
+    s.append({"scene": KAY + "signage_arrows_left_blue.gltf", "pos": [38, 0.0, 68], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
+    s.append({"scene": KAY + "bomb_A_red.gltf", "pos": [116, 0.0, 66], "yaw_deg": 0, "scale": 2.0, "cast_shadow": False})
+    s.append({"scene": KAY + "bomb_A_red.gltf", "pos": [116, 0.0, 94], "yaw_deg": 0, "scale": 2.0, "cast_shadow": False})
     return s
 
 

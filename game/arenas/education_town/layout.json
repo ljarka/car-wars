@@ -3318,6 +3318,28 @@
       "cast_shadow": false
     },
     {
+      "scene": "res://assets/kaykit_platformer/structure_C.gltf",
+      "pos": [
+        122,
+        0.0,
+        108
+      ],
+      "yaw_deg": 0,
+      "scale": 2.8,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/structure_C.gltf",
+      "pos": [
+        -122,
+        0.0,
+        118
+      ],
+      "yaw_deg": 90,
+      "scale": 2.8,
+      "cast_shadow": false
+    },
+    {
       "scene": "res://assets/kaykit_platformer/cannon_base_red.gltf",
       "pos": [
         -24,
@@ -3359,6 +3381,710 @@
       ],
       "yaw_deg": 0,
       "scale": 2.8,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_yellow.gltf",
+      "pos": [
+        0,
+        -1.45,
+        -14
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_red.gltf",
+      "pos": [
+        0,
+        -1.45,
+        14
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_blue.gltf",
+      "pos": [
+        -14,
+        -1.45,
+        0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_green.gltf",
+      "pos": [
+        14,
+        -1.45,
+        0
+      ],
+      "yaw_deg": 270,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_yellow.gltf",
+      "pos": [
+        -98,
+        -1.45,
+        -28
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_blue.gltf",
+      "pos": [
+        -58,
+        -1.45,
+        -28
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_blue.gltf",
+      "pos": [
+        -80,
+        -1.45,
+        42
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_yellow.gltf",
+      "pos": [
+        48,
+        -1.45,
+        80
+      ],
+      "yaw_deg": 270,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/platform_arrow_4x4x1_red.gltf",
+      "pos": [
+        0,
+        -1.45,
+        74
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/floor_wood_4x4.gltf",
+      "pos": [
+        -112,
+        -0.25,
+        -36
+      ],
+      "yaw_deg": 0,
+      "scale": 2.0,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/floor_wood_4x4.gltf",
+      "pos": [
+        -84,
+        -0.25,
+        -36
+      ],
+      "yaw_deg": 0,
+      "scale": 2.0,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/floor_wood_4x4.gltf",
+      "pos": [
+        -72,
+        -0.25,
+        -36
+      ],
+      "yaw_deg": 0,
+      "scale": 2.0,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/floor_wood_4x4.gltf",
+      "pos": [
+        -44,
+        -0.25,
+        -36
+      ],
+      "yaw_deg": 0,
+      "scale": 2.0,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/safetynet_6x2x1_blue.gltf",
+      "pos": [
+        -118,
+        0.0,
+        -34
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/safetynet_6x2x1_yellow.gltf",
+      "pos": [
+        -38,
+        0.0,
+        -34
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/safetynet_6x2x1_red.gltf",
+      "pos": [
+        -92,
+        0.0,
+        121
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/safetynet_6x2x1_green.gltf",
+      "pos": [
+        -68,
+        0.0,
+        121
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/hammer_large_red.gltf",
+      "pos": [
+        -98,
+        0.0,
+        56
+      ],
+      "yaw_deg": 0,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/hammer_large_blue.gltf",
+      "pos": [
+        -62,
+        0.0,
+        56
+      ],
+      "yaw_deg": 180,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/swiper_quad_long_yellow.gltf",
+      "pos": [
+        80,
+        6.0,
+        -118
+      ],
+      "yaw_deg": 0,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/swiper_quad_long_green.gltf",
+      "pos": [
+        124,
+        6.0,
+        -80
+      ],
+      "yaw_deg": 90,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/lever_floor_base_blue.gltf",
+      "pos": [
+        -18,
+        0.0,
+        -64
+      ],
+      "yaw_deg": 0,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/button_base_yellow.gltf",
+      "pos": [
+        -10,
+        0.0,
+        -58
+      ],
+      "yaw_deg": 0,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/button_base_green.gltf",
+      "pos": [
+        10,
+        0.0,
+        -58
+      ],
+      "yaw_deg": 0,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_green.gltf",
+      "pos": [
+        49.0,
+        10.0,
+        -111.0
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_green.gltf",
+      "pos": [
+        67.0,
+        10.0,
+        -111.0
+      ],
+      "yaw_deg": 270,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_green.gltf",
+      "pos": [
+        67.0,
+        10.0,
+        -93.0
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_green.gltf",
+      "pos": [
+        49.0,
+        10.0,
+        -93.0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_blue.gltf",
+      "pos": [
+        93.0,
+        16.0,
+        -111.0
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_blue.gltf",
+      "pos": [
+        111.0,
+        16.0,
+        -111.0
+      ],
+      "yaw_deg": 270,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_blue.gltf",
+      "pos": [
+        111.0,
+        16.0,
+        -93.0
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_blue.gltf",
+      "pos": [
+        93.0,
+        16.0,
+        -93.0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_red.gltf",
+      "pos": [
+        93.0,
+        22.0,
+        -67.0
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_red.gltf",
+      "pos": [
+        111.0,
+        22.0,
+        -67.0
+      ],
+      "yaw_deg": 270,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_red.gltf",
+      "pos": [
+        111.0,
+        22.0,
+        -49.0
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_red.gltf",
+      "pos": [
+        93.0,
+        22.0,
+        -49.0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_yellow.gltf",
+      "pos": [
+        48.0,
+        32.3,
+        -68.0
+      ],
+      "yaw_deg": 0,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_yellow.gltf",
+      "pos": [
+        68.0,
+        32.3,
+        -68.0
+      ],
+      "yaw_deg": 270,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_yellow.gltf",
+      "pos": [
+        68.0,
+        32.3,
+        -48.0
+      ],
+      "yaw_deg": 180,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/railing_corner_padded_yellow.gltf",
+      "pos": [
+        48.0,
+        32.3,
+        -48.0
+      ],
+      "yaw_deg": 90,
+      "scale": 1.6,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pillar_2x2x8.gltf",
+      "pos": [
+        46,
+        0.0,
+        -102
+      ],
+      "yaw_deg": 0,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pillar_2x2x8.gltf",
+      "pos": [
+        114,
+        0.0,
+        -102
+      ],
+      "yaw_deg": 0,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pillar_2x2x8.gltf",
+      "pos": [
+        114,
+        0.0,
+        -58
+      ],
+      "yaw_deg": 0,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pillar_2x2x8.gltf",
+      "pos": [
+        46,
+        0.0,
+        -58
+      ],
+      "yaw_deg": 0,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/bracing_large_yellow.gltf",
+      "pos": [
+        46,
+        0.0,
+        -70
+      ],
+      "yaw_deg": 90,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/bracing_large_blue.gltf",
+      "pos": [
+        114,
+        0.0,
+        -70
+      ],
+      "yaw_deg": 90,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/bracing_large_red.gltf",
+      "pos": [
+        -20,
+        0.0,
+        -72
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/bracing_large_green.gltf",
+      "pos": [
+        20,
+        0.0,
+        -72
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_straight_A_red.gltf",
+      "pos": [
+        -6.0,
+        1.5,
+        104.5
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_90_A_red.gltf",
+      "pos": [
+        -6.0,
+        6.2,
+        104.5
+      ],
+      "yaw_deg": 180,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/button_base_red.gltf",
+      "pos": [
+        -9.0,
+        0.0,
+        77.5
+      ],
+      "yaw_deg": 0,
+      "scale": 1.5,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_straight_A_blue.gltf",
+      "pos": [
+        -2.0,
+        1.5,
+        104.5
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_90_A_blue.gltf",
+      "pos": [
+        -2.0,
+        6.2,
+        104.5
+      ],
+      "yaw_deg": 180,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/button_base_blue.gltf",
+      "pos": [
+        -3.0,
+        0.0,
+        77.5
+      ],
+      "yaw_deg": 0,
+      "scale": 1.5,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_straight_A_green.gltf",
+      "pos": [
+        2.0,
+        1.5,
+        104.5
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_90_A_green.gltf",
+      "pos": [
+        2.0,
+        6.2,
+        104.5
+      ],
+      "yaw_deg": 180,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/button_base_green.gltf",
+      "pos": [
+        3.0,
+        0.0,
+        77.5
+      ],
+      "yaw_deg": 0,
+      "scale": 1.5,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_straight_A_yellow.gltf",
+      "pos": [
+        6.0,
+        1.5,
+        104.5
+      ],
+      "yaw_deg": 0,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_90_A_yellow.gltf",
+      "pos": [
+        6.0,
+        6.2,
+        104.5
+      ],
+      "yaw_deg": 180,
+      "scale": 2.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/button_base_yellow.gltf",
+      "pos": [
+        9.0,
+        0.0,
+        77.5
+      ],
+      "yaw_deg": 0,
+      "scale": 1.5,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/pipe_180_B_yellow.gltf",
+      "pos": [
+        0.0,
+        0.0,
+        112.0
+      ],
+      "yaw_deg": 0,
+      "scale": 3.5,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/signage_arrows_left_blue.gltf",
+      "pos": [
+        38,
+        0.0,
+        68
+      ],
+      "yaw_deg": 90,
+      "scale": 2.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/bomb_A_red.gltf",
+      "pos": [
+        116,
+        0.0,
+        66
+      ],
+      "yaw_deg": 0,
+      "scale": 2.0,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/kaykit_platformer/bomb_A_red.gltf",
+      "pos": [
+        116,
+        0.0,
+        94
+      ],
+      "yaw_deg": 0,
+      "scale": 2.0,
       "cast_shadow": false
     }
   ],
