@@ -22,6 +22,7 @@ static func build(parent: Node3D, zones: Dictionary) -> Node3D:
 	_build_drawbridge(root, zones.get("drawbridge", {}) as Dictionary, mats)
 	_build_coin_street(root, zones.get("coin_street", {}) as Dictionary, mats)
 	_build_paint_workshop(root, zones.get("paint_workshop", {}) as Dictionary, mats)
+	EducationTownFunfair.build(root, mats)
 	return root
 
 

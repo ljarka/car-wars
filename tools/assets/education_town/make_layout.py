@@ -43,11 +43,11 @@ def seg(a, b, width, style="asphalt"):
 
 def terrain():
     t = []
-    # 4 low perimeter walls (4 draw calls total instead of 32 wall prefabs).
-    t.append(box((0, 1.6, -HALF), (HALF * 2 + 2, 3.2, 2.0), "concrete"))
-    t.append(box((0, 1.6, HALF), (HALF * 2 + 2, 3.2, 2.0), "concrete"))
-    t.append(box((-HALF, 1.6, 0), (2.0, 3.2, HALF * 2 + 2), "concrete"))
-    t.append(box((HALF, 1.6, 0), (2.0, 3.2, HALF * 2 + 2), "concrete"))
+    # 4 low pastel-cream perimeter walls (4 draw calls total).
+    t.append(box((0, 1.3, -HALF), (HALF * 2 + 2, 2.6, 1.6), "concrete"))
+    t.append(box((0, 1.3, HALF), (HALF * 2 + 2, 2.6, 1.6), "concrete"))
+    t.append(box((-HALF, 1.3, 0), (1.6, 2.6, HALF * 2 + 2), "concrete"))
+    t.append(box((HALF, 1.3, 0), (1.6, 2.6, HALF * 2 + 2), "concrete"))
 
     # Zone 3: Number Islands (NW lake centered at -78, -78) — 4 raised grass islands + 4 jump ramps.
     islands = [(-98, -98), (-58, -98), (-98, -58), (-58, -58)]
@@ -64,13 +64,13 @@ def terrain():
     t.append({"type": "ramp", "pos": [-122, 0.0, -98], "size": [8.0, 2.2, 10.0], "yaw_deg": 270, "material": "ramp"})
     t.append({"type": "ramp", "pos": [-34, 0.0, -98], "size": [8.0, 2.2, 10.0], "yaw_deg": 90, "material": "ramp"})
 
-    # Zone 4: Numbered Rooftops (NE district centered at 80, -80) — 4 towers of distinct heights.
+    # Zone 4: Numbered Rooftops (NE district centered at 80, -80) — 4 colourful funfair towers.
     # Tower 4 matches CarLift.travel_height_m (32.3 m) so the car lift lands flush with the roof.
     towers = [
-        (58, -102, 20.0, 10.0, 20.0, "concrete"),
-        (102, -102, 20.0, 16.0, 20.0, "concrete"),
+        (58, -102, 20.0, 10.0, 20.0, "metal"),
+        (102, -102, 20.0, 16.0, 20.0, "rock"),
         (102, -58, 20.0, 22.0, 20.0, "concrete"),
-        (58, -58, 22.0, 32.3, 22.0, "concrete"),
+        (58, -58, 22.0, 32.3, 22.0, "accent"),
     ]
     for tx, tz, w, h, d, mat in towers:
         t.append(box((tx, h / 2.0, tz), (w, h, d), mat))
@@ -172,21 +172,7 @@ def roads():
 
 def scenery():
     s = []
-    # Distant backdrop buildings outside the 300 m perimeter (batched, no shadows -> cheap GPU).
-    for i, (x, z, yaw) in enumerate([
-        (-180, -100, 0), (-180, 0, 0), (-180, 100, 0),
-        (180, -100, 0), (180, 0, 0), (180, 100, 0),
-        (-100, -180, 90), (0, -180, 90), (100, -180, 90),
-        (-100, 180, 90), (0, 180, 90), (100, 180, 90),
-    ]):
-        s.append({
-            "scene": KIT + "block_tall.glb",
-            "pos": [x, 0.0, z],
-            "yaw_deg": yaw,
-            "cast_shadow": False,
-        })
-
-    # Trees framing the avenues and parks (only 3 meshes -> 3 MultiMesh draw calls total!).
+    # Lush tree park perimeter & avenues (zero grey Warsaw blocks! Batched into 3 MultiMesh draw calls).
     tree_models = [QTREES + "oak_a.glb", QTREES + "birch_a.glb", QTREES + "pine_a.glb"]
     tree_pts = [
         # Central square corners
@@ -198,21 +184,27 @@ def scenery():
         # Around Skittles (SW)
         (-112, 48), (-112, 80), (-112, 112), (-48, 48), (-48, 80), (-48, 112),
         # Along Coin Street (SE)
-        (46, 62), (68, 62), (92, 62), (114, 62),
-        (46, 98), (68, 98), (92, 98), (114, 98),
+        (46, 56), (68, 56), (92, 56), (114, 56),
+        (46, 104), (68, 104), (92, 104), (114, 104),
         # Around Paint Workshop (South)
         (-24, 78), (24, 78), (-24, 106), (24, 106),
+        # Outer park woodland ring (shadowless -> cheap GPU)
+        (-168, -120), (-168, -40), (-168, 40), (-168, 120),
+        (168, -120), (168, -40), (168, 40), (168, 120),
+        (-120, -168), (-40, -168), (40, -168), (120, -168),
+        (-120, 168), (-40, 168), (40, 168), (120, 168),
     ]
     for i, (x, z) in enumerate(tree_pts):
+        outer = abs(x) > 140 or abs(z) > 140
         s.append({
             "scene": tree_models[i % len(tree_models)],
             "pos": [x, 0.0, z],
             "yaw_deg": (i * 53) % 360,
-            "scale": 1.15,
-            "cast_shadow": i < 12,  # shadow only on inner trees to keep mobile shadow pass fast
+            "scale": 1.65 if outer else 1.2,
+            "cast_shadow": i < 12,
         })
 
-    # Bushes & benches (each batched into 1 MultiMesh, no shadows).
+    # Wildflowers & bushes (each batched into 1 MultiMesh, no shadows).
     for i, (x, z) in enumerate([
         (-26, -16), (26, -16), (-26, 16), (26, 16),
         (-34, -46), (-34, -110), (34, -46), (34, -110),
@@ -225,19 +217,26 @@ def scenery():
             "yaw_deg": (i * 67) % 360,
             "cast_shadow": False,
         })
+    for i, (x, z) in enumerate([
+        (-19, -25), (19, -25), (-19, 25), (19, 25),
+        (-45, -18), (-110, -18), (45, -18), (110, -18),
+        (-45, 18), (-110, 18), (45, 18), (110, 18),
+        (-20, 56), (20, 56), (-20, 118), (20, 118),
+        (52, 62), (76, 62), (104, 62), (52, 98), (76, 98), (104, 98),
+    ]):
+        s.append({
+            "scene": FOLIAGE + "wildflower_tuft.glb",
+            "pos": [x, 0.0, z],
+            "yaw_deg": (i * 41) % 360,
+            "scale": 1.4,
+            "cast_shadow": False,
+        })
 
     for x, z, yaw in [
         (-18, -14, 0), (18, -14, 0), (-18, 14, 180), (18, 14, 180),
         (58, 66, 0), (96, 66, 0), (58, 94, 180), (96, 94, 180),
     ]:
         s.append({"scene": KIT + "bench.glb", "pos": [x, 0.0, z], "yaw_deg": yaw, "cast_shadow": False})
-
-    # A few parked display cars near the Paint Workshop and Coin Street.
-    cars = ["car_01", "car_02", "car_03", "car_04"]
-    for i, (x, z, yaw) in enumerate([
-        (-16, 86, 45), (16, 86, 315), (60, 108, 0), (100, 108, 180),
-    ]):
-        s.append({"scene": SCARS + cars[i % len(cars)] + ".glb", "pos": [x, 0.0, z], "yaw_deg": yaw})
     return s
 
 

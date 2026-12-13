@@ -9,6 +9,7 @@ extends RefCounted
 const FORMAT: int = 1
 const PALETTES: Dictionary = {
 	"warsaw": "res://assets/look/warsaw_palette.tres",
+	"funfair": "res://assets/look/funfair_palette.tres",
 	"farm": "res://assets/look/farm_palette.tres",
 	"desert": "res://assets/look/sandbox_palette.tres",
 	"scrapyard": "res://assets/look/scrapyard_palette.tres",

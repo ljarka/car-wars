@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="LookPalette" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://assets/look/look_palette.gd" id="1_pal"]
+[ext_resource type="Texture2D" path="res://assets/generated/skyline/farm_skyline.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/generated/clouds/cumulus_clouds.png" id="3_clouds"]
+
+[resource]
+script = ExtResource("1_pal")
+sky_top = Color(0.14, 0.56, 0.96, 1)
+sky_horizon = Color(0.78, 0.94, 1.0, 1)
+ground_horizon = Color(0.36, 0.68, 0.32, 1)
+ground_bottom = Color(0.20, 0.44, 0.22, 1)
+skyline = ExtResource("2_sky")
+skyline_base_deg = -1.0
+skyline_span_deg = 28.0
+skyline_haze = 0.08
+clouds = ExtResource("3_clouds")
+clouds_scale = 0.34
+clouds_opacity = 0.95
+clouds_lit = Color(1, 1, 1, 1)
+clouds_shade = Color(0.74, 0.86, 0.98, 1)
+sun_color = Color(1, 0.98, 0.90, 1)
+sun_energy = 1.85
+sun_elevation_deg = 54.0
+sun_azimuth_deg = 32.0
+ambient_energy = 0.92
+fog_color = Color(0.84, 0.94, 1.0, 1)
+fog_density = 0.00045
+fog_height = 2.0
+fog_height_density = 0.012
+surface_0 = Color(0.30, 0.68, 0.28, 1)
+surface_1 = Color(0.97, 0.93, 0.84, 1)
+surface_2 = Color(0.92, 0.46, 0.36, 1)
+surface_3 = Color(0.18, 0.64, 0.88, 1)
+accent = Color(1.0, 0.72, 0.10, 1)

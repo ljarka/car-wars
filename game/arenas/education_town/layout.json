@@ -252,13 +252,13 @@
       "type": "box",
       "pos": [
         0,
-        1.6,
+        1.3,
         -150.0
       ],
       "size": [
         302.0,
-        3.2,
-        2.0
+        2.6,
+        1.6
       ],
       "material": "concrete"
     },
@@ -266,13 +266,13 @@
       "type": "box",
       "pos": [
         0,
-        1.6,
+        1.3,
         150.0
       ],
       "size": [
         302.0,
-        3.2,
-        2.0
+        2.6,
+        1.6
       ],
       "material": "concrete"
     },
@@ -280,12 +280,12 @@
       "type": "box",
       "pos": [
         -150.0,
-        1.6,
+        1.3,
         0
       ],
       "size": [
-        2.0,
-        3.2,
+        1.6,
+        2.6,
         302.0
       ],
       "material": "concrete"
@@ -294,12 +294,12 @@
       "type": "box",
       "pos": [
         150.0,
-        1.6,
+        1.3,
         0
       ],
       "size": [
-        2.0,
-        3.2,
+        1.6,
+        2.6,
         302.0
       ],
       "material": "concrete"
@@ -432,7 +432,7 @@
         10.0,
         20.0
       ],
-      "material": "concrete"
+      "material": "metal"
     },
     {
       "type": "box",
@@ -446,7 +446,7 @@
         16.0,
         20.0
       ],
-      "material": "concrete"
+      "material": "rock"
     },
     {
       "type": "box",
@@ -474,7 +474,7 @@
         32.3,
         22.0
       ],
-      "material": "concrete"
+      "material": "accent"
     },
     {
       "type": "box",
@@ -746,126 +746,6 @@
   ],
   "scenery": [
     {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        -180,
-        0.0,
-        -100
-      ],
-      "yaw_deg": 0,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        -180,
-        0.0,
-        0
-      ],
-      "yaw_deg": 0,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        -180,
-        0.0,
-        100
-      ],
-      "yaw_deg": 0,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        180,
-        0.0,
-        -100
-      ],
-      "yaw_deg": 0,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        180,
-        0.0,
-        0
-      ],
-      "yaw_deg": 0,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        180,
-        0.0,
-        100
-      ],
-      "yaw_deg": 0,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        -100,
-        0.0,
-        -180
-      ],
-      "yaw_deg": 90,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        0,
-        0.0,
-        -180
-      ],
-      "yaw_deg": 90,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        100,
-        0.0,
-        -180
-      ],
-      "yaw_deg": 90,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        -100,
-        0.0,
-        180
-      ],
-      "yaw_deg": 90,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        0,
-        0.0,
-        180
-      ],
-      "yaw_deg": 90,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/generated/warsaw_kit/block_tall.glb",
-      "pos": [
-        100,
-        0.0,
-        180
-      ],
-      "yaw_deg": 90,
-      "cast_shadow": false
-    },
-    {
       "scene": "res://assets/quaternius_trees/oak_a.glb",
       "pos": [
         -22,
@@ -873,7 +753,7 @@
         -22
       ],
       "yaw_deg": 0,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -884,7 +764,7 @@
         -22
       ],
       "yaw_deg": 53,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -895,7 +775,7 @@
         22
       ],
       "yaw_deg": 106,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -906,7 +786,7 @@
         22
       ],
       "yaw_deg": 159,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -917,7 +797,7 @@
         -124
       ],
       "yaw_deg": 212,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -928,7 +808,7 @@
         -60
       ],
       "yaw_deg": 265,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -939,7 +819,7 @@
         -32
       ],
       "yaw_deg": 318,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -950,7 +830,7 @@
         -124
       ],
       "yaw_deg": 11,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -961,7 +841,7 @@
         -124
       ],
       "yaw_deg": 64,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -972,7 +852,7 @@
         -124
       ],
       "yaw_deg": 117,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -983,7 +863,7 @@
         -124
       ],
       "yaw_deg": 170,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -994,7 +874,7 @@
         -36
       ],
       "yaw_deg": 223,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": true
     },
     {
@@ -1005,7 +885,7 @@
         -36
       ],
       "yaw_deg": 276,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1016,7 +896,7 @@
         48
       ],
       "yaw_deg": 329,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1027,7 +907,7 @@
         80
       ],
       "yaw_deg": 22,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1038,7 +918,7 @@
         112
       ],
       "yaw_deg": 75,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1049,7 +929,7 @@
         48
       ],
       "yaw_deg": 128,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1060,7 +940,7 @@
         80
       ],
       "yaw_deg": 181,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1071,7 +951,7 @@
         112
       ],
       "yaw_deg": 234,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1079,10 +959,10 @@
       "pos": [
         46,
         0.0,
-        62
+        56
       ],
       "yaw_deg": 287,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1090,10 +970,10 @@
       "pos": [
         68,
         0.0,
-        62
+        56
       ],
       "yaw_deg": 340,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1101,10 +981,10 @@
       "pos": [
         92,
         0.0,
-        62
+        56
       ],
       "yaw_deg": 33,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1112,10 +992,10 @@
       "pos": [
         114,
         0.0,
-        62
+        56
       ],
       "yaw_deg": 86,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1123,10 +1003,10 @@
       "pos": [
         46,
         0.0,
-        98
+        104
       ],
       "yaw_deg": 139,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1134,10 +1014,10 @@
       "pos": [
         68,
         0.0,
-        98
+        104
       ],
       "yaw_deg": 192,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1145,10 +1025,10 @@
       "pos": [
         92,
         0.0,
-        98
+        104
       ],
       "yaw_deg": 245,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1156,10 +1036,10 @@
       "pos": [
         114,
         0.0,
-        98
+        104
       ],
       "yaw_deg": 298,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1170,7 +1050,7 @@
         78
       ],
       "yaw_deg": 351,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1181,7 +1061,7 @@
         78
       ],
       "yaw_deg": 44,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1192,7 +1072,7 @@
         106
       ],
       "yaw_deg": 97,
-      "scale": 1.15,
+      "scale": 1.2,
       "cast_shadow": false
     },
     {
@@ -1203,7 +1083,183 @@
         106
       ],
       "yaw_deg": 150,
-      "scale": 1.15,
+      "scale": 1.2,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
+      "pos": [
+        -168,
+        0.0,
+        -120
+      ],
+      "yaw_deg": 203,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
+      "pos": [
+        -168,
+        0.0,
+        -40
+      ],
+      "yaw_deg": 256,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
+      "pos": [
+        -168,
+        0.0,
+        40
+      ],
+      "yaw_deg": 309,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
+      "pos": [
+        -168,
+        0.0,
+        120
+      ],
+      "yaw_deg": 2,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
+      "pos": [
+        168,
+        0.0,
+        -120
+      ],
+      "yaw_deg": 55,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
+      "pos": [
+        168,
+        0.0,
+        -40
+      ],
+      "yaw_deg": 108,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
+      "pos": [
+        168,
+        0.0,
+        40
+      ],
+      "yaw_deg": 161,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
+      "pos": [
+        168,
+        0.0,
+        120
+      ],
+      "yaw_deg": 214,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
+      "pos": [
+        -120,
+        0.0,
+        -168
+      ],
+      "yaw_deg": 267,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
+      "pos": [
+        -40,
+        0.0,
+        -168
+      ],
+      "yaw_deg": 320,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
+      "pos": [
+        40,
+        0.0,
+        -168
+      ],
+      "yaw_deg": 13,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
+      "pos": [
+        120,
+        0.0,
+        -168
+      ],
+      "yaw_deg": 66,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
+      "pos": [
+        -120,
+        0.0,
+        168
+      ],
+      "yaw_deg": 119,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/pine_a.glb",
+      "pos": [
+        -40,
+        0.0,
+        168
+      ],
+      "yaw_deg": 172,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/oak_a.glb",
+      "pos": [
+        40,
+        0.0,
+        168
+      ],
+      "yaw_deg": 225,
+      "scale": 1.65,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/quaternius_trees/birch_a.glb",
+      "pos": [
+        120,
+        0.0,
+        168
+      ],
+      "yaw_deg": 278,
+      "scale": 1.65,
       "cast_shadow": false
     },
     {
@@ -1367,6 +1423,248 @@
       "cast_shadow": false
     },
     {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -19,
+        0.0,
+        -25
+      ],
+      "yaw_deg": 0,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        19,
+        0.0,
+        -25
+      ],
+      "yaw_deg": 41,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -19,
+        0.0,
+        25
+      ],
+      "yaw_deg": 82,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        19,
+        0.0,
+        25
+      ],
+      "yaw_deg": 123,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -45,
+        0.0,
+        -18
+      ],
+      "yaw_deg": 164,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -110,
+        0.0,
+        -18
+      ],
+      "yaw_deg": 205,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        45,
+        0.0,
+        -18
+      ],
+      "yaw_deg": 246,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        110,
+        0.0,
+        -18
+      ],
+      "yaw_deg": 287,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -45,
+        0.0,
+        18
+      ],
+      "yaw_deg": 328,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -110,
+        0.0,
+        18
+      ],
+      "yaw_deg": 9,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        45,
+        0.0,
+        18
+      ],
+      "yaw_deg": 50,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        110,
+        0.0,
+        18
+      ],
+      "yaw_deg": 91,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -20,
+        0.0,
+        56
+      ],
+      "yaw_deg": 132,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        20,
+        0.0,
+        56
+      ],
+      "yaw_deg": 173,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        -20,
+        0.0,
+        118
+      ],
+      "yaw_deg": 214,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        20,
+        0.0,
+        118
+      ],
+      "yaw_deg": 255,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        52,
+        0.0,
+        62
+      ],
+      "yaw_deg": 296,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        76,
+        0.0,
+        62
+      ],
+      "yaw_deg": 337,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        104,
+        0.0,
+        62
+      ],
+      "yaw_deg": 18,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        52,
+        0.0,
+        98
+      ],
+      "yaw_deg": 59,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        76,
+        0.0,
+        98
+      ],
+      "yaw_deg": 100,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
+      "scene": "res://assets/generated/foliage/wildflower_tuft.glb",
+      "pos": [
+        104,
+        0.0,
+        98
+      ],
+      "yaw_deg": 141,
+      "scale": 1.4,
+      "cast_shadow": false
+    },
+    {
       "scene": "res://assets/generated/warsaw_kit/bench.glb",
       "pos": [
         -18,
@@ -1445,42 +1743,6 @@
       ],
       "yaw_deg": 180,
       "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/sketchfab_cars/car_01.glb",
-      "pos": [
-        -16,
-        0.0,
-        86
-      ],
-      "yaw_deg": 45
-    },
-    {
-      "scene": "res://assets/sketchfab_cars/car_02.glb",
-      "pos": [
-        16,
-        0.0,
-        86
-      ],
-      "yaw_deg": 315
-    },
-    {
-      "scene": "res://assets/sketchfab_cars/car_03.glb",
-      "pos": [
-        60,
-        0.0,
-        108
-      ],
-      "yaw_deg": 0
-    },
-    {
-      "scene": "res://assets/sketchfab_cars/car_04.glb",
-      "pos": [
-        100,
-        0.0,
-        108
-      ],
-      "yaw_deg": 180
     }
   ],
   "waypoints": {
