@@ -2671,9 +2671,9 @@
     {
       "scene": "res://assets/kaykit_platformer/pipe_end_red.gltf",
       "pos": [
-        120,
+        -120,
         0.0,
-        -18
+        24
       ],
       "yaw_deg": 0,
       "scale": 2.6,
@@ -2682,7 +2682,7 @@
     {
       "scene": "res://assets/kaykit_platformer/pipe_end_blue.gltf",
       "pos": [
-        -120,
+        120,
         0.0,
         24
       ],
@@ -2693,17 +2693,6 @@
     {
       "scene": "res://assets/kaykit_platformer/pipe_end_yellow.gltf",
       "pos": [
-        120,
-        0.0,
-        24
-      ],
-      "yaw_deg": 0,
-      "scale": 2.6,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/pipe_end_green.gltf",
-      "pos": [
         -38,
         0.0,
         114
@@ -2713,7 +2702,7 @@
       "cast_shadow": false
     },
     {
-      "scene": "res://assets/kaykit_platformer/pipe_end_red.gltf",
+      "scene": "res://assets/kaykit_platformer/pipe_end_green.gltf",
       "pos": [
         38,
         0.0,

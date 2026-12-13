@@ -327,7 +327,7 @@ def scenery():
     pipe_ends = ["pipe_end_green.gltf", "pipe_end_red.gltf", "pipe_end_blue.gltf", "pipe_end_yellow.gltf"]
     for i, (x, z) in enumerate([
         (-32, -32), (32, -32), (-32, 36), (32, 36),
-        (-120, -18), (120, -18), (-120, 24), (120, 24),
+        (-120, -18), (-120, 24), (120, 24),
         (-38, 114), (38, 114),
     ]):
         s.append({"scene": KAY + pipe_ends[i % 4], "pos": [x, 0.0, z], "yaw_deg": 0, "scale": 2.6, "cast_shadow": False})
