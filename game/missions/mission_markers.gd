@@ -8,12 +8,16 @@ extends Node3D
 const COL_ZONE := Color(1.0, 0.82, 0.2, 0.35)
 const COL_RIGHT := Color(0.25, 0.95, 0.35, 0.55)
 const COL_WRONG := Color(1.0, 0.25, 0.2, 0.55)
-const COL_CARD_ANS := Color(0.06, 0.09, 0.16, 0.94)
-const COL_BORDER_ANS := Color(1.0, 0.82, 0.22, 0.98)
-const COL_GLOW_ANS := Color(1.0, 0.85, 0.30, 0.28)
-const COL_CARD_Q := Color(0.08, 0.14, 0.28, 0.96)
-const COL_BORDER_Q := Color(0.32, 0.86, 1.0, 0.98)
-const COL_GLOW_Q := Color(0.32, 0.86, 1.0, 0.26)
+const COL_CARD_ANS := Color(0.06, 0.09, 0.16, 1.0)
+## Distinct per-choice highlight colours (no red or green — those are reserved for wrong/right).
+const CHOICE_COLORS: Array[Color] = [
+	Color(0.22, 0.78, 1.0, 1.0),
+	Color(1.0, 0.78, 0.16, 1.0),
+	Color(0.76, 0.42, 1.0, 1.0),
+]
+const COL_CARD_Q := Color(0.08, 0.14, 0.28, 1.0)
+const COL_BORDER_Q := Color(0.95, 0.97, 1.0, 1.0)
+const COL_GLOW_Q := Color(0.55, 0.88, 1.0, 0.24)
 const NUMBER_FONT_PX: int = 210
 const NUMBER_PIXEL_M: float = 0.012
 const NUMBER_LIFT_M: float = 3.2
@@ -61,13 +65,17 @@ func build(goal: MissionGoal) -> void:
 		return
 	match goal.kind:
 		"pick_zone":
-			for z: Dictionary in goal.zones:
-				_discs.append(_disc(z["pos"] as Vector3, float(z["radius"]), COL_ZONE))
+			for i: int in goal.zones.size():
+				var z: Dictionary = goal.zones[i]
+				var accent: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
+				var disc_col := Color(accent.r, accent.g, accent.b, 0.36)
+				var glow_col := Color(accent.r, accent.g, accent.b, 0.28)
+				_discs.append(_disc(z["pos"] as Vector3, float(z["radius"]), disc_col))
 				var txt: String = str(int(z["value"]))
 				var card_w: float = maxf(3.4, float(txt.length()) * 1.45 + 1.0)
 				_badge(txt, (z["pos"] as Vector3) + Vector3.UP * NUMBER_LIFT_M,
-					Vector2(card_w, 2.7), COL_CARD_ANS, COL_BORDER_ANS, COL_GLOW_ANS,
-					Color(1.0, 0.97, 0.78), true)
+					Vector2(card_w, 2.7), COL_CARD_ANS, accent, glow_col,
+					Color(1.0, 0.98, 0.90), true)
 			if goal.spec.has("pos") and not goal.spec.has("spots"):
 				_gate_frame(goal)
 		"reach_zone":
@@ -94,13 +102,13 @@ func show_answer(goal: MissionGoal) -> void:
 		if v == goal.quiz.answer:
 			_tint(_discs[i], COL_RIGHT)
 			if i < _answer_borders.size():
-				_tint(_answer_borders[i], Color(0.25, 0.98, 0.40, 1.0))
-				_tint(_answer_glows[i], Color(0.25, 0.98, 0.40, 0.42))
+				_tint(_answer_borders[i], Color(0.25, 0.98, 0.40, 1.0), true)
+				_tint(_answer_glows[i], Color(0.25, 0.98, 0.40, 0.42), false, -1)
 		elif v == goal.picked_value:
 			_tint(_discs[i], COL_WRONG)
 			if i < _answer_borders.size():
-				_tint(_answer_borders[i], Color(1.0, 0.28, 0.22, 1.0))
-				_tint(_answer_glows[i], Color(1.0, 0.28, 0.22, 0.42))
+				_tint(_answer_borders[i], Color(1.0, 0.28, 0.22, 1.0), true)
+				_tint(_answer_glows[i], Color(1.0, 0.28, 0.22, 0.42), false, -1)
 
 
 func _disc(pos: Vector3, radius: float, col: Color) -> MeshInstance3D:
@@ -117,11 +125,12 @@ func _disc(pos: Vector3, radius: float, col: Color) -> MeshInstance3D:
 	return mi
 
 
-func _tint(mi: MeshInstance3D, col: Color) -> void:
+func _tint(mi: MeshInstance3D, col: Color, opaque: bool = false, priority: int = 0) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if opaque else BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.render_priority = priority
 	mat.albedo_color = col
 	mi.material_override = mat
 
@@ -135,10 +144,11 @@ func _badge(text: String, pos: Vector3, card_size: Vector2, bg_col: Color, borde
 	l.outline_size = 32
 	l.outline_modulate = Color(0.03, 0.04, 0.08)
 	l.modulate = text_col
+	l.render_priority = 2
 	l.position = pos
-	var glow: MeshInstance3D = _plaque_quad(card_size + Vector2(0.9, 0.9), -0.10, glow_col)
-	var border: MeshInstance3D = _plaque_quad(card_size + Vector2(0.30, 0.30), -0.07, border_col)
-	var card: MeshInstance3D = _plaque_quad(card_size, -0.04, bg_col)
+	var glow: MeshInstance3D = _plaque_quad(card_size + Vector2(0.9, 0.9), -0.10, glow_col, false, -1)
+	var border: MeshInstance3D = _plaque_quad(card_size + Vector2(0.32, 0.32), -0.07, border_col, true, 0)
+	var card: MeshInstance3D = _plaque_quad(card_size, -0.04, bg_col, true, 0)
 	l.add_child(glow)
 	l.add_child(border)
 	l.add_child(card)
@@ -150,14 +160,14 @@ func _badge(text: String, pos: Vector3, card_size: Vector2, bg_col: Color, borde
 	return l
 
 
-func _plaque_quad(sz: Vector2, z_off: float, col: Color) -> MeshInstance3D:
+func _plaque_quad(sz: Vector2, z_off: float, col: Color, opaque: bool, priority: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = sz
 	mi.mesh = q
 	mi.position = Vector3(0.0, 0.0, z_off)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_tint(mi, col)
+	_tint(mi, col, opaque, priority)
 	return mi
 
 

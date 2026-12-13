@@ -116,7 +116,7 @@ def pads():
         ("boost", (-98.0, 0.0, -24.0)),      # approach to Number Islands (left)
         ("boost", (-58.0, 0.0, -24.0)),      # approach to Number Islands (right)
         ("boost", (-80.0, 0.0, 52.0)),       # approach to Number Skittles
-        ("boost", (0.0, 0.0, -34.0)),        # approach to Answer Drawbridge
+        ("boost", (0.0, 0.0, -16.0)),        # approach to Answer Drawbridge (clear of Mission 1 gate at z=-34)
         ("boost", (36.0, 0.0, 80.0)),        # approach to Coin Street
         ("boost", (80.0, 0.0, -24.0)),       # approach to Numbered Rooftops
         ("drone", (58.0, 32.3, -58.0)),      # Drone Crate on Tower 4 roof (fly to other roofs)
