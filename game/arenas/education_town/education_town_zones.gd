@@ -224,6 +224,15 @@ static func _water_plane(parent: Node3D, node_name: String, pos: Vector3, size: 
 	mi.position = pos
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+	var zone := WaterZone.new()
+	zone.name = "%sWaterZone" % node_name
+	zone.position = pos + Vector3(0.0, 0.45, 0.0)
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(size.x, 1.2, size.y)
+	col.shape = box
+	zone.add_child(col)
+	parent.add_child(zone)
 
 
 static func _box_mesh(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, shadow: bool) -> void:

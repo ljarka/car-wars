@@ -19,13 +19,13 @@ const DUST: Dictionary = {
 	"angle_max": 180.0, "anim_speed_min": 1.0, "anim_speed_max": 1.0,
 	"ramp": [[0.0, Color(DUST_TINT, 0.0)], [0.15, Color(DUST_TINT, 0.7)], [1.0, Color(DUST_TINT, 0.0)]],
 }
-const SPRAY_TINT: Color = Color(0.86, 0.92, 0.95)
+const SPRAY_TINT: Color = Color(0.76, 0.94, 1.0)
 const SPRAY: Dictionary = {
-	"direction": Vector3(0, 1.6, 1), "spread": 40.0, "initial_velocity_min": 2.0,
-	"initial_velocity_max": 4.5, "gravity": Vector3(0, -6.0, 0), "damping_min": 0.5,
-	"damping_max": 1.0, "scale_min": 0.5, "scale_max": 1.2, "angle_min": -180.0,
+	"direction": Vector3(0, 1.7, 0.9), "spread": 48.0, "initial_velocity_min": 2.8,
+	"initial_velocity_max": 6.0, "gravity": Vector3(0, -7.2, 0), "damping_min": 0.4,
+	"damping_max": 0.9, "scale_min": 0.7, "scale_max": 1.55, "angle_min": -180.0,
 	"angle_max": 180.0, "anim_speed_min": 1.0, "anim_speed_max": 1.0,
-	"ramp": [[0.0, Color(SPRAY_TINT, 0.0)], [0.1, Color(SPRAY_TINT, 0.85)], [1.0, Color(SPRAY_TINT, 0.0)]],
+	"ramp": [[0.0, Color(SPRAY_TINT, 0.0)], [0.1, Color(SPRAY_TINT, 0.92)], [1.0, Color(SPRAY_TINT, 0.0)]],
 }
 const FLAME: Dictionary = {
 	"direction": Vector3(0, 0.04, 1), "spread": 6.0, "initial_velocity_min": 4.5,
@@ -42,6 +42,7 @@ var _wet: bool = false
 var _landing_dust_s: float = 0.0
 var _exhausts: Array[GPUParticles3D] = []
 var _exhaust_markers: Array[Node3D] = []
+var _front_spray: Array[GPUParticles3D] = []
 @onready var _dust: Array[GPUParticles3D] = [$DustL, $DustR]
 @onready var _exhaust: GPUParticles3D = $Exhaust
 @onready var _boost_light: OmniLight3D = $BoostLight
@@ -56,6 +57,14 @@ func _ready() -> void:
 	var dust: ParticleProcessMaterial = ParticlePresets.build(DUST)
 	for d: GPUParticles3D in _dust:
 		d.process_material = dust
+	var spray_mat: ParticleProcessMaterial = ParticlePresets.build(SPRAY)
+	for sx: float in [-REAR_CONTACT_X, REAR_CONTACT_X]:
+		var fs: GPUParticles3D = _dust[0].duplicate() as GPUParticles3D
+		fs.position = Vector3(sx, _dust[0].position.y, -REAR_CONTACT_Z)
+		fs.process_material = spray_mat
+		fs.emitting = false
+		add_child(fs)
+		_front_spray.append(fs)
 	_bind_exhausts()
 	_apply_quality()
 	Tuning.tuning_changed.connect(func(key: String, _v: Variant) -> void:
@@ -103,6 +112,9 @@ func _physics_process(delta: float) -> void:
 	var kicking: bool = grounded and (speed > min_speed or _car.drifting or _landing_dust_s > 0.0)
 	for d: GPUParticles3D in _dust:
 		d.emitting = kicking
+	var front_wet: bool = wet and grounded and speed > min_speed
+	for fs: GPUParticles3D in _front_spray:
+		fs.emitting = front_wet
 	_sync_exhaust_positions()
 	for ex: GPUParticles3D in _exhausts:
 		ex.emitting = _car.boosting
