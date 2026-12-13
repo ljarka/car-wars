@@ -146,11 +146,12 @@ static func _build_workshop_rainbow(root: Node3D, pal: Array[Material]) -> void:
 
 
 static func _build_cannons(root: Node3D) -> void:
+	# Placed well clear of the WarpSlidePipe: 2 guarding North Math Gate, 2 guarding Coin Street.
 	var specs: Array = [
-		[Vector3(-24.0, 0.0, -48.0), 90.0, 0.0],
-		[Vector3(24.0, 0.0, -48.0), 270.0, 1.7],
-		[Vector3(-24.0, 0.0, 52.0), 90.0, 0.85],
-		[Vector3(24.0, 0.0, 52.0), 270.0, 2.55],
+		[Vector3(-18.0, 0.0, -56.0), 90.0, 0.0],
+		[Vector3(18.0, 0.0, -56.0), 270.0, 1.7],
+		[Vector3(68.0, 0.0, 68.0), 0.0, 0.85],
+		[Vector3(92.0, 0.0, 92.0), 180.0, 2.55],
 	]
 	for i: int in specs.size():
 		var sp: Array = specs[i] as Array

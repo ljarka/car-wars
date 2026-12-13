@@ -122,7 +122,8 @@ func _process(delta: float) -> void:
 	AudioServer.playback_speed_scale = Engine.time_scale
 	var real_dt: float = delta / maxf(Engine.time_scale, 0.01)
 	var paused: bool = get_tree().paused
-	_engine.volume_db = Tuning.get_float("audio.engine_volume_db")
+	var in_pipe: bool = _car != null and is_instance_valid(_car) and bool(_car.get_meta(&"in_warp_pipe", false))
+	_engine.volume_db = -80.0 if in_pipe else Tuning.get_float("audio.engine_volume_db")
 	_engine.pitch_scale = engine_pitch()
 	_sync_music_track()
 	var duck: float = _mix.step_music_duck(real_dt, Engine.time_scale, Tuning.get_float("audio.slowmo_music_duck_db"))

@@ -19,6 +19,8 @@ var _curve: Curve3D = null
 var _length: float = 1.0
 var _riders: Array[Dictionary] = []
 var _cooldowns: Dictionary = {}
+var _slide_sfx: AudioStreamPlayer = null
+var _portal_sfx: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -27,6 +29,13 @@ func _ready() -> void:
 	_build_rainbow_ribs()
 	_build_portal(0.0, true, Color(0.14, 0.78, 0.28), "RURA · WARP")
 	_build_portal(_length, false, Color(1.0, 0.72, 0.12), "RURA · WARP")
+	_slide_sfx = AudioStreamPlayer.new()
+	_slide_sfx.stream = AudioCatalog.load_stream(AudioCatalog.BOOST_IGNITE, true)
+	_slide_sfx.volume_db = -3.0
+	add_child(_slide_sfx)
+	_portal_sfx = AudioStreamPlayer.new()
+	_portal_sfx.volume_db = -2.0
+	add_child(_portal_sfx)
 
 
 func is_riding(car: ChassisPhysics) -> bool:
@@ -196,8 +205,13 @@ func _on_portal_entered(body: Node, forward: bool) -> void:
 	if float(_cooldowns.get(id, 0.0)) > 0.0:
 		return
 	var prev_mode: ChassisPhysics.ControlMode = car.control_mode
+	car.set_meta(&"in_warp_pipe", true)
 	car.control_mode = ChassisPhysics.ControlMode.PUPPET
 	HapticsDirector.play(&"landing_thud")
+	_play_portal(AudioCatalog.WATER_SPLASH, 1.15)
+	if _slide_sfx != null and not _slide_sfx.playing:
+		_slide_sfx.pitch_scale = 1.3
+		_slide_sfx.play()
 	_riders.append({
 		"car": car, "prev_mode": prev_mode,
 		"dist": 0.0 if forward else _length, "dir": 1.0 if forward else -1.0,
@@ -228,11 +242,13 @@ func _physics_process(delta: float) -> void:
 			var exit_xf := Transform3D(Basis.looking_at(exit_fwd, Vector3.UP),
 				xf_end.origin + exit_fwd * 4.5 + Vector3.UP * 0.4)
 			car.global_transform = exit_xf
+			car.set_meta(&"in_warp_pipe", false)
 			car.control_mode = r["prev_mode"] as ChassisPhysics.ControlMode
 			car.linear_velocity = exit_fwd * exit_speed_mps
 			car.angular_velocity = Vector3.ZERO
 			_cooldowns[car.get_instance_id()] = COOLDOWN_S
 			HapticsDirector.play(&"landing_thud")
+			_play_portal(AudioCatalog.COUNTDOWN_GO, 1.15)
 			_riders.remove_at(i)
 		else:
 			r["dist"] = dist
@@ -240,4 +256,16 @@ func _physics_process(delta: float) -> void:
 			var travel_fwd: Vector3 = (-xf.basis.z * dir).normalized()
 			var car_basis: Basis = Basis.looking_at(travel_fwd, Vector3.UP)
 			car.global_transform = Transform3D(car_basis, xf.origin + Vector3.DOWN * 0.8)
+			if _slide_sfx != null:
+				_slide_sfx.pitch_scale = 1.25 + clampf(xf.origin.y / 28.0, 0.0, 1.0) * 0.45
 		i -= 1
+	if _riders.is_empty() and _slide_sfx != null and _slide_sfx.playing:
+		_slide_sfx.stop()
+
+
+func _play_portal(path: String, pitch: float) -> void:
+	if _portal_sfx == null:
+		return
+	_portal_sfx.stream = AudioCatalog.load_stream(path)
+	_portal_sfx.pitch_scale = pitch
+	_portal_sfx.play()

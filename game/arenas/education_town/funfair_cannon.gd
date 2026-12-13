@@ -8,10 +8,10 @@ extends Node3D
 const CANNON_SCENE: String = "res://assets/kaykit_platformer/cannon_base_red.gltf"
 const BULLET_SCENE: String = "res://assets/kaykit_platformer/cannon_bullet.gltf"
 const LAYER_WORLD: int = 1
-const CANNON_SCALE: float = 1.35
-## Exact barrel mouth in local space: turret(0.5) + barrel(2.0) = 2.5 y, muzzle max z = 1.61.
+const CANNON_SCALE: float = 0.64
+## Exact barrel mouth in local space: turret(0.5) + barrel(2.0) = 2.5 y -> 1.60 m (car height!).
 const MUZZLE_POS: Vector3 = Vector3(0.0, 2.5 * CANNON_SCALE, 1.65 * CANNON_SCALE)
-const HIT_RADIUS_M: float = 2.4
+const HIT_RADIUS_M: float = 1.9
 
 @export var fire_interval_s: float = 3.4
 @export var phase_offset_s: float = 0.0
@@ -39,15 +39,15 @@ func _ready() -> void:
 	body.collision_mask = 0
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2.9, 4.6, 2.8)
+	box.size = Vector3(1.5, 2.2, 1.5)
 	col.shape = box
-	col.position = Vector3(0.0, 2.3, 0.3)
+	col.position = Vector3(0.0, 1.1, 0.15)
 	body.add_child(col)
 	add_child(body)
 	_flash = MeshInstance3D.new()
 	var sph := SphereMesh.new()
-	sph.radius = 1.15
-	sph.height = 2.3
+	sph.radius = 0.65
+	sph.height = 1.3
 	_flash.mesh = sph
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(1.0, 0.78, 0.22)
@@ -85,10 +85,10 @@ func _fire() -> void:
 	col.shape = sph
 	holder.add_child(col)
 	var vis: Node3D = _bullet_packed.instantiate() as Node3D
-	vis.scale = Vector3.ONE * 1.15
+	vis.scale = Vector3.ONE * 0.68
 	holder.add_child(vis)
 	add_child(holder)
-	var rec: Dictionary = {"node": holder, "vis": vis, "vel": Vector3(0.0, 0.8, ball_speed_mps), "life": ball_life_s, "hit": false}
+	var rec: Dictionary = {"node": holder, "vis": vis, "vel": Vector3(0.0, 0.0, ball_speed_mps), "life": ball_life_s, "hit": false}
 	holder.body_entered.connect(func(body: Node) -> void: _on_ball_hit(body, rec))
 	_balls.append(rec)
 	_flash_s = 0.16
@@ -101,16 +101,9 @@ func _step_balls(delta: float) -> void:
 	while i >= 0:
 		var b: Dictionary = _balls[i]
 		var node: Node3D = b["node"] as Node3D
-		var vis: Node3D = b["vis"] as Node3D
 		var vel: Vector3 = b["vel"] as Vector3
 		var life: float = float(b["life"]) - delta
-		vel.y -= 9.8 * delta
 		node.position += vel * delta
-		if node.position.y < 0.9:
-			node.position.y = 0.9
-			vel.y = absf(vel.y) * 0.62
-		vis.rotation_degrees.x += 240.0 * delta
-		b["vel"] = vel
 		b["life"] = life
 		if life <= 0.0 or bool(b["hit"]):
 			node.queue_free()
