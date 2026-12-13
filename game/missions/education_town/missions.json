@@ -2,7 +2,7 @@
   "arena": "education_town",
   "missions": [
     {
-      "id": "et_drawbridge", "kind": "pick_zone", "pos": [0, 0, -48], "yaw_deg": 0, "par_s": 35,
+      "id": "et_drawbridge", "kind": "pick_zone", "pos": [0, 0, -34], "yaw_deg": 0, "par_s": 35,
       "text": {"pl": "Jedź na północ przed Bramę Matematyczną. Wybierz pas z wynikiem: {q}",
                "en": "Drive north toward the Math Gate. Pick the lane with: {q}"}
     },

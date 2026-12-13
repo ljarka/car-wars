@@ -156,71 +156,84 @@ static func _road_materials() -> Dictionary:
 
 
 static func _add_scenery_collider(holder: Node3D, path: String, pos: Vector3, yaw_deg: float, sc: Vector3) -> void:
-	var spec: Array = _find_collider_spec(path)
-	if spec.is_empty():
+	var shapes: Array = _find_collider_shapes(path)
+	if shapes.is_empty():
 		return
-	var shape: Shape3D = null
-	var offset: Vector3 = Vector3.ZERO
-	if str(spec[0]) == "cyl":
-		var cyl := CylinderShape3D.new()
-		cyl.radius = float(spec[1]) * maxf(sc.x, sc.z)
-		cyl.height = float(spec[2]) * sc.y
-		shape = cyl
-		offset = (spec[3] as Vector3) * sc
-	else:
-		var box := BoxShape3D.new()
-		box.size = (spec[1] as Vector3) * sc
-		shape = box
-		offset = (spec[2] as Vector3) * sc
 	var body := StaticBody3D.new()
 	body.collision_layer = LAYER_WORLD
 	body.collision_mask = 0
 	body.position = pos
 	body.rotation_degrees.y = yaw_deg
-	var col := CollisionShape3D.new()
-	col.shape = shape
-	col.position = offset
-	body.add_child(col)
+	for spec: Array in shapes:
+		var shape: Shape3D = null
+		var offset: Vector3 = Vector3.ZERO
+		if str(spec[0]) == "cyl":
+			var cyl := CylinderShape3D.new()
+			cyl.radius = float(spec[1]) * maxf(sc.x, sc.z)
+			cyl.height = float(spec[2]) * sc.y
+			shape = cyl
+			offset = (spec[3] as Vector3) * sc
+		else:
+			var box := BoxShape3D.new()
+			box.size = (spec[1] as Vector3) * sc
+			shape = box
+			offset = (spec[2] as Vector3) * sc
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		col.position = offset
+		body.add_child(col)
 	holder.add_child(body)
 
 
-static func _find_collider_spec(path: String) -> Array:
+static func _find_collider_shapes(path: String) -> Array:
 	for token: String in SCENERY_COLLIDERS:
 		if path.ends_with(token):
-			return SCENERY_COLLIDERS[token] as Array
+			return [SCENERY_COLLIDERS[token] as Array]
 	if path.contains("kaykit_platformer/"):
-		return _kaykit_collider(path.get_file().get_basename())
+		return _kaykit_colliders(path.get_file().get_basename())
 	return []
 
 
-## Solid KayKit Platformer Pack props (matched by stem prefix across red/blue/green/yellow).
-## Drive-through arches, hoops, finish gantries, and flush floor arrows intentionally stay non-solid.
-static func _kaykit_collider(stem: String) -> Array:
-	const PREFIXES: Array = [
+## Exact local-space colliders measured from `kaykit_platformer/*.gltf` AABBs (all 4 colours).
+## Arches / finish gantries / U-pipes get solid legs so the middle stays drivable while posts are solid.
+static func _kaykit_colliders(stem: String) -> Array:
+	if stem.begins_with("arch_wide"):
+		return [["box", Vector3(0.65, 3.8, 0.75), Vector3(-2.55, 1.9, 0.0)],
+			["box", Vector3(0.65, 3.8, 0.75), Vector3(2.55, 1.9, 0.0)]]
+	if stem.begins_with("arch_tall"):
+		return [["box", Vector3(0.65, 4.7, 0.75), Vector3(-1.55, 2.35, 0.0)],
+			["box", Vector3(0.65, 4.7, 0.75), Vector3(1.55, 2.35, 0.0)]]
+	if stem == "signage_finish_wide":
+		return [["box", Vector3(0.5, 4.2, 0.5), Vector3(-4.45, 2.1, 0.05)],
+			["box", Vector3(0.5, 4.2, 0.5), Vector3(4.45, 2.1, 0.05)]]
+	if stem.begins_with("pipe_180"):
+		return [["cyl", 1.0, 2.8, Vector3(0.0, 1.4, 0.0)], ["cyl", 1.0, 2.8, Vector3(0.0, 1.4, 4.0)]]
+	const SINGLE: Array = [
+		["railing_straight_padded", "box", Vector3(2.0, 1.2, 0.6), Vector3(0.0, 0.6, -0.8)],
+		["railing_corner_padded", "box", Vector3(2.1, 1.2, 2.1), Vector3(-0.05, 0.6, -0.05)],
 		["barrier_4x1x2", "box", Vector3(4.0, 2.0, 1.0), Vector3(0.0, 1.0, 0.0)],
-		["railing_straight_padded", "box", Vector3(2.0, 1.0, 0.5), Vector3(0.0, 0.5, 0.0)],
-		["railing_corner_padded", "box", Vector3(1.4, 1.0, 1.4), Vector3(0.0, 0.5, 0.0)],
 		["platform_decorative_2x2x2", "box", Vector3(2.0, 2.0, 2.0), Vector3(0.0, 1.0, 0.0)],
-		["pipe_end", "cyl", 1.0, 2.0, Vector3(0.0, 1.0, 0.0)],
-		["pipe_straight", "cyl", 0.85, 2.0, Vector3(0.0, 1.0, 0.0)],
-		["pipe_180", "box", Vector3(4.0, 2.6, 1.6), Vector3(0.0, 1.3, 0.0)],
-		["ball", "cyl", 0.85, 1.7, Vector3(0.0, 0.85, 0.0)],
-		["chest", "box", Vector3(1.6, 1.2, 1.2), Vector3(0.0, 0.6, 0.0)],
-		["cone", "cyl", 0.45, 1.0, Vector3(0.0, 0.5, 0.0)],
-		["flag_", "cyl", 0.35, 2.6, Vector3(0.0, 1.3, 0.0)],
-		["signage_arrow", "cyl", 0.35, 2.4, Vector3(0.0, 1.2, 0.0)],
-		["pillar_2x2x8", "box", Vector3(2.0, 8.0, 2.0), Vector3(0.0, 4.0, 0.0)],
-		["structure_", "box", Vector3(2.2, 4.0, 2.2), Vector3(0.0, 2.0, 0.0)],
-		["bracing_large", "box", Vector3(4.0, 3.0, 0.6), Vector3(0.0, 1.5, 0.0)],
-		["safetynet_6x2x1", "box", Vector3(6.0, 2.0, 0.8), Vector3(0.0, 1.0, 0.0)],
-		["hammer_large", "cyl", 0.6, 4.0, Vector3(0.0, 2.0, 0.0)],
-		["cannon_base", "box", Vector3(1.6, 1.6, 1.6), Vector3(0.0, 0.8, 0.0)],
-		["lever_floor_base", "box", Vector3(1.2, 1.2, 1.2), Vector3(0.0, 0.6, 0.0)],
-		["bomb_A", "cyl", 0.7, 1.4, Vector3(0.0, 0.7, 0.0)],
+		["pipe_end", "cyl", 1.2, 1.0, Vector3(0.0, 0.5, 0.0)],
+		["pipe_straight", "cyl", 1.0, 2.0, Vector3(0.0, 1.0, 0.0)],
+		["ball", "cyl", 1.0, 2.0, Vector3(0.0, 0.0, 0.0)],
+		["chest_large", "box", Vector3(1.85, 0.8, 2.11), Vector3(0.0, 0.24, 0.32)],
+		["chest", "box", Vector3(1.2, 0.89, 1.68), Vector3(0.0, 0.25, 0.25)],
+		["cone", "cyl", 0.25, 0.65, Vector3(0.0, 0.32, 0.0)],
+		["flag_", "cyl", 0.3, 2.5, Vector3(0.0, 1.25, 0.0)],
+		["signage_arrow_stand", "box", Vector3(1.0, 2.0, 0.4), Vector3(0.0, 1.0, 0.08)],
+		["signage_arrows_", "box", Vector3(5.4, 1.5, 0.68), Vector3(0.0, 0.75, 0.07)],
+		["pillar_2x2x8", "box", Vector3(1.6, 8.0, 1.6), Vector3(0.0, 4.0, 0.0)],
+		["structure_B", "box", Vector3(2.0, 1.1, 2.0), Vector3(0.0, 0.55, 0.0)],
+		["structure_C", "box", Vector3(1.8, 2.0, 1.8), Vector3(0.0, 1.0, 0.0)],
+		["safetynet_6x2x1", "box", Vector3(6.0, 1.0, 2.0), Vector3(0.0, 0.5, 0.0)],
+		["hammer_large", "cyl", 0.55, 4.0, Vector3(0.0, 2.0, 0.0)],
+		["cannon_base", "box", Vector3(2.6, 2.5, 2.4), Vector3(0.0, 1.25, 0.3)],
+		["lever_floor_base", "box", Vector3(0.8, 1.4, 1.2), Vector3(0.0, 0.6, 0.0)],
+		["bomb_A", "cyl", 0.4, 1.0, Vector3(0.0, 0.1, 0.0)],
 	]
-	for p: Array in PREFIXES:
+	for p: Array in SINGLE:
 		if stem.begins_with(str(p[0])):
-			return p.slice(1)
+			return [p.slice(1)]
 	return []
 
 
