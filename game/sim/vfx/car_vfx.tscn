@@ -54,6 +54,22 @@ lifetime = 1.2
 local_coords = false
 draw_pass_1 = SubResource("dust_quad")
 
+[node name="SprayFL" type="GPUParticles3D" parent="."]
+position = Vector3(-0.75, -0.8, -1.0)
+emitting = false
+amount = 24
+lifetime = 0.85
+local_coords = false
+draw_pass_1 = SubResource("dust_quad")
+
+[node name="SprayFR" type="GPUParticles3D" parent="."]
+position = Vector3(0.75, -0.8, -1.0)
+emitting = false
+amount = 24
+lifetime = 0.85
+local_coords = false
+draw_pass_1 = SubResource("dust_quad")
+
 [node name="Exhaust" type="GPUParticles3D" parent="."]
 position = Vector3(-0.32, -0.45, 1.5)
 emitting = false
