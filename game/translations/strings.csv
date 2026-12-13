@@ -311,3 +311,5 @@ MISSION_ALL_DONE,All missions done!,Wszystkie misje zrobione!
 MISSION_STARS,Stars: %d / %d,Gwiazdki: %d / %d
 ARENA_EDUCATION_TOWN,Education Town,Miasteczko Edukacyjne
 ARENA_DESC_EDUCATION_TOWN,Big 300 m learning town · islands · towers · skittles · coin street · paint shop,Duże miasteczko 300 m · wyspy · wieże · kręgle · ulica monet · lakiernia
+ARENA_SELECT_TITLE_MISSIONS,CHOOSE MISSION ARENA,WYBIERZ ARENĘ MISJI
+ARENA_MISSIONS_HINT,Big learning arenas · no combat · drive at your own pace,Duże areny edukacyjne · bez walki · jedź w swoim tempie

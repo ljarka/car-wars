@@ -26,10 +26,11 @@ const ENTRIES: Dictionary = {
 	"prairie_farm": {"ref": "arena:prairie_farm", "layout": "res://arenas/prairie_farm/layout.json",
 		"scene": "res://arenas/prairie_farm/prairie_farm.tscn", "name": "ARENA_PRAIRIE_FARM"},
 	"warsaw_bemowo": {"ref": "arena:warsaw_bemowo", "layout": "res://arenas/warsaw_bemowo/layout.json",
-		"scene": "res://arenas/warsaw_bemowo/warsaw_bemowo.tscn", "name": "ARENA_WARSAW_BEMOWO"},
+		"scene": "res://arenas/warsaw_bemowo/warsaw_bemowo.tscn", "name": "ARENA_WARSAW_BEMOWO",
+		"has_missions": true},
 	"education_town": {"ref": "arena:education_town", "layout": "res://arenas/education_town/layout.json",
 		"scene": "res://arenas/education_town/education_town.tscn", "name": "ARENA_EDUCATION_TOWN",
-		"missions_only": true},
+		"missions_only": true, "has_missions": true},
 }
 
 static var _packs: Dictionary = {}
@@ -62,6 +63,23 @@ static func ids(include_packs: bool = true) -> PackedStringArray:
 		for id: String in _packs:
 			if not bool((_packs[id] as Dictionary).get("missions_only", false)):
 				out.append(id)
+	return out
+
+
+## Arenas shown in Mission Mode: `missions_only` arenas first (e.g. Education Town + packs),
+## followed by built-in arenas that ship a mission set (e.g. Warsaw).
+static func mission_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in ENTRIES:
+		if bool((ENTRIES[id] as Dictionary).get("missions_only", false)):
+			out.append(id)
+	for id: String in _packs:
+		if bool((_packs[id] as Dictionary).get("missions_only", false)):
+			out.append(id)
+	for id: String in ENTRIES:
+		var d: Dictionary = ENTRIES[id] as Dictionary
+		if bool(d.get("has_missions", false)) and not bool(d.get("missions_only", false)):
+			out.append(id)
 	return out
 
 

@@ -19,6 +19,7 @@ const ARENA_DESC_KEYS: Dictionary = {
 	"rooftop_helipad": "ARENA_DESC_ROOFTOP_HELIPAD",
 	"prairie_farm": "ARENA_DESC_PRAIRIE_FARM",
 	"warsaw_bemowo": "ARENA_DESC_WARSAW_BEMOWO",
+	"education_town": "ARENA_DESC_EDUCATION_TOWN",
 	"sandbox": "ARENA_DESC_TEST_FIELD",
 }
 const DIFF_SPECS: Array = [
@@ -34,6 +35,7 @@ var selected_arena: String = ArenaRegistry.DESERT_CANYON
 var selected_difficulty: int = BotBrain.Difficulty.NORMAL
 var for_2p: bool = false
 var for_sandbox: bool = false
+var for_missions: bool = false
 var page: int = 0
 
 @onready var _safe: MarginContainer = $Safe
@@ -68,8 +70,10 @@ func _ready() -> void:
 	refresh_labels()
 
 
-## Arena ids on the cards: the registry (hiding packs in 2P), plus the test field in `for_sandbox`.
+## Arena ids on the cards: mission arenas in `for_missions`, else battle arenas (+ field in sandbox).
 func arena_ids() -> PackedStringArray:
+	if for_missions:
+		return ArenaRegistry.mission_ids()
 	var ids: PackedStringArray = ArenaRegistry.ids(not for_2p)
 	if for_sandbox:
 		ids.insert(0, SandboxWorld.TEST_FIELD)
@@ -175,12 +179,15 @@ func _build_difficulty_buttons() -> void:
 
 func refresh_labels() -> void:
 	_title_lbl.text = tr("ARENA_SELECT_TITLE_2P" if for_2p else
-			("ARENA_SELECT_TITLE_SANDBOX" if for_sandbox else "ARENA_SELECT_TITLE"))
+			("ARENA_SELECT_TITLE_MISSIONS" if for_missions else
+			("ARENA_SELECT_TITLE_SANDBOX" if for_sandbox else "ARENA_SELECT_TITLE")))
 	_back_btn.text = tr("SETTINGS_BACK")
 	_diff_lbl.text = tr("ARENA_2P_HOST_HINT" if for_2p else
-			("ARENA_SANDBOX_HINT" if for_sandbox else "ARENA_DIFFICULTY"))
-	_diff_row.visible = not for_2p and not for_sandbox
-	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else ("ARENA_PLAY" if for_sandbox else "ARENA_FIGHT"))
+			("ARENA_MISSIONS_HINT" if for_missions else
+			("ARENA_SANDBOX_HINT" if for_sandbox else "ARENA_DIFFICULTY")))
+	_diff_row.visible = not for_2p and not for_sandbox and not for_missions
+	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else
+			("ARENA_PLAY" if (for_sandbox or for_missions) else "ARENA_FIGHT"))
 	var ids: PackedStringArray = arena_ids()
 	_page_lbl.text = "%d / %d" % [page + 1, page_count()] if page_count() > 1 else ""
 	_prev_btn.visible = page_count() > 1

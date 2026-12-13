@@ -1,0 +1,37 @@
+{
+  "arena": "education_town",
+  "missions": [
+    {
+      "id": "et_drawbridge", "kind": "pick_zone", "pos": [0, 0, -48], "yaw_deg": 0, "par_s": 35,
+      "text": {"pl": "Jedź na północ przed Bramę Matematyczną. Wybierz pas z wynikiem: {q}",
+               "en": "Drive north toward the Math Gate. Pick the lane with: {q}"}
+    },
+    {
+      "id": "et_islands", "kind": "pick_zone",
+      "spots": [[-98, 1.5, -58], [-58, 1.5, -58], [-58, 1.5, -98]], "par_s": 65,
+      "text": {"pl": "Jedź nad jezioro (NW) i wyskocz z rampy na wyspę z wynikiem: {q}",
+               "en": "Head to the NW lake and jump onto the island with: {q}"}
+    },
+    {
+      "id": "et_lamps", "kind": "knock_count", "prop_kind": "lamp_post", "max": 6, "par_s": 90,
+      "text": {"pl": "Przewróć tyle latarni, ile wynosi {q}. Potem naciśnij GOTOWE.",
+               "en": "Knock down as many street lamps as {q}. Then press DONE."}
+    },
+    {
+      "id": "et_drone", "kind": "pickup", "pickup_kind": "drone", "par_s": 90,
+      "text": {"pl": "Jedź pod wieżowce (NE) i weź skrzynkę z dronem (na placu lub windą na dach).",
+               "en": "Drive to the NE towers and grab a drone crate (plaza or lift to roof)."}
+    },
+    {
+      "id": "et_workshop", "kind": "reach_zone", "pos": [0, 0, 92], "radius_m": 6.5, "par_s": 45,
+      "text": {"pl": "Jedź na południe i wjedź przez bramę garażową do Lakierni.",
+               "en": "Drive south and pull through the garage door into the Paint Shop."}
+    },
+    {
+      "id": "et_coin_spots", "kind": "pick_zone",
+      "spots": [[56, 0, 80], [78, 0, 80], [100, 0, 80]], "par_s": 55,
+      "text": {"pl": "Jedź na Ulicę Monet (SE) i wjedź w koło z wynikiem: {q}",
+               "en": "Drive to Coin Street (SE) and enter the circle with: {q}"}
+    }
+  ]
+}

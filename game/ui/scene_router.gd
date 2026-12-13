@@ -20,6 +20,7 @@ signal screen_changed(screen: Node)
 var profile: ProfileStore = null
 var selected_car: String = VehicleRegistry.CRUSHER
 var selected_arena: String = ArenaRegistry.DESERT_CANYON
+var selected_mission_arena: String = ArenaRegistry.EDUCATION_TOWN
 var selected_difficulty: int = BotBrain.Difficulty.NORMAL
 var current_screen: Node = null
 
@@ -154,10 +155,32 @@ func goto_sandbox() -> Node:
 	return scr
 
 
-## T-054: Title -> MISSIONS: single-player learning missions on Warsaw with the selected car.
-func goto_missions() -> MissionScene:
+## T-054/T-055: Title -> MISSIONS picks car (Garage, packs too) -> mission arena -> MissionScene.
+func goto_missions_garage() -> GarageScreen:
+	var scr: GarageScreen = goto_garage()
+	_disconnect_all(scr.car_confirmed)
+	scr.car_confirmed.connect(func(car_id: String) -> void:
+		selected_car = car_id
+		call_deferred("goto_missions_arena"))
+	return scr
+
+
+func goto_missions_arena() -> ArenaSelectScreen:
+	var scr: ArenaSelectScreen = (load(ARENA_SELECT_SCENE) as PackedScene).instantiate() as ArenaSelectScreen
+	scr.for_missions = true
+	scr.selected_arena = selected_mission_arena
+	_swap_to(scr)
+	scr.back_requested.connect(func() -> void: call_deferred("goto_missions_garage"))
+	scr.arena_confirmed.connect(func(arena_id: String, _diff: int) -> void:
+		selected_mission_arena = arena_id
+		call_deferred("goto_missions", arena_id))
+	return scr
+
+
+func goto_missions(arena_id: String = "") -> MissionScene:
+	var chosen: String = arena_id if not arena_id.is_empty() else selected_mission_arena
 	var scr: MissionScene = (load(MISSION_SCENE) as PackedScene).instantiate() as MissionScene
-	scr.configure(ArenaRegistry.WARSAW_BEMOWO, selected_car, profile)
+	scr.configure(chosen, selected_car, profile)
 	_swap_to(scr)
 	scr.quit_requested.connect(func() -> void: call_deferred("goto_title"))
 	return scr
@@ -214,7 +237,7 @@ func _wire_title(scr: TitleScreen) -> void:
 	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_multiplayer"))
 	scr.settings_pressed.connect(func() -> void: call_deferred("goto_settings"))
 	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox_garage"))
-	scr.missions_pressed.connect(func() -> void: call_deferred("goto_missions"))
+	scr.missions_pressed.connect(func() -> void: call_deferred("goto_missions_garage"))
 
 
 func _swap_to(next: Node) -> void:
