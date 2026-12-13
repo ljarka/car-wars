@@ -7,6 +7,11 @@
                "en": "Drive north toward the Math Gate. Pick the lane with: {q}"}
     },
     {
+      "id": "et_shoot_barrels", "kind": "knock_count", "prop_kind": "fuel_barrel", "max": 6, "par_s": 75,
+      "text": {"pl": "Strzelnica (SE): zestrzel tyle czerwonych beczek, ile wynosi {q}. Potem naciśnij GOTOWE.",
+               "en": "Shooting Range (SE): shoot as many red barrels as {q}. Then press DONE."}
+    },
+    {
       "id": "et_islands", "kind": "pick_zone",
       "spots": [[-98, 1.5, -58], [-58, 1.5, -58], [-58, 1.5, -98]], "par_s": 65,
       "text": {"pl": "Jedź nad jezioro (NW) i wyskocz z rampy na wyspę z wynikiem: {q}",

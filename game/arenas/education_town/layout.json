@@ -245,6 +245,96 @@
         92
       ],
       "yaw_deg": 0
+    },
+    {
+      "id": 14,
+      "kind": "fuel_barrel",
+      "pos": [
+        48,
+        0.0,
+        22
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "fuel_barrel",
+      "pos": [
+        62,
+        0.0,
+        22
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "fuel_barrel",
+      "pos": [
+        76,
+        0.0,
+        22
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "fuel_barrel",
+      "pos": [
+        90,
+        0.0,
+        22
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "fuel_barrel",
+      "pos": [
+        104,
+        0.0,
+        22
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "fuel_barrel",
+      "pos": [
+        48,
+        0.0,
+        36
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "fuel_barrel",
+      "pos": [
+        62,
+        0.0,
+        36
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "fuel_barrel",
+      "pos": [
+        76,
+        0.0,
+        36
+      ]
+    },
+    {
+      "id": 22,
+      "kind": "fuel_barrel",
+      "pos": [
+        90,
+        0.0,
+        36
+      ]
+    },
+    {
+      "id": 23,
+      "kind": "fuel_barrel",
+      "pos": [
+        104,
+        0.0,
+        36
+      ]
     }
   ],
   "terrain": [

@@ -304,8 +304,8 @@ MISSION_NEXT,NEXT,DALEJ
 MISSION_BACK,MENU,MENU
 MISSION_BRAVO,GREAT!,BRAWO!
 MISSION_ALMOST,ALMOST!,PRAWIE!
-MISSION_COUNT,Knocked: %d,Przewrócone: %d
-MISSION_KNOCK_WRONG,%s — you knocked %d,%s — przewróciłeś %d
+MISSION_COUNT,Hits: %d,Trafione: %d
+MISSION_KNOCK_WRONG,%s — you got %d,%s — trafiłeś %d
 MISSION_PICK_WRONG,%s — you picked %d,%s — wybrałeś %d
 MISSION_ALL_DONE,All missions done!,Wszystkie misje zrobione!
 MISSION_STARS,Stars: %d / %d,Gwiazdki: %d / %d

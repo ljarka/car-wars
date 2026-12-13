@@ -126,17 +126,25 @@ def pads():
 
 
 def props():
-    # Street lamps along Central Square and Coin Street (knockable fun, <= 48 cap).
+    # Street lamps along Central Square and Coin Street + 10 shooting-range barrels (spaced >= 12 m
+    # apart so shooting one barrel never chain-detonates its neighbours, weapons.barrel_radius_m = 8.5).
     lamps = [
         (-10, -20, 270), (10, -20, 90), (-10, 26, 270), (10, 26, 90),
         (-28, -8, 180), (28, -8, 180), (-28, 8, 0), (28, 8, 0),
         (54, 68, 180), (80, 68, 180), (106, 68, 180),
         (54, 92, 0), (80, 92, 0), (106, 92, 0),
     ]
-    return [
+    out = [
         {"id": i, "kind": "lamp_post", "pos": [x, 0.0, z], "yaw_deg": yaw}
         for i, (x, z, yaw) in enumerate(lamps)
     ]
+    barrels = [
+        (48, 22), (62, 22), (76, 22), (90, 22), (104, 22),
+        (48, 36), (62, 36), (76, 36), (90, 36), (104, 36),
+    ]
+    for x, z in barrels:
+        out.append({"id": len(out), "kind": "fuel_barrel", "pos": [x, 0.0, z]})
+    return out
 
 
 def roads():
