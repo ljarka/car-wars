@@ -66,6 +66,7 @@ static func _build_ferris_wheel(root: Node3D, pos: Vector3, pal: Array[Material]
 		for sz: float in [-2.6, 2.6]:
 			var m: MeshInstance3D = _mi(fw, leg, white, Vector3(sx * 0.5, 13.5, sz))
 			m.rotation_degrees.z = -12.0 if sx > 0.0 else 12.0
+	_solid_box(fw, Vector3(0.0, 3.0, 0.0), Vector3(10.0, 6.0, 6.6))
 	var hub := Vector3(0.0, 24.0, 0.0)
 	var radius: float = 16.0
 	var ring := TorusMesh.new()
@@ -109,6 +110,7 @@ static func _build_carnival_tents(root: Node3D, pal: Array[Material], white: Mat
 		_mi(root, base, white, p + Vector3(0.0, 1.8, 0.0))
 		_mi(root, roof, pal[(i * 2) % pal.size()], p + Vector3(0.0, 6.3, 0.0))
 		_mi(root, flag, pal[(i * 2 + 1) % pal.size()], p + Vector3(1.1, 9.6, 0.0))
+		_solid_cyl(root, p + Vector3(0.0, 2.2, 0.0), 6.4, 4.4)
 
 
 static func _build_market_stalls(root: Node3D, pal: Array[Material], white: Material) -> void:
@@ -128,6 +130,7 @@ static func _build_market_stalls(root: Node3D, pal: Array[Material], white: Mate
 		_mi(root, post, white, p + Vector3(-3.5, 3.0, 0.0))
 		_mi(root, post, white, p + Vector3(3.5, 3.0, 0.0))
 		_mi(root, canopy, pal[i % pal.size()], p + Vector3(0.0, 4.2, 0.0))
+		_solid_box(root, p + Vector3(0.0, 2.2, 0.0), Vector3(7.8, 4.4, 3.4))
 
 
 static func _build_workshop_rainbow(root: Node3D, pal: Array[Material]) -> void:
@@ -146,3 +149,27 @@ static func _mi(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> Mesh
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(m)
 	return m
+
+
+static func _solid_box(parent: Node3D, pos: Vector3, size: Vector3) -> void:
+	var s := BoxShape3D.new()
+	s.size = size
+	_solid_body(parent, pos, s)
+
+
+static func _solid_cyl(parent: Node3D, pos: Vector3, radius: float, height: float) -> void:
+	var s := CylinderShape3D.new()
+	s.radius = radius
+	s.height = height
+	_solid_body(parent, pos, s)
+
+
+static func _solid_body(parent: Node3D, pos: Vector3, shape: Shape3D) -> void:
+	var b := StaticBody3D.new()
+	b.collision_layer = 1
+	b.collision_mask = 0
+	b.position = pos
+	var c := CollisionShape3D.new()
+	c.shape = shape
+	b.add_child(c)
+	parent.add_child(b)

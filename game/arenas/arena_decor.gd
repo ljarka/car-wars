@@ -156,34 +156,72 @@ static func _road_materials() -> Dictionary:
 
 
 static func _add_scenery_collider(holder: Node3D, path: String, pos: Vector3, yaw_deg: float, sc: Vector3) -> void:
-	for token: String in SCENERY_COLLIDERS:
-		if not path.ends_with(token):
-			continue
-		var spec: Array = SCENERY_COLLIDERS[token]
-		var shape: Shape3D = null
-		var offset: Vector3 = Vector3.ZERO
-		if str(spec[0]) == "cyl":
-			var cyl := CylinderShape3D.new()
-			cyl.radius = float(spec[1]) * maxf(sc.x, sc.z)
-			cyl.height = float(spec[2]) * sc.y
-			shape = cyl
-			offset = (spec[3] as Vector3) * sc
-		else:
-			var box := BoxShape3D.new()
-			box.size = (spec[1] as Vector3) * sc
-			shape = box
-			offset = (spec[2] as Vector3) * sc
-		var body := StaticBody3D.new()
-		body.collision_layer = LAYER_WORLD
-		body.collision_mask = 0
-		body.position = pos
-		body.rotation_degrees.y = yaw_deg
-		var col := CollisionShape3D.new()
-		col.shape = shape
-		col.position = offset
-		body.add_child(col)
-		holder.add_child(body)
+	var spec: Array = _find_collider_spec(path)
+	if spec.is_empty():
 		return
+	var shape: Shape3D = null
+	var offset: Vector3 = Vector3.ZERO
+	if str(spec[0]) == "cyl":
+		var cyl := CylinderShape3D.new()
+		cyl.radius = float(spec[1]) * maxf(sc.x, sc.z)
+		cyl.height = float(spec[2]) * sc.y
+		shape = cyl
+		offset = (spec[3] as Vector3) * sc
+	else:
+		var box := BoxShape3D.new()
+		box.size = (spec[1] as Vector3) * sc
+		shape = box
+		offset = (spec[2] as Vector3) * sc
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	body.position = pos
+	body.rotation_degrees.y = yaw_deg
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position = offset
+	body.add_child(col)
+	holder.add_child(body)
+
+
+static func _find_collider_spec(path: String) -> Array:
+	for token: String in SCENERY_COLLIDERS:
+		if path.ends_with(token):
+			return SCENERY_COLLIDERS[token] as Array
+	if path.contains("kaykit_platformer/"):
+		return _kaykit_collider(path.get_file().get_basename())
+	return []
+
+
+## Solid KayKit Platformer Pack props (matched by stem prefix across red/blue/green/yellow).
+## Drive-through arches, hoops, finish gantries, and flush floor arrows intentionally stay non-solid.
+static func _kaykit_collider(stem: String) -> Array:
+	const PREFIXES: Array = [
+		["barrier_4x1x2", "box", Vector3(4.0, 2.0, 1.0), Vector3(0.0, 1.0, 0.0)],
+		["railing_straight_padded", "box", Vector3(2.0, 1.0, 0.5), Vector3(0.0, 0.5, 0.0)],
+		["railing_corner_padded", "box", Vector3(1.4, 1.0, 1.4), Vector3(0.0, 0.5, 0.0)],
+		["platform_decorative_2x2x2", "box", Vector3(2.0, 2.0, 2.0), Vector3(0.0, 1.0, 0.0)],
+		["pipe_end", "cyl", 1.0, 2.0, Vector3(0.0, 1.0, 0.0)],
+		["pipe_straight", "cyl", 0.85, 2.0, Vector3(0.0, 1.0, 0.0)],
+		["pipe_180", "box", Vector3(4.0, 2.6, 1.6), Vector3(0.0, 1.3, 0.0)],
+		["ball", "cyl", 0.85, 1.7, Vector3(0.0, 0.85, 0.0)],
+		["chest", "box", Vector3(1.6, 1.2, 1.2), Vector3(0.0, 0.6, 0.0)],
+		["cone", "cyl", 0.45, 1.0, Vector3(0.0, 0.5, 0.0)],
+		["flag_", "cyl", 0.35, 2.6, Vector3(0.0, 1.3, 0.0)],
+		["signage_arrow", "cyl", 0.35, 2.4, Vector3(0.0, 1.2, 0.0)],
+		["pillar_2x2x8", "box", Vector3(2.0, 8.0, 2.0), Vector3(0.0, 4.0, 0.0)],
+		["structure_", "box", Vector3(2.2, 4.0, 2.2), Vector3(0.0, 2.0, 0.0)],
+		["bracing_large", "box", Vector3(4.0, 3.0, 0.6), Vector3(0.0, 1.5, 0.0)],
+		["safetynet_6x2x1", "box", Vector3(6.0, 2.0, 0.8), Vector3(0.0, 1.0, 0.0)],
+		["hammer_large", "cyl", 0.6, 4.0, Vector3(0.0, 2.0, 0.0)],
+		["cannon_base", "box", Vector3(1.6, 1.6, 1.6), Vector3(0.0, 0.8, 0.0)],
+		["lever_floor_base", "box", Vector3(1.2, 1.2, 1.2), Vector3(0.0, 0.6, 0.0)],
+		["bomb_A", "cyl", 0.7, 1.4, Vector3(0.0, 0.7, 0.0)],
+	]
+	for p: Array in PREFIXES:
+		if stem.begins_with(str(p[0])):
+			return p.slice(1)
+	return []
 
 
 static func _is_light_scenery(path: String) -> bool:
