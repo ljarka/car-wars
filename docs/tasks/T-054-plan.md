@@ -19,6 +19,12 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
   so the green/red lanes stay visible.
 - 2026-12-13: fix — `MissionDirector.SETTLE_TICKS` (3) ignores ticks right after a reset (the teleport lands a
   tick later; a retry used to re-pick the old wrong lane at once). Full `./scripts/verify.sh` green (121 s).
+- 2026-12-13 (Antigravity): **Emulator check PASS** on `Medium_Phone_API_37.0` (`build/car-wars-debug.apk` rebuilt & installed).
+  Title shows `MISSIONS` under `SOLO VS BOT`; tapping `MISSIONS` loads Warsaw Bemowo with intro card (`Mission 1 / 6`,
+  `Drive through the gate with the answer: 19 - 6`, `GO!`); tapping `GO!` closes the card, shows the top task bar,
+  driving controls, and `24m` edge arrow to the gate; `PAUSE → BACK TO MENU` returns cleanly to Title.
+  `SCRIPT ERROR` count in logcat: `0` (and 0 `godot:E` errors). Screenshots saved in `docs/screenshots/t054/`
+  (`01_title.png`, `02_intro.png`, `03_running.png`). T-054 marked `done`.
 
 ## Emulator check (hand-off to Antigravity, 2026-12-13)
 1. `git pull`; build the debug APK the usual way (`build/car-wars-debug.apk`); AVD `Medium_Phone_API_37.0`.

@@ -115,8 +115,8 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-051 Vehicle library: admin panel in the browser](T-051-vehicle-library-admin-panel.md) | owner request | `tools/vehicle_packs/` | done (Claude Code, 2026-12-12) |
 | [T-052 Vehicle library: each game sees only the cars it can load](T-052-catalog-filters-by-game-caps.md) | owner request | `game/vehicles/pack/`, `tools/vehicle_packs/` | done (Claude Code, 2026-12-12) |
 | [T-053 Drone Crate: the car turns into a low-flying hover drone](T-053-drone-crate-hover-mode.md) | owner request | `game/sim/chassis/`, `game/sim/pickups/`, `game/vehicles/prototype/` | done (Claude Code, 2026-12-12; waiting for owner: phone feel check) |
-| [T-054 Mission Mode engine: read the task, drive it, learn](T-054-math-gate-learning-mode.md) | owner request | `game/missions/`, `game/ui/` | in progress (Claude Code, 2026-12-13) |
-| [T-055 Education Town: a big arena built for missions](T-055-education-town-arena.md) | owner request | `game/arenas/` | ready after T-054 |
+| [T-054 Mission Mode engine: read the task, drive it, learn](T-054-math-gate-learning-mode.md) | owner request | `game/missions/`, `game/ui/` | done (Claude Code + Antigravity, 2026-12-13) |
+| [T-055 Education Town: a big arena built for missions](T-055-education-town-arena.md) | owner request | `game/arenas/` | ready |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

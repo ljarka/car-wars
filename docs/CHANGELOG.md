@@ -4,6 +4,25 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-054 Mission Mode engine: read the task, drive it, learn (2026-12-13)
+
+- Owner: separate single-player **Mission Mode** (Title → `MISJE` / `MISSIONS`) for 2nd-grade
+  reading + math inside driving goals, with no combat, no weapon crates, and no time pressure.
+- Engine under `game/missions/` + `game/core/math_quiz.gd`: `MathQuiz` (levels 1–4, 3 choices),
+  `MissionGoal` (`knock_count`, `pick_zone` gate/spots, `reach_zone`, `pickup`), `MissionCatalog`
+  (`missions/warsaw_bemowo/missions.json` with 6 missions), `MissionDirector` (intro → running →
+  result → retry/next → summary; `SETTLE_TICKS = 3` after reset teleport; adaptive level + stars
+  saved in `ProfileStore`), `MissionMarkers` (3D gate/board/lane numbers, spot rings, reach beacon),
+  `MissionHud` (task card, top bar, counter, DONE button, result/summary cards, `DriveControls`,
+  `EdgeArrow`), `MissionScene` (`ui:missions`, `SceneRouter.goto_missions`, `PauseMenu` → Title).
+- 5 `match.mission_*` tuning keys + schema, 14 `TITLE_MISSIONS`/`MISSION_*` EN+PL strings.
+- Tests: `test_math_quiz.gd`, `test_mission_goal.gd`, `test_mission_catalog.gd`,
+  `test_mission_director.gd`, `test_mission_markers.gd`, `test_mission_hud.gd`,
+  `tests/sim/test_mission_scene.gd`; capture `tests/capture/mission_capture.tscn`.
+- Emulator check (`Medium_Phone_API_37.0`, `build/car-wars-debug.apk`): Title `MISSIONS` → Warsaw
+  intro card → `GO!` → running HUD + `24m` edge arrow → `PAUSE → BACK TO MENU` back to Title;
+  `0` `SCRIPT ERROR`s in logcat; screenshots in `docs/screenshots/t054/`. Next: `T-055` Education Town.
+
 ## T-053 Drone Crate: the car turns into a low-flying hover drone (2026-12-12)
 
 - Owner: "Skrzynka, która przemienia zachowanie samochodu w poduszkowiec albo nisko latający dron
