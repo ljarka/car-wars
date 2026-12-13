@@ -13,6 +13,7 @@ signal solo_pressed
 signal multiplayer_pressed
 signal settings_pressed
 signal sandbox_pressed
+signal missions_pressed
 
 var profile: ProfileStore = null
 
@@ -26,6 +27,7 @@ var profile: ProfileStore = null
 @onready var _mp_btn: Button = $Safe/VBox/Center/Card/CardBox/MultiplayerBtn
 @onready var _settings_btn: Button = $Safe/VBox/Center/Card/CardBox/SettingsBtn
 @onready var _sandbox_btn: Button = $Safe/VBox/Center/Card/CardBox/SandboxBtn
+@onready var _missions_btn: Button = $Safe/VBox/Center/Card/CardBox/MissionsBtn
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_mp_btn.pressed.connect(func() -> void: multiplayer_pressed.emit())
 	_settings_btn.pressed.connect(func() -> void: settings_pressed.emit())
 	_sandbox_btn.pressed.connect(func() -> void: sandbox_pressed.emit())
+	_missions_btn.pressed.connect(func() -> void: missions_pressed.emit())
 	_dbg_btn.pressed.connect(DebugOverlay.toggle)
 	_nick_edit.text_submitted.connect(_on_nickname_commit)
 	_nick_edit.focus_exited.connect(func() -> void: _on_nickname_commit(_nick_edit.text))
@@ -59,6 +62,7 @@ func refresh_labels() -> void:
 	_mp_btn.text = tr("TITLE_2P")
 	_settings_btn.text = tr("TITLE_SETTINGS")
 	_sandbox_btn.text = tr("TITLE_SANDBOX")
+	_missions_btn.text = tr("TITLE_MISSIONS")
 	_dbg_btn.text = tr("TITLE_DBG")
 	_nick_edit.placeholder_text = tr("TITLE_NICKNAME_HINT")
 	if profile != null:

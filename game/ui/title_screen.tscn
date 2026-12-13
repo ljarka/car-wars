@@ -153,6 +153,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 33
 theme_override_styles/normal = SubResource("primary_btn")
 
+[node name="MissionsBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+
 [node name="MultiplayerBtn" type="Button" parent="Safe/VBox/Center/Card/CardBox"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2

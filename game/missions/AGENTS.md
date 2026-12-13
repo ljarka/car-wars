@@ -33,4 +33,4 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 ## Tests
 - `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`, `tests/unit/test_mission_catalog.gd`,
   `tests/unit/test_mission_director.gd`, `tests/unit/test_mission_markers.gd`,
-  `tests/unit/test_mission_hud.gd`.
+  `tests/unit/test_mission_hud.gd`, `tests/sim/test_mission_scene.gd`.

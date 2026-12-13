@@ -13,6 +13,7 @@ const RESULTS_SCENE: String = "res://ui/results_screen.tscn"
 const SANDBOX_SCENE: String = "res://arenas/sandbox/sandbox.tscn"
 const NET_SPIKE_SCENE: String = "res://ui/net_spike.tscn"
 const WIRELESS_LOBBY_SCENE: String = "res://ui/wireless_lobby.tscn"
+const MISSION_SCENE: String = "res://missions/mission_scene.tscn"
 
 signal screen_changed(screen: Node)
 
@@ -141,6 +142,15 @@ func goto_sandbox() -> Node:
 	return scr
 
 
+## T-054: Title -> MISSIONS: single-player learning missions on Warsaw with the selected car.
+func goto_missions() -> MissionScene:
+	var scr: MissionScene = (load(MISSION_SCENE) as PackedScene).instantiate() as MissionScene
+	scr.configure(ArenaRegistry.WARSAW_BEMOWO, selected_car, profile)
+	_swap_to(scr)
+	scr.quit_requested.connect(func() -> void: call_deferred("goto_title"))
+	return scr
+
+
 ## T-034: Title -> SANDBOX picks any car (packs too), then any arena or the test field.
 func goto_sandbox_garage() -> GarageScreen:
 	var scr: GarageScreen = goto_garage()
@@ -192,6 +202,7 @@ func _wire_title(scr: TitleScreen) -> void:
 	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_multiplayer"))
 	scr.settings_pressed.connect(func() -> void: call_deferred("goto_settings"))
 	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox_garage"))
+	scr.missions_pressed.connect(func() -> void: call_deferred("goto_missions"))
 
 
 func _swap_to(next: Node) -> void:
