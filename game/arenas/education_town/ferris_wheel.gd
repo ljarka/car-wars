@@ -200,12 +200,14 @@ func _attach_carry_zone(g: AnimatableBody3D, idx: int) -> void:
 		var car: ChassisPhysics = body as ChassisPhysics
 		if car != null and not list.has(car):
 			list.append(car)
-			car.set_belt(provider, true))
+			car.set_belt(provider, true)
+			car.set_meta(&"camera_orbit_allowed", true))
 	area.body_exited.connect(func(body: Node3D) -> void:
 		var car: ChassisPhysics = body as ChassisPhysics
 		if car != null and list.has(car):
 			list.erase(car)
-			car.set_belt(provider, false))
+			car.set_belt(provider, false)
+			car.set_meta(&"camera_orbit_allowed", false))
 
 
 func _exit_tree() -> void:
@@ -214,6 +216,7 @@ func _exit_tree() -> void:
 		for car: ChassisPhysics in list:
 			if is_instance_valid(car):
 				car.set_belt(_providers[i], false)
+				car.set_meta(&"camera_orbit_allowed", false)
 		list.clear()
 
 

@@ -135,6 +135,8 @@ func orbit(relative: Vector2) -> void:
 
 
 func can_orbit() -> bool:
+	if target != null and bool(target.get_meta(&"camera_orbit_allowed", false)):
+		return true
 	var body: RigidBody3D = target as RigidBody3D
 	var speed: float = body.linear_velocity.length() if body != null else 0.0
 	if target is ChassisPhysics:
