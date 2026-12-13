@@ -2438,50 +2438,6 @@
       "cast_shadow": false
     },
     {
-      "scene": "res://assets/kaykit_platformer/signage_finish_wide.gltf",
-      "pos": [
-        0,
-        0.0,
-        -132
-      ],
-      "yaw_deg": 90,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/signage_finish_wide.gltf",
-      "pos": [
-        0,
-        0.0,
-        132
-      ],
-      "yaw_deg": 90,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/signage_finish_wide.gltf",
-      "pos": [
-        -132,
-        0.0,
-        0
-      ],
-      "yaw_deg": 0,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/signage_finish_wide.gltf",
-      "pos": [
-        132,
-        0.0,
-        0
-      ],
-      "yaw_deg": 0,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
       "scene": "res://assets/kaykit_platformer/arch_tall_blue.gltf",
       "pos": [
         -132,

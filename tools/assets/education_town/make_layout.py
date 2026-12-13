@@ -306,12 +306,7 @@ def scenery():
         s.append({"scene": KAY + rail_models[i % 4], "pos": [x, 0.0, -8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
         s.append({"scene": KAY + rail_models[(i + 1) % 4], "pos": [x, 0.0, 8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
 
-    # Outer ring stunt boulevard: checkered finish gantries, tall arches & barriers.
-    for pos, yaw in [
-        ([0, 0.0, -132], 90), ([0, 0.0, 132], 90), ([-132, 0.0, 0], 0), ([132, 0.0, 0], 0),
-    ]:
-        s.append({"scene": KAY + "signage_finish_wide.gltf", "pos": pos, "yaw_deg": yaw, "scale": 3.4, "cast_shadow": False})
-
+    # Outer ring stunt boulevard: tall colourful arches & barriers.
     for model, pos, yaw in [
         ("arch_tall_blue.gltf", [-132, 0.0, -70], 0), ("arch_tall_yellow.gltf", [-132, 0.0, 70], 0),
         ("arch_tall_red.gltf", [132, 0.0, -70], 0), ("arch_tall_green.gltf", [132, 0.0, 70], 0),
