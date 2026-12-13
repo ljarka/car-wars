@@ -54,7 +54,7 @@ const SCENERY_COLLIDERS: Dictionary = {
 }
 
 
-static func place_scenery(root: Node3D, items: Array, anim: SceneryAnimator) -> void:
+static func place_scenery(root: Node3D, items: Array, anim: SceneryAnimator, bound_m: float = PLAYABLE_COLLIDER_BOUND_M) -> void:
 	var holder := Node3D.new()
 	holder.name = "Scenery"
 	root.add_child(holder)
@@ -65,7 +65,7 @@ static func place_scenery(root: Node3D, items: Array, anim: SceneryAnimator) -> 
 		var d: Dictionary = it
 		var path: String = str(d["scene"])
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
-		if absf(pos.x) <= PLAYABLE_COLLIDER_BOUND_M and absf(pos.z) <= PLAYABLE_COLLIDER_BOUND_M:
+		if absf(pos.x) <= bound_m and absf(pos.z) <= bound_m:
 			var yaw_deg: float = float(d.get("yaw_deg", 0.0))
 			var sc_raw: Variant = d.get("scale", 1.0)
 			var sc: Vector3 = LayoutSchema.vec3(sc_raw) if sc_raw is Array else Vector3.ONE * float(sc_raw)

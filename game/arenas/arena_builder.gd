@@ -48,7 +48,11 @@ static func build(parent: Node3D, layout: Dictionary) -> Node3D:
 	var anim := SceneryAnimator.new()
 	anim.name = "SceneryAnimator"
 	root.add_child(anim)
-	ArenaDecor.place_scenery(root, layout.get("scenery", []), anim)
+	var sz: Array = layout.get("size_m", [])
+	var bound: float = ArenaDecor.PLAYABLE_COLLIDER_BOUND_M
+	if sz.size() == 2:
+		bound = maxf(bound, maxf(float(sz[0]), float(sz[1])) * 0.5 + 2.0)
+	ArenaDecor.place_scenery(root, layout.get("scenery", []), anim, bound)
 	ArenaDecor.build_roads(root, layout.get("roads", []))
 	if str(layout.get("id", "")) == "arena:rooftop_helipad":
 		ArenaDecor.add_rooftop_beacons(root, anim)

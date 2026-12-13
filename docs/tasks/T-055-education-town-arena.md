@@ -1,6 +1,6 @@
 # T-055 — Education Town: a big arena built for missions
 
-- **Status:** ready after T-054 (owner picked the zones 2026-12-13)
+- **Status:** done (Antigravity, 2026-12-13; waiting for owner: phone FPS check)
 - **Read first (context budget):** `game/arenas/AGENTS.md`, `game/arenas/layout_schema.gd`,
   `tools/assets/warsaw_kit/make_layout.py`, `game/missions/AGENTS.md` (T-054), `docs/phone-perf` notes
 - **Touch ONLY:** new `game/arenas/education_town/`, `tools/assets/education_town/`, `game/arenas/` (registry

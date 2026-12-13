@@ -37,6 +37,7 @@ const EDGE_TYPES: PackedStringArray = ["drive", "ramp", "jump"]
 const MAX_PADS: int = 16
 const MAX_PROPS: int = 48
 const MIN_WAYPOINTS: int = 16
+const MAX_MISSION_SIZE_M: float = 340.0
 ## Contract counts per pad kind: [min, max] (§7.1; `special` = the Golden Crate hotspot).
 const PAD_COUNTS: Dictionary = {"crate": [4, 6], "special": [1, 1], "repair": [2, 2], "boost": [2, 4]}
 
@@ -55,17 +56,20 @@ static func vec3(value: Variant) -> Vector3:
 
 
 ## Problems found (empty = valid). `contract` adds the §7.1 counts (off for the test sandbox).
+## `missions_only` layouts (T-055) may be up to 340 m wide and omit combat-only pad counts.
 static func validate(layout: Dictionary, contract: bool = true) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
+	var missions_only: bool = bool(layout.get("missions_only", false))
+	var max_size: float = MAX_MISSION_SIZE_M if missions_only else 180.0
 	if not str(layout.get("id", "")).begins_with("arena:"):
 		out.append("id must start with arena:")
 	var size: Array = layout.get("size_m", [])
 	if size.size() != 2:
 		out.append("size_m must be [w, d]")
-	elif contract and (float(size[0]) < 110.0 or float(size[0]) > 180.0 or float(size[1]) < 110.0 or float(size[1]) > 180.0):
-		out.append("size_m %s outside the 110-180 m contract" % str(size))
+	elif contract and (float(size[0]) < 110.0 or float(size[0]) > max_size or float(size[1]) < 110.0 or float(size[1]) > max_size):
+		out.append("size_m %s outside the 110-%d m contract" % [str(size), int(max_size)])
 	_check_spawns(layout.get("spawns", []), out)
-	_check_pads(layout.get("pads", []), contract, out)
+	_check_pads(layout.get("pads", []), contract and not missions_only, out)
 	_check_props(layout.get("props", []), out)
 	for t: Variant in layout.get("terrain", []):
 		var d: Dictionary = t if t is Dictionary else {}

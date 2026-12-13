@@ -4,6 +4,29 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-055 Education Town: a big arena built for missions (2026-12-13)
+
+- Built `arena:education_town` (`game/arenas/education_town/` + generator `tools/assets/education_town/make_layout.py`):
+  300 x 300 m daytime learning town (`missions_only: true` in `ArenaRegistry` and `LayoutSchema` so it stays
+  out of battle Arena Select, `ArenaRegistry.ids()` returns battle arenas, `all_ids()` returns all; `LayoutSchema`
+  allows up to 340 m and optional combat-only pad counts for `missions_only`; `ArenaDecor.place_scenery` scales
+  playable collider bounds to the arena's `size_m`).
+- Implemented all 6 owner-picked zones (`EducationTownZones`) with big readable `Label3D` numbers/signs:
+  - **Zone 3 (Number Islands):** NW blue lake, 4 grass islands (`4`, `6`, `8`, `10`), 4 jump ramps + 2 boost pads.
+  - **Zone 4 (Numbered Rooftops):** NE plaza with 4 distinct-height towers (`10`, `16`, `22`, `32.3 m` — `4`, `8`, `12`, `16`),
+    `car_lift` flush with Tower 4's roof, and 2 `drone` pads (roof + plaza).
+  - **Zone 6 (Number Skittles):** SW bowling lane with `KRĘGLE · SKITTLES` arch, 6 giant physics bowling pins (`1`–`6`), boost run-up.
+  - **Zone 8 (Answer Drawbridge):** North Boulevard canal + 3-lane `BRAMA · MATH GATE` (`3`, `5`, `7`) + center `garage_door`.
+  - **Zone 10 (Coin Street):** SE boulevard with `ULICA MONET · COIN STREET` arch and 9 giant golden `1 zł` / `2 zł` / `5 zł` coins.
+  - **Zone 11 (Paint Workshop):** South Square drive-in `LAKIERNIA · PAINT SHOP` with working `garage_door`, price board (`5 zł · 8 zł · 12 zł`) + colour swatches.
+- Mobile GPU budget: scenery batched via `SceneryBatcher`, distant blocks/trees shadowless, shared zone materials;
+  full 300 m overview renders in **199 draw calls / 47.8k primitives** (`ET_RENDER_STATS`).
+- Look comparison vs `docs/screenshots/look-target/wide.png`: shares `world_environment_base.tres`, `warsaw_palette.tres`,
+  `world_surface` / `road_surface` / `water_surface` shaders; brighter daytime palette with large high-contrast educational
+  signage across the wider 300 m footprint. Captures in `docs/screenshots/t055/{wide,islands,rooftops,skittles,drawbridge,coins,workshop}.png`.
+- Tests: `game/tests/sim/test_education_town.gd` (`missions_only` exclusion, 300 m contract validation, all 6 zones, 3 s drive).
+  Waiting for owner: phone FPS check.
+
 ## T-054 Mission Mode engine: read the task, drive it, learn (2026-12-13)
 
 - Owner: separate single-player **Mission Mode** (Title → `MISJE` / `MISSIONS`) for 2nd-grade
