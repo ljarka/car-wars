@@ -414,5 +414,10 @@
   "vfx.drone_morph_s": 0.7,
   "vfx.drone_rotor_rps": 9.0,
   "vfx.drone_wheel_out_m": 0.14,
-  "vfx.drone_wheel_up_m": -0.12
+  "vfx.drone_wheel_up_m": -0.12,
+  "match.mission_zone_radius_m": 3.5,
+  "match.mission_gate_lane_width_m": 4.5,
+  "match.mission_gate_depth_m": 3.0,
+  "match.mission_level_up_streak": 3,
+  "match.mission_level_down_streak": 2
 }

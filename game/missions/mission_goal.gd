@@ -1,0 +1,150 @@
+## One mission goal (T-054), pure logic fed by observations — no scene tree, so every kind is unit
+## tested without physics. Kinds (from the mission JSON `kind`):
+## - `knock_count`: knock exactly `quiz.answer` props of `prop_kind`, then press DONE (more = wrong).
+## - `pick_zone`: drive into the zone holding the answer; `gate` = 3 lanes side by side
+##   (`pos`, `yaw_deg`), `spots` = 3 separate circles (`spots: [[x,y,z]…]`).
+## - `reach_zone`: drive / land in one zone (`pos`, `radius_m`), no math.
+## - `pickup`: collect a pickup pad of `pickup_kind` (e.g. the Drone Crate), no math.
+## Public: `KINDS`, `State`, `kind`, `spec`, `quiz`, `state`, `count`, `picked_value`, `zones`,
+## static `create(spec, quiz) -> MissionGoal`, `uses_math(spec)`, `quiz_range(spec) -> Vector2i`,
+## `on_prop_destroyed(prop_kind)`, `on_pickup(pickup_kind)`, `press_done()`, `tick(car_pos)`,
+## `needs_done_button()`, `target()`, `is_over()`.
+class_name MissionGoal
+extends RefCounted
+
+enum State { RUNNING, PASSED, FAILED }
+
+const KINDS: PackedStringArray = ["knock_count", "pick_zone", "reach_zone", "pickup"]
+## Vertical window of a zone around its `pos.y` (a car on a roof is not "in" the street zone below).
+const ZONE_BELOW_M: float = 1.5
+const ZONE_ABOVE_M: float = 6.0
+
+var kind: String = ""
+var spec: Dictionary = {}
+var quiz: MathQuiz = null
+var state: State = State.RUNNING
+var count: int = 0
+var picked_value: int = -1
+## `pick_zone` / `reach_zone`: `{pos: Vector3, radius: float, value: int}` (`value` -1 = no number).
+var zones: Array[Dictionary] = []
+
+var _gate_xf: Transform3D = Transform3D.IDENTITY
+var _gate_lane_w: float = 0.0
+var _gate_depth: float = 0.0
+
+
+static func uses_math(p_spec: Dictionary) -> bool:
+	var k: String = str(p_spec.get("kind", ""))
+	return k == "knock_count" or k == "pick_zone"
+
+
+## Allowed answer range for this goal's question (knock: 1..`max`, the props that exist).
+static func quiz_range(p_spec: Dictionary) -> Vector2i:
+	if str(p_spec.get("kind", "")) == "knock_count":
+		return Vector2i(1, maxi(1, int(p_spec.get("max", 5))))
+	return Vector2i(0, 100)
+
+
+static func create(p_spec: Dictionary, p_quiz: MathQuiz) -> MissionGoal:
+	var g := MissionGoal.new()
+	g.kind = str(p_spec.get("kind", ""))
+	g.spec = p_spec
+	g.quiz = p_quiz
+	g._build_zones()
+	return g
+
+
+func target() -> int:
+	return quiz.answer if quiz != null else 0
+
+
+func is_over() -> bool:
+	return state != State.RUNNING
+
+
+func needs_done_button() -> bool:
+	return kind == "knock_count"
+
+
+func on_prop_destroyed(prop_kind: String) -> void:
+	if state != State.RUNNING or kind != "knock_count":
+		return
+	if prop_kind != str(spec.get("prop_kind", "lamp_post")):
+		return
+	count += 1
+	if count > target():
+		state = State.FAILED
+
+
+func on_pickup(pickup_kind: String) -> void:
+	if state == State.RUNNING and kind == "pickup" and pickup_kind == str(spec.get("pickup_kind", "")):
+		state = State.PASSED
+
+
+func press_done() -> void:
+	if state == State.RUNNING and kind == "knock_count":
+		state = State.PASSED if count == target() else State.FAILED
+
+
+func tick(car_pos: Vector3) -> void:
+	if state != State.RUNNING:
+		return
+	match kind:
+		"reach_zone":
+			if _in_circle(zones[0], car_pos):
+				state = State.PASSED
+		"pick_zone":
+			var hit: int = _gate_lane(car_pos) if _gate_lane_w > 0.0 else _spot(car_pos)
+			if hit >= 0:
+				picked_value = int(zones[hit]["value"])
+				state = State.PASSED if picked_value == target() else State.FAILED
+
+
+func _build_zones() -> void:
+	match kind:
+		"reach_zone":
+			zones.append({"pos": _vec3(spec.get("pos", [])), "value": -1,
+				"radius": float(spec.get("radius_m", Tuning.get_float("match.mission_zone_radius_m")))})
+		"pick_zone":
+			if spec.has("spots"):
+				var spots: Array = spec["spots"]
+				for i: int in mini(spots.size(), quiz.choices.size()):
+					zones.append({"pos": _vec3(spots[i]), "value": quiz.choices[i],
+						"radius": Tuning.get_float("match.mission_zone_radius_m")})
+			else:
+				_gate_lane_w = Tuning.get_float("match.mission_gate_lane_width_m")
+				_gate_depth = Tuning.get_float("match.mission_gate_depth_m")
+				_gate_xf = Transform3D(Basis(Vector3.UP, deg_to_rad(float(spec.get("yaw_deg", 0.0)))),
+						_vec3(spec.get("pos", [])))
+				for i: int in quiz.choices.size():
+					var local := Vector3((i - 1) * _gate_lane_w, 0.0, 0.0)
+					zones.append({"pos": _gate_xf * local, "value": quiz.choices[i],
+						"radius": _gate_lane_w * 0.5})
+
+
+## Gate lane under the car (local x picks the lane, |local z| within half the depth), else -1.
+func _gate_lane(p: Vector3) -> int:
+	var local: Vector3 = _gate_xf.affine_inverse() * p
+	if absf(local.z) > _gate_depth * 0.5 or local.y < -ZONE_BELOW_M or local.y > ZONE_ABOVE_M:
+		return -1
+	var lane: int = roundi(local.x / _gate_lane_w) + 1
+	return lane if lane >= 0 and lane < zones.size() else -1
+
+
+func _spot(p: Vector3) -> int:
+	for i: int in zones.size():
+		if _in_circle(zones[i], p):
+			return i
+	return -1
+
+
+func _in_circle(z: Dictionary, p: Vector3) -> bool:
+	var c: Vector3 = z["pos"]
+	var dy: float = p.y - c.y
+	return Vector2(p.x - c.x, p.z - c.z).length() <= float(z["radius"]) \
+			and dy >= -ZONE_BELOW_M and dy <= ZONE_ABOVE_M
+
+
+static func _vec3(v: Variant) -> Vector3:
+	var arr: Array = v if v is Array else []
+	return Vector3(float(arr[0]), float(arr[1]), float(arr[2])) if arr.size() == 3 else Vector3.ZERO

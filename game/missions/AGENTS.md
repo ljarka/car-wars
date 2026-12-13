@@ -1,0 +1,25 @@
+# game/missions
+
+## Scope
+Mission Mode (T-054): single-player learning missions for a 2nd-grader — read a short task, drive it,
+the math lives inside the goal (count of knocked props, lane / zone with the answer). No combat, no
+bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
+
+## Files
+- `mission_goal.gd` (`MissionGoal`) — pure goal logic: `knock_count`, `pick_zone` (gate / spots),
+  `reach_zone`, `pickup`; fed by observations (no scene tree).
+- Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
+- Planned (see the plan): `mission_catalog.gd`, `mission_director.gd`, `mission_markers.gd`,
+  `mission_scene.gd/.tscn`, `mission_hud.gd`, `<arena>/missions.json`.
+
+## Public API
+- `MathQuiz.make(level, rng, min_answer, max_answer) -> MathQuiz`; fields `a`, `b`, `op`, `answer`,
+  `choices` (3), `correct_index`; `text()` ("7 + 8"), `equation()` ("7 + 8 = 15"), `clamp_level`.
+- `MissionGoal.create(spec, quiz)`; `on_prop_destroyed(kind)`, `on_pickup(kind)`, `press_done()`,
+  `tick(car_pos)`; `state` (`RUNNING`/`PASSED`/`FAILED`), `count`, `picked_value`, `zones`,
+  `target()`, `needs_done_button()`; static `uses_math(spec)`, `quiz_range(spec)`.
+- Tuning: `match.mission_zone_radius_m`, `match.mission_gate_lane_width_m`, `match.mission_gate_depth_m`,
+  `match.mission_level_up_streak`, `match.mission_level_down_streak`.
+
+## Tests
+- `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`.

@@ -6,6 +6,8 @@
 - **Touch ONLY:** new `game/missions/` (+ `AGENTS.md`), `game/core/` (pure `math_quiz.gd`, profile fields),
   `game/ui/` (Title button, mission HUD), `game/config/`, `strings.csv`, `game/tests/`, docs
 
+Detailed hand-off plan (architecture, coordinates, tests, progress): [T-054-plan.md](T-054-plan.md).
+
 ## Goal
 Owner (son in 2nd grade): learning must not happen during combat, under time pressure. "A może tryb
 edukacyjny nie powinien być podczas walki, tylko wykonywania jakichś zadań. Np. zniszczenie czegoś,

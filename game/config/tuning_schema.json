@@ -3542,5 +3542,10 @@
   "vfx.drone_wheel_up_m": {
     "type": "float", "min": -0.5, "max": 1.0, "step": 0.01, "unit": "m",
     "label_en": "Drone: flat wheels raised (- = lower)", "label_pl": "Dron: podniesienie płaskich kół (- = niżej)"
-  }
+  },
+  "match.mission_zone_radius_m": {"type": "float", "min": 1.0, "max": 15.0, "step": 0.5, "unit": "m", "label_en": "Missions: answer zone radius", "label_pl": "Misje: promień strefy odpowiedzi"},
+  "match.mission_gate_lane_width_m": {"type": "float", "min": 2.5, "max": 10.0, "step": 0.5, "unit": "m", "label_en": "Missions: gate lane width", "label_pl": "Misje: szerokość pasa bramki"},
+  "match.mission_gate_depth_m": {"type": "float", "min": 1.0, "max": 10.0, "step": 0.5, "unit": "m", "label_en": "Missions: gate depth", "label_pl": "Misje: głębokość bramki"},
+  "match.mission_level_up_streak": {"type": "int", "min": 1, "max": 10, "step": 1, "unit": "", "label_en": "Missions: right answers to level up", "label_pl": "Misje: dobre odpowiedzi do awansu"},
+  "match.mission_level_down_streak": {"type": "int", "min": 1, "max": 10, "step": 1, "unit": "", "label_en": "Missions: wrong answers to level down", "label_pl": "Misje: złe odpowiedzi do spadku"}
 }
