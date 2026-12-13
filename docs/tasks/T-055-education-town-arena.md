@@ -24,6 +24,13 @@ Proposed zones (owner picks):
    (unlocks the next part of town = progression).
 9. **Ski jump with a metre scale** — "Skocz dalej niż 30 m" (measuring, comparing).
 10. **Coin street** — 1/2/5 zł coins on the road: "Zbierz dokładnie 8 zł" (money).
+11. **Paint workshop** (owner: "warsztat, który przemaluje pojazd za opłatą, trzeba zapłacić
+    określoną kwotę") — drive in through the garage door, the car parks, calm screen (no timer):
+    price list per colour (red 5 zł, gold 12 zł…), pay the **exact** amount by tapping coins from the
+    wallet (sum shown live; too much → "Płacisz 8 zł, a kosztuje 7 zł"); later level: pay with a
+    bigger coin and pick the change from 3 answers. Wallet = coins from missions/stars + coin street,
+    saved in `ProfileStore`; the paint is saved per car (roster cars: `PrototypeVisual.set_paint`).
+    Own paint shows in battles too; in 2P, if both cars end up the same colour the Guest falls back to `PaintTrim`.
 
 ## Done when
 - Layout validates; every chosen zone captured and inspected; phone FPS checked (owner phone is
