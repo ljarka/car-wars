@@ -16,6 +16,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Tuning.set_value("match.drone_duration_s", Tuning.config.default_value("match.drone_duration_s"))
+	Tuning.save_now()
 	_world.queue_free()
 
 
