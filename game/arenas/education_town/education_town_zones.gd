@@ -59,14 +59,6 @@ static func _build_islands(root: Node3D, cfg: Dictionary, mats: Dictionary) -> v
 	var lp: Vector3 = LayoutSchema.vec3(cfg.get("lake_pos", [-78.0, 0.08, -78.0]))
 	var ls: Array = cfg.get("lake_size", [78.0, 78.0]) as Array
 	_water_plane(holder, "Lake", lp, Vector2(float(ls[0]), float(ls[1])), mats["water"] as Material)
-	for item: Variant in cfg.get("items", []):
-		var d: Dictionary = item as Dictionary
-		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
-		var txt: String = str(d["label"])
-		_box_mesh(holder, pos + Vector3(0.0, 2.2, 0.0), Vector3(0.45, 4.4, 0.45), mats["dark"] as Material, false)
-		_box_mesh(holder, pos + Vector3(0.0, 4.8, 0.0), Vector3(5.2, 3.6, 0.45), mats["white"] as Material, false)
-		_label(holder, txt, pos + Vector3(0.0, 4.8, 0.30), 260, Color(0.10, 0.22, 0.48), 0.0)
-		_label(holder, txt, pos + Vector3(0.0, 4.8, -0.30), 260, Color(0.10, 0.22, 0.48), 180.0)
 
 
 static func _build_rooftops(root: Node3D, cfg: Dictionary, mats: Dictionary) -> void:
