@@ -12,7 +12,12 @@ static func build(parent: Node3D, mats: Dictionary) -> Node3D:
 	parent.add_child(root)
 	var pal: Array[Material] = _bright_palette(mats)
 	_build_balloons(root, pal, mats["dark"] as Material)
-	_build_ferris_wheel(root, Vector3(134.0, 0.0, -16.0), pal, mats["white"] as Material)
+	var fw := FerrisWheel.new()
+	fw.name = "FerrisWheel"
+	fw.position = Vector3(138.0, 0.0, -16.0)
+	fw.rotation_degrees.y = 90.0
+	fw.setup(pal, mats["white"] as Material)
+	root.add_child(fw)
 	_build_carnival_tents(root, pal, mats["white"] as Material)
 	_build_market_stalls(root, pal, mats["white"] as Material)
 	_build_workshop_rainbow(root, pal)
@@ -56,40 +61,6 @@ static func _build_balloons(root: Node3D, pal: Array[Material], dark: Material) 
 		var p: Vector3 = spots[i]
 		_mi(root, sph, pal[i % pal.size()], p)
 		_mi(root, basket, dark, p + Vector3(0.0, -9.2, 0.0))
-
-
-static func _build_ferris_wheel(root: Node3D, pos: Vector3, pal: Array[Material], white: Material) -> void:
-	var fw := Node3D.new()
-	fw.name = "FerrisWheel"
-	fw.position = pos
-	fw.rotation_degrees.y = 90.0
-	root.add_child(fw)
-	var leg := BoxMesh.new()
-	leg.size = Vector3(1.1, 28.0, 1.1)
-	for sx: float in [-4.5, 4.5]:
-		for sz: float in [-2.6, 2.6]:
-			var m: MeshInstance3D = _mi(fw, leg, white, Vector3(sx * 0.5, 13.5, sz))
-			m.rotation_degrees.z = -12.0 if sx > 0.0 else 12.0
-	_solid_box(fw, Vector3(0.0, 3.0, 0.0), Vector3(10.0, 6.0, 6.6))
-	var hub := Vector3(0.0, 24.0, 0.0)
-	var radius: float = 16.0
-	var ring := TorusMesh.new()
-	ring.inner_radius = radius - 0.55
-	ring.outer_radius = radius + 0.55
-	ring.rings = 24
-	ring.ring_segments = 8
-	var rim: MeshInstance3D = _mi(fw, ring, pal[1], hub)
-	rim.rotation_degrees.x = 90.0
-	var spoke := BoxMesh.new()
-	spoke.size = Vector3(0.45, radius * 2.0, 0.45)
-	for k: int in 4:
-		var sp: MeshInstance3D = _mi(fw, spoke, white, hub)
-		sp.rotation_degrees.z = float(k) * 45.0
-	var cab := BoxMesh.new()
-	cab.size = Vector3(2.4, 2.6, 2.4)
-	for i: int in 8:
-		var ang: float = TAU * float(i) / 8.0
-		_mi(fw, cab, pal[i % pal.size()], hub + Vector3(cos(ang) * radius, sin(ang) * radius - 1.2, 0.0))
 
 
 static func _build_carnival_tents(root: Node3D, pal: Array[Material], white: Material) -> void:
