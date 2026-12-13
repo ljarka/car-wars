@@ -7,26 +7,37 @@
 ## - `pickup`: collect a pickup pad of `pickup_kind` (e.g. the Drone Crate), no math.
 ## - `fly_rings`: optional `pickup_kind` (e.g. Drone Crate), then fly through `rings` (`[[x,y,z]…]`)
 ##   in order (3D spherical check, `ring_radius_m`).
-## Public: `KINDS`, `State`, `kind`, `spec`, `quiz`, `state`, `count`, `has_pickup`, `picked_value`,
-## `zones`, static `create(spec, quiz) -> MissionGoal`, `uses_math(spec)`, `quiz_range(spec)`,
-## `on_prop_destroyed(prop_kind)`, `on_pickup(pickup_kind)`, `press_done()`, `tick(car_pos)`,
+## - `paint_shop`: 3-step money mission: (0) drive to `shop_pos` to learn `price` zł, (1) collect
+##   coins from `coins` (`[{pos, value}]`) totaling exactly `price` zł (> fails), (2) return to
+##   `shop_pos`, (3) pick a new car colour (`pick_color()`).
+## Public: `KINDS`, `State`, `kind`, `spec`, `quiz`, `state`, `count`, `stage`, `price`, `collected`,
+## `has_pickup`, `picked_value`, `zones`, static `create(spec, quiz)`, `uses_math(spec)`,
+## `quiz_range(spec)`, `on_prop_destroyed`, `on_pickup`, `press_done`, `pick_color`, `tick(car_pos)`,
 ## `needs_done_button()`, `target()`, `is_over()`.
 class_name MissionGoal
 extends RefCounted
 
 enum State { RUNNING, PASSED, FAILED }
 
-const KINDS: PackedStringArray = ["knock_count", "pick_zone", "reach_zone", "pickup", "fly_rings"]
+const KINDS: PackedStringArray = ["knock_count", "pick_zone", "reach_zone", "pickup", "fly_rings", "paint_shop"]
 ## Vertical window of a zone around its `pos.y` (a car on a roof is not "in" the street zone below).
 const ZONE_BELOW_M: float = 1.5
 const ZONE_ABOVE_M: float = 6.0
 const DEFAULT_RING_RADIUS_M: float = 6.5
+const DEFAULT_COIN_RADIUS_M: float = 3.2
+const STAGE_VISIT_SHOP: int = 0
+const STAGE_COLLECT_COINS: int = 1
+const STAGE_RETURN_SHOP: int = 2
+const STAGE_PICK_COLOR: int = 3
 
 var kind: String = ""
 var spec: Dictionary = {}
 var quiz: MathQuiz = null
 var state: State = State.RUNNING
 var count: int = 0
+var stage: int = 0
+var price: int = 0
+var collected: Array[bool] = []
 var has_pickup: bool = false
 var picked_value: int = -1
 ## `pick_zone` / `reach_zone`: `{pos: Vector3, radius: float, value: int}` (`value` -1 = no number).
@@ -61,6 +72,8 @@ static func create(p_spec: Dictionary, p_quiz: MathQuiz) -> MissionGoal:
 func target() -> int:
 	if kind == "fly_rings":
 		return zones.size()
+	if kind == "paint_shop":
+		return price
 	return quiz.answer if quiz != null else 0
 
 
@@ -96,6 +109,11 @@ func press_done() -> void:
 		state = State.PASSED if count == target() else State.FAILED
 
 
+func pick_color() -> void:
+	if state == State.RUNNING and kind == "paint_shop" and stage == STAGE_PICK_COLOR:
+		state = State.PASSED
+
+
 func tick(car_pos: Vector3) -> void:
 	if state != State.RUNNING:
 		return
@@ -116,6 +134,8 @@ func tick(car_pos: Vector3) -> void:
 					count += 1
 					if count >= zones.size():
 						state = State.PASSED
+		"paint_shop":
+			_tick_paint_shop(car_pos)
 
 
 func _build_zones() -> void:
@@ -144,6 +164,42 @@ func _build_zones() -> void:
 			var rings: Array = spec.get("rings", []) as Array
 			for i: int in rings.size():
 				zones.append({"pos": _vec3(rings[i]), "value": i + 1, "radius": r_m})
+		"paint_shop":
+			price = maxi(1, int(spec.get("price", 8)))
+			stage = STAGE_VISIT_SHOP
+			var coin_r: float = float(spec.get("coin_radius_m", DEFAULT_COIN_RADIUS_M))
+			var coins: Array = spec.get("coins", []) as Array
+			collected.clear()
+			for c: Variant in coins:
+				var d: Dictionary = c as Dictionary
+				zones.append({"pos": _vec3(d.get("pos", [])), "value": int(d.get("value", 1)),
+					"radius": coin_r})
+				collected.append(false)
+
+
+func _tick_paint_shop(car_pos: Vector3) -> void:
+	var shop_z: Dictionary = {
+		"pos": _vec3(spec.get("shop_pos", [0, 0, 92])),
+		"radius": float(spec.get("shop_radius_m", 7.5)),
+	}
+	match stage:
+		STAGE_VISIT_SHOP:
+			if _in_circle(shop_z, car_pos):
+				stage = STAGE_COLLECT_COINS
+		STAGE_COLLECT_COINS:
+			for i: int in zones.size():
+				if not collected[i] and _in_circle(zones[i], car_pos):
+					collected[i] = true
+					count += int(zones[i]["value"])
+					if count == price:
+						stage = STAGE_RETURN_SHOP
+					elif count > price:
+						picked_value = count
+						state = State.FAILED
+					return
+		STAGE_RETURN_SHOP:
+			if _in_circle(shop_z, car_pos):
+				stage = STAGE_PICK_COLOR
 
 
 ## Gate lane under the car (local x picks the lane, |local z| within half the depth), else -1.

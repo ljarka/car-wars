@@ -55,16 +55,12 @@ func _ready() -> void:
 	_root.theme = load(THEME_PATH) as Theme
 	add_child(_root)
 	_controls = DriveControls.new()
-	_root.add_child(_controls)
 	_arrow = EdgeArrow.new()
-	_root.add_child(_arrow)
 	_minimap = MissionMinimap.new()
-	_root.add_child(_minimap)
+	for ch: Node in [_controls, _arrow, _minimap]:
+		_root.add_child(ch)
 	_bar = PanelContainer.new()
-	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_bar.offset_left = -560.0
-	_bar.offset_right = 560.0
-	_bar.offset_top = 16.0
+	_place(_bar, Control.PRESET_CENTER_TOP, -560.0, 16.0, 560.0, 0.0)
 	_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	_bar.gui_input.connect(_on_bar_input)
 	_root.add_child(_bar)
@@ -75,26 +71,18 @@ func _ready() -> void:
 	_task = _label(TEXT_PX)
 	_task.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(_task)
 	_counter = _label(TEXT_PX)
 	_counter.modulate = Color(1.0, 0.85, 0.3)
+	row.add_child(_task)
 	row.add_child(_counter)
 	_pill = Button.new()
-	_pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_pill.offset_left = -120.0
-	_pill.offset_right = 120.0
-	_pill.offset_top = 12.0
-	_pill.offset_bottom = 66.0
+	_place(_pill, Control.PRESET_CENTER_TOP, -140.0, 12.0, 140.0, 66.0)
 	_pill.focus_mode = Control.FOCUS_NONE
 	_pill.add_theme_font_size_override("font_size", PILL_PX)
 	_pill.pressed.connect(toggle_bar)
 	_root.add_child(_pill)
 	_done_btn = _button("MISSION_DONE", done_pressed)
-	_done_btn.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	_done_btn.offset_left = -300.0
-	_done_btn.offset_right = -40.0
-	_done_btn.offset_top = -170.0
-	_done_btn.offset_bottom = -70.0
+	_place(_done_btn, Control.PRESET_CENTER_RIGHT, -300.0, -170.0, -40.0, -70.0)
 	_root.add_child(_done_btn)
 	_build_card()
 	_show_bar(false)
@@ -137,11 +125,8 @@ func card_open() -> bool:
 func show_intro(index: int, total: int, text: String) -> void:
 	_pill_prefix = "%d/%d" % [index + 1, total]
 	_count_suffix = ""
-	_task_text = "%s · %s" % [_pill_prefix, text]
 	_card.visible = false
-	_show_bar(true, true, AUTO_HIDE_S)
-	_task.modulate = Color.WHITE
-	_task.text = _task_text
+	set_task_text(text)
 
 
 func show_running(goal: MissionGoal) -> void:
@@ -153,13 +138,23 @@ func show_running(goal: MissionGoal) -> void:
 	update_progress(goal)
 
 
+func set_task_text(text: String) -> void:
+	_task_text = "%s · %s" % [_pill_prefix, text]
+	_task.modulate = Color.WHITE
+	_task.text = _task_text
+	_show_bar(true, true, AUTO_HIDE_S)
+
+
 func update_progress(goal: MissionGoal) -> void:
-	var show_cnt: bool = goal != null and (goal.kind == "knock_count" or goal.kind == "fly_rings")
-	_counter.visible = show_cnt
-	if show_cnt and goal.kind == "fly_rings":
+	var kind: String = goal.kind if goal != null else ""
+	_counter.visible = kind == "knock_count" or kind == "fly_rings" or (kind == "paint_shop" and goal.stage >= MissionGoal.STAGE_COLLECT_COINS)
+	if kind == "fly_rings":
 		_counter.text = "%d / %d" % [goal.count, goal.target()]
 		_count_suffix = " · %d/%d" % [goal.count, goal.target()]
-	elif show_cnt:
+	elif kind == "paint_shop" and goal.stage >= MissionGoal.STAGE_COLLECT_COINS:
+		_counter.text = "%d / %d zł" % [goal.count, goal.target()]
+		_count_suffix = " · %d/%d zł" % [goal.count, goal.target()]
+	elif kind == "knock_count":
 		_counter.text = tr("MISSION_COUNT") % goal.count
 		_count_suffix = " · %d" % goal.count
 	else:
@@ -181,8 +176,11 @@ func show_result(info: Dictionary) -> void:
 		_task.text = "%s %s%s" % [tr("MISSION_BRAVO"), _star_text(stars, 3), suffix]
 		return
 	var what: String = eq
-	if str(info.get("kind", "")) == "knock_count":
+	var rkind: String = str(info.get("kind", ""))
+	if rkind == "knock_count":
 		what = tr("MISSION_KNOCK_WRONG") % [eq, int(info.get("count", 0))]
+	elif rkind == "paint_shop":
+		what = "%d zł ≠ %s" % [int(info.get("picked", 0)), eq]
 	elif int(info.get("picked", -1)) >= 0:
 		what = tr("MISSION_PICK_WRONG") % [eq, int(info.get("picked", -1))]
 	_task.modulate = Color(1.0, 0.72, 0.35)
@@ -212,14 +210,8 @@ func _star_text(n: int, of: int) -> String:
 
 func _show_bar(on: bool, expanded: bool = true, auto_hide_s: float = 0.0) -> void:
 	_bar_active = on
-	if not on:
-		_bar.visible = false
-		_pill.visible = false
-		_done_btn.visible = false
-		_bar_timer = 0.0
-		return
-	_set_bar_expanded(expanded, auto_hide_s)
 	_done_btn.visible = on and _done_btn.visible
+	_set_bar_expanded(on and expanded, auto_hide_s if on else 0.0)
 
 
 func _set_bar_expanded(expanded: bool, auto_hide_s: float = 0.0) -> void:
@@ -249,12 +241,7 @@ func _open_card(title: String, body: String, stars: String, primary_key: String,
 
 func _build_card() -> void:
 	_card = PanelContainer.new()
-	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_card.offset_left = -520.0
-	_card.offset_right = 520.0
-	# Lower half: the gate / circles (green = right, red = picked) stay visible above the card.
-	_card.offset_top = -30.0
-	_card.offset_bottom = 330.0
+	_place(_card, Control.PRESET_CENTER, -520.0, -30.0, 520.0, 330.0)
 	_root.add_child(_card)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -279,6 +266,15 @@ func _build_card() -> void:
 	buttons.add_child(_secondary)
 	buttons.add_child(_primary)
 	_card.visible = false
+
+
+func _place(c: Control, preset: Control.LayoutPreset, l: float, t: float, r: float, b: float) -> void:
+	c.set_anchors_and_offsets_preset(preset)
+	c.offset_left = l
+	c.offset_top = t
+	c.offset_right = r
+	if b != 0.0:
+		c.offset_bottom = b
 
 
 func _label(px: int) -> Label:

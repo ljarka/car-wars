@@ -91,12 +91,25 @@ func build(goal: MissionGoal) -> void:
 			_beam(z0["pos"] as Vector3)
 		"fly_rings":
 			_build_rings(goal)
+		"paint_shop":
+			_build_paint_shop(goal)
 
 
-## Where the HUD edge arrow points (centre of the zones; active ring / pickup for `fly_rings`).
+## Where the HUD edge arrow points (centre of the zones; active ring / pickup / paint stage).
 func target_position() -> Vector3:
 	if _goal == null:
 		return Vector3.ZERO
+	if _goal.kind == "paint_shop":
+		if _goal.stage == MissionGoal.STAGE_COLLECT_COINS:
+			var csum := Vector3.ZERO
+			var cnt: int = 0
+			for i: int in _goal.zones.size():
+				if i < _goal.collected.size() and not _goal.collected[i]:
+					csum += _goal.zones[i]["pos"] as Vector3
+					cnt += 1
+			if cnt > 0:
+				return csum / float(cnt)
+		return MissionGoal._vec3(_goal.spec.get("shop_pos", [0, 0, 92]))
 	if _goal.kind == "fly_rings":
 		if not _goal.has_pickup and _goal.spec.has("pickup_pos"):
 			return MissionGoal._vec3(_goal.spec["pickup_pos"])
@@ -112,7 +125,19 @@ func target_position() -> Vector3:
 
 
 func update_progress(goal: MissionGoal) -> void:
-	if goal == null or goal.kind != "fly_rings":
+	if goal == null:
+		return
+	if goal.kind == "paint_shop":
+		var at_shop: bool = goal.stage == MissionGoal.STAGE_VISIT_SHOP or goal.stage == MissionGoal.STAGE_RETURN_SHOP
+		if _pickup_beam != null and is_instance_valid(_pickup_beam):
+			_pickup_beam.visible = at_shop
+		if not _discs.is_empty() and is_instance_valid(_discs[0]):
+			_discs[0].visible = at_shop
+		for i: int in _rings.size():
+			if is_instance_valid(_rings[i]):
+				_rings[i].visible = goal.stage == MissionGoal.STAGE_COLLECT_COINS and (i >= goal.collected.size() or not goal.collected[i])
+		return
+	if goal.kind != "fly_rings":
 		return
 	if _pickup_beam != null and is_instance_valid(_pickup_beam):
 		_pickup_beam.visible = not goal.has_pickup
@@ -259,4 +284,14 @@ func _build_rings(goal: MissionGoal) -> void:
 		var accent: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
 		_badge(str(i + 1), pos + Vector3.UP * 6.5, Vector2(2.6, 2.4), COL_CARD_ANS, accent,
 			Color(accent.r, accent.g, accent.b, 0.25), Color(1.0, 0.98, 0.90), false)
+	update_progress(goal)
+
+
+func _build_paint_shop(goal: MissionGoal) -> void:
+	var shop_pos: Vector3 = MissionGoal._vec3(goal.spec.get("shop_pos", [0, 0, 92]))
+	_discs.append(_disc(shop_pos, float(goal.spec.get("shop_radius_m", 7.5)), COL_ZONE))
+	_pickup_beam = _beam(shop_pos)
+	for z: Dictionary in goal.zones:
+		var p: Vector3 = z["pos"] as Vector3
+		_rings.append(_disc(Vector3(p.x, 0.0, p.z), 2.1, COL_ZONE))
 	update_progress(goal)

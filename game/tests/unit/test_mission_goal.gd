@@ -103,3 +103,36 @@ func test_fly_rings_in_order() -> void:
 	g.tick(Vector3(-10.0, 20.0, -58.0))
 	assert_eq(g.count, 3, "ring 3 counted")
 	assert_eq(g.state, MissionGoal.State.PASSED, "all rings passed")
+
+
+func test_paint_shop_three_stages_and_overpay_fails() -> void:
+	var spec: Dictionary = {
+		"kind": "paint_shop", "shop_pos": [0, 0, 92], "shop_radius_m": 7.5, "price": 7,
+		"coins": [
+			{"pos": [56, 1.5, 74], "value": 5},
+			{"pos": [56, 1.5, 80], "value": 2},
+			{"pos": [56, 1.5, 86], "value": 5},
+		],
+	}
+	var g: MissionGoal = MissionGoal.create(spec, null)
+	assert_eq(g.stage, MissionGoal.STAGE_VISIT_SHOP, "starts at visit shop")
+	g.tick(Vector3(56.0, 0.5, 74.0))
+	assert_eq(g.count, 0, "coins ignored before visiting shop")
+	g.tick(Vector3(0.0, 0.5, 92.0))
+	assert_eq(g.stage, MissionGoal.STAGE_COLLECT_COINS, "advances to collect coins")
+	g.tick(Vector3(56.0, 0.5, 74.0))
+	assert_eq(g.count, 5, "collected 5 zl")
+	g.tick(Vector3(56.0, 0.5, 74.0))
+	assert_eq(g.count, 5, "same coin not double-counted")
+	g.tick(Vector3(56.0, 0.5, 80.0))
+	assert_eq(g.count, 7, "exact 7 zl collected")
+	assert_eq(g.stage, MissionGoal.STAGE_RETURN_SHOP, "ready to return to shop")
+	g.tick(Vector3(0.0, 0.5, 92.0))
+	assert_eq(g.stage, MissionGoal.STAGE_PICK_COLOR, "opens color picker")
+	g.pick_color()
+	assert_eq(g.state, MissionGoal.State.PASSED, "color picked passes")
+	var bad: MissionGoal = MissionGoal.create(spec, null)
+	bad.tick(Vector3(0.0, 0.5, 92.0))
+	bad.tick(Vector3(56.0, 0.5, 74.0))
+	bad.tick(Vector3(56.0, 0.5, 86.0))
+	assert_eq(bad.state, MissionGoal.State.FAILED, "overpaying (10 > 7) fails")

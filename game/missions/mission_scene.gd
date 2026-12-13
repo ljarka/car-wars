@@ -35,6 +35,8 @@ var _target: Node3D = null
 var _audio: AudioDirector = null
 var _ring_sfx: AudioStreamPlayer = null
 var _last_ring_count: int = 0
+var _paint_picker: MissionPaintPicker = null
+var _last_stage: int = -1
 
 @onready var _pause: PauseMenu = $Pause
 
@@ -88,6 +90,12 @@ func _ready() -> void:
 	hud = MissionHud.new()
 	add_child(hud)
 	hud.bind(self)
+	var picker_layer := CanvasLayer.new()
+	picker_layer.layer = 12
+	add_child(picker_layer)
+	_paint_picker = MissionPaintPicker.new()
+	picker_layer.add_child(_paint_picker)
+	_paint_picker.color_picked.connect(_on_paint_color_picked)
 	_wire_director()
 	_connect_pause()
 	DisplayServer.screen_set_keep_on(true)
@@ -124,7 +132,8 @@ func _physics_process(delta: float) -> void:
 	if _car == null:
 		return
 	var driving: bool = director != null and (
-			director.phase == MissionDirector.Phase.RUNNING or director.phase == MissionDirector.Phase.RESULT)
+			director.phase == MissionDirector.Phase.RUNNING or director.phase == MissionDirector.Phase.RESULT) \
+			and (_paint_picker == null or not _paint_picker.visible)
 	var inp: PlayerInput = _driver.next_input(_car, delta) if driving else PlayerInput.new()
 	_meter.tick(delta, _car.drifting)
 	if driving and _last_input != null:
@@ -164,7 +173,11 @@ func _wire_director() -> void:
 		hud.show_intro(i, total, text))
 	director.goal_started.connect(func(goal: MissionGoal) -> void:
 		_last_ring_count = 0
+		_last_stage = goal.stage
+		if _paint_picker != null:
+			_paint_picker.close()
 		get_tree().call_group(&"education_skittles", &"reset_pin")
+		MissionPaintPicker.sync_world(get_tree(), goal)
 		markers.build(goal)
 		_refresh_target(goal)
 		hud.show_running(goal))
@@ -176,6 +189,8 @@ func _wire_director() -> void:
 				_ring_sfx.play()
 			_last_ring_count = goal.count
 			_refresh_target(goal)
+		elif goal.kind == "paint_shop":
+			_on_paint_shop_progress(goal)
 		hud.update_progress(goal))
 	director.result_shown.connect(func(info: Dictionary) -> void:
 		markers.show_answer(director.goal)
@@ -228,6 +243,30 @@ func _goal_waypoint(goal: MissionGoal, layout: Dictionary) -> Variant:
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	director.on_sim_event(kind, data)
+
+
+func _on_paint_shop_progress(goal: MissionGoal) -> void:
+	MissionPaintPicker.sync_world(get_tree(), goal)
+	_refresh_target(goal)
+	if _ring_sfx != null and (goal.count > _last_ring_count or goal.stage != _last_stage):
+		_ring_sfx.pitch_scale = 1.0 + clampf(float(goal.count) / maxf(float(goal.price), 1.0), 0.0, 1.0) * 0.4
+		_ring_sfx.play()
+	_last_ring_count = goal.count
+	if goal.stage != _last_stage:
+		_last_stage = goal.stage
+		var msg: String = MissionPaintPicker.stage_text(goal)
+		if not msg.is_empty():
+			hud.set_task_text(msg)
+		elif goal.stage == MissionGoal.STAGE_PICK_COLOR and _paint_picker != null:
+			_paint_picker.open()
+
+
+func _on_paint_color_picked(color: Color) -> void:
+	MissionPaintPicker.apply_paint(_car, color)
+	if _ring_sfx != null:
+		_ring_sfx.pitch_scale = 1.35
+		_ring_sfx.play()
+	director.pick_color()
 
 
 func _reset_to(spawn: Transform3D) -> void:

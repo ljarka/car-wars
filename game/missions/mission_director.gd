@@ -45,6 +45,7 @@ var _session_stars: Dictionary = {}
 var _settle_left: int = 0
 var _result_left: float = 0.0
 var _last_can_retry: bool = false
+var _mission_price: int = 0
 
 
 func setup(p_missions: Array[Dictionary], p_profile: ProfileStore, default_spawn: Transform3D,
@@ -82,9 +83,13 @@ func show_mission(i: int) -> void:
 	elapsed_s = 0.0
 	var m: Dictionary = missions[i]
 	quiz = null
+	_mission_price = 0
 	if MissionGoal.uses_math(m):
 		var r: Vector2i = MissionGoal.quiz_range(m)
 		quiz = MathQuiz.make(_level(), _rng, r.x, r.y)
+	elif str(m.get("kind", "")) == "paint_shop":
+		var pr: Array = m.get("price_range", [5, 14]) as Array
+		_mission_price = int(m.get("price", _rng.randi_range(int(pr[0]), int(pr[1]))))
 	phase = Phase.INTRO
 	mission_shown.emit(index, missions.size(), MissionCatalog.text_for(m, quiz))
 	_start_goal(i == 0 or m.has("spawn"))
@@ -98,7 +103,11 @@ func go() -> void:
 
 
 func _start_goal(teleport: bool) -> void:
-	goal = MissionGoal.create(missions[index], quiz)
+	var m_spec: Dictionary = missions[index]
+	if _mission_price > 0:
+		m_spec = m_spec.duplicate()
+		m_spec["price"] = _mission_price
+	goal = MissionGoal.create(m_spec, quiz)
 	phase = Phase.RUNNING
 	_settle_left = SETTLE_TICKS if teleport else 0
 	if teleport:
@@ -119,6 +128,12 @@ func restart_attempt() -> void:
 func press_done() -> void:
 	if phase == Phase.RUNNING and goal != null:
 		goal.press_done()
+		_check_goal()
+
+
+func pick_color() -> void:
+	if phase == Phase.RUNNING and goal != null:
+		goal.pick_color()
 		_check_goal()
 
 
@@ -151,8 +166,9 @@ func tick(car_pos: Vector3, delta: float) -> void:
 		return
 	elapsed_s += delta
 	var before: int = goal.count
+	var stage_before: int = goal.stage
 	goal.tick(car_pos)
-	if goal.count != before:
+	if goal.count != before or goal.stage != stage_before:
 		progress_changed.emit(goal)
 	_check_goal()
 
@@ -191,8 +207,9 @@ func _check_goal() -> void:
 	phase = Phase.RESULT
 	_result_left = RESULT_BANNER_S
 	_last_can_retry = not passed and attempt == 0
+	var eq_str: String = quiz.equation() if quiz != null else ("%d zł" % goal.price if goal.kind == "paint_shop" else "")
 	result_shown.emit({
-		"passed": passed, "stars": stars, "equation": quiz.equation() if quiz != null else "",
+		"passed": passed, "stars": stars, "equation": eq_str,
 		"kind": goal.kind, "count": goal.count, "picked": goal.picked_value,
 		"can_retry": _last_can_retry, "mistakes": _mistakes,
 	})

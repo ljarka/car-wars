@@ -170,12 +170,16 @@ static func _build_coin_street(root: Node3D, cfg: Dictionary, mats: Dictionary) 
 	coin_mesh.bottom_radius = 1.35
 	coin_mesh.height = 0.28
 	coin_mesh.radial_segments = 16
+	var coin_idx: int = 0
 	for item: Variant in cfg.get("coins", []):
 		var d: Dictionary = item as Dictionary
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
 		var txt: String = "%d zł" % int(d["value"])
 		var coin := Node3D.new()
 		coin.position = pos
+		coin.set_meta(&"coin_index", coin_idx)
+		coin.add_to_group(&"education_coins")
+		coin_idx += 1
 		var disc := MeshInstance3D.new()
 		disc.mesh = coin_mesh
 		disc.material_override = mats["gold"] as Material
@@ -196,7 +200,8 @@ static func _build_paint_workshop(root: Node3D, cfg: Dictionary, mats: Dictionar
 	_label(holder, "LAKIERNIA · PAINT SHOP", sp, 130, Color(1.0, 0.92, 0.22), 180.0)
 	var pp: Vector3 = LayoutSchema.vec3(cfg.get("price_pos", [-6.7, 2.3, 81.7]))
 	_box_mesh(holder, pp + Vector3(0.0, 0.0, 0.12), Vector3(4.9, 2.6, 0.2), mats["dark"] as Material, false)
-	_label(holder, "5 zł · 8 zł · 12 zł", pp + Vector3(0.0, 0.50, -0.02), 54, Color(1.0, 1.0, 1.0), 180.0)
+	var price_lbl: Label3D = _label(holder, "5 zł · 8 zł · 12 zł", pp + Vector3(0.0, 0.50, -0.02), 54, Color(1.0, 1.0, 1.0), 180.0)
+	price_lbl.add_to_group(&"paint_shop_price_label")
 	var swatches: Array[Material] = [
 		mats["red"] as Material, mats["blue"] as Material,
 		mats["green"] as Material, mats["gold"] as Material,

@@ -7,13 +7,14 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 
 ## Files
 - `mission_goal.gd` (`MissionGoal`) — pure goal logic: `knock_count`, `pick_zone` (gate / spots),
-  `reach_zone`, `pickup`, `fly_rings` (ordered sky-rings); fed by observations (no scene tree).
+  `reach_zone`, `pickup`, `fly_rings` (ordered sky-rings), `paint_shop` (3-step shop→coins→paint).
 - `mission_catalog.gd` (`MissionCatalog`) — loads/validates `missions/<arena>/missions.json`, `text_for`.
 - `warsaw_bemowo/missions.json`, `education_town/missions.json` — arena mission lists.
 - Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
 - `mission_director.gd` (`MissionDirector`) — RUNNING → RESULT (2.5 s top-bar banner, auto-advance/retry) → … → SUMMARY.
-- `mission_markers.gd` (`MissionMarkers`) — framed glowing plaques for gate question & answer choices, circles/beam, `fly_rings` numbered sky-rings, `update_progress`, `show_answer`, `target_position`.
+- `mission_markers.gd` (`MissionMarkers`) — framed glowing plaques for gate question & answer choices, circles/beam, `fly_rings` numbered sky-rings, `paint_shop` shop/coin discs, `update_progress`, `show_answer`, `target_position`.
 - `mission_hud.gd` (`MissionHud`) — auto-collapsing clickable top bar (5 s → compact pill), `MissionMinimap`, DONE, final summary card, `DriveControls`, `EdgeArrow`.
+- `mission_paint_picker.gd` (`MissionPaintPicker`) — 6-colour Paint Workshop modal + `apply_paint(car, color)` for built-in & pack cars.
 - `mission_minimap.gd` (`MissionMinimap`) — top-left 2D arena map (roads, water, blocks, player arrow, pulsing mission target).
 - `mission_scene.gd` + `.tscn` (`MissionScene`, `ui:missions`) — host: 1 car, `CombatRig` (boost/drone
   pads only), director, markers, HUD, Pause. Title `MISJE` → Garage → Mission Arena Select → `MissionScene`.
