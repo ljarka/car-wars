@@ -1,6 +1,6 @@
 # T-055 — Education Town: a big arena built for missions
 
-- **Status:** proposed (waiting for owner: pick the zones)
+- **Status:** ready after T-054 (owner picked the zones 2026-12-13)
 - **Read first (context budget):** `game/arenas/AGENTS.md`, `game/arenas/layout_schema.gd`,
   `tools/assets/warsaw_kit/make_layout.py`, `game/missions/AGENTS.md` (T-054), `docs/phone-perf` notes
 - **Touch ONLY:** new `game/arenas/education_town/`, `tools/assets/education_town/`, `game/arenas/` (registry
@@ -11,7 +11,7 @@ Owner: "Areny edukacyjne powinny być większe i muszą mieć więcej pomysłowy
 ~300 x 300 m (Warsaw ≈ 160 x 160), not in the battle Arena Select. Every zone is a mechanic that
 teaches something, with big readable numbers/letters (Label3D / generated decals).
 
-Proposed zones (owner picks):
+Zones (first version = owner's pick 2026-12-13: **3, 4, 6, 8, 10, 11**; the rest later):
 1. **Number-line road** — 100 m straight, marks 0–100: "Zatrzymaj się na 20 + 15".
 2. **Clock square** — 40 m clock face, hands move: "Wjedź na godzinę z zegara", "na pół do trzeciej".
 3. **Number islands** — a lake with numbered islands and jump ramps: land on the right answer.
