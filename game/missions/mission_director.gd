@@ -150,7 +150,10 @@ func tick(car_pos: Vector3, delta: float) -> void:
 		_settle_left -= 1
 		return
 	elapsed_s += delta
+	var before: int = goal.count
 	goal.tick(car_pos)
+	if goal.count != before:
+		progress_changed.emit(goal)
 	_check_goal()
 
 
@@ -158,12 +161,13 @@ func on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if phase != Phase.RUNNING or goal == null:
 		return
 	var before: int = goal.count
+	var had_pickup: bool = goal.has_pickup
 	match kind:
 		&"prop_destroyed":
 			goal.on_prop_destroyed(str(data.get("kind", "")))
 		&"pickup_collected":
 			goal.on_pickup(str(data.get("kind", "")))
-	if goal.count != before:
+	if goal.count != before or goal.has_pickup != had_pickup:
 		progress_changed.emit(goal)
 	_check_goal()
 

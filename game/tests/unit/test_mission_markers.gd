@@ -37,4 +37,16 @@ func test_gate_spots_and_answer_colours() -> void:
 	mk.build(MissionGoal.create({"kind": "reach_zone", "pos": [5, 0, 5]}, null))
 	await await_process_frames(1)
 	assert_eq(mk.get_child_count(), 2, "reach: disc + beam")
+	var fg: MissionGoal = MissionGoal.create({
+		"kind": "fly_rings", "pickup_kind": "drone", "pickup_pos": [58, 32.3, -58],
+		"yaw_deg": 90, "rings": [[30, 30, -58], [8, 25.5, -58]],
+	}, null)
+	mk.build(fg)
+	assert_near(mk.target_position().x, 58.0, 0.01, "targets pickup before drone collected")
+	fg.on_pickup("drone")
+	mk.update_progress(fg)
+	assert_near(mk.target_position().x, 30.0, 0.01, "targets ring 1 after drone collected")
+	fg.tick(Vector3(30.0, 30.0, -58.0))
+	mk.update_progress(fg)
+	assert_near(mk.target_position().x, 8.0, 0.01, "targets ring 2 after ring 1 passed")
 	mk.queue_free()

@@ -33,6 +33,8 @@ var _last_input: PlayerInput = null
 var _spawn: Transform3D = Transform3D.IDENTITY
 var _target: Node3D = null
 var _audio: AudioDirector = null
+var _ring_sfx: AudioStreamPlayer = null
+var _last_ring_count: int = 0
 
 @onready var _pause: PauseMenu = $Pause
 
@@ -65,6 +67,9 @@ func _ready() -> void:
 	_audio = AudioDirector.new()
 	add_child(_audio)
 	_audio.follow(_car, 0)
+	_ring_sfx = AudioStreamPlayer.new()
+	_ring_sfx.stream = AudioCatalog.load_stream(AudioCatalog.PICKUP_CRATE)
+	add_child(_ring_sfx)
 	_car.landed.connect(func(v: float) -> void:
 		camera.add_trauma(clampf((v - 3.2) / 11.0, 0.22, 0.72))
 		HapticsDirector.play(&"landing_thud"))
@@ -158,19 +163,19 @@ func _wire_director() -> void:
 		hud.set_target(null)
 		hud.show_intro(i, total, text))
 	director.goal_started.connect(func(goal: MissionGoal) -> void:
+		_last_ring_count = 0
 		markers.build(goal)
-		var layout_d: Dictionary = arena.get("layout") as Dictionary if arena != null else {}
-		var t_pos: Variant = _goal_waypoint(goal, layout_d)
-		var zone_pts: Array[Vector3] = []
-		for z: Dictionary in goal.zones:
-			zone_pts.append(z["pos"] as Vector3)
-		if t_pos is Vector3:
-			_target.global_position = t_pos as Vector3
-			hud.set_target(_target, zone_pts)
-		else:
-			hud.set_target(null)
+		_refresh_target(goal)
 		hud.show_running(goal))
-	director.progress_changed.connect(hud.update_progress)
+	director.progress_changed.connect(func(goal: MissionGoal) -> void:
+		markers.update_progress(goal)
+		if goal.kind == "fly_rings":
+			if goal.count > _last_ring_count and _ring_sfx != null:
+				_ring_sfx.pitch_scale = 0.92 + float(goal.count) * 0.12
+				_ring_sfx.play()
+			_last_ring_count = goal.count
+			_refresh_target(goal)
+		hud.update_progress(goal))
 	director.result_shown.connect(func(info: Dictionary) -> void:
 		markers.show_answer(director.goal)
 		hud.set_target(null)
@@ -182,6 +187,19 @@ func _wire_director() -> void:
 	hud.retry_pressed.connect(director.retry)
 	hud.next_pressed.connect(director.next)
 	hud.back_pressed.connect(func() -> void: quit_requested.emit())
+
+
+func _refresh_target(goal: MissionGoal) -> void:
+	var layout_d: Dictionary = arena.get("layout") as Dictionary if arena != null else {}
+	var t_pos: Variant = _goal_waypoint(goal, layout_d)
+	var zone_pts: Array[Vector3] = []
+	for z: Dictionary in goal.zones:
+		zone_pts.append(z["pos"] as Vector3)
+	if t_pos is Vector3:
+		_target.global_position = t_pos as Vector3
+		hud.set_target(_target, zone_pts)
+	else:
+		hud.set_target(null)
 
 
 func _goal_waypoint(goal: MissionGoal, layout: Dictionary) -> Variant:

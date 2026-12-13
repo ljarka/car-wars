@@ -60,6 +60,10 @@ static func validate(data: Dictionary) -> PackedStringArray:
 			"pickup":
 				if str(d.get("pickup_kind", "")).is_empty():
 					problems.append("%s: pickup needs pickup_kind" % id)
+			"fly_rings":
+				var rings: Variant = d.get("rings", null)
+				if not (rings is Array) or (rings as Array).is_empty():
+					problems.append("%s: fly_rings needs non-empty rings array" % id)
 	return problems
 
 

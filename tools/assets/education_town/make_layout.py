@@ -241,22 +241,13 @@ def scenery():
     ]:
         s.append({"scene": KIT + "bench.glb", "pos": [x, 0.0, z], "yaw_deg": yaw, "cast_shadow": False})
 
-    # KayKit Platformer Pack (CC0) — funfair arches, jump hoops, flags, stars, chests, cones, signs.
+    # KayKit Platformer Pack (CC0) — funfair arches, flags, stars, chests, cones, signs.
     # 4 colourful avenue arches framing Central Square.
     for model, pos, yaw in [
         ("arch_wide_yellow.gltf", [0, 0.0, -24], 0),
         ("arch_wide_red.gltf", [0, 0.0, 24], 0),
         ("arch_wide_blue.gltf", [-24, 0.0, 0], 90),
         ("arch_wide_green.gltf", [24, 0.0, 0], 90),
-    ]:
-        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.4, "cast_shadow": False})
-
-    # 4 colourful stunt hoops right over the Number Islands jump ramps!
-    for model, pos, yaw in [
-        ("hoop_yellow.gltf", [-98, 2.0, -44], 0),
-        ("hoop_blue.gltf", [-58, 2.0, -44], 0),
-        ("hoop_red.gltf", [-112, 2.0, -98], 90),
-        ("hoop_green.gltf", [-44, 2.0, -98], 90),
     ]:
         s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.4, "cast_shadow": False})
 
@@ -315,7 +306,7 @@ def scenery():
         s.append({"scene": KAY + rail_models[i % 4], "pos": [x, 0.0, -8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
         s.append({"scene": KAY + rail_models[(i + 1) % 4], "pos": [x, 0.0, 8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
 
-    # Outer ring stunt boulevard: checkered finish gantries, tall arches, rainbow hoop tunnels & barriers.
+    # Outer ring stunt boulevard: checkered finish gantries, tall arches & barriers.
     for pos, yaw in [
         ([0, 0.0, -132], 90), ([0, 0.0, 132], 90), ([-132, 0.0, 0], 0), ([132, 0.0, 0], 0),
     ]:
@@ -328,12 +319,6 @@ def scenery():
         ("arch_tall_green.gltf", [-70, 0.0, 132], 90), ("arch_tall_yellow.gltf", [70, 0.0, 132], 90),
     ]:
         s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.2, "cast_shadow": False})
-
-    # Rainbow stunt-hoop tunnels on the West & East outer ring straights.
-    hoops = ["hoop_angled_yellow.gltf", "hoop_blue.gltf", "hoop_red.gltf", "hoop_green.gltf"]
-    for i, z in enumerate([-45, -25, 25, 45]):
-        s.append({"scene": KAY + hoops[i % 4], "pos": [-132, 0.0, z], "yaw_deg": 0, "scale": 3.5, "cast_shadow": False})
-        s.append({"scene": KAY + hoops[(i + 2) % 4], "pos": [132, 0.0, z], "yaw_deg": 0, "scale": 3.5, "cast_shadow": False})
 
     # Colourful barriers framing the 4 ring corners and plazas.
     barriers = ["barrier_4x1x2_red.gltf", "barrier_4x1x2_blue.gltf", "barrier_4x1x2_yellow.gltf", "barrier_4x1x2_green.gltf"]
@@ -513,10 +498,10 @@ def zones():
         },
         "rooftops": {
             "items": [
-                {"pos": [58.0, 10.0, -102.0], "label": "4"},
-                {"pos": [102.0, 16.0, -102.0], "label": "8"},
-                {"pos": [102.0, 22.0, -58.0], "label": "12"},
-                {"pos": [58.0, 32.3, -58.0], "label": "16"},
+                {"pos": [58.0, 10.0, -102.0], "label": "4", "size": 20.0},
+                {"pos": [102.0, 16.0, -102.0], "label": "8", "size": 20.0},
+                {"pos": [102.0, 22.0, -58.0], "label": "12", "size": 20.0},
+                {"pos": [58.0, 32.3, -58.0], "label": "16", "size": 22.0},
             ],
         },
         "skittles": {

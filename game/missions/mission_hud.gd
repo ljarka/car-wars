@@ -154,9 +154,12 @@ func show_running(goal: MissionGoal) -> void:
 
 
 func update_progress(goal: MissionGoal) -> void:
-	var knock: bool = goal != null and goal.kind == "knock_count"
-	_counter.visible = knock
-	if knock:
+	var show_cnt: bool = goal != null and (goal.kind == "knock_count" or goal.kind == "fly_rings")
+	_counter.visible = show_cnt
+	if show_cnt and goal.kind == "fly_rings":
+		_counter.text = "%d / %d" % [goal.count, goal.target()]
+		_count_suffix = " · %d/%d" % [goal.count, goal.target()]
+	elif show_cnt:
 		_counter.text = tr("MISSION_COUNT") % goal.count
 		_count_suffix = " · %d" % goal.count
 	else:

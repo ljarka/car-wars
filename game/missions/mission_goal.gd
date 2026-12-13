@@ -5,8 +5,10 @@
 ##   (`pos`, `yaw_deg`), `spots` = 3 separate circles (`spots: [[x,y,z]…]`).
 ## - `reach_zone`: drive / land in one zone (`pos`, `radius_m`), no math.
 ## - `pickup`: collect a pickup pad of `pickup_kind` (e.g. the Drone Crate), no math.
-## Public: `KINDS`, `State`, `kind`, `spec`, `quiz`, `state`, `count`, `picked_value`, `zones`,
-## static `create(spec, quiz) -> MissionGoal`, `uses_math(spec)`, `quiz_range(spec) -> Vector2i`,
+## - `fly_rings`: optional `pickup_kind` (e.g. Drone Crate), then fly through `rings` (`[[x,y,z]…]`)
+##   in order (3D spherical check, `ring_radius_m`).
+## Public: `KINDS`, `State`, `kind`, `spec`, `quiz`, `state`, `count`, `has_pickup`, `picked_value`,
+## `zones`, static `create(spec, quiz) -> MissionGoal`, `uses_math(spec)`, `quiz_range(spec)`,
 ## `on_prop_destroyed(prop_kind)`, `on_pickup(pickup_kind)`, `press_done()`, `tick(car_pos)`,
 ## `needs_done_button()`, `target()`, `is_over()`.
 class_name MissionGoal
@@ -14,16 +16,18 @@ extends RefCounted
 
 enum State { RUNNING, PASSED, FAILED }
 
-const KINDS: PackedStringArray = ["knock_count", "pick_zone", "reach_zone", "pickup"]
+const KINDS: PackedStringArray = ["knock_count", "pick_zone", "reach_zone", "pickup", "fly_rings"]
 ## Vertical window of a zone around its `pos.y` (a car on a roof is not "in" the street zone below).
 const ZONE_BELOW_M: float = 1.5
 const ZONE_ABOVE_M: float = 6.0
+const DEFAULT_RING_RADIUS_M: float = 6.5
 
 var kind: String = ""
 var spec: Dictionary = {}
 var quiz: MathQuiz = null
 var state: State = State.RUNNING
 var count: int = 0
+var has_pickup: bool = false
 var picked_value: int = -1
 ## `pick_zone` / `reach_zone`: `{pos: Vector3, radius: float, value: int}` (`value` -1 = no number).
 var zones: Array[Dictionary] = []
@@ -55,6 +59,8 @@ static func create(p_spec: Dictionary, p_quiz: MathQuiz) -> MissionGoal:
 
 
 func target() -> int:
+	if kind == "fly_rings":
+		return zones.size()
 	return quiz.answer if quiz != null else 0
 
 
@@ -77,8 +83,12 @@ func on_prop_destroyed(prop_kind: String) -> void:
 
 
 func on_pickup(pickup_kind: String) -> void:
-	if state == State.RUNNING and kind == "pickup" and pickup_kind == str(spec.get("pickup_kind", "")):
+	if state != State.RUNNING or pickup_kind != str(spec.get("pickup_kind", "")):
+		return
+	if kind == "pickup":
 		state = State.PASSED
+	elif kind == "fly_rings":
+		has_pickup = true
 
 
 func press_done() -> void:
@@ -98,6 +108,14 @@ func tick(car_pos: Vector3) -> void:
 			if hit >= 0:
 				picked_value = int(zones[hit]["value"])
 				state = State.PASSED if picked_value == target() else State.FAILED
+		"fly_rings":
+			if count < zones.size():
+				var z: Dictionary = zones[count]
+				if car_pos.distance_to(z["pos"] as Vector3) <= float(z["radius"]):
+					has_pickup = true
+					count += 1
+					if count >= zones.size():
+						state = State.PASSED
 
 
 func _build_zones() -> void:
@@ -120,6 +138,12 @@ func _build_zones() -> void:
 					var local := Vector3((i - 1) * _gate_lane_w, 0.0, 0.0)
 					zones.append({"pos": _gate_xf * local, "value": quiz.choices[i],
 						"radius": _gate_lane_w * 0.5})
+		"fly_rings":
+			has_pickup = str(spec.get("pickup_kind", "")).is_empty()
+			var r_m: float = float(spec.get("ring_radius_m", DEFAULT_RING_RADIUS_M))
+			var rings: Array = spec.get("rings", []) as Array
+			for i: int in rings.size():
+				zones.append({"pos": _vec3(rings[i]), "value": i + 1, "radius": r_m})
 
 
 ## Gate lane under the car (local x picks the lane, |local z| within half the depth), else -1.

@@ -83,7 +83,8 @@ static func _build_rooftops(root: Node3D, cfg: Dictionary, mats: Dictionary) -> 
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
 		var txt: String = str(d["label"])
 		var mat: Material = trims[i % trims.size()]
-		_box_mesh(holder, pos + Vector3(0.0, -0.35, 0.0), Vector3(20.6, 0.7, 20.6), mat, false)
+		var trim_w: float = float(d.get("size", 20.0)) + 0.6
+		_box_mesh(holder, pos + Vector3(0.0, -0.44, 0.0), Vector3(trim_w, 0.72, trim_w), mat, false)
 		var flat: Label3D = _label(holder, txt, pos + Vector3(0.0, 0.14, 0.0), 420, Color(0.98, 0.96, 0.88), 0.0)
 		flat.rotation_degrees.x = -90.0
 		_label(holder, txt, pos + Vector3(0.0, 3.6, 0.0), 320, Color(1.0, 0.92, 0.25), 0.0, true)

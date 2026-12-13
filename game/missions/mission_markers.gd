@@ -1,7 +1,7 @@
 ## 3D markers of the running mission goal (T-054), presentation only: a gate (2 posts, a board with
-## the question, 3 numbered lanes), answer circles with big floating numbers, or a light beam over a
-## reach zone. `show_answer` paints the right zone green and the picked wrong one red.
-## Public: `build(goal)`, `clear()`, `show_answer(goal)`, `target_position() -> Vector3`.
+## the question, 3 numbered lanes), answer circles with big floating numbers, a light beam over a
+## reach zone, or descending numbered sky-rings (`fly_rings`). `show_answer` paints right/wrong.
+## Public: `build(goal)`, `clear()`, `update_progress(goal)`, `show_answer(goal)`, `target_position()`.
 class_name MissionMarkers
 extends Node3D
 
@@ -21,10 +21,15 @@ const COL_GLOW_Q := Color(0.55, 0.88, 1.0, 0.24)
 const NUMBER_FONT_PX: int = 210
 const NUMBER_PIXEL_M: float = 0.012
 const NUMBER_LIFT_M: float = 3.2
+const COL_RING_ACTIVE := Color(1.0, 0.84, 0.14, 1.0)
+const COL_RING_NEXT := Color(0.18, 0.78, 1.0, 0.92)
+const COL_RING_DONE := Color(0.25, 0.95, 0.35, 0.38)
 const POST_H_M: float = 5.5
 const BEAM_H_M: float = 40.0
 
 var _discs: Array[MeshInstance3D] = []
+var _rings: Array[MeshInstance3D] = []
+var _pickup_beam: MeshInstance3D = null
 var _badges: Array[Label3D] = []
 var _answer_borders: Array[MeshInstance3D] = []
 var _answer_glows: Array[MeshInstance3D] = []
@@ -52,6 +57,8 @@ func clear() -> void:
 	for c: Node in get_children():
 		c.queue_free()
 	_discs.clear()
+	_rings.clear()
+	_pickup_beam = null
 	_badges.clear()
 	_answer_borders.clear()
 	_answer_glows.clear()
@@ -82,16 +89,42 @@ func build(goal: MissionGoal) -> void:
 			var z0: Dictionary = goal.zones[0]
 			_discs.append(_disc(z0["pos"] as Vector3, float(z0["radius"]), COL_ZONE))
 			_beam(z0["pos"] as Vector3)
+		"fly_rings":
+			_build_rings(goal)
 
 
-## Where the HUD edge arrow points (centre of the zones; ZERO when the goal has no place).
+## Where the HUD edge arrow points (centre of the zones; active ring / pickup for `fly_rings`).
 func target_position() -> Vector3:
-	if _goal == null or _goal.zones.is_empty():
+	if _goal == null:
+		return Vector3.ZERO
+	if _goal.kind == "fly_rings":
+		if not _goal.has_pickup and _goal.spec.has("pickup_pos"):
+			return MissionGoal._vec3(_goal.spec["pickup_pos"])
+		if _goal.count < _goal.zones.size():
+			return _goal.zones[_goal.count]["pos"] as Vector3
+		return _goal.zones[_goal.zones.size() - 1]["pos"] as Vector3 if not _goal.zones.is_empty() else Vector3.ZERO
+	if _goal.zones.is_empty():
 		return Vector3.ZERO
 	var sum := Vector3.ZERO
 	for z: Dictionary in _goal.zones:
 		sum += z["pos"] as Vector3
 	return sum / float(_goal.zones.size())
+
+
+func update_progress(goal: MissionGoal) -> void:
+	if goal == null or goal.kind != "fly_rings":
+		return
+	if _pickup_beam != null and is_instance_valid(_pickup_beam):
+		_pickup_beam.visible = not goal.has_pickup
+	for i: int in _rings.size():
+		if not is_instance_valid(_rings[i]):
+			continue
+		if i < goal.count:
+			_tint(_rings[i], COL_RING_DONE)
+		elif i == goal.count:
+			_tint(_rings[i], COL_RING_ACTIVE, true)
+		else:
+			_tint(_rings[i], COL_RING_NEXT)
 
 
 func show_answer(goal: MissionGoal) -> void:
@@ -190,7 +223,7 @@ func _gate_frame(goal: MissionGoal) -> void:
 		Vector2(q_w, 2.9), COL_CARD_Q, COL_BORDER_Q, COL_GLOW_Q, Color(1.0, 1.0, 1.0), false)
 
 
-func _beam(pos: Vector3) -> void:
+func _beam(pos: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var m := CylinderMesh.new()
 	m.top_radius = 0.9
@@ -201,3 +234,29 @@ func _beam(pos: Vector3) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tint(mi, Color(1.0, 0.85, 0.25, 0.3))
 	add_child(mi)
+	return mi
+
+
+func _build_rings(goal: MissionGoal) -> void:
+	if goal.spec.has("pickup_pos"):
+		_pickup_beam = _beam(MissionGoal._vec3(goal.spec["pickup_pos"]))
+	var yaw_rad: float = deg_to_rad(float(goal.spec.get("yaw_deg", 0.0)))
+	var ring_basis: Basis = Basis(Vector3.UP, yaw_rad) * Basis(Vector3.RIGHT, PI * 0.5)
+	var torus := TorusMesh.new()
+	torus.inner_radius = 4.6
+	torus.outer_radius = 5.4
+	torus.rings = 24
+	torus.ring_segments = 10
+	for i: int in goal.zones.size():
+		var pos: Vector3 = goal.zones[i]["pos"] as Vector3
+		var mi := MeshInstance3D.new()
+		mi.name = "Ring_%d" % (i + 1)
+		mi.mesh = torus
+		mi.transform = Transform3D(ring_basis, pos)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		_rings.append(mi)
+		var accent: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
+		_badge(str(i + 1), pos + Vector3.UP * 6.5, Vector2(2.6, 2.4), COL_CARD_ANS, accent,
+			Color(accent.r, accent.g, accent.b, 0.25), Color(1.0, 0.98, 0.90), false)
+	update_progress(goal)

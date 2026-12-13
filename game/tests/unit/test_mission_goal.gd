@@ -80,3 +80,26 @@ func test_reach_and_pickup() -> void:
 	assert_eq(p.state, MissionGoal.State.PASSED, "drone picked")
 	assert_false(MissionGoal.uses_math({"kind": "pickup"}), "pickup has no math")
 	assert_true(MissionGoal.uses_math({"kind": "knock_count"}), "knock uses math")
+
+
+func test_fly_rings_in_order() -> void:
+	var spec: Dictionary = {
+		"kind": "fly_rings", "pickup_kind": "drone", "ring_radius_m": 6.0,
+		"rings": [[30, 30, -58], [10, 25, -58], [-10, 20, -58]],
+	}
+	var g: MissionGoal = MissionGoal.create(spec, null)
+	assert_false(MissionGoal.uses_math(spec), "fly_rings has no math")
+	assert_eq(g.target(), 3, "target equals ring count")
+	assert_false(g.has_pickup, "starts before pickup")
+	g.on_pickup("drone")
+	assert_true(g.has_pickup, "drone pickup recorded")
+	g.tick(Vector3(10.0, 25.0, -58.0))
+	assert_eq(g.count, 0, "skipping ring 1 does not count ring 2")
+	g.tick(Vector3(30.0, 30.0, -58.0))
+	assert_eq(g.count, 1, "ring 1 counted")
+	g.tick(Vector3(10.0, 25.0, -58.0))
+	assert_eq(g.count, 2, "ring 2 counted")
+	assert_eq(g.state, MissionGoal.State.RUNNING, "still 1 ring left")
+	g.tick(Vector3(-10.0, 20.0, -58.0))
+	assert_eq(g.count, 3, "ring 3 counted")
+	assert_eq(g.state, MissionGoal.State.PASSED, "all rings passed")

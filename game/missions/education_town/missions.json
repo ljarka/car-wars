@@ -23,9 +23,12 @@
                "en": "Knock down as many street lamps as {q}. Then press DONE."}
     },
     {
-      "id": "et_drone", "kind": "pickup", "pickup_kind": "drone", "par_s": 90,
-      "text": {"pl": "Jedź pod wieżowce (NE) i weź skrzynkę z dronem (na placu lub windą na dach).",
-               "en": "Drive to the NE towers and grab a drone crate (plaza or lift to roof)."}
+      "id": "et_drone", "kind": "fly_rings", "pickup_kind": "drone",
+      "pickup_pos": [58, 32.3, -58], "yaw_deg": 90, "ring_radius_m": 6.5,
+      "rings": [[30, 30.0, -58], [8, 25.5, -58], [-14, 21.0, -58], [-36, 16.5, -58], [-58, 12.0, -58]],
+      "par_s": 110,
+      "text": {"pl": "Wjedź windą na żółty dach (NE), weź skrzynkę z dronem i przeleć po kolei przez 5 pierścieni!",
+               "en": "Take the lift to the yellow roof (NE), grab the drone crate and fly through all 5 rings in order!"}
     },
     {
       "id": "et_workshop", "kind": "reach_zone", "pos": [0, 0, 92], "radius_m": 6.5, "par_s": 45,

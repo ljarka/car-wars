@@ -1800,50 +1800,6 @@
       "cast_shadow": false
     },
     {
-      "scene": "res://assets/kaykit_platformer/hoop_yellow.gltf",
-      "pos": [
-        -98,
-        2.0,
-        -44
-      ],
-      "yaw_deg": 0,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_blue.gltf",
-      "pos": [
-        -58,
-        2.0,
-        -44
-      ],
-      "yaw_deg": 0,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_red.gltf",
-      "pos": [
-        -112,
-        2.0,
-        -98
-      ],
-      "yaw_deg": 90,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_green.gltf",
-      "pos": [
-        -44,
-        2.0,
-        -98
-      ],
-      "yaw_deg": 90,
-      "scale": 3.4,
-      "cast_shadow": false
-    },
-    {
       "scene": "res://assets/kaykit_platformer/flag_A_blue.gltf",
       "pos": [
         -16,
@@ -2611,94 +2567,6 @@
       ],
       "yaw_deg": 90,
       "scale": 3.2,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_angled_yellow.gltf",
-      "pos": [
-        -132,
-        0.0,
-        -45
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_red.gltf",
-      "pos": [
-        132,
-        0.0,
-        -45
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_blue.gltf",
-      "pos": [
-        -132,
-        0.0,
-        -25
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_green.gltf",
-      "pos": [
-        132,
-        0.0,
-        -25
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_red.gltf",
-      "pos": [
-        -132,
-        0.0,
-        25
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_angled_yellow.gltf",
-      "pos": [
-        132,
-        0.0,
-        25
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_green.gltf",
-      "pos": [
-        -132,
-        0.0,
-        45
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/hoop_blue.gltf",
-      "pos": [
-        132,
-        0.0,
-        45
-      ],
-      "yaw_deg": 0,
-      "scale": 3.5,
       "cast_shadow": false
     },
     {
@@ -4852,7 +4720,8 @@
             10.0,
             -102.0
           ],
-          "label": "4"
+          "label": "4",
+          "size": 20.0
         },
         {
           "pos": [
@@ -4860,7 +4729,8 @@
             16.0,
             -102.0
           ],
-          "label": "8"
+          "label": "8",
+          "size": 20.0
         },
         {
           "pos": [
@@ -4868,7 +4738,8 @@
             22.0,
             -58.0
           ],
-          "label": "12"
+          "label": "12",
+          "size": 20.0
         },
         {
           "pos": [
@@ -4876,7 +4747,8 @@
             32.3,
             -58.0
           ],
-          "label": "16"
+          "label": "16",
+          "size": 22.0
         }
       ]
     },
