@@ -6,7 +6,7 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 
 ## Progress log
 - 2026-12-13: `MathQuiz` + `MissionGoal` + their unit tests (`test_math_quiz.gd`, `test_mission_goal.gd`, green),
-  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** emulator check (APK build + install, tap MISJE, see the intro card); then mark T-054 done (STATUS.md, CHANGELOG.md, README row) and start T-055.
+  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** emulator check — see "Emulator check" below (handed to Antigravity); then mark T-054 done (STATUS.md, CHANGELOG.md, README row) and start T-055.
 - Godot binary on the owner's Mac: `/Applications/Godot.app/Contents/MacOS/Godot` (not on PATH).
 
 - 2026-12-13: `MissionCatalog` + `missions/warsaw_bemowo/missions.json` + `test_mission_catalog.gd` (green).
@@ -19,6 +19,21 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
   so the green/red lanes stay visible.
 - 2026-12-13: fix — `MissionDirector.SETTLE_TICKS` (3) ignores ticks right after a reset (the teleport lands a
   tick later; a retry used to re-pick the old wrong lane at once). Full `./scripts/verify.sh` green (121 s).
+
+## Emulator check (hand-off to Antigravity, 2026-12-13)
+1. `git pull`; build the debug APK the usual way (`build/car-wars-debug.apk`); AVD `Medium_Phone_API_37.0`.
+   Before starting: `adb shell dumpsys activity activities | grep topResumedActivity` — the AVD is shared
+   with another project; do not kill it while another app is in front. If install fails with
+   INSTALL_FAILED_UPDATE_INCOMPATIBLE: `adb uninstall io.carwars.game.debug` first.
+2. Title: the **MISJE / MISSIONS** button is under SOLO VS BOT. Tap it (taps get lost at ~1 FPS: use
+   `input motionevent DOWN x y; sleep 3; input motionevent UP x y`, landscape 2400x1080 coords).
+3. Expect: Warsaw loads, the intro card "Misja 1 / 6" with the task text and **JEDŹ!**. Tap it: the card
+   closes, the top bar shows the task, the gate with `a + b = ?` and 3 numbers is ahead-left (edge arrow).
+4. Screenshots (`adb exec-out screencap -p > x.png`) of the Title, the intro card and the running HUD;
+   `adb logcat -d | grep -c "SCRIPT ERROR"` must be 0. Pause → Quit returns to the Title.
+5. Report in this log (pass/fail + screenshots in `docs/screenshots/t054/`); fix errors; then mark T-054
+   done (README row, `docs/STATUS.md`, `docs/CHANGELOG.md`) and `adb emu kill` if nothing else uses it.
+   Driving to the gate is unreliable at ~1 FPS — not required; the sim test covers it.
 
 ## Owner decisions (do not re-litigate)
 - The owner's son is in 2nd grade (Polish primary school). Learning is **not** part of combat: math
