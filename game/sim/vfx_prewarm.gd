@@ -59,6 +59,10 @@ func _process(_delta: float) -> void:
 		queue_free()
 
 
+func _exit_tree() -> void:
+	SlowMoVignette.SHADER = null
+
+
 func _place() -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam != null:

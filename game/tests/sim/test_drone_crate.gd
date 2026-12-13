@@ -18,6 +18,7 @@ func after_each() -> void:
 	Tuning.set_value("match.drone_duration_s", Tuning.config.default_value("match.drone_duration_s"))
 	Tuning.save_now()
 	_world.queue_free()
+	await await_process_frames(1)
 
 
 func test_hover_holds_its_height_off_the_wheels() -> void:

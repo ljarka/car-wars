@@ -57,14 +57,6 @@ func _ready() -> void:
 	var dust: ParticleProcessMaterial = ParticlePresets.build(DUST)
 	for d: GPUParticles3D in _dust:
 		d.process_material = dust
-	var spray_mat: ParticleProcessMaterial = ParticlePresets.build(SPRAY)
-	for sx: float in [-REAR_CONTACT_X, REAR_CONTACT_X]:
-		var fs: GPUParticles3D = _dust[0].duplicate() as GPUParticles3D
-		fs.position = Vector3(sx, _dust[0].position.y, -REAR_CONTACT_Z)
-		fs.process_material = spray_mat
-		fs.emitting = false
-		add_child(fs)
-		_front_spray.append(fs)
 	_bind_exhausts()
 	_apply_quality()
 	Tuning.tuning_changed.connect(func(key: String, _v: Variant) -> void:
@@ -113,6 +105,18 @@ func _physics_process(delta: float) -> void:
 	for d: GPUParticles3D in _dust:
 		d.emitting = kicking
 	var front_wet: bool = wet and grounded and speed > min_speed
+	if front_wet and _front_spray.is_empty():
+		var spray_mat: ParticleProcessMaterial = ParticlePresets.build(SPRAY)
+		for sx: float in [-REAR_CONTACT_X, REAR_CONTACT_X]:
+			var fs := GPUParticles3D.new()
+			fs.position = Vector3(sx, _dust[0].position.y, -REAR_CONTACT_Z)
+			fs.amount = _dust[0].amount
+			fs.lifetime = _dust[0].lifetime
+			fs.draw_pass_1 = _dust[0].draw_pass_1
+			fs.process_material = spray_mat
+			fs.emitting = false
+			add_child(fs)
+			_front_spray.append(fs)
 	for fs: GPUParticles3D in _front_spray:
 		fs.emitting = front_wet
 	_sync_exhaust_positions()

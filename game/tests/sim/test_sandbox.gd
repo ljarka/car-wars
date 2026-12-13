@@ -40,7 +40,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_sandbox.queue_free()
-	await await_process_frames(1)
+	await await_process_frames(2)
 
 
 func test_sandbox_loads() -> void:

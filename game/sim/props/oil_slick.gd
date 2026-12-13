@@ -19,7 +19,6 @@ const SHADER: String = "res://assets/look/oil_slick.gdshader"
 @export var radius_m: float = 2.6
 
 var _inside: Array[ChassisPhysics] = []
-static var _shared_mat: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -97,8 +96,6 @@ func _puddle_mesh(seed_: int) -> ArrayMesh:
 
 
 static func _material() -> ShaderMaterial:
-	if _shared_mat != null:
-		return _shared_mat
-	_shared_mat = ShaderMaterial.new()
-	_shared_mat.shader = load(SHADER) as Shader
-	return _shared_mat
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SHADER) as Shader
+	return mat
