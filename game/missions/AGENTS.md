@@ -14,8 +14,8 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 - `mission_director.gd` (`MissionDirector`) — INTRO → RUNNING → RESULT → next … → SUMMARY; stars, level, profile.
 - `mission_markers.gd` (`MissionMarkers`) — gate/circles/beam, `show_answer` green/red, `target_position`.
 - `mission_hud.gd` (`MissionHud`) — task bar, DONE, intro/result/summary card, `DriveControls`, `EdgeArrow`.
-- Planned (see the plan):
-  `mission_scene.gd/.tscn`, `mission_hud.gd`, `<arena>/missions.json`.
+- `mission_scene.gd` + `.tscn` (`MissionScene`, `ui:missions`) — host: 1 car, `CombatRig` (boost/drone
+  pads only), director, markers, HUD, Pause. Title `MISJE` → `SceneRouter.goto_missions()`.
 
 ## Public API
 - `MissionCatalog.load_missions(arena_id)`, `validate(data)`, `text_for(mission, quiz, locale)`, `path_for`.

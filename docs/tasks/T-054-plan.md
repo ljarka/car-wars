@@ -6,7 +6,7 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 
 ## Progress log
 - 2026-12-13: `MathQuiz` + `MissionGoal` + their unit tests (`test_math_quiz.gd`, `test_mission_goal.gd`, green),
-  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** captures (`tests/capture/mission_capture.tscn`: intro card, running HUD, wrong-answer card) + check the Title card still fits with the new button; full `./scripts/verify.sh`; emulator check; then mark T-054 done (STATUS.md, CHANGELOG.md, README row) and start T-055.
+  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** capture of the running HUD with the gate in view + the wrong-answer card (intro card and Title with MISJE already captured and fine 2026-12-13); full `./scripts/verify.sh`; emulator check; then mark T-054 done (STATUS.md, CHANGELOG.md, README row) and start T-055.
 - Godot binary on the owner's Mac: `/Applications/Godot.app/Contents/MacOS/Godot` (not on PATH).
 
 - 2026-12-13: `MissionCatalog` + `missions/warsaw_bemowo/missions.json` + `test_mission_catalog.gd` (green).
