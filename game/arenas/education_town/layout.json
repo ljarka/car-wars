@@ -2321,7 +2321,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_blue.gltf",
       "pos": [
-        -8.5,
+        -15.5,
         0.0,
         -42
       ],
@@ -2332,7 +2332,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_yellow.gltf",
       "pos": [
-        8.5,
+        15.5,
         0.0,
         -42
       ],
@@ -2343,7 +2343,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_red.gltf",
       "pos": [
-        -8.5,
+        -15.5,
         0.0,
         -32
       ],
@@ -2354,7 +2354,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_green.gltf",
       "pos": [
-        8.5,
+        15.5,
         0.0,
         -32
       ],
@@ -2365,7 +2365,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_yellow.gltf",
       "pos": [
-        -8.5,
+        -10.5,
         0.0,
         32
       ],
@@ -2376,7 +2376,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_blue.gltf",
       "pos": [
-        8.5,
+        10.5,
         0.0,
         32
       ],
@@ -2387,7 +2387,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_green.gltf",
       "pos": [
-        -8.5,
+        -10.5,
         0.0,
         42
       ],
@@ -2398,7 +2398,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_red.gltf",
       "pos": [
-        8.5,
+        10.5,
         0.0,
         42
       ],
@@ -2409,7 +2409,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_blue.gltf",
       "pos": [
-        -8.5,
+        -10.5,
         0.0,
         52
       ],
@@ -2420,7 +2420,7 @@
     {
       "scene": "res://assets/kaykit_platformer/railing_straight_padded_yellow.gltf",
       "pos": [
-        8.5,
+        10.5,
         0.0,
         52
       ],

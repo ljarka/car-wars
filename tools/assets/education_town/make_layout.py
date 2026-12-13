@@ -314,8 +314,9 @@ def scenery():
     rail_models = ["railing_straight_padded_blue.gltf", "railing_straight_padded_red.gltf",
                    "railing_straight_padded_yellow.gltf", "railing_straight_padded_green.gltf"]
     for i, z in enumerate([-42, -32, 32, 42, 52]):
-        s.append({"scene": KAY + rail_models[i % 4], "pos": [-8.5, 0.0, z], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
-        s.append({"scene": KAY + rail_models[(i + 2) % 4], "pos": [8.5, 0.0, z], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
+        rx = 15.5 if z < 0 else 10.5
+        s.append({"scene": KAY + rail_models[i % 4], "pos": [-rx, 0.0, z], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
+        s.append({"scene": KAY + rail_models[(i + 2) % 4], "pos": [rx, 0.0, z], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
     for i, x in enumerate([-56, -42, -32, 32, 42, 56]):
         s.append({"scene": KAY + rail_models[i % 4], "pos": [x, 0.0, -8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
         s.append({"scene": KAY + rail_models[(i + 1) % 4], "pos": [x, 0.0, 8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
