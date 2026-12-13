@@ -35,26 +35,25 @@ func test_no_weapon_crates_and_intro() -> void:
 	await await_physics_frames(2)
 	for pad: PickupPad in _scene.combat.pickups.pads:
 		assert_true(MissionScene.PAD_KINDS.has(pad.kind), "only boost/drone pads, got %s" % pad.kind)
-	assert_eq(_scene.director.phase, MissionDirector.Phase.INTRO, "intro card first")
-	assert_true(_scene.hud.card_open(), "card visible")
+	assert_eq(_scene.director.phase, MissionDirector.Phase.RUNNING, "starts running directly")
+	assert_false(_scene.hud.card_open(), "no blocking modal card")
 
 
 func test_right_lane_passes_wrong_lane_shows_answer() -> void:
 	await await_physics_frames(2)
-	_scene.director.go()
 	_scene.director.reset_requested.emit(_lane_spawn(true))
 	await await_physics_frames(30)
-	assert_eq(_scene.director.phase, MissionDirector.Phase.RESULT, "result after the lane")
+	assert_eq(_scene.director.phase, MissionDirector.Phase.RESULT, "result banner after the lane")
 	assert_eq(_scene.director.goal.state, MissionGoal.State.PASSED, "right lane passes")
+	assert_false(_scene.hud.card_open(), "no modal card after passing")
 	assert_true(int(_scene.profile.mission_stars.get("w_gate_1", 0)) >= 1, "stars saved")
 	_scene.director.next()
 	_scene.director.show_mission(0)
-	_scene.director.go()
 	_scene.director.reset_requested.emit(_lane_spawn(false))
 	await await_physics_frames(30)
 	assert_eq(_scene.director.goal.state, MissionGoal.State.FAILED, "wrong lane fails")
-	var body: String = (_scene.hud.get("_body") as Label).text
-	assert_true(body.contains(_scene.director.quiz.equation()), "right equation shown: %s" % body)
+	var top_txt: String = (_scene.hud.get("_task") as Label).text
+	assert_true(top_txt.contains(_scene.director.quiz.equation()), "right equation shown in top bar: %s" % top_txt)
 
 
 func test_quit_from_summary() -> void:

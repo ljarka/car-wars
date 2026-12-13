@@ -16,6 +16,8 @@ enum Phase { INTRO, RUNNING, RESULT, SUMMARY }
 ## Physics ticks ignored after `reset_requested`: the car's teleport (`queue_correction`) lands on the
 ## next tick, so the first ticks still see the old spot (a retry would re-pick the wrong lane).
 const SETTLE_TICKS: int = 3
+## Seconds the top-bar result banner stays visible before auto-advancing / retrying.
+const RESULT_BANNER_S: float = 2.5
 
 signal mission_shown(index: int, total: int, text: String)
 signal goal_started(goal: MissionGoal)
@@ -41,6 +43,8 @@ var _streak_ok: int = 0
 var _streak_bad: int = 0
 var _session_stars: Dictionary = {}
 var _settle_left: int = 0
+var _result_left: float = 0.0
+var _last_can_retry: bool = false
 
 
 func setup(p_missions: Array[Dictionary], p_profile: ProfileStore, default_spawn: Transform3D,
@@ -67,7 +71,7 @@ func spawn_of(mission: Dictionary) -> Transform3D:
 			Vector3(float(p[0]), float(p[1]), float(p[2])))
 
 
-## INTRO card of mission `i` (a new question for math missions).
+## Starts mission `i` immediately in RUNNING (top bar shows the task; no blocking modal card).
 func show_mission(i: int) -> void:
 	if i >= missions.size():
 		_finish()
@@ -83,16 +87,22 @@ func show_mission(i: int) -> void:
 		quiz = MathQuiz.make(_level(), _rng, r.x, r.y)
 	phase = Phase.INTRO
 	mission_shown.emit(index, missions.size(), MissionCatalog.text_for(m, quiz))
+	_start_goal(i == 0 or m.has("spawn"))
 
 
-## GO pressed: car to the mission spawn, the goal starts (same question on a retry).
+## Starts the current mission goal (no-op if already running).
 func go() -> void:
 	if phase != Phase.INTRO:
 		return
+	_start_goal(true)
+
+
+func _start_goal(teleport: bool) -> void:
 	goal = MissionGoal.create(missions[index], quiz)
 	phase = Phase.RUNNING
-	_settle_left = SETTLE_TICKS
-	reset_requested.emit(spawn_of(missions[index]))
+	_settle_left = SETTLE_TICKS if teleport else 0
+	if teleport:
+		reset_requested.emit(spawn_of(missions[index]))
 	goal_started.emit(goal)
 
 
@@ -126,6 +136,14 @@ func next() -> void:
 
 
 func tick(car_pos: Vector3, delta: float) -> void:
+	if phase == Phase.RESULT:
+		_result_left -= delta
+		if _result_left <= 0.0:
+			if _last_can_retry:
+				retry()
+			else:
+				next()
+		return
 	if phase != Phase.RUNNING or goal == null:
 		return
 	if _settle_left > 0:
@@ -167,10 +185,12 @@ func _check_goal() -> void:
 			profile.mission_stars[id] = maxi(int(profile.mission_stars.get(id, 0)), stars)
 	_save()
 	phase = Phase.RESULT
+	_result_left = RESULT_BANNER_S
+	_last_can_retry = not passed and attempt == 0
 	result_shown.emit({
 		"passed": passed, "stars": stars, "equation": quiz.equation() if quiz != null else "",
 		"kind": goal.kind, "count": goal.count, "picked": goal.picked_value,
-		"can_retry": not passed and attempt == 0, "mistakes": _mistakes,
+		"can_retry": _last_can_retry, "mistakes": _mistakes,
 	})
 
 

@@ -41,8 +41,7 @@ func test_pass_gives_stars_and_saves() -> void:
 	var results: Array[Dictionary] = []
 	d.result_shown.connect(func(info: Dictionary) -> void: results.append(info))
 	d.show_mission(0)
-	assert_eq(d.phase, MissionDirector.Phase.INTRO, "intro first")
-	d.go()
+	assert_eq(d.phase, MissionDirector.Phase.RUNNING, "starts running directly without modal intro")
 	_settle(d)
 	d.tick(_lane_pos(d, true), 1.0)
 	assert_eq(results.size(), 1, "one result")

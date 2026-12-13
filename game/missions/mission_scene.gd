@@ -118,7 +118,8 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	if _car == null:
 		return
-	var driving: bool = director != null and director.phase == MissionDirector.Phase.RUNNING
+	var driving: bool = director != null and (
+			director.phase == MissionDirector.Phase.RUNNING or director.phase == MissionDirector.Phase.RESULT)
 	var inp: PlayerInput = _driver.next_input(_car, delta) if driving else PlayerInput.new()
 	_meter.tick(delta, _car.drifting)
 	if driving and _last_input != null:
@@ -131,7 +132,7 @@ func _physics_process(delta: float) -> void:
 	_last_input = inp
 	controller.observe_motion(_car.forward_speed(), delta)
 	if driving:
-		if not combat.hulls[0].is_alive():
+		if director.phase == MissionDirector.Phase.RUNNING and not combat.hulls[0].is_alive():
 			director.restart_attempt()
 		else:
 			director.tick(_car.global_position, delta)

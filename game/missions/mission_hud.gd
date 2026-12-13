@@ -99,14 +99,17 @@ func card_open() -> bool:
 
 
 func show_intro(index: int, total: int, text: String) -> void:
-	_task_text = text
-	_show_bar(false)
-	_open_card(tr("MISSION_HEADER") % [index + 1, total], text, "", "MISSION_GO", go_pressed, "", Signal())
+	_task_text = "%d/%d · %s" % [index + 1, total, text]
+	_card.visible = false
+	_show_bar(true)
+	_task.modulate = Color.WHITE
+	_task.text = _task_text
 
 
 func show_running(goal: MissionGoal) -> void:
 	_card.visible = false
 	_show_bar(true)
+	_task.modulate = Color.WHITE
 	_task.text = _task_text
 	_done_btn.visible = goal != null and goal.needs_done_button()
 	update_progress(goal)
@@ -120,21 +123,24 @@ func update_progress(goal: MissionGoal) -> void:
 
 
 func show_result(info: Dictionary) -> void:
-	_show_bar(false)
+	_card.visible = false
+	_show_bar(true)
+	_done_btn.visible = false
+	_counter.visible = false
 	var stars: int = int(info.get("stars", 0))
 	var eq: String = str(info.get("equation", ""))
 	if bool(info.get("passed", false)):
-		_open_card(tr("MISSION_BRAVO"), eq, _star_text(stars, 3), "MISSION_NEXT", next_pressed, "", Signal())
+		var suffix: String = "  " + eq if not eq.is_empty() else ""
+		_task.modulate = Color(0.45, 1.0, 0.55)
+		_task.text = "%s %s%s" % [tr("MISSION_BRAVO"), _star_text(stars, 3), suffix]
 		return
 	var what: String = eq
 	if str(info.get("kind", "")) == "knock_count":
 		what = tr("MISSION_KNOCK_WRONG") % [eq, int(info.get("count", 0))]
 	elif int(info.get("picked", -1)) >= 0:
 		what = tr("MISSION_PICK_WRONG") % [eq, int(info.get("picked", -1))]
-	if bool(info.get("can_retry", false)):
-		_open_card(tr("MISSION_ALMOST"), what, "", "MISSION_RETRY", retry_pressed, "MISSION_NEXT", next_pressed)
-	else:
-		_open_card(tr("MISSION_ALMOST"), what, "", "MISSION_NEXT", next_pressed, "", Signal())
+	_task.modulate = Color(1.0, 0.72, 0.35)
+	_task.text = "%s %s" % [tr("MISSION_ALMOST"), what]
 
 
 func show_summary(stars: int, max_stars: int) -> void:

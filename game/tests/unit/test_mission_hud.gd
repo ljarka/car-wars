@@ -1,4 +1,5 @@
-## T-054: `MissionHud` cards — intro GO, running bar + DONE, wrong answer shows the equation + retry.
+## T-054: `MissionHud` top-bar flow — no modal card between missions; result shows in top bar;
+## only the final summary opens a centre card.
 extends TestCase
 
 
@@ -7,13 +8,10 @@ func test_cards_and_buttons() -> void:
 	add_child(hud)
 	await await_process_frames(1)
 	var got: Array[String] = []
-	hud.go_pressed.connect(func() -> void: got.append("go"))
-	hud.retry_pressed.connect(func() -> void: got.append("retry"))
-	hud.next_pressed.connect(func() -> void: got.append("next"))
+	hud.back_pressed.connect(func() -> void: got.append("back"))
 	hud.show_intro(0, 6, "Jedź 2 + 3")
-	assert_true(hud.card_open(), "intro card")
-	hud.get("_primary").emit_signal("pressed")
-	assert_eq(got, ["go"], "GO")
+	assert_false(hud.card_open(), "no modal intro card")
+	assert_true((hud.get("_task") as Label).text.contains("Jedź 2 + 3"), "task in top bar")
 	var g: MissionGoal = MissionGoal.create({"kind": "knock_count", "max": 6}, MathQuiz.make(1, RandomNumberGenerator.new(), 1, 6))
 	hud.show_running(g)
 	assert_false(hud.card_open(), "card closed while driving")
@@ -22,11 +20,11 @@ func test_cards_and_buttons() -> void:
 	hud.update_progress(g)
 	assert_true((hud.get("_counter") as Label).text.ends_with("1"), "counter")
 	hud.show_result({"passed": false, "equation": "2 + 3 = 5", "kind": "knock_count", "count": 4, "can_retry": true})
-	assert_true((hud.get("_body") as Label).text.begins_with("2 + 3 = 5"), "equation shown")
-	assert_true((hud.get("_secondary") as Button).visible, "two buttons")
-	hud.get("_primary").emit_signal("pressed")
-	hud.get("_secondary").emit_signal("pressed")
-	assert_eq(got, ["go", "retry", "next"], "retry primary, next secondary")
+	assert_false(hud.card_open(), "no modal result card")
+	assert_true((hud.get("_task") as Label).text.contains("2 + 3 = 5"), "equation shown in top bar")
 	hud.show_summary(10, 18)
+	assert_true(hud.card_open(), "summary card opens at the end")
 	assert_eq((hud.get("_stars") as Label).text.length(), 10, "10 stars")
+	hud.get("_primary").emit_signal("pressed")
+	assert_eq(got, ["back"], "MENU emits back")
 	hud.queue_free()
