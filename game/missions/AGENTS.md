@@ -12,7 +12,8 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 - `warsaw_bemowo/missions.json` — 6 Warsaw missions (gate, lamps, drone, hill, spots, gate).
 - Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
 - `mission_director.gd` (`MissionDirector`) — INTRO → RUNNING → RESULT → next … → SUMMARY; stars, level, profile.
-- Planned (see the plan): `mission_markers.gd`,
+- `mission_markers.gd` (`MissionMarkers`) — gate/circles/beam, `show_answer` green/red, `target_position`.
+- Planned (see the plan):
   `mission_scene.gd/.tscn`, `mission_hud.gd`, `<arena>/missions.json`.
 
 ## Public API
@@ -30,4 +31,4 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 
 ## Tests
 - `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`, `tests/unit/test_mission_catalog.gd`,
-  `tests/unit/test_mission_director.gd`.
+  `tests/unit/test_mission_director.gd`, `tests/unit/test_mission_markers.gd`.
