@@ -3430,28 +3430,6 @@
       "cast_shadow": false
     },
     {
-      "scene": "res://assets/kaykit_platformer/cannon_base_red.gltf",
-      "pos": [
-        -24,
-        0.0,
-        -48
-      ],
-      "yaw_deg": 45,
-      "scale": 2.8,
-      "cast_shadow": false
-    },
-    {
-      "scene": "res://assets/kaykit_platformer/cannon_base_red.gltf",
-      "pos": [
-        24,
-        0.0,
-        -48
-      ],
-      "yaw_deg": 315,
-      "scale": 2.8,
-      "cast_shadow": false
-    },
-    {
       "scene": "res://assets/kaykit_platformer/spring_pad_yellow.gltf",
       "pos": [
         -22,

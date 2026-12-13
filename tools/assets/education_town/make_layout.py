@@ -377,12 +377,11 @@ def scenery():
         s.append({"scene": KAY + gems[i % 4], "pos": [x, 8.2, z], "yaw_deg": i * 40, "scale": 2.2, "cast_shadow": False})
         s.append({"scene": KAY + balls[i % 4], "pos": [x + 5.5, 1.5, z + 3.5], "yaw_deg": 0, "scale": 2.2, "cast_shadow": False})
 
-    # Carnival scaffolding towers, toy cannons & decorative spring pads.
+    # Carnival scaffolding towers & decorative spring pads (live firing cannons live in EducationTownFunfair).
     for model, pos, yaw in [
         ("structure_A.gltf", [-116, 0.0, 22], 0), ("structure_B.gltf", [116, 0.0, 22], 90),
         ("structure_A.gltf", [116, 0.0, -24], 180), ("structure_B.gltf", [-28, 0.0, -112], 0),
         ("structure_C.gltf", [122, 0.0, 108], 0), ("structure_C.gltf", [-122, 0.0, 118], 90),
-        ("cannon_base_red.gltf", [-24, 0.0, -48], 45), ("cannon_base_red.gltf", [24, 0.0, -48], 315),
         ("spring_pad_yellow.gltf", [-22, 0.0, 48], 0), ("spring_pad_yellow.gltf", [22, 0.0, 48], 0),
     ]:
         s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.8, "cast_shadow": False})

@@ -16,6 +16,7 @@ static func build(parent: Node3D, mats: Dictionary) -> Node3D:
 	_build_carnival_tents(root, pal, mats["white"] as Material)
 	_build_market_stalls(root, pal, mats["white"] as Material)
 	_build_workshop_rainbow(root, pal)
+	_build_cannons(root)
 	return root
 
 
@@ -139,6 +140,23 @@ static func _build_workshop_rainbow(root: Node3D, pal: Array[Material]) -> void:
 	for i: int in 7:
 		var x: float = -8.7 + float(i) * 2.9
 		_mi(root, stripe, pal[i % pal.size()], Vector3(x, 6.6, 81.05))
+
+
+static func _build_cannons(root: Node3D) -> void:
+	var specs: Array = [
+		[Vector3(-24.0, 0.0, -48.0), 90.0, 0.0],
+		[Vector3(24.0, 0.0, -48.0), 270.0, 1.7],
+		[Vector3(-24.0, 0.0, 52.0), 90.0, 0.85],
+		[Vector3(24.0, 0.0, 52.0), 270.0, 2.55],
+	]
+	for i: int in specs.size():
+		var sp: Array = specs[i] as Array
+		var c := FunfairCannon.new()
+		c.name = "Cannon%d" % i
+		c.position = sp[0] as Vector3
+		c.rotation_degrees.y = float(sp[1])
+		c.phase_offset_s = float(sp[2])
+		root.add_child(c)
 
 
 static func _mi(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
