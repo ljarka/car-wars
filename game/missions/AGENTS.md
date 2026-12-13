@@ -11,7 +11,8 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 - `mission_catalog.gd` (`MissionCatalog`) — loads/validates `missions/<arena>/missions.json`, `text_for`.
 - `warsaw_bemowo/missions.json` — 6 Warsaw missions (gate, lamps, drone, hill, spots, gate).
 - Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
-- Planned (see the plan): `mission_director.gd`, `mission_markers.gd`,
+- `mission_director.gd` (`MissionDirector`) — INTRO → RUNNING → RESULT → next … → SUMMARY; stars, level, profile.
+- Planned (see the plan): `mission_markers.gd`,
   `mission_scene.gd/.tscn`, `mission_hud.gd`, `<arena>/missions.json`.
 
 ## Public API
@@ -21,8 +22,12 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 - `MissionGoal.create(spec, quiz)`; `on_prop_destroyed(kind)`, `on_pickup(kind)`, `press_done()`,
   `tick(car_pos)`; `state` (`RUNNING`/`PASSED`/`FAILED`), `count`, `picked_value`, `zones`,
   `target()`, `needs_done_button()`; static `uses_math(spec)`, `quiz_range(spec)`.
+- `MissionDirector`: `setup(missions, profile, spawn, seed)`, `show_mission(i)`, `go()`, `press_done()`, `retry()`,
+  `next()`, `restart_attempt()`, `tick(pos, delta)`, `on_sim_event(kind, data)`; signals `mission_shown`,
+  `goal_started`, `progress_changed`, `result_shown(info)`, `summary_shown`, `reset_requested(spawn)`.
 - Tuning: `match.mission_zone_radius_m`, `match.mission_gate_lane_width_m`, `match.mission_gate_depth_m`,
   `match.mission_level_up_streak`, `match.mission_level_down_streak`.
 
 ## Tests
-- `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`, `tests/unit/test_mission_catalog.gd`.
+- `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`, `tests/unit/test_mission_catalog.gd`,
+  `tests/unit/test_mission_director.gd`.

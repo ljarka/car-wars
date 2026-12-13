@@ -29,6 +29,9 @@ var quality_preset: String = "auto"
 var language: String = "auto"
 var wins: int = 0
 var losses: int = 0
+## T-054 Mission Mode: best stars per mission id (0..3) and the adaptive math level (1..4).
+var mission_stars: Dictionary = {}
+var learn_level: int = 1
 var recovered_from_corruption: bool = false
 var last_error: String = ""
 
@@ -55,6 +58,8 @@ func reset_defaults() -> void:
 	language = "auto"
 	wins = 0
 	losses = 0
+	mission_stars = {}
+	learn_level = 1
 
 
 func load_from_disk() -> bool:
@@ -112,6 +117,8 @@ func to_dict() -> Dictionary:
 		"language": language if language in LANGUAGES else "auto",
 		"wins": maxi(0, wins),
 		"losses": maxi(0, losses),
+		"mission_stars": mission_stars.duplicate(),
+		"learn_level": clampi(learn_level, 1, 4),
 	}
 
 
@@ -130,6 +137,12 @@ func from_dict(d: Dictionary) -> void:
 	language = lang if lang in LANGUAGES else "auto"
 	wins = maxi(0, int(d.get("wins", 0)))
 	losses = maxi(0, int(d.get("losses", 0)))
+	mission_stars = {}
+	var ms: Variant = d.get("mission_stars", {})
+	if ms is Dictionary:
+		for k: Variant in ms:
+			mission_stars[str(k)] = clampi(int(ms[k]), 0, 3)
+	learn_level = clampi(int(d.get("learn_level", 1)), 1, 4)
 
 
 func record_match(won: bool) -> void:
