@@ -146,9 +146,9 @@ func _build_zones() -> void:
 		"pick_zone":
 			if spec.has("spots"):
 				var spots: Array = spec["spots"]
+				var rad: float = float(spec.get("radius_m", Tuning.get_float("match.mission_zone_radius_m")))
 				for i: int in mini(spots.size(), quiz.choices.size()):
-					zones.append({"pos": _vec3(spots[i]), "value": quiz.choices[i],
-						"radius": Tuning.get_float("match.mission_zone_radius_m")})
+					zones.append({"pos": _vec3(spots[i]), "value": quiz.choices[i], "radius": rad})
 			else:
 				_gate_lane_w = Tuning.get_float("match.mission_gate_lane_width_m")
 				_gate_depth = Tuning.get_float("match.mission_gate_depth_m")

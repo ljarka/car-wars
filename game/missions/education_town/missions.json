@@ -32,8 +32,14 @@
       "pickup_pos": [58, 32.3, -58], "yaw_deg": 90, "ring_radius_m": 6.5,
       "rings": [[30, 30.0, -58], [8, 25.5, -58], [-14, 21.0, -58], [-36, 16.5, -58], [-58, 12.0, -58]],
       "par_s": 110,
-      "text": {"pl": "Wjedź windą na żółty dach (NE), weź skrzynkę z dronem i przeleć po kolei przez 5 pierścieni!",
-               "en": "Take the lift to the yellow roof (NE), grab the drone crate and fly through all 5 rings in order!"}
+      "text": {"pl": "Wleć balonem na żółty dach (NE), weź skrzynkę z dronem i przeleć po kolei przez 5 pierścieni!",
+               "en": "Ride the balloon to the yellow roof (NE), grab the drone crate and fly through all 5 rings in order!"}
+    },
+    {
+      "id": "et_rooftops", "kind": "pick_zone", "radius_m": 8.5,
+      "spots": [[58, 10.0, -102], [102, 16.0, -102], [102, 22.0, -58]], "par_s": 110,
+      "text": {"pl": "Wleć balonem na żółty dach (NE), weź drona i wyląduj na dachu z wynikiem: {q}",
+               "en": "Ride the balloon to the yellow roof (NE), grab the drone and land on the roof with: {q}"}
     },
     {
       "id": "et_workshop", "kind": "paint_shop", "shop_pos": [0, 0, 92], "shop_radius_m": 7.5,

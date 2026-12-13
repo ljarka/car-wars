@@ -20,7 +20,6 @@ static func build(parent: Node3D, center: Vector3, mats: Dictionary) -> Node3D:
 	_build_windows(root, m)
 	_build_awnings_and_balconies(root, m)
 	_build_south_dock_facade(root, m)
-	_build_roof_parapet(root, m)
 	return root
 
 
@@ -152,18 +151,6 @@ static func _build_south_dock_facade(root: Node3D, m: Dictionary) -> void:
 	lbl.outline_modulate = Color(0.06, 0.08, 0.12)
 	lbl.position = Vector3(0.0, 5.2, HW + 0.34)
 	root.add_child(lbl)
-
-
-static func _build_roof_parapet(root: Node3D, m: Dictionary) -> void:
-	# Decorative crenellations on North (-Z) and East (+X) roof edges; South (balloon) & West (drone jump) stay open.
-	var merlon := BoxMesh.new()
-	merlon.size = Vector3(2.2, 1.1, 0.65)
-	var cols: Array[Material] = [m["coral"] as Material, m["sky"] as Material, m["gold"] as Material, m["green"] as Material]
-	for i: int in 5:
-		var o: float = -7.0 + float(i) * 3.5
-		_mi(root, merlon, cols[i % cols.size()], Vector3(o, HEIGHT + 0.55, -HW + 0.35))
-		var em: MeshInstance3D = _mi(root, merlon, cols[(i + 1) % cols.size()], Vector3(HW - 0.35, HEIGHT + 0.55, o))
-		em.rotation_degrees.y = 90.0
 
 
 static func _box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
