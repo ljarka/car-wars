@@ -2981,9 +2981,9 @@
     {
       "scene": "res://assets/kaykit_platformer/pipe_180_A_green.gltf",
       "pos": [
-        -56,
+        -64,
         0.0,
-        22
+        30
       ],
       "yaw_deg": 0,
       "scale": 3.0,
@@ -2992,9 +2992,9 @@
     {
       "scene": "res://assets/kaykit_platformer/pipe_180_A_red.gltf",
       "pos": [
-        56,
+        64,
         0.0,
-        22
+        30
       ],
       "yaw_deg": 90,
       "scale": 3.0,
@@ -3003,9 +3003,9 @@
     {
       "scene": "res://assets/kaykit_platformer/pipe_180_A_blue.gltf",
       "pos": [
-        56,
+        64,
         0.0,
-        -22
+        -30
       ],
       "yaw_deg": 0,
       "scale": 3.0,
@@ -3048,7 +3048,7 @@
       "scene": "res://assets/kaykit_platformer/ball_red.gltf",
       "pos": [
         -46.5,
-        1.5,
+        2.2,
         21.5
       ],
       "yaw_deg": 0,
@@ -3092,7 +3092,7 @@
       "scene": "res://assets/kaykit_platformer/ball_blue.gltf",
       "pos": [
         57.5,
-        1.5,
+        2.2,
         21.5
       ],
       "yaw_deg": 0,
@@ -3136,7 +3136,7 @@
       "scene": "res://assets/kaykit_platformer/ball_yellow.gltf",
       "pos": [
         -46.5,
-        1.5,
+        2.2,
         -10.5
       ],
       "yaw_deg": 0,
@@ -3180,7 +3180,7 @@
       "scene": "res://assets/kaykit_platformer/ball_green.gltf",
       "pos": [
         57.5,
-        1.5,
+        2.2,
         -10.5
       ],
       "yaw_deg": 0,
@@ -3224,7 +3224,7 @@
       "scene": "res://assets/kaykit_platformer/ball_red.gltf",
       "pos": [
         -26.5,
-        1.5,
+        2.2,
         95.5
       ],
       "yaw_deg": 0,
@@ -3268,7 +3268,7 @@
       "scene": "res://assets/kaykit_platformer/ball_blue.gltf",
       "pos": [
         37.5,
-        1.5,
+        2.2,
         95.5
       ],
       "yaw_deg": 0,
@@ -3312,7 +3312,7 @@
       "scene": "res://assets/kaykit_platformer/ball_yellow.gltf",
       "pos": [
         -112.5,
-        1.5,
+        2.2,
         69.5
       ],
       "yaw_deg": 0,
@@ -3356,7 +3356,7 @@
       "scene": "res://assets/kaykit_platformer/ball_green.gltf",
       "pos": [
         -112.5,
-        1.5,
+        2.2,
         105.5
       ],
       "yaw_deg": 0,

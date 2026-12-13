@@ -58,18 +58,28 @@ static func place_scenery(root: Node3D, items: Array, anim: SceneryAnimator, bou
 	var holder := Node3D.new()
 	holder.name = "Scenery"
 	root.add_child(holder)
-	SceneryBatcher.place_batched(
-		holder, items, anim, _is_light_scenery, _is_detail_scenery, _disable_shadows
-	)
+	var static_items: Array = []
 	for it: Variant in items:
 		var d: Dictionary = it
 		var path: String = str(d["scene"])
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
+		if absf(pos.x) <= bound_m and absf(pos.z) <= bound_m and KaykitProps.is_knockable(path):
+			KaykitProps.spawn_knockable(holder, d)
+		else:
+			static_items.append(d)
+	SceneryBatcher.place_batched(
+		holder, static_items, anim, _is_light_scenery, _is_detail_scenery, _disable_shadows
+	)
+	for it: Variant in static_items:
+		var d: Dictionary = it
+		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
 		if absf(pos.x) <= bound_m and absf(pos.z) <= bound_m:
-			var yaw_deg: float = float(d.get("yaw_deg", 0.0))
-			var sc_raw: Variant = d.get("scale", 1.0)
-			var sc: Vector3 = LayoutSchema.vec3(sc_raw) if sc_raw is Array else Vector3.ONE * float(sc_raw)
-			_add_scenery_collider(holder, path, pos, yaw_deg, sc)
+			_add_scenery_collider(holder, str(d["scene"]), pos, float(d.get("yaw_deg", 0.0)), _scale_vec(d))
+
+
+static func _scale_vec(d: Dictionary) -> Vector3:
+	var raw: Variant = d.get("scale", 1.0)
+	return LayoutSchema.vec3(raw) if raw is Array else Vector3.ONE * float(raw)
 
 
 static func build_roads(root: Node3D, roads: Array) -> void:
@@ -111,48 +121,42 @@ static func add_rooftop_beacons(root: Node3D, anim: SceneryAnimator) -> void:
 	mat.emission_energy_multiplier = 2.0
 	if anim != null:
 		anim.add_beacon_mat(mat)
-	for sx: float in [-13.5, 13.5]:
-		for sz: float in [-13.5, 13.5]:
-			var lamp := MeshInstance3D.new()
-			var sph := SphereMesh.new()
-			sph.radius = 0.28
-			sph.height = 0.42
-			lamp.mesh = sph
-			lamp.material_override = mat
-			lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			lamp.position = Vector3(sx, 1.76, sz)
-			holder.add_child(lamp)
+	var sph := SphereMesh.new()
+	sph.radius = 0.28
+	sph.height = 0.42
+	for p: Vector3 in [Vector3(-13.5, 1.76, -13.5), Vector3(-13.5, 1.76, 13.5), Vector3(13.5, 1.76, -13.5), Vector3(13.5, 1.76, 13.5)]:
+		var lamp := MeshInstance3D.new()
+		lamp.mesh = sph
+		lamp.material_override = mat
+		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.position = p
+		holder.add_child(lamp)
 
 
 static func _road_materials() -> Dictionary:
 	var noise: Texture2D = load(NOISE_TEX) as Texture2D
 	var shader: Shader = load(ROAD_SHADER) as Shader
-	var dirt := ShaderMaterial.new()
-	dirt.shader = shader
-	dirt.set_shader_parameter(&"noise_tex", noise)
-	dirt.set_shader_parameter(&"base_color", Color(0.41, 0.31, 0.20))
-	dirt.set_shader_parameter(&"worn_color", Color(0.55, 0.44, 0.30))
-	dirt.set_shader_parameter(&"crack_color", Color(0.22, 0.16, 0.10))
-	dirt.set_shader_parameter(&"wear_amount", 0.78)
-	dirt.set_shader_parameter(&"crack_strength", 0.32)
-	dirt.set_shader_parameter(&"roughness_val", 0.96)
-	var asphalt := ShaderMaterial.new()
-	asphalt.shader = shader
-	asphalt.set_shader_parameter(&"noise_tex", noise)
-	asphalt.set_shader_parameter(&"base_color", Color(0.21, 0.21, 0.22))
-	asphalt.set_shader_parameter(&"worn_color", Color(0.35, 0.34, 0.33))
-	asphalt.set_shader_parameter(&"crack_color", Color(0.08, 0.08, 0.09))
-	asphalt.set_shader_parameter(&"wear_amount", 0.68)
-	asphalt.set_shader_parameter(&"crack_strength", 0.65)
-	asphalt.set_shader_parameter(&"roughness_val", 0.92)
-	var hazard: Material = load(LayoutSchema.MATERIALS["ramp"]) as Material
+	var dirt := _road_mat(shader, noise, Color(0.41, 0.31, 0.20), Color(0.55, 0.44, 0.30), Color(0.22, 0.16, 0.10), 0.78, 0.32, 0.96)
+	var asphalt := _road_mat(shader, noise, Color(0.21, 0.21, 0.22), Color(0.35, 0.34, 0.33), Color(0.08, 0.08, 0.09), 0.68, 0.65, 0.92)
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.52, 0.1)
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.42, 0.08)
 	glow.emission_energy_multiplier = 1.6
 	glow.roughness = 0.4
-	return {"dirt": dirt, "asphalt": asphalt, "hazard": hazard, "edge_glow": glow}
+	return {"dirt": dirt, "asphalt": asphalt, "hazard": load(LayoutSchema.MATERIALS["ramp"]) as Material, "edge_glow": glow}
+
+
+static func _road_mat(shader: Shader, noise: Texture2D, base: Color, worn: Color, crack: Color, wear: float, cstr: float, rough: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	var params: Dictionary = {
+		&"noise_tex": noise, &"base_color": base, &"worn_color": worn, &"crack_color": crack,
+		&"wear_amount": wear, &"crack_strength": cstr, &"roughness_val": rough,
+	}
+	for k: StringName in params:
+		m.set_shader_parameter(k, params[k])
+	return m
 
 
 static func _add_scenery_collider(holder: Node3D, path: String, pos: Vector3, yaw_deg: float, sc: Vector3) -> void:
@@ -190,64 +194,22 @@ static func _find_collider_shapes(path: String) -> Array:
 		if path.ends_with(token):
 			return [SCENERY_COLLIDERS[token] as Array]
 	if path.contains("kaykit_platformer/"):
-		return _kaykit_colliders(path.get_file().get_basename())
-	return []
-
-
-## Exact local-space colliders measured from `kaykit_platformer/*.gltf` AABBs (all 4 colours).
-## Arches / finish gantries / U-pipes get solid legs so the middle stays drivable while posts are solid.
-static func _kaykit_colliders(stem: String) -> Array:
-	if stem.begins_with("arch_wide"):
-		return [["box", Vector3(0.65, 3.8, 0.75), Vector3(-2.55, 1.9, 0.0)],
-			["box", Vector3(0.65, 3.8, 0.75), Vector3(2.55, 1.9, 0.0)]]
-	if stem.begins_with("arch_tall"):
-		return [["box", Vector3(0.65, 4.7, 0.75), Vector3(-1.55, 2.35, 0.0)],
-			["box", Vector3(0.65, 4.7, 0.75), Vector3(1.55, 2.35, 0.0)]]
-	if stem == "signage_finish_wide":
-		return [["box", Vector3(0.5, 4.2, 0.5), Vector3(-4.45, 2.1, 0.05)],
-			["box", Vector3(0.5, 4.2, 0.5), Vector3(4.45, 2.1, 0.05)]]
-	if stem.begins_with("pipe_180"):
-		return [["cyl", 1.0, 2.8, Vector3(0.0, 1.4, 0.0)], ["cyl", 1.0, 2.8, Vector3(0.0, 1.4, 4.0)]]
-	const SINGLE: Array = [
-		["railing_straight_padded", "box", Vector3(2.0, 1.2, 0.6), Vector3(0.0, 0.6, -0.8)],
-		["railing_corner_padded", "box", Vector3(2.1, 1.2, 2.1), Vector3(-0.05, 0.6, -0.05)],
-		["barrier_4x1x2", "box", Vector3(4.0, 2.0, 1.0), Vector3(0.0, 1.0, 0.0)],
-		["platform_decorative_2x2x2", "box", Vector3(2.0, 2.0, 2.0), Vector3(0.0, 1.0, 0.0)],
-		["pipe_end", "cyl", 1.2, 1.0, Vector3(0.0, 0.5, 0.0)],
-		["pipe_straight", "cyl", 1.0, 2.0, Vector3(0.0, 1.0, 0.0)],
-		["ball", "cyl", 1.0, 2.0, Vector3(0.0, 0.0, 0.0)],
-		["chest_large", "box", Vector3(1.85, 0.8, 2.11), Vector3(0.0, 0.24, 0.32)],
-		["chest", "box", Vector3(1.2, 0.89, 1.68), Vector3(0.0, 0.25, 0.25)],
-		["cone", "cyl", 0.25, 0.65, Vector3(0.0, 0.32, 0.0)],
-		["flag_", "cyl", 0.3, 2.5, Vector3(0.0, 1.25, 0.0)],
-		["signage_arrow_stand", "box", Vector3(1.0, 2.0, 0.4), Vector3(0.0, 1.0, 0.08)],
-		["signage_arrows_", "box", Vector3(5.4, 1.5, 0.68), Vector3(0.0, 0.75, 0.07)],
-		["pillar_2x2x8", "box", Vector3(1.6, 8.0, 1.6), Vector3(0.0, 4.0, 0.0)],
-		["structure_B", "box", Vector3(2.0, 1.1, 2.0), Vector3(0.0, 0.55, 0.0)],
-		["structure_C", "box", Vector3(1.8, 2.0, 1.8), Vector3(0.0, 1.0, 0.0)],
-		["safetynet_6x2x1", "box", Vector3(6.0, 1.0, 2.0), Vector3(0.0, 0.5, 0.0)],
-		["hammer_large", "cyl", 0.55, 4.0, Vector3(0.0, 2.0, 0.0)],
-		["cannon_base", "box", Vector3(2.6, 2.5, 2.4), Vector3(0.0, 1.25, 0.3)],
-		["lever_floor_base", "box", Vector3(0.8, 1.4, 1.2), Vector3(0.0, 0.6, 0.0)],
-		["bomb_A", "cyl", 0.4, 1.0, Vector3(0.0, 0.1, 0.0)],
-	]
-	for p: Array in SINGLE:
-		if stem.begins_with(str(p[0])):
-			return [p.slice(1)]
+		return KaykitProps.colliders(path.get_file().get_basename())
 	return []
 
 
 static func _is_light_scenery(path: String) -> bool:
-	for token: String in ["bush_", "desert_bush", "planter_bush", "ranch_fence", "hay_bale",
-			"pole_line", "saguaro_", "solar-panel", "lightPost", "grass_tuft", "wildflower_",
-			"desert_scrub", "rock_cluster", "reed_clump"]:
-		if path.contains(token):
-			return true
-	return false
+	return _has_any(path, ["bush_", "desert_bush", "planter_bush", "ranch_fence", "hay_bale",
+		"pole_line", "saguaro_", "solar-panel", "lightPost", "grass_tuft", "wildflower_",
+		"desert_scrub", "rock_cluster", "reed_clump"])
 
 
 static func _is_detail_scenery(path: String) -> bool:
-	for token: String in ["grass_tuft", "wildflower_", "desert_scrub", "rock_cluster", "reed_clump"]:
+	return _has_any(path, ["grass_tuft", "wildflower_", "desert_scrub", "rock_cluster", "reed_clump"])
+
+
+static func _has_any(path: String, tokens: Array[String]) -> bool:
+	for token: String in tokens:
 		if path.contains(token):
 			return true
 	return false

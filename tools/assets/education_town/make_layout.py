@@ -357,9 +357,9 @@ def scenery():
     ]):
         s.append({"scene": KAY + pipe_ends[i % 4], "pos": [x, 0.0, z], "yaw_deg": 0, "scale": 2.6, "cast_shadow": False})
     for model, pos, yaw in [
-        ("pipe_180_A_green.gltf", [-56, 0.0, 22], 0),
-        ("pipe_180_A_red.gltf", [56, 0.0, 22], 90),
-        ("pipe_180_A_blue.gltf", [56, 0.0, -22], 0),
+        ("pipe_180_A_green.gltf", [-64, 0.0, 30], 0),
+        ("pipe_180_A_red.gltf", [64, 0.0, 30], 90),
+        ("pipe_180_A_blue.gltf", [64, 0.0, -30], 0),
     ]:
         s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.0, "cast_shadow": False})
 
@@ -375,7 +375,7 @@ def scenery():
         s.append({"scene": KAY + blocks[i % 4], "pos": [x, 0.0, z], "yaw_deg": (i * 25) % 90, "scale": 2.0, "cast_shadow": False})
         s.append({"scene": KAY + blocks[(i + 1) % 4], "pos": [x, 4.0, z], "yaw_deg": (i * 45) % 90, "scale": 1.4, "cast_shadow": False})
         s.append({"scene": KAY + gems[i % 4], "pos": [x, 8.2, z], "yaw_deg": i * 40, "scale": 2.2, "cast_shadow": False})
-        s.append({"scene": KAY + balls[i % 4], "pos": [x + 5.5, 1.5, z + 3.5], "yaw_deg": 0, "scale": 2.2, "cast_shadow": False})
+        s.append({"scene": KAY + balls[i % 4], "pos": [x + 5.5, 2.2, z + 3.5], "yaw_deg": 0, "scale": 2.2, "cast_shadow": False})
 
     # Carnival scaffolding towers & decorative spring pads (live firing cannons live in EducationTownFunfair).
     for model, pos, yaw in [

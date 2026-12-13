@@ -14,7 +14,7 @@ every arena folder except `prefabs/`).
 - `layout_schema.gd` (`LayoutSchema`, T-015) — `layout.json` keys + validation against the §7.1
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
 - `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: colliders, `roads`, beacons),
-  `scenery_batcher.gd` (`SceneryBatcher`: `MultiMeshInstance3D` batching), `scenery_animator.gd`.
+  `kaykit_props.gd` (`KaykitProps`: KayKit colliders + knockable cones/balls), `scenery_batcher.gd`, `scenery_animator.gd`.
 - `arena_registry.gd` (`ArenaRegistry`) — `DESERT_CANYON`..`EDUCATION_TOWN` + runtime packs (`pack/`):
   `ids(include_packs)`, `all_ids()`, `pack_ids()`, `register_pack`, `instantiate(id)`.
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`

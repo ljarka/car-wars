@@ -16,10 +16,14 @@ signal back_pressed
 
 const THEME_PATH: String = "res://ui/theme/carwars_theme.tres"
 const TEXT_PX: int = 38
+const PILL_PX: int = 28
 const TITLE_PX: int = 56
 const STARS_PX: int = 72
+const AUTO_HIDE_S: float = 5.0
 
 var _root: Control = null
+var _bar: PanelContainer = null
+var _pill: Button = null
 var _task: Label = null
 var _counter: Label = null
 var _done_btn: Button = null
@@ -32,6 +36,11 @@ var _secondary: Button = null
 var _controls: DriveControls = null
 var _arrow: EdgeArrow = null
 var _task_text: String = ""
+var _pill_prefix: String = ""
+var _count_suffix: String = ""
+var _bar_active: bool = false
+var _bar_expanded: bool = false
+var _bar_timer: float = 0.0
 var _cam: Camera3D = null
 var _car: Node3D = null
 var _primary_signal: Signal
@@ -48,16 +57,18 @@ func _ready() -> void:
 	_root.add_child(_controls)
 	_arrow = EdgeArrow.new()
 	_root.add_child(_arrow)
-	var bar := PanelContainer.new()
-	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	bar.offset_left = -560.0
-	bar.offset_right = 560.0
-	bar.offset_top = 16.0
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(bar)
+	_bar = PanelContainer.new()
+	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_bar.offset_left = -560.0
+	_bar.offset_right = 560.0
+	_bar.offset_top = 16.0
+	_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bar.gui_input.connect(_on_bar_input)
+	_root.add_child(_bar)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
-	bar.add_child(row)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.add_child(row)
 	_task = _label(TEXT_PX)
 	_task.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -65,6 +76,16 @@ func _ready() -> void:
 	_counter = _label(TEXT_PX)
 	_counter.modulate = Color(1.0, 0.85, 0.3)
 	row.add_child(_counter)
+	_pill = Button.new()
+	_pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_pill.offset_left = -120.0
+	_pill.offset_right = 120.0
+	_pill.offset_top = 12.0
+	_pill.offset_bottom = 66.0
+	_pill.focus_mode = Control.FOCUS_NONE
+	_pill.add_theme_font_size_override("font_size", PILL_PX)
+	_pill.pressed.connect(toggle_bar)
+	_root.add_child(_pill)
 	_done_btn = _button("MISSION_DONE", done_pressed)
 	_done_btn.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	_done_btn.offset_left = -300.0
@@ -74,6 +95,13 @@ func _ready() -> void:
 	_root.add_child(_done_btn)
 	_build_card()
 	_show_bar(false)
+
+
+func _process(delta: float) -> void:
+	if _bar_active and _bar_expanded and _bar_timer > 0.0:
+		_bar_timer -= delta
+		if _bar_timer <= 0.0:
+			_set_bar_expanded(false)
 
 
 func _exit_tree() -> void:
@@ -99,16 +127,18 @@ func card_open() -> bool:
 
 
 func show_intro(index: int, total: int, text: String) -> void:
-	_task_text = "%d/%d · %s" % [index + 1, total, text]
+	_pill_prefix = "%d/%d" % [index + 1, total]
+	_count_suffix = ""
+	_task_text = "%s · %s" % [_pill_prefix, text]
 	_card.visible = false
-	_show_bar(true)
+	_show_bar(true, true, AUTO_HIDE_S)
 	_task.modulate = Color.WHITE
 	_task.text = _task_text
 
 
 func show_running(goal: MissionGoal) -> void:
 	_card.visible = false
-	_show_bar(true)
+	_show_bar(true, true, AUTO_HIDE_S)
 	_task.modulate = Color.WHITE
 	_task.text = _task_text
 	_done_btn.visible = goal != null and goal.needs_done_button()
@@ -120,11 +150,15 @@ func update_progress(goal: MissionGoal) -> void:
 	_counter.visible = knock
 	if knock:
 		_counter.text = tr("MISSION_COUNT") % goal.count
+		_count_suffix = " · %d" % goal.count
+	else:
+		_count_suffix = ""
+	_refresh_pill()
 
 
 func show_result(info: Dictionary) -> void:
 	_card.visible = false
-	_show_bar(true)
+	_show_bar(true, true, 0.0)
 	_done_btn.visible = false
 	_counter.visible = false
 	var stars: int = int(info.get("stars", 0))
@@ -149,13 +183,46 @@ func show_summary(stars: int, max_stars: int) -> void:
 			"MISSION_BACK", back_pressed, "", Signal())
 
 
+func toggle_bar() -> void:
+	if not _bar_active:
+		return
+	_set_bar_expanded(not _bar_expanded, AUTO_HIDE_S)
+
+
+func _on_bar_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+		_set_bar_expanded(false)
+	elif ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed:
+		_set_bar_expanded(false)
+
+
 func _star_text(n: int, of: int) -> String:
 	return "★".repeat(n) + "☆".repeat(maxi(0, of - n))
 
 
-func _show_bar(on: bool) -> void:
-	(_task.get_parent().get_parent() as Control).visible = on
+func _show_bar(on: bool, expanded: bool = true, auto_hide_s: float = 0.0) -> void:
+	_bar_active = on
+	if not on:
+		_bar.visible = false
+		_pill.visible = false
+		_done_btn.visible = false
+		_bar_timer = 0.0
+		return
+	_set_bar_expanded(expanded, auto_hide_s)
 	_done_btn.visible = on and _done_btn.visible
+
+
+func _set_bar_expanded(expanded: bool, auto_hide_s: float = 0.0) -> void:
+	_bar_expanded = expanded
+	_bar.visible = _bar_active and expanded
+	_pill.visible = _bar_active and not expanded
+	_bar_timer = auto_hide_s if expanded else 0.0
+	_refresh_pill()
+
+
+func _refresh_pill() -> void:
+	if _pill != null:
+		_pill.text = "%s%s ▼" % [_pill_prefix if not _pill_prefix.is_empty() else "?", _count_suffix]
 
 
 func _open_card(title: String, body: String, stars: String, primary_key: String, primary: Signal,

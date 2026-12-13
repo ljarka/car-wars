@@ -13,7 +13,7 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 - Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
 - `mission_director.gd` (`MissionDirector`) — RUNNING → RESULT (2.5 s top-bar banner, auto-advance/retry) → … → SUMMARY.
 - `mission_markers.gd` (`MissionMarkers`) — gate/circles/beam, `show_answer` green/red, `target_position`.
-- `mission_hud.gd` (`MissionHud`) — top task/result bar (no modal card between missions), DONE, final summary card, `DriveControls`, `EdgeArrow`.
+- `mission_hud.gd` (`MissionHud`) — auto-collapsing clickable top bar (5 s → compact pill), DONE, final summary card, `DriveControls`, `EdgeArrow`.
 - `mission_scene.gd` + `.tscn` (`MissionScene`, `ui:missions`) — host: 1 car, `CombatRig` (boost/drone
   pads only), director, markers, HUD, Pause. Title `MISJE` → Garage → Mission Arena Select → `MissionScene`.
 

@@ -28,3 +28,18 @@ func test_cards_and_buttons() -> void:
 	hud.get("_primary").emit_signal("pressed")
 	assert_eq(got, ["back"], "MENU emits back")
 	hud.queue_free()
+
+
+func test_top_bar_auto_hides_and_toggles_on_click() -> void:
+	var hud := MissionHud.new()
+	add_child(hud)
+	await await_process_frames(1)
+	hud.show_intro(4, 7, "Jedź pod wieżowce")
+	assert_true((hud.get("_bar") as Control).visible, "bar starts expanded")
+	assert_false((hud.get("_pill") as Control).visible, "pill hidden while expanded")
+	hud._process(MissionHud.AUTO_HIDE_S + 0.1)
+	assert_false((hud.get("_bar") as Control).visible, "bar auto-collapses after timeout")
+	assert_true((hud.get("_pill") as Control).visible, "compact pill appears on collapse")
+	(hud.get("_pill") as Button).emit_signal("pressed")
+	assert_true((hud.get("_bar") as Control).visible, "clicking pill re-expands bar")
+	hud.queue_free()
