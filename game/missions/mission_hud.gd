@@ -189,8 +189,10 @@ func show_result(info: Dictionary) -> void:
 
 func show_summary(stars: int, max_stars: int) -> void:
 	_show_bar(false)
-	_open_card(tr("MISSION_ALL_DONE"), tr("MISSION_STARS") % [stars, max_stars], "★".repeat(stars),
-			"MISSION_BACK", back_pressed, "", Signal())
+	var avg: float = float(stars) / float(maxi(1, max_stars / 3))
+	var avg_stars: String = _star_text(clampi(roundi(avg), 0, 3), 3)
+	var body: String = "%s  (%.1f / 3.0)" % [tr("MISSION_STARS") % [stars, max_stars], avg]
+	_open_card(tr("MISSION_ALL_DONE"), body, avg_stars, "MISSION_BACK", back_pressed, "", Signal())
 
 
 func toggle_bar() -> void:
