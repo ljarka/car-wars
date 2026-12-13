@@ -13,6 +13,7 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 - Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
 - `mission_director.gd` (`MissionDirector`) — INTRO → RUNNING → RESULT → next … → SUMMARY; stars, level, profile.
 - `mission_markers.gd` (`MissionMarkers`) — gate/circles/beam, `show_answer` green/red, `target_position`.
+- `mission_hud.gd` (`MissionHud`) — task bar, DONE, intro/result/summary card, `DriveControls`, `EdgeArrow`.
 - Planned (see the plan):
   `mission_scene.gd/.tscn`, `mission_hud.gd`, `<arena>/missions.json`.
 
@@ -31,4 +32,5 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 
 ## Tests
 - `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`, `tests/unit/test_mission_catalog.gd`,
-  `tests/unit/test_mission_director.gd`, `tests/unit/test_mission_markers.gd`.
+  `tests/unit/test_mission_director.gd`, `tests/unit/test_mission_markers.gd`,
+  `tests/unit/test_mission_hud.gd`.

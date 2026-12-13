@@ -6,12 +6,13 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 
 ## Progress log
 - 2026-12-13: `MathQuiz` + `MissionGoal` + their unit tests (`test_math_quiz.gd`, `test_mission_goal.gd`, green),
-  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** `MissionHud`, `MissionScene`, router/title, profile.
+  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** `MissionScene`, router/title, profile.
 - Godot binary on the owner's Mac: `/Applications/Godot.app/Contents/MacOS/Godot` (not on PATH).
 
 - 2026-12-13: `MissionCatalog` + `missions/warsaw_bemowo/missions.json` + `test_mission_catalog.gd` (green).
 - 2026-12-13: `ProfileStore.mission_stars` + `learn_level`; `MissionDirector` + `test_mission_director.gd` (green).
 - 2026-12-13: `MissionMarkers` + `test_mission_markers.gd` (green).
+- 2026-12-13: `MissionHud` + `test_mission_hud.gd` (green); 14 `TITLE_MISSIONS`/`MISSION_*` strings in `strings.csv`.
 
 ## Owner decisions (do not re-litigate)
 - The owner's son is in 2nd grade (Polish primary school). Learning is **not** part of combat: math
@@ -39,7 +40,7 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 | `game/missions/mission_director.gd` | `MissionDirector` (Node) | state machine: intro → running → result → retry/next → summary; listens to `Authority.sim_event`; stars, level, profile save | **done + tested** (scene must forward `Authority.sim_event` to `on_sim_event` and handle `reset_requested`) |
 | `game/missions/mission_markers.gd` | `MissionMarkers` | 3D markers: gate posts + board (`Label3D` question) + 3 lane numbers; spot rings with numbers; reach beacon | **done + tested** (`build(goal)`, `show_answer(goal)`, `target_position()`) |
 | `game/missions/mission_scene.gd` + `.tscn` | `MissionScene` (`ui:missions`) | host like `BattleScene` but 1 car, no `MatchController`; reuse `pause_menu.tscn` | todo |
-| `game/missions/mission_hud.gd` | `MissionHud` | `CanvasLayer`: task card, counter, DONE button, result card, stars, summary; `DriveControls`; `EdgeArrow` to the target | todo |
+| `game/missions/mission_hud.gd` | `MissionHud` | `CanvasLayer`: task card, counter, DONE button, result card, stars, summary; `DriveControls`; `EdgeArrow` to the target | **done + tested** (`bind(host)`, `set_target(node3d)`, `show_intro/running/result/summary`) |
 | `game/missions/warsaw_bemowo/missions.json` | data | first 6 missions (below) | **done** (hill mission spawns on the roof drone pad) |
 | `game/missions/AGENTS.md` | docs | < 60 lines, Scope/Files/Public API/Tests | todo |
 

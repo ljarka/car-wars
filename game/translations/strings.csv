@@ -295,3 +295,17 @@ ARENA_DESC_TEST_FIELD,"The sandbox's own flat field: ramps, pillars, a dummy tar
 ARENA_SANDBOX_HINT,No match: drive around and play. TUNE toggles a bot.,"Bez meczu: jeździsz i się bawisz. TUNE włącza bota."
 ARENA_PLAY,PLAY ▸,JEDŹ ▸
 ARENA_SELECT_TITLE_SANDBOX,CHOOSE ARENA,WYBIERZ ARENĘ
+TITLE_MISSIONS,MISSIONS,MISJE
+MISSION_HEADER,Mission %d / %d,Misja %d / %d
+MISSION_GO,GO!,JEDŹ!
+MISSION_DONE,DONE,GOTOWE
+MISSION_RETRY,TRY AGAIN,JESZCZE RAZ
+MISSION_NEXT,NEXT,DALEJ
+MISSION_BACK,MENU,MENU
+MISSION_BRAVO,GREAT!,BRAWO!
+MISSION_ALMOST,ALMOST!,PRAWIE!
+MISSION_COUNT,Knocked: %d,Przewrócone: %d
+MISSION_KNOCK_WRONG,%s — you knocked %d,%s — przewróciłeś %d
+MISSION_PICK_WRONG,%s — you picked %d,%s — wybrałeś %d
+MISSION_ALL_DONE,All missions done!,Wszystkie misje zrobione!
+MISSION_STARS,Stars: %d / %d,Gwiazdki: %d / %d
