@@ -68,9 +68,9 @@ func _ready() -> void:
 	refresh_labels()
 
 
-## Arena ids on the cards: the registry, plus the sandbox's own test field first in `for_sandbox`.
+## Arena ids on the cards: the registry (hiding packs in 2P), plus the test field in `for_sandbox`.
 func arena_ids() -> PackedStringArray:
-	var ids: PackedStringArray = ArenaRegistry.ids()
+	var ids: PackedStringArray = ArenaRegistry.ids(not for_2p)
 	if for_sandbox:
 		ids.insert(0, SandboxWorld.TEST_FIELD)
 	return ids

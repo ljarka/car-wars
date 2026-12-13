@@ -40,13 +40,13 @@ static func place_batched(
 		var cast_shadow: bool = bool(g["cast_shadow"])
 		var vis_end: float = float(g["vis_end"])
 		var entries: Array = g["entries"]
-		var packed: PackedScene = load(path) as PackedScene
-		if packed == null:
+		var packed: PackedScene = load(path) as PackedScene if path.begins_with("res://") else null
+		if packed == null and path.begins_with("res://"):
 			continue
 		if entries.size() < 2 or _is_animated_path(path):
 			_place_individual(holder, packed, path, entries, cast_shadow, vis_end, anim, disable_shadows_fn)
 			continue
-		var template: Node3D = packed.instantiate() as Node3D
+		var template: Node3D = packed.instantiate() as Node3D if packed != null else PackLoader.load_model(path)
 		if template == null or not _can_batch(template):
 			if template != null:
 				template.free()
@@ -132,7 +132,9 @@ static func _place_individual(
 ) -> void:
 	for e_var: Variant in entries:
 		var e: Dictionary = e_var
-		var node: Node3D = packed.instantiate() as Node3D
+		var node: Node3D = packed.instantiate() as Node3D if packed != null else PackLoader.load_model(path)
+		if node == null:
+			continue
 		node.position = e["pos"] as Vector3
 		node.rotation_degrees.y = float(e["yaw_deg"])
 		node.scale = e["scale"] as Vector3

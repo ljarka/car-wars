@@ -15,8 +15,8 @@ every arena folder except `prefabs/`).
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
 - `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: colliders, `roads`, beacons),
   `scenery_batcher.gd` (`SceneryBatcher`: `MultiMeshInstance3D` batching), `scenery_animator.gd`.
-- `arena_registry.gd` (`ArenaRegistry`) — `DESERT_CANYON`, `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`,
-  `PRAIRIE_FARM`, `WARSAW_BEMOWO`, `EDUCATION_TOWN` (`missions_only`; `ids()` = battle, `all_ids()` = all).
+- `arena_registry.gd` (`ArenaRegistry`) — `DESERT_CANYON`..`EDUCATION_TOWN` + runtime packs (`pack/`):
+  `ids(include_packs)`, `all_ids()`, `pack_ids()`, `register_pack`, `instantiate(id)`.
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`
   (164x164 m, central + 2 flanking mesas, 4 pillars, 18 barrels, 2 pumps, joshua trees & desert bushes).
 - `scrapyard_ring/` — `scrapyard_ring.tscn` + `.gd` (`ScrapyardRing`, `arena:scrapyard_ring`) + `layout.json`
@@ -50,9 +50,8 @@ every arena folder except `prefabs/`).
   Re-center (enabled only while tilt steering is on).
 
 ## Tests
-- `tests/sim/test_desert_and_props.gd`, `test_loopback_props.gd`, `test_education_town.gd` (T-055),
-  `tests/sim/test_all_arenas.gd` (all 5 battle arenas); captures: `warsaw_preview.tscn`,
-  `education_town_preview.tscn` (`CW_ET_VIEW=wide|islands|rooftops|skittles|drawbridge|coins|workshop`).
+- `tests/sim/test_desert_and_props.gd`, `test_loopback_props.gd`, `test_education_town.gd`, `test_arena_pack.gd`,
+  `tests/sim/test_all_arenas.gd`; captures: `warsaw_preview.tscn`, `education_town_preview.tscn`.
 - `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral), `test_sandbox_pick.gd`,
   `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`, `test_conveyor_belt.gd`.
 - Farm look-dev: `res://tests/capture/farm_wide.tscn`, `farm_drive.tscn` (`--frames 215`).

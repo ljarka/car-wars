@@ -4,6 +4,23 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-056a Arena pack format, runtime loader & dynamic `ArenaRegistry` (2026-12-13)
+
+- Owner: downloadable arenas from the server just like vehicle packs (ADR 0023 — data only, zero `.gd`).
+- Added `game/arenas/pack/`: `ArenaPackManifest` (`format: 1`, `pack.<id>`, `palette`, `missions_only`),
+  `ArenaPackArchive` (whitelisted `.zip`: `manifest.json`, `layout.json`, optional `missions.json`, `thumb.png`,
+  `assets/*.glb`; rejects scripts/pck/traversal), `ArenaPackInstaller` (SHA-256, staging, atomic replace,
+  uninstall), `ArenaPackLoader` (`user://arena_packs/` scan + `.glb` triangle cap validation), and generic
+  `PackArena` (`pack_arena.tscn` + `.gd`).
+- Dynamic `ArenaRegistry`: `register_pack`, `unregister_pack`, `pack_ids`, `is_pack`, `pack_manifest`,
+  `pack_dir`, `instantiate(id)`, `ids(include_packs := true)` (2P `ArenaSelectScreen` hides packs via
+  `ids(false)`). `BattleScene`, `SandboxWorld`, and `MissionScene` now instantiate via `ArenaRegistry.instantiate`.
+- `LayoutSchema.validate` + `ArenaBuilder.build` + `SceneryBatcher` now support `pack://assets/<name>.glb`
+  loaded via `GLTFDocument` and automatically GPU-batched into `MultiMeshInstance3D`. `SceneRouter` scans
+  installed arena packs at boot alongside vehicle packs.
+- Tests: `game/tests/sim/test_arena_pack.gd` (manifest, archive script rejection, SHA-256 ZIP install/uninstall,
+  runtime `.glb` batching, 90-frame drive on a pack arena). Next: `T-056b` (Online Arena Library + server).
+
 ## T-055 Education Town: a big arena built for missions (2026-12-13)
 
 - Built `arena:education_town` (`game/arenas/education_town/` + generator `tools/assets/education_town/make_layout.py`):

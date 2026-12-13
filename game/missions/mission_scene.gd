@@ -45,7 +45,7 @@ func configure(p_arena_id: String, p_vehicle_id: String, p_profile: ProfileStore
 
 func _ready() -> void:
 	Authority.begin_match("missions_%s_%d" % [arena_id, Time.get_ticks_msec()])
-	arena = (load(ArenaRegistry.scene_path(arena_id)) as PackedScene).instantiate() as Node3D
+	arena = ArenaRegistry.instantiate(arena_id)
 	add_child(arena)
 	var layout: Dictionary = arena.get("layout") as Dictionary
 	_spawn = ArenaBuilder.spawn_points(layout)[0]

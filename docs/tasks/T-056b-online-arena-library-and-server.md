@@ -1,6 +1,6 @@
 # T-056b — Online Arena Library: server catalog, admin tab & in-game browser
 
-- **Status:** queued (after T-056a)
+- **Status:** ready
 - **Read first (context budget):** `game/arenas/pack/AGENTS.md`, `game/vehicles/pack/AGENTS.md`,
   `docs/vehicle-library.md`, `game/ui/AGENTS.md`, `tools/vehicle_packs/build_catalog.py`
 - **Touch ONLY:** `game/arenas/pack/` (`arena_library.gd`), `game/ui/` (`arena_library_screen.*`,

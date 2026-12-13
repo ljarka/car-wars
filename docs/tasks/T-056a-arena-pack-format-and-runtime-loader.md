@@ -1,6 +1,6 @@
 # T-056a — Arena pack format, runtime loader & dynamic `ArenaRegistry`
 
-- **Status:** in progress (Antigravity, 2026-12-13)
+- **Status:** done (Antigravity, 2026-12-13)
 - **Read first (context budget):** `game/arenas/AGENTS.md`, `game/arenas/arena_registry.gd`,
   `game/arenas/layout_schema.gd`, `game/arenas/scenery_batcher.gd`, `game/vehicles/pack/AGENTS.md`
 - **Touch ONLY:** new `game/arenas/pack/`, `game/arenas/` (`arena_registry.gd`, `layout_schema.gd`,

@@ -33,6 +33,7 @@ func _ready() -> void:
 	profile.apply_locale()
 	profile.apply_quality(Tuning.config, get_tree().root, false)
 	_load_vehicle_packs()
+	_load_arena_packs()
 	if VehicleRegistry.has(profile.preferred_car):
 		selected_car = profile.preferred_car
 	call_deferred("_wire_boot_scene")
@@ -45,6 +46,17 @@ func _load_vehicle_packs() -> void:
 		var problems: PackedStringArray = results[folder]
 		var line: String = "[packs] %s %s" % [folder, "loaded" if problems.is_empty() else "rejected: " + "; ".join(problems)]
 		print(line)  # logcat / stdout: device-side pack problems without opening DBG
+		if not problems.is_empty():
+			FlightLog.note(FlightRecorder.Category.ERR, line)
+
+
+## T-056a: installed arena packs are loaded once at boot; rejected folders are logged.
+func _load_arena_packs() -> void:
+	var results: Dictionary = ArenaPackLoader.scan()
+	for folder: String in results.keys():
+		var problems: PackedStringArray = results[folder]
+		var line: String = "[arena_packs] %s %s" % [folder, "loaded" if problems.is_empty() else "rejected: " + "; ".join(problems)]
+		print(line)
 		if not problems.is_empty():
 			FlightLog.note(FlightRecorder.Category.ERR, line)
 

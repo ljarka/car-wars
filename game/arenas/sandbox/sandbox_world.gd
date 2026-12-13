@@ -32,7 +32,7 @@ static func prepare(sandbox: Node3D, layout_path: String) -> Array[Transform3D]:
 		if n != null:
 			sandbox.remove_child(n)
 			n.queue_free()
-	arena = (load(ArenaRegistry.scene_path(arena_id)) as PackedScene).instantiate() as Node3D
+	arena = ArenaRegistry.instantiate(arena_id)
 	arena.name = "Arena"
 	sandbox.add_child(arena)
 	return ArenaBuilder.spawn_points(_layout())

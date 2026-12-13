@@ -56,7 +56,7 @@ func configure(p_arena_id: String, p_p1: String = VehicleRegistry.PROTOTYPE,
 func _ready() -> void:
 	var auth: Node = _auth if _auth != null else Authority
 	_auth = auth
-	arena = (load(ArenaRegistry.scene_path(arena_id)) as PackedScene).instantiate() as Node3D
+	arena = ArenaRegistry.instantiate(arena_id)
 	add_child(arena)
 	var layout: Dictionary = arena.get("layout") as Dictionary
 	spawn_points = ArenaBuilder.spawn_points(layout)

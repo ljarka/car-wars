@@ -57,7 +57,8 @@ static func vec3(value: Variant) -> Vector3:
 
 ## Problems found (empty = valid). `contract` adds the §7.1 counts (off for the test sandbox).
 ## `missions_only` layouts (T-055) may be up to 340 m wide and omit combat-only pad counts.
-static func validate(layout: Dictionary, contract: bool = true) -> PackedStringArray:
+## `pack_dir` enables `pack://assets/*.glb` scenery checks for downloaded arena packs (T-056a).
+static func validate(layout: Dictionary, contract: bool = true, pack_dir: String = "") -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	var missions_only: bool = bool(layout.get("missions_only", false))
 	var max_size: float = MAX_MISSION_SIZE_M if missions_only else 180.0
@@ -80,7 +81,15 @@ static func validate(layout: Dictionary, contract: bool = true) -> PackedStringA
 		if not (p is Dictionary) or not PREFABS.has(str((p as Dictionary).get("scene", ""))):
 			out.append("unknown prefab %s" % str(p))
 	for s: Variant in layout.get("scenery", []):
-		if not (s is Dictionary) or not ResourceLoader.exists(str((s as Dictionary).get("scene", ""))):
+		if not (s is Dictionary):
+			out.append("missing scenery %s" % str(s))
+			continue
+		var spath: String = str((s as Dictionary).get("scene", ""))
+		if spath.begins_with("pack://"):
+			var rel: String = spath.trim_prefix("pack://")
+			if pack_dir.is_empty() or not ArenaPackArchive.is_allowed_entry(rel) or not rel.ends_with(".glb") or not FileAccess.file_exists(pack_dir.path_join(rel)):
+				out.append("missing pack scenery %s" % str(s))
+		elif not ResourceLoader.exists(spath):
 			out.append("missing scenery %s" % str(s))
 	for r: Variant in layout.get("roads", []):
 		var rd: Dictionary = r if r is Dictionary else {}

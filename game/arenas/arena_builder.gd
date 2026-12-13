@@ -12,7 +12,7 @@ extends RefCounted
 const LAYER_WORLD: int = 1
 
 
-static func build(parent: Node3D, layout: Dictionary) -> Node3D:
+static func build(parent: Node3D, layout: Dictionary, pack_dir: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "Arena"
 	parent.add_child(root)
@@ -52,7 +52,8 @@ static func build(parent: Node3D, layout: Dictionary) -> Node3D:
 	var bound: float = ArenaDecor.PLAYABLE_COLLIDER_BOUND_M
 	if sz.size() == 2:
 		bound = maxf(bound, maxf(float(sz[0]), float(sz[1])) * 0.5 + 2.0)
-	ArenaDecor.place_scenery(root, layout.get("scenery", []), anim, bound)
+	var scenery_items: Array = _resolve_pack_scenery(layout.get("scenery", []) as Array, pack_dir)
+	ArenaDecor.place_scenery(root, scenery_items, anim, bound)
 	ArenaDecor.build_roads(root, layout.get("roads", []))
 	if str(layout.get("id", "")) == "arena:rooftop_helipad":
 		ArenaDecor.add_rooftop_beacons(root, anim)
@@ -124,6 +125,19 @@ static func debug_draw(parent: Node3D, path: WaypointPath) -> Node3D:
 		label.position = (path.nodes[id] as Vector3) + Vector3.UP * 2.0
 		root.add_child(label)
 	return root
+
+
+static func _resolve_pack_scenery(items: Array, pack_dir: String) -> Array:
+	if pack_dir.is_empty():
+		return items
+	var out: Array = []
+	for it: Variant in items:
+		var d: Dictionary = (it as Dictionary).duplicate()
+		var spath: String = str(d.get("scene", ""))
+		if spath.begins_with("pack://"):
+			d["scene"] = pack_dir.path_join(spath.trim_prefix("pack://"))
+		out.append(d)
+	return out
 
 
 static func _by_id(items: Array) -> Array:
