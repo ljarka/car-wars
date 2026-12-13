@@ -15,6 +15,7 @@ KIT = "res://assets/generated/warsaw_kit/"
 FOLIAGE = "res://assets/generated/foliage/"
 QTREES = "res://assets/quaternius_trees/"
 SCARS = "res://assets/sketchfab_cars/"
+KAY = "res://assets/kaykit_platformer/"
 
 HALF = 150.0  # 300 x 300 m playable town
 
@@ -237,6 +238,68 @@ def scenery():
         (58, 66, 0), (96, 66, 0), (58, 94, 180), (96, 94, 180),
     ]:
         s.append({"scene": KIT + "bench.glb", "pos": [x, 0.0, z], "yaw_deg": yaw, "cast_shadow": False})
+
+    # KayKit Platformer Pack (CC0) — funfair arches, jump hoops, flags, stars, chests, cones, signs.
+    # 4 colourful avenue arches framing Central Square.
+    for model, pos, yaw in [
+        ("arch_wide_yellow.gltf", [0, 0.0, -24], 0),
+        ("arch_wide_red.gltf", [0, 0.0, 24], 0),
+        ("arch_wide_blue.gltf", [-24, 0.0, 0], 90),
+        ("arch_wide_green.gltf", [24, 0.0, 0], 90),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.4, "cast_shadow": False})
+
+    # 4 colourful stunt hoops right over the Number Islands jump ramps!
+    for model, pos, yaw in [
+        ("hoop_yellow.gltf", [-98, 2.0, -44], 0),
+        ("hoop_blue.gltf", [-58, 2.0, -44], 0),
+        ("hoop_red.gltf", [-112, 2.0, -98], 90),
+        ("hoop_green.gltf", [-44, 2.0, -98], 90),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.4, "cast_shadow": False})
+
+    # Festive waving flags around islands, drawbridge, rooftops plaza & skittles lane.
+    flag_models = ["flag_A_blue.gltf", "flag_B_red.gltf", "flag_C_green.gltf", "flag_A_yellow.gltf"]
+    flag_pts = [
+        (-16, 0.0, -64), (16, 0.0, -64), (-16, 0.0, -72), (16, 0.0, -72),
+        (-96, 0.0, 62), (-64, 0.0, 62), (-96, 0.0, 114), (-64, 0.0, 114),
+        (68, 0.0, -68), (92, 0.0, -68), (68, 0.0, -92), (92, 0.0, -92),
+        (-14, 0.0, 78), (14, 0.0, 78),
+    ]
+    for i, (x, y, z) in enumerate(flag_pts):
+        s.append({"scene": KAY + flag_models[i % len(flag_models)], "pos": [x, y, z],
+                  "yaw_deg": (i * 45) % 360, "scale": 2.8, "cast_shadow": False})
+
+    # Giant colourful stars & gems floating above the carnival tents & Paint Workshop corners.
+    star_models = ["star_yellow.gltf", "star_blue.gltf", "star_green.gltf", "heart_red.gltf"]
+    for i, (x, y, z) in enumerate([
+        (-42, 11.5, 26), (42, 11.5, -24), (42, 11.5, 32), (-42, 11.5, -18),
+        (-11, 8.2, 82), (11, 8.2, 82),
+    ]):
+        s.append({"scene": KAY + star_models[i % len(star_models)], "pos": [x, y, z],
+                  "yaw_deg": i * 35, "scale": 2.6, "cast_shadow": False})
+
+    # Treasure chests along Coin Street + colourful cones along Skittles & Workshop.
+    for i, (x, z, yaw) in enumerate([
+        (67, 65, 0), (89, 65, 0), (67, 95, 180), (89, 95, 180),
+    ]):
+        m = "chest_large_yellow.gltf" if i % 2 == 0 else "chest_red.gltf"
+        s.append({"scene": KAY + m, "pos": [x, 0.0, z], "yaw_deg": yaw, "scale": 2.2, "cast_shadow": False})
+
+    for i, (x, z) in enumerate([
+        (-92, 54), (-68, 54), (-92, 46), (-68, 46),
+        (-12, 66), (12, 66), (-12, 74), (12, 74),
+    ]):
+        m = "cone_red.gltf" if i % 2 == 0 else "cone_yellow.gltf"
+        s.append({"scene": KAY + m, "pos": [x, 0.0, z], "yaw_deg": 0, "scale": 2.0, "cast_shadow": False})
+
+    # Directional park signs at Central Square corners.
+    for model, pos, yaw in [
+        ("signage_arrow_stand_blue.gltf", [-15, 0.0, -15], 45),
+        ("signage_arrow_stand_green.gltf", [15, 0.0, -15], 315),
+        ("signage_arrows_right_yellow.gltf", [15, 0.0, 15], 180),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.5, "cast_shadow": False})
     return s
 
 
