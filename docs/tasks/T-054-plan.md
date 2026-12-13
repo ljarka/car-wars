@@ -6,9 +6,10 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 
 ## Progress log
 - 2026-12-13: `MathQuiz` + `MissionGoal` + their unit tests (`test_math_quiz.gd`, `test_mission_goal.gd`, green),
-  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** `MissionCatalog` + Warsaw
-  `missions.json`, then `MissionDirector`, `MissionMarkers`, `MissionHud`, `MissionScene`, router/title, profile.
+  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** `MissionDirector`, `MissionMarkers`, `MissionHud`, `MissionScene`, router/title, profile.
 - Godot binary on the owner's Mac: `/Applications/Godot.app/Contents/MacOS/Godot` (not on PATH).
+
+- 2026-12-13: `MissionCatalog` + `missions/warsaw_bemowo/missions.json` + `test_mission_catalog.gd` (green).
 
 ## Owner decisions (do not re-litigate)
 - The owner's son is in 2nd grade (Polish primary school). Learning is **not** part of combat: math
@@ -32,12 +33,12 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 |---|---|---|---|
 | `game/core/math_quiz.gd` | `MathQuiz` | pure question generator, levels 1–4, 3 choices (±1/±2/±10 mistakes) | **done + tested** |
 | `game/missions/mission_goal.gd` | `MissionGoal` | pure goal logic: `knock_count`, `pick_zone` (gate/spots), `reach_zone`, `pickup` | **done + tested** |
-| `game/missions/mission_catalog.gd` | `MissionCatalog` | load + validate `res://missions/<arena>/missions.json` | todo |
+| `game/missions/mission_catalog.gd` | `MissionCatalog` | load + validate `res://missions/<arena>/missions.json` | **done + tested** |
 | `game/missions/mission_director.gd` | `MissionDirector` (Node) | state machine: intro → running → result → retry/next → summary; listens to `Authority.sim_event`; stars, level, profile save | todo |
 | `game/missions/mission_markers.gd` | `MissionMarkers` | 3D markers: gate posts + board (`Label3D` question) + 3 lane numbers; spot rings with numbers; reach beacon | todo |
 | `game/missions/mission_scene.gd` + `.tscn` | `MissionScene` (`ui:missions`) | host like `BattleScene` but 1 car, no `MatchController`; reuse `pause_menu.tscn` | todo |
 | `game/missions/mission_hud.gd` | `MissionHud` | `CanvasLayer`: task card, counter, DONE button, result card, stars, summary; `DriveControls`; `EdgeArrow` to the target | todo |
-| `game/missions/warsaw_bemowo/missions.json` | data | first 6 missions (below) | todo |
+| `game/missions/warsaw_bemowo/missions.json` | data | first 6 missions (below) | **done** (hill mission spawns on the roof drone pad) |
 | `game/missions/AGENTS.md` | docs | < 60 lines, Scope/Files/Public API/Tests | todo |
 
 ### Hooks into existing code

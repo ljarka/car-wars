@@ -1,0 +1,34 @@
+{
+  "arena": "warsaw_bemowo",
+  "missions": [
+    {
+      "id": "w_gate_1", "kind": "pick_zone", "pos": [-62, 4.4, -24], "yaw_deg": 0, "par_s": 30,
+      "text": {"pl": "Przejedź przez bramkę z wynikiem: {q}", "en": "Drive through the gate with the answer: {q}"}
+    },
+    {
+      "id": "w_lamps", "kind": "knock_count", "prop_kind": "lamp_post", "max": 6, "par_s": 90,
+      "text": {"pl": "Przewróć tyle latarni, ile wynosi {q}. Potem naciśnij GOTOWE.",
+               "en": "Knock down as many lamps as {q}. Then press DONE."}
+    },
+    {
+      "id": "w_drone", "kind": "pickup", "pickup_kind": "drone", "par_s": 90,
+      "text": {"pl": "Wjedź windą na dach wieżowca i weź skrzynkę z dronem.",
+               "en": "Ride the lift to the tower roof and take the drone crate."}
+    },
+    {
+      "id": "w_hill", "kind": "reach_zone", "pos": [-18, 8.4, -39], "radius_m": 6.0, "par_s": 40,
+      "spawn": {"pos": [-8, 37.3, -68.5], "yaw_deg": 180},
+      "text": {"pl": "Jesteś dronem! Sfruń z dachu na zieloną górkę.",
+               "en": "You are a drone! Fly down from the roof to the green hill."}
+    },
+    {
+      "id": "w_spots", "kind": "pick_zone", "spots": [[0, 4.4, -36], [0, 4.4, 0], [0, 4.4, 36]], "par_s": 45,
+      "text": {"pl": "Wjedź do koła z wynikiem: {q}", "en": "Drive into the circle with the answer: {q}"}
+    },
+    {
+      "id": "w_gate_2", "kind": "pick_zone", "pos": [62, 4.4, 24], "yaw_deg": 0, "par_s": 60,
+      "text": {"pl": "Jedź na drugą stronę osiedla. Przejedź przez bramkę z wynikiem: {q}",
+               "en": "Cross the estate. Drive through the gate with the answer: {q}"}
+    }
+  ]
+}

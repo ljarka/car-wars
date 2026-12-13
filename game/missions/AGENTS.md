@@ -8,11 +8,14 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
 ## Files
 - `mission_goal.gd` (`MissionGoal`) — pure goal logic: `knock_count`, `pick_zone` (gate / spots),
   `reach_zone`, `pickup`; fed by observations (no scene tree).
+- `mission_catalog.gd` (`MissionCatalog`) — loads/validates `missions/<arena>/missions.json`, `text_for`.
+- `warsaw_bemowo/missions.json` — 6 Warsaw missions (gate, lamps, drone, hill, spots, gate).
 - Question generator lives in `game/core/math_quiz.gd` (`MathQuiz`, pure).
-- Planned (see the plan): `mission_catalog.gd`, `mission_director.gd`, `mission_markers.gd`,
+- Planned (see the plan): `mission_director.gd`, `mission_markers.gd`,
   `mission_scene.gd/.tscn`, `mission_hud.gd`, `<arena>/missions.json`.
 
 ## Public API
+- `MissionCatalog.load_missions(arena_id)`, `validate(data)`, `text_for(mission, quiz, locale)`, `path_for`.
 - `MathQuiz.make(level, rng, min_answer, max_answer) -> MathQuiz`; fields `a`, `b`, `op`, `answer`,
   `choices` (3), `correct_index`; `text()` ("7 + 8"), `equation()` ("7 + 8 = 15"), `clamp_level`.
 - `MissionGoal.create(spec, quiz)`; `on_prop_destroyed(kind)`, `on_pickup(kind)`, `press_done()`,
@@ -22,4 +25,4 @@ bot, no 2P. Plan and progress: `docs/tasks/T-054-plan.md`.
   `match.mission_level_up_streak`, `match.mission_level_down_streak`.
 
 ## Tests
-- `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`.
+- `tests/unit/test_math_quiz.gd`, `tests/unit/test_mission_goal.gd`, `tests/unit/test_mission_catalog.gd`.
