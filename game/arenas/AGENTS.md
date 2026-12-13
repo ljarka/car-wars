@@ -26,7 +26,7 @@ every arena folder except `prefabs/`).
   4 corner ramps, solar HVACs, rooftop planters, 28 guardrails, 14 barrels, dense skyline).
 - `warsaw_bemowo/` — `.tscn` + `.gd` (`WarsawBemowo`, `warsaw_palette.tres`) + `layout.json` from
   `tools/assets/warsaw_kit/make_layout.py`: raised street (4.4 m), car park, blocks, school, `hill`, roof Drone Crate.
-- `education_town/` — `.tscn` + `.gd` (`EducationTown`, `EducationTownZones`, T-055) + `layout.json` from
+- `education_town/` — `.tscn` + `.gd` (`EducationTown`, `EducationTownZones`, `BowlingPin`, T-055) + `layout.json` from
   `tools/assets/education_town/make_layout.py`: 300x300 m `missions_only` town (zones 3, 4, 6, 8, 10, 11).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).

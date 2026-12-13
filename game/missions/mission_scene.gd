@@ -164,6 +164,7 @@ func _wire_director() -> void:
 		hud.show_intro(i, total, text))
 	director.goal_started.connect(func(goal: MissionGoal) -> void:
 		_last_ring_count = 0
+		get_tree().call_group(&"education_skittles", &"reset_pin")
 		markers.build(goal)
 		_refresh_target(goal)
 		hud.show_running(goal))
@@ -205,6 +206,8 @@ func _refresh_target(goal: MissionGoal) -> void:
 func _goal_waypoint(goal: MissionGoal, layout: Dictionary) -> Variant:
 	if not goal.zones.is_empty():
 		return markers.target_position()
+	if goal.spec.has("pos"):
+		return MissionGoal._vec3(goal.spec["pos"])
 	if goal.kind == "knock_count":
 		var want: String = str(goal.spec.get("prop_kind", ""))
 		var sum := Vector3.ZERO

@@ -98,13 +98,15 @@ static func _build_skittles(root: Node3D, cfg: Dictionary, mats: Dictionary) -> 
 	var arch: Vector3 = LayoutSchema.vec3(cfg.get("arch_pos", [-80.0, 0.0, 62.0]))
 	_arch(holder, arch, 22.0, 6.2, 0.0, "KRĘGLE · SKITTLES", mats)
 	var pin_scene: PackedScene = load(PIN_SCENE_PATH) as PackedScene
+	var pin_idx: int = 0
 	for item: Variant in cfg.get("items", []):
 		var d: Dictionary = item as Dictionary
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
 		var txt: String = str(d["label"])
-		var body := RigidBody3D.new()
+		var body := BowlingPin.new()
 		body.name = "Skittle_%s" % txt
-		body.position = pos + Vector3(0.0, 2.1, 0.0)
+		body.setup(pin_idx, pos + Vector3(0.0, 2.1, 0.0))
+		pin_idx += 1
 		body.mass = 18.0
 		body.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 		body.center_of_mass = Vector3(0.0, -0.55, 0.0)

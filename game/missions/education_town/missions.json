@@ -12,6 +12,11 @@
                "en": "Shooting Range (SE): shoot as many red barrels as {q}. Then press DONE."}
     },
     {
+      "id": "et_skittles", "kind": "knock_count", "prop_kind": "skittle", "pos": [-80, 0, 90], "max": 6, "par_s": 70,
+      "text": {"pl": "Kręgielnia (SW): zbij dokładnie tyle kręgli, ile wynosi {q}. Potem naciśnij GOTOWE.",
+               "en": "Skittles Alley (SW): knock down as many bowling pins as {q}. Then press DONE."}
+    },
+    {
       "id": "et_islands", "kind": "pick_zone",
       "spots": [[-98, 1.5, -58], [-58, 1.5, -58], [-58, 1.5, -98]], "par_s": 65,
       "text": {"pl": "Jedź nad jezioro (NW) i wyskocz z rampy na wyspę z wynikiem: {q}",
