@@ -6,6 +6,8 @@ class_name EducationTownZones
 extends RefCounted
 
 const WATER_MAT_PATH: String = "res://assets/look/water_surface.tres"
+const PIN_SCENE_PATH: String = "res://assets/bowling_pack/bowling_pin.glb"
+const PIN_TEX_DIR: String = "res://assets/bowling_pack"
 const LAYER_WORLD: int = 1
 const LAYER_VEHICLES: int = 2
 const LAYER_PROPS: int = 4
@@ -94,44 +96,45 @@ static func _build_skittles(root: Node3D, cfg: Dictionary, mats: Dictionary) -> 
 	var holder := _group(root, "NumberSkittles")
 	var arch: Vector3 = LayoutSchema.vec3(cfg.get("arch_pos", [-80.0, 0.0, 62.0]))
 	_arch(holder, arch, 22.0, 6.2, 0.0, "KRĘGLE · SKITTLES", mats)
+	var pin_scene: PackedScene = load(PIN_SCENE_PATH) as PackedScene
 	for item: Variant in cfg.get("items", []):
 		var d: Dictionary = item as Dictionary
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
 		var txt: String = str(d["label"])
 		var body := RigidBody3D.new()
 		body.name = "Skittle_%s" % txt
-		body.position = pos + Vector3(0.0, 1.5, 0.0)
+		body.position = pos + Vector3(0.0, 2.1, 0.0)
 		body.mass = 18.0
+		body.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+		body.center_of_mass = Vector3(0.0, -0.55, 0.0)
 		body.collision_layer = LAYER_PROPS
 		body.collision_mask = LAYER_WORLD | LAYER_VEHICLES | LAYER_PROPS
 		var col := CollisionShape3D.new()
 		var cyl_shape := CylinderShape3D.new()
-		cyl_shape.radius = 0.72
-		cyl_shape.height = 3.0
+		cyl_shape.radius = 0.64
+		cyl_shape.height = 4.2
 		col.shape = cyl_shape
 		body.add_child(col)
-		var pin := MeshInstance3D.new()
-		var pin_mesh := CylinderMesh.new()
-		pin_mesh.top_radius = 0.42
-		pin_mesh.bottom_radius = 0.75
-		pin_mesh.height = 3.0
-		pin_mesh.radial_segments = 12
-		pin.mesh = pin_mesh
-		pin.material_override = mats["white"] as Material
-		body.add_child(pin)
-		var band := MeshInstance3D.new()
-		var band_mesh := CylinderMesh.new()
-		band_mesh.top_radius = 0.56
-		band_mesh.bottom_radius = 0.60
-		band_mesh.height = 0.36
-		band_mesh.radial_segments = 12
-		band.mesh = band_mesh
-		band.material_override = mats["red"] as Material
-		band.position = Vector3(0.0, 0.72, 0.0)
-		body.add_child(band)
-		_label(body, txt, Vector3(0.0, -0.1, -0.78), 220, Color(0.85, 0.12, 0.12), 180.0)
-		_label(body, txt, Vector3(0.0, -0.1, 0.78), 220, Color(0.85, 0.12, 0.12), 0.0)
+		if pin_scene != null:
+			var pin_root: Node3D = pin_scene.instantiate() as Node3D
+			var mat := StandardMaterial3D.new()
+			var tex_path: String = "%s/pin_%s.png" % [PIN_TEX_DIR, txt]
+			var tex: Texture2D = load(tex_path) as Texture2D
+			if tex == null:
+				tex = load("%s/pin_blank.png" % PIN_TEX_DIR) as Texture2D
+			mat.albedo_texture = tex
+			mat.roughness = 0.26
+			mat.metallic = 0.04
+			_apply_material_recursive(pin_root, mat)
+			body.add_child(pin_root)
 		holder.add_child(body)
+
+
+static func _apply_material_recursive(node: Node, mat: Material) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).material_override = mat
+	for child: Node in node.get_children():
+		_apply_material_recursive(child, mat)
 
 
 static func _build_drawbridge(root: Node3D, cfg: Dictionary, mats: Dictionary) -> void:
