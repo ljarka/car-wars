@@ -17,6 +17,9 @@ static func build(parent: Node3D, mats: Dictionary) -> Node3D:
 	_build_market_stalls(root, pal, mats["white"] as Material)
 	_build_workshop_rainbow(root, pal)
 	_build_cannons(root)
+	var pipe := WarpSlidePipe.new()
+	pipe.name = "WarpSlidePipe"
+	root.add_child(pipe)
 	return root
 
 
