@@ -11,9 +11,7 @@ const COL_WRONG := Color(1.0, 0.25, 0.2, 0.55)
 const COL_CARD_ANS := Color(0.06, 0.09, 0.16, 1.0)
 ## Distinct per-choice highlight colours (no red or green — those are reserved for wrong/right).
 const CHOICE_COLORS: Array[Color] = [
-	Color(0.22, 0.78, 1.0, 1.0),
-	Color(1.0, 0.78, 0.16, 1.0),
-	Color(0.76, 0.42, 1.0, 1.0),
+	Color(0.22, 0.78, 1.0, 1.0), Color(1.0, 0.78, 0.16, 1.0), Color(0.76, 0.42, 1.0, 1.0),
 ]
 const COL_CARD_Q := Color(0.08, 0.14, 0.28, 1.0)
 const COL_BORDER_Q := Color(0.95, 0.97, 1.0, 1.0)
@@ -21,9 +19,9 @@ const COL_GLOW_Q := Color(0.55, 0.88, 1.0, 0.24)
 const NUMBER_FONT_PX: int = 210
 const NUMBER_PIXEL_M: float = 0.012
 const NUMBER_LIFT_M: float = 3.2
-const COL_RING_ACTIVE := Color(1.0, 0.84, 0.14, 1.0)
-const COL_RING_NEXT := Color(0.18, 0.78, 1.0, 0.92)
-const COL_RING_DONE := Color(0.25, 0.95, 0.35, 0.38)
+const COL_RING_ACTIVE := Color(1.0, 0.72, 0.06, 1.0)
+const COL_RING_NEXT := Color(0.88, 0.16, 0.92, 1.0)
+const COL_RING_DONE := Color(0.16, 0.90, 0.30, 1.0)
 const POST_H_M: float = 5.5
 const BEAM_H_M: float = 40.0
 
@@ -56,12 +54,9 @@ func _process(_delta: float) -> void:
 func clear() -> void:
 	for c: Node in get_children():
 		c.queue_free()
-	_discs.clear()
-	_rings.clear()
+	for arr: Array in [_discs, _rings, _badges, _answer_borders, _answer_glows]:
+		arr.clear()
 	_pickup_beam = null
-	_badges.clear()
-	_answer_borders.clear()
-	_answer_glows.clear()
 	_goal = null
 
 
@@ -75,14 +70,11 @@ func build(goal: MissionGoal) -> void:
 			for i: int in goal.zones.size():
 				var z: Dictionary = goal.zones[i]
 				var accent: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
-				var disc_col := Color(accent.r, accent.g, accent.b, 0.36)
-				var glow_col := Color(accent.r, accent.g, accent.b, 0.28)
-				_discs.append(_disc(z["pos"] as Vector3, float(z["radius"]), disc_col))
+				_discs.append(_disc(z["pos"] as Vector3, float(z["radius"]), Color(accent.r, accent.g, accent.b, 0.36)))
 				var txt: String = str(int(z["value"]))
-				var card_w: float = maxf(3.4, float(txt.length()) * 1.45 + 1.0)
 				_badge(txt, (z["pos"] as Vector3) + Vector3.UP * NUMBER_LIFT_M,
-					Vector2(card_w, 2.7), COL_CARD_ANS, accent, glow_col,
-					Color(1.0, 0.98, 0.90), true)
+					Vector2(maxf(3.4, float(txt.length()) * 1.45 + 1.0), 2.7), COL_CARD_ANS, accent,
+					Color(accent.r, accent.g, accent.b, 0.28), Color(1.0, 0.98, 0.90), true)
 			if goal.spec.has("pos") and not goal.spec.has("spots"):
 				_gate_frame(goal)
 		"reach_zone":
@@ -145,11 +137,11 @@ func update_progress(goal: MissionGoal) -> void:
 		if not is_instance_valid(_rings[i]):
 			continue
 		if i < goal.count:
-			_tint(_rings[i], COL_RING_DONE)
+			_ring_mat(_rings[i], COL_RING_DONE, 0.35)
 		elif i == goal.count:
-			_tint(_rings[i], COL_RING_ACTIVE, true)
+			_ring_mat(_rings[i], COL_RING_ACTIVE, 0.75)
 		else:
-			_tint(_rings[i], COL_RING_NEXT)
+			_ring_mat(_rings[i], COL_RING_NEXT, 0.45)
 
 
 func show_answer(goal: MissionGoal) -> void:
@@ -207,9 +199,8 @@ func _badge(text: String, pos: Vector3, card_size: Vector2, bg_col: Color, borde
 	var glow: MeshInstance3D = _plaque_quad(card_size + Vector2(0.9, 0.9), -0.10, glow_col, false, -1)
 	var border: MeshInstance3D = _plaque_quad(card_size + Vector2(0.32, 0.32), -0.07, border_col, true, 0)
 	var card: MeshInstance3D = _plaque_quad(card_size, -0.04, bg_col, true, 0)
-	l.add_child(glow)
-	l.add_child(border)
-	l.add_child(card)
+	for q: MeshInstance3D in [glow, border, card]:
+		l.add_child(q)
 	add_child(l)
 	_badges.append(l)
 	if track_answer:
@@ -262,16 +253,27 @@ func _beam(pos: Vector3) -> MeshInstance3D:
 	return mi
 
 
+func _ring_mat(mi: MeshInstance3D, col: Color, energy: float) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = 0.28
+	mat.metallic = 0.18
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = energy
+	mi.material_override = mat
+
+
 func _build_rings(goal: MissionGoal) -> void:
 	if goal.spec.has("pickup_pos"):
 		_pickup_beam = _beam(MissionGoal._vec3(goal.spec["pickup_pos"]))
 	var yaw_rad: float = deg_to_rad(float(goal.spec.get("yaw_deg", 0.0)))
 	var ring_basis: Basis = Basis(Vector3.UP, yaw_rad) * Basis(Vector3.RIGHT, PI * 0.5)
 	var torus := TorusMesh.new()
-	torus.inner_radius = 4.6
-	torus.outer_radius = 5.4
-	torus.rings = 24
-	torus.ring_segments = 10
+	torus.inner_radius = 4.5
+	torus.outer_radius = 6.3
+	torus.rings = 32
+	torus.ring_segments = 14
 	for i: int in goal.zones.size():
 		var pos: Vector3 = goal.zones[i]["pos"] as Vector3
 		var mi := MeshInstance3D.new()
@@ -282,7 +284,7 @@ func _build_rings(goal: MissionGoal) -> void:
 		add_child(mi)
 		_rings.append(mi)
 		var accent: Color = CHOICE_COLORS[i % CHOICE_COLORS.size()]
-		_badge(str(i + 1), pos + Vector3.UP * 6.5, Vector2(2.6, 2.4), COL_CARD_ANS, accent,
+		_badge(str(i + 1), pos + Vector3.UP * 7.4, Vector2(2.8, 2.5), COL_CARD_ANS, accent,
 			Color(accent.r, accent.g, accent.b, 0.25), Color(1.0, 0.98, 0.90), false)
 	update_progress(goal)
 
