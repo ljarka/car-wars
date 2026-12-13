@@ -81,11 +81,7 @@ def terrain():
     t.append(box((-95, 0.7, 88), (1.4, 1.4, 58.0), "accent"))
     t.append(box((-65, 0.7, 88), (1.4, 1.4, 58.0), "accent"))
 
-    # Zone 8: Answer Drawbridge / Gates (North Boulevard at z = -68) — 4 gate piers + overhead beam.
-    for px in (-14.5, -5.0, 5.0, 14.5):
-        t.append(box((px, 3.3, -68.0), (1.2, 6.6, 2.2), "concrete"))
-    t.append(box((0.0, 7.1, -68.0), (31.0, 1.6, 2.4), "accent"))
-    # Flanking bridge guard walls along the canal banks.
+    # Zone 8: North Canal banks (static concrete Math Gate removed; live quiz gate lives at z = -34).
     t.append(box((-22.0, 1.0, -68.0), (14.0, 2.0, 1.4), "rock"))
     t.append(box((22.0, 1.0, -68.0), (14.0, 2.0, 1.4), "rock"))
 
@@ -106,8 +102,6 @@ def prefabs():
         {"scene": "car_lift", "pos": [58.0, 0.0, -43.6], "yaw_deg": 0},
         # Roll-up garage door at the Paint Workshop entrance (spans X when yaw = 90).
         {"scene": "garage_door", "pos": [0.0, 0.0, 82.4], "yaw_deg": 90},
-        # Roll-up garage door at the center lane of the Answer Drawbridge / Gate.
-        {"scene": "garage_door", "pos": [0.0, 0.0, -68.0], "yaw_deg": 90},
     ]
 
 
@@ -539,12 +533,7 @@ def zones():
         "drawbridge": {
             "canal_pos": [0.0, 0.005, -68.0],
             "canal_size": [58.0, 14.0],
-            "board_pos": [0.0, 7.1, -66.7],
-            "lanes": [
-                {"pos": [-9.75, 5.2, -66.7], "label": "3"},
-                {"pos": [0.0, 5.2, -66.7], "label": "5"},
-                {"pos": [9.75, 5.2, -66.7], "label": "7"},
-            ],
+            "lanes": [],
         },
         "coin_street": {
             "arch_pos": [44.0, 0.0, 80.0],

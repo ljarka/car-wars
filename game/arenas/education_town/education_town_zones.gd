@@ -144,9 +144,10 @@ static func _build_drawbridge(root: Node3D, cfg: Dictionary, mats: Dictionary) -
 	var cp: Vector3 = LayoutSchema.vec3(cfg.get("canal_pos", [0.0, 0.06, -68.0]))
 	var cs: Array = cfg.get("canal_size", [58.0, 14.0]) as Array
 	_water_plane(holder, "Canal", cp, Vector2(float(cs[0]), float(cs[1])), mats["water"] as Material)
-	var bp: Vector3 = LayoutSchema.vec3(cfg.get("board_pos", [0.0, 7.1, -66.7]))
-	_label(holder, "BRAMA · MATH GATE", bp, 160, Color(1.0, 1.0, 1.0), 0.0)
-	_label(holder, "BRAMA · MATH GATE", bp + Vector3(0.0, 0.0, -2.6), 160, Color(1.0, 1.0, 1.0), 180.0)
+	if cfg.has("board_pos"):
+		var bp: Vector3 = LayoutSchema.vec3(cfg["board_pos"])
+		_label(holder, "BRAMA · MATH GATE", bp, 160, Color(1.0, 1.0, 1.0), 0.0)
+		_label(holder, "BRAMA · MATH GATE", bp + Vector3(0.0, 0.0, -2.6), 160, Color(1.0, 1.0, 1.0), 180.0)
 	for lane: Variant in cfg.get("lanes", []):
 		var d: Dictionary = lane as Dictionary
 		var pos: Vector3 = LayoutSchema.vec3(d["pos"])
