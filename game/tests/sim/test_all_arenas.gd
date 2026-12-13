@@ -7,7 +7,7 @@ extends TestCase
 
 const ALL_ARENAS: PackedStringArray = [
 	ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING,
-	ArenaRegistry.ROOFTOP_HELIPAD, ArenaRegistry.PRAIRIE_FARM, ArenaRegistry.WARSAW_BEMOWO,
+	ArenaRegistry.ROOFTOP_HELIPAD, ArenaRegistry.PRAIRIE_FARM,
 ]
 
 var _world: Node3D = null
@@ -66,10 +66,6 @@ func test_scrapyard_ring_every_waypoint_edge_drivable() -> void:
 
 func test_rooftop_helipad_every_waypoint_edge_drivable() -> void:
 	await _drive_every_edge(ArenaRegistry.ROOFTOP_HELIPAD)
-
-
-func test_warsaw_bemowo_every_waypoint_edge_drivable() -> void:
-	await _drive_every_edge(ArenaRegistry.WARSAW_BEMOWO)
 
 
 func test_prairie_farm_every_waypoint_edge_drivable() -> void:
@@ -150,17 +146,15 @@ func test_ten_second_drive_on_all_four_arenas() -> void:
 		await await_physics_frames(3)
 
 
-## T-045: the Warsaw sledding hill is solid at its crest height and a car can drive up the long
+## T-045: a terrain `hill` is solid at its crest height and a car can drive up the long
 ## east run and over the top without flipping.
-func test_warsaw_sledding_hill_collides_and_is_drivable() -> void:
+func test_sledding_hill_collides_and_is_drivable() -> void:
 	var holder := Node3D.new()
 	_world.add_child(holder)
-	var layout: Dictionary = ArenaRegistry.load_layout(ArenaRegistry.WARSAW_BEMOWO)
-	var hill: Dictionary = {}
-	for t: Variant in layout["terrain"]:
-		if str((t as Dictionary)["type"]) == "hill":
-			hill = t
-	assert_false(hill.is_empty(), "Warsaw has a hill")
+	var hill: Dictionary = {"type": "hill", "pos": [0.0, 0.0, 0.0], "size": [48.0, 6.0, 32.0],
+		"crest": [-6.0, 0.0], "material": "grass"}
+	var layout: Dictionary = {"id": "arena:test_hill", "size_m": [140, 140],
+		"ground": {"size_m": 200, "material": "ground"}, "terrain": [hill]}
 	ArenaBuilder.build(holder, layout)
 	await await_physics_frames(2)
 	var base: Vector3 = LayoutSchema.vec3(hill["pos"])

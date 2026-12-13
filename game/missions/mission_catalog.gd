@@ -8,6 +8,8 @@ extends RefCounted
 
 
 static func path_for(arena_id: String) -> String:
+	if ArenaRegistry.is_pack(arena_id):
+		return ArenaRegistry.pack_dir(arena_id).path_join("missions.json")
 	return "res://missions/%s/missions.json" % arena_id
 
 

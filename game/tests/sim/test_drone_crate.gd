@@ -101,13 +101,15 @@ func test_pickup_manager_drone_pad() -> void:
 	pm.teardown()
 
 
-func test_warsaw_tower_roof_has_the_drone_pad() -> void:
-	var layout: Dictionary = ArenaRegistry.load_layout(ArenaRegistry.WARSAW_BEMOWO)
+func test_education_town_tower_roof_has_the_drone_pad() -> void:
+	var layout: Dictionary = ArenaRegistry.load_layout(ArenaRegistry.EDUCATION_TOWN)
 	var roof: Array[Vector3] = []
 	for p: Variant in layout["pads"]:
 		if str((p as Dictionary)["kind"]) == DroneCrate.KIND:
-			roof.append(LayoutSchema.vec3((p as Dictionary)["pos"]))
-	assert_eq(roof.size(), 1, "one drone pad")
+			var pos: Vector3 = LayoutSchema.vec3((p as Dictionary)["pos"])
+			if pos.y > 30.0:
+				roof.append(pos)
+	assert_eq(roof.size(), 1, "one rooftop drone pad")
 	assert_true(roof[0].y > 30.0, "up on the tower roof (y %.1f)" % roof[0].y)
 	assert_true(LayoutSchema.validate(layout, true).is_empty(), "layout valid")
 

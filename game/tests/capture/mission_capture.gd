@@ -5,7 +5,7 @@ extends Node3D
 
 func _ready() -> void:
 	var scene := (load("res://missions/mission_scene.tscn") as PackedScene).instantiate() as MissionScene
-	scene.configure(ArenaRegistry.WARSAW_BEMOWO, VehicleRegistry.PROTOTYPE, null)
+	scene.configure(ArenaRegistry.EDUCATION_TOWN, VehicleRegistry.PROTOTYPE, null)
 	add_child(scene)
 	var view: String = OS.get_environment("CW_MISSION_VIEW")
 	if view == "gate" or view == "wrong":

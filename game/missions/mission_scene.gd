@@ -13,7 +13,7 @@ signal quit_requested
 const REF_ID: String = "ui:missions"
 const PAD_KINDS: PackedStringArray = ["boost", "drone"]
 
-@export var arena_id: String = ArenaRegistry.WARSAW_BEMOWO
+@export var arena_id: String = ArenaRegistry.EDUCATION_TOWN
 @export var vehicle_id: String = VehicleRegistry.PROTOTYPE
 @export var auto_start: bool = true
 

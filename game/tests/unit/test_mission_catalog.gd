@@ -2,10 +2,10 @@
 extends TestCase
 
 
-func test_warsaw_missions_load() -> void:
-	var list: Array[Dictionary] = MissionCatalog.load_missions("warsaw_bemowo")
-	assert_eq(list.size(), 6, "6 Warsaw missions")
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MissionCatalog.path_for("warsaw_bemowo")))
+func test_education_town_missions_load() -> void:
+	var list: Array[Dictionary] = MissionCatalog.load_missions("education_town")
+	assert_true(list.size() >= 8, "Education Town missions loaded (%d)" % list.size())
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MissionCatalog.path_for("education_town")))
 	assert_eq(MissionCatalog.validate(data).size(), 0, "valid: %s" % str(MissionCatalog.validate(data)))
 
 

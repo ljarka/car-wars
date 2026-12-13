@@ -2,7 +2,7 @@
 ## and name key. `missions_only` arenas (T-055) stay out of `ids()` (battle Arena Select) and are
 ## listed in `all_ids()`. Runtime arena packs (T-056a) register dynamically into `_packs`.
 ## Public (static): `DESERT_CANYON`, `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`,
-## `WARSAW_BEMOWO`, `EDUCATION_TOWN`, `ids(include_packs := true)`, `all_ids()`, `pack_ids()`,
+## `EDUCATION_TOWN`, `ids(include_packs := true)`, `all_ids()`, `pack_ids()`,
 ## `is_missions_only(id)`, `is_pack(id)`, `pack_manifest(id)`, `pack_dir(id)`, `register_pack`,
 ## `unregister_pack`, `instantiate(id) -> Node3D`, `has(id)`, `ref_id(id)`, `layout_path(id)`,
 ## `scene_path(id)`, `name_key(id)`, `load_layout(id) -> Dictionary`.
@@ -13,7 +13,6 @@ const DESERT_CANYON: String = "desert_canyon"
 const SCRAPYARD_RING: String = "scrapyard_ring"
 const ROOFTOP_HELIPAD: String = "rooftop_helipad"
 const PRAIRIE_FARM: String = "prairie_farm"
-const WARSAW_BEMOWO: String = "warsaw_bemowo"
 const EDUCATION_TOWN: String = "education_town"
 const PACK_SCENE: String = "res://arenas/pack/pack_arena.tscn"
 const ENTRIES: Dictionary = {
@@ -25,9 +24,6 @@ const ENTRIES: Dictionary = {
 		"scene": "res://arenas/rooftop_helipad/rooftop_helipad.tscn", "name": "ARENA_ROOFTOP_HELIPAD"},
 	"prairie_farm": {"ref": "arena:prairie_farm", "layout": "res://arenas/prairie_farm/layout.json",
 		"scene": "res://arenas/prairie_farm/prairie_farm.tscn", "name": "ARENA_PRAIRIE_FARM"},
-	"warsaw_bemowo": {"ref": "arena:warsaw_bemowo", "layout": "res://arenas/warsaw_bemowo/layout.json",
-		"scene": "res://arenas/warsaw_bemowo/warsaw_bemowo.tscn", "name": "ARENA_WARSAW_BEMOWO",
-		"has_missions": true},
 	"education_town": {"ref": "arena:education_town", "layout": "res://arenas/education_town/layout.json",
 		"scene": "res://arenas/education_town/education_town.tscn", "name": "ARENA_EDUCATION_TOWN",
 		"missions_only": true, "has_missions": true},
@@ -43,6 +39,7 @@ static func register_pack(manifest: ArenaPackManifest, dir_path: String) -> void
 		"scene": PACK_SCENE,
 		"name": manifest.display_name,
 		"missions_only": manifest.missions_only,
+		"has_missions": FileAccess.file_exists(dir_path.path_join("missions.json")),
 		"pack": true,
 		"manifest": manifest,
 		"dir": dir_path,
@@ -79,6 +76,10 @@ static func mission_ids() -> PackedStringArray:
 	for id: String in ENTRIES:
 		var d: Dictionary = ENTRIES[id] as Dictionary
 		if bool(d.get("has_missions", false)) and not bool(d.get("missions_only", false)):
+			out.append(id)
+	for id: String in _packs:
+		var pd: Dictionary = _packs[id] as Dictionary
+		if bool(pd.get("has_missions", false)) and not bool(pd.get("missions_only", false)):
 			out.append(id)
 	return out
 

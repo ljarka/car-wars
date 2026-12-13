@@ -35,9 +35,12 @@ from admin_store import Store, bc
 
 HERE = Path(__file__).resolve().parent
 BUILD_SCRIPT = HERE.parent / "build_catalog.py"
+ARENA_BUILD_SCRIPT = HERE.parent / "build_arena_catalog.py"
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
 SRC = DATA / "packs-src"
 PUBLIC = DATA / "public"
+ARENAS_SRC = DATA / "arenas-src"
+ARENAS_PUBLIC = DATA / "public-arenas"
 API_KEY = os.environ.get("CARWARS_API_KEY", "").strip()
 PORT = int(os.environ.get("PORT", "8765"))
 STORE = Store(DATA)
@@ -45,47 +48,65 @@ ALLOWED = [
     (re.compile(r"^/catalog\.json$"), "application/json"),
     (re.compile(r"^/packs/[a-z0-9_]{1,32}-v\d+\.zip$"), "application/zip"),
     (re.compile(r"^/thumbs/[a-z0-9_]{1,32}\.png$"), "image/png"),
+    (re.compile(r"^/arenas/catalog\.json$"), "application/json"),
+    (re.compile(r"^/arenas/packs/[a-z0-9_]{1,32}-v\d+\.zip$"), "application/zip"),
+    (re.compile(r"^/arenas/thumbs/[a-z0-9_]{1,32}\.png$"), "image/png"),
 ]
 
 _build_lock = threading.Lock()
 _built_fingerprint: object = None
+_arena_fingerprint: object = None
 
 
 def log(msg: str) -> None:
     print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
 
 
-def fingerprint() -> tuple:
-    if not SRC.is_dir():
+def fingerprint(folder: Path = SRC) -> tuple:
+    if not folder.is_dir():
         return ()
-    return tuple(sorted((str(p.relative_to(SRC)), p.stat().st_mtime_ns, p.stat().st_size)
-                        for p in SRC.rglob("*") if p.is_file()))
+    return tuple(sorted((str(p.relative_to(folder)), p.stat().st_mtime_ns, p.stat().st_size)
+                        for p in folder.rglob("*") if p.is_file()))
+
+
+def _rebuild_dir(script: Path, src: Path, pub: Path, tag: str) -> None:
+    src.mkdir(parents=True, exist_ok=True)
+    tmp = DATA / f".{pub.name}-new"
+    shutil.rmtree(tmp, ignore_errors=True)
+    run = subprocess.run([sys.executable, str(script), str(src), str(tmp)],
+                         capture_output=True, text=True)
+    for line in (run.stdout + run.stderr).splitlines():
+        log(f"[{tag}] {line}")
+    if run.returncode != 0:
+        shutil.rmtree(tmp, ignore_errors=True)
+        log(f"[{tag}] FAILED - still serving the previous catalog")
+        return
+    old = DATA / f".{pub.name}-old"
+    shutil.rmtree(old, ignore_errors=True)
+    if pub.exists():
+        pub.rename(old)
+    tmp.rename(pub)
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def rebuild_if_changed() -> None:
     global _built_fingerprint
     with _build_lock:
-        fp = fingerprint()
+        fp = fingerprint(SRC)
         if fp == _built_fingerprint:
             return
         _built_fingerprint = fp
-        SRC.mkdir(parents=True, exist_ok=True)
-        tmp = DATA / ".public-new"
-        shutil.rmtree(tmp, ignore_errors=True)
-        run = subprocess.run([sys.executable, str(BUILD_SCRIPT), str(SRC), str(tmp)],
-                             capture_output=True, text=True)
-        for line in (run.stdout + run.stderr).splitlines():
-            log(f"[build] {line}")
-        if run.returncode != 0:
-            shutil.rmtree(tmp, ignore_errors=True)
-            log("[build] FAILED - still serving the previous catalog")
+        _rebuild_dir(BUILD_SCRIPT, SRC, PUBLIC, "build")
+
+
+def rebuild_arenas_if_changed() -> None:
+    global _arena_fingerprint
+    with _build_lock:
+        fp = fingerprint(ARENAS_SRC)
+        if fp == _arena_fingerprint:
             return
-        old = DATA / ".public-old"
-        shutil.rmtree(old, ignore_errors=True)
-        if PUBLIC.exists():
-            PUBLIC.rename(old)
-        tmp.rename(PUBLIC)
-        shutil.rmtree(old, ignore_errors=True)
+        _arena_fingerprint = fp
+        _rebuild_dir(ARENA_BUILD_SCRIPT, ARENAS_SRC, ARENAS_PUBLIC, "build-arenas")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -127,7 +148,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._empty(404)
         if path == "/catalog.json":
             rebuild_if_changed()
-        file = PUBLIC / path.lstrip("/")
+        elif path == "/arenas/catalog.json":
+            rebuild_arenas_if_changed()
+        file = (ARENAS_PUBLIC / path[len("/arenas/"):]) if path.startswith("/arenas/") else (PUBLIC / path.lstrip("/"))
         if not file.is_file():
             return self._empty(404)
         data = file.read_bytes()
@@ -161,7 +184,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     rebuild_if_changed()
-    log(f"Car Wars vehicle library on :{PORT}/catalog.json "
+    rebuild_arenas_if_changed()
+    log(f"Car Wars vehicle & arena library on :{PORT}/catalog.json (+ /arenas/catalog.json) "
         f"({'API key required' if API_KEY else 'open, no API key'}), data {DATA}, "
         f"admin panel {'on :' + str(PORT) + '/admin' if admin.enabled() else 'off (no CARWARS_ADMIN_KEY)'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

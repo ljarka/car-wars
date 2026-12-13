@@ -45,6 +45,7 @@ var page: int = 0
 @onready var _prev_btn: Button = $Safe/VBox/Pager/PrevBtn
 @onready var _next_btn: Button = $Safe/VBox/Pager/NextBtn
 @onready var _page_lbl: Label = $Safe/VBox/Header/PageLabel
+@onready var _lib_btn: Button = $Safe/VBox/Header/LibraryBtn
 @onready var _diff_lbl: Label = $Safe/VBox/Footer/DiffLabel
 @onready var _diff_row: HBoxContainer = $Safe/VBox/Footer/DiffRow
 @onready var _fight_btn: Button = $Safe/VBox/Footer/FightBtn
@@ -54,6 +55,7 @@ var _cards: Dictionary = {}
 var _fillers: Array[Control] = []
 var _diff_btns: Dictionary = {}
 var _swipe_from: float = -1.0
+var _library: VehicleLibraryScreen = null
 
 
 func _ready() -> void:
@@ -61,6 +63,7 @@ func _ready() -> void:
 	_build_arena_cards()
 	_build_difficulty_buttons()
 	_back_btn.pressed.connect(func() -> void: back_requested.emit())
+	_lib_btn.pressed.connect(open_library)
 	_fight_btn.pressed.connect(func() -> void: arena_confirmed.emit(selected_arena, selected_difficulty))
 	_prev_btn.pressed.connect(func() -> void: show_page(page - 1))
 	_next_btn.pressed.connect(func() -> void: show_page(page + 1))
@@ -121,6 +124,36 @@ func select_difficulty(diff: int) -> void:
 		refresh_labels()
 
 
+func open_library() -> VehicleLibraryScreen:
+	if _library != null:
+		return _library
+	_library = (load(GaragePacksUi.LIBRARY_SCENE) as PackedScene).instantiate() as VehicleLibraryScreen
+	_library.initial_tab = VehicleLibraryScreen.TAB_ARENAS
+	_library.closed.connect(_on_library_closed)
+	add_child(_library)
+	return _library
+
+
+func _on_library_closed() -> void:
+	if _library != null:
+		_library.queue_free()
+		_library = null
+	_rebuild_arena_cards()
+	if not arena_ids().has(selected_arena) and not arena_ids().is_empty():
+		selected_arena = arena_ids()[0]
+	page = page_of(selected_arena)
+	refresh_labels()
+
+
+func _rebuild_arena_cards() -> void:
+	for child: Node in _grid.get_children():
+		_grid.remove_child(child)
+		child.queue_free()
+	_cards.clear()
+	_fillers.clear()
+	_build_arena_cards()
+
+
 func _build_arena_cards() -> void:
 	for id: String in arena_ids():
 		var panel: PanelContainer = PanelContainer.new()
@@ -142,7 +175,7 @@ func _build_arena_cards() -> void:
 		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		img.clip_contents = true
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		img.texture = load(ARENA_TEX_DIR + "arena_%s.png" % id) as Texture2D
+		img.texture = LibraryCardBuilder.arena_texture(id, ARENA_TEX_DIR)
 		var name_lbl: Label = Label.new()
 		name_lbl.add_theme_font_size_override("font_size", 26)
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,9 +184,8 @@ func _build_arena_cards() -> void:
 		desc_lbl.add_theme_font_size_override("font_size", 17)
 		desc_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.78, 0.88))
 		desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vbox.add_child(img)
-		vbox.add_child(name_lbl)
-		vbox.add_child(desc_lbl)
+		for child: Control in [img, name_lbl, desc_lbl]:
+			vbox.add_child(child)
 		panel.add_child(vbox)
 		_grid.add_child(panel)
 		_cards[id] = {"panel": panel, "name": name_lbl, "desc": desc_lbl}
@@ -182,6 +214,8 @@ func refresh_labels() -> void:
 			("ARENA_SELECT_TITLE_MISSIONS" if for_missions else
 			("ARENA_SELECT_TITLE_SANDBOX" if for_sandbox else "ARENA_SELECT_TITLE")))
 	_back_btn.text = tr("SETTINGS_BACK")
+	_lib_btn.visible = not for_2p
+	_lib_btn.text = tr("ARENA_LIBRARY_BTN")
 	_diff_lbl.text = tr("ARENA_2P_HOST_HINT" if for_2p else
 			("ARENA_MISSIONS_HINT" if for_missions else
 			("ARENA_SANDBOX_HINT" if for_sandbox else "ARENA_DIFFICULTY")))
@@ -204,7 +238,9 @@ func refresh_labels() -> void:
 		name_lbl.text = tr("ARENA_TEST_FIELD" if id == SandboxWorld.TEST_FIELD else ArenaRegistry.name_key(id))
 		name_lbl.add_theme_color_override("font_color",
 				Color(1.0, 0.86, 0.38, 1.0) if is_sel else Color(0.95, 0.88, 0.80, 0.92))
-		(c["desc"] as Label).text = tr(str(ARENA_DESC_KEYS.get(id, "")))
+		var desc_text: String = ArenaRegistry.pack_manifest(id).description if ArenaRegistry.is_pack(id) \
+			else tr(str(ARENA_DESC_KEYS.get(id, "")))
+		(c["desc"] as Label).text = desc_text
 		(c["panel"] as PanelContainer).add_theme_stylebox_override("panel", _card_style(is_sel))
 	for val: int in _diff_btns.keys():
 		var d: Dictionary = _diff_btns[val] as Dictionary
@@ -233,11 +269,7 @@ static func _diff_style(selected: bool) -> StyleBoxFlat:
 
 
 static func _card_style(selected: bool) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.16, 0.10, 0.06, 0.96) if selected else Color(0.09, 0.06, 0.05, 0.92)
-	sb.border_color = Color(1.0, 0.56, 0.10, 1.0) if selected else Color(0.42, 0.28, 0.19, 0.72)
-	sb.set_border_width_all(4 if selected else 2)
-	sb.set_corner_radius_all(12)
+	var sb: StyleBoxFlat = GarageCarousel.card_style(selected)
 	sb.content_margin_left = 14.0
 	sb.content_margin_right = 14.0
 	sb.content_margin_top = 14.0
@@ -257,11 +289,7 @@ func _notification(what: int) -> void:
 func _apply_safe_area() -> void:
 	var vp: Vector2 = get_viewport_rect().size
 	var sa: Rect2i = DisplayServer.get_display_safe_area()
-	var left: int = maxi(40, sa.position.x)
-	var top: int = maxi(24, sa.position.y)
-	var right: int = maxi(40, int(vp.x) - sa.end.x) if sa.size.x > 0 else 40
-	var bottom: int = maxi(24, int(vp.y) - sa.end.y) if sa.size.y > 0 else 24
-	_safe.add_theme_constant_override("margin_left", left)
-	_safe.add_theme_constant_override("margin_top", top)
-	_safe.add_theme_constant_override("margin_right", right)
-	_safe.add_theme_constant_override("margin_bottom", bottom)
+	_safe.add_theme_constant_override("margin_left", maxi(40, sa.position.x))
+	_safe.add_theme_constant_override("margin_top", maxi(24, sa.position.y))
+	_safe.add_theme_constant_override("margin_right", maxi(40, int(vp.x) - sa.end.x) if sa.size.x > 0 else 40)
+	_safe.add_theme_constant_override("margin_bottom", maxi(24, int(vp.y) - sa.end.y) if sa.size.y > 0 else 24)

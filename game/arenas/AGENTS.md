@@ -24,10 +24,9 @@ every arena folder except `prefabs/`).
 - `rooftop_helipad/` — `rooftop_helipad.tscn` + `.gd` (`RooftopHelipad`, `arena:rooftop_helipad`,
   `fall_off_zone`, `setup_hazards`) + `layout.json` (148x148 m dusk roof, bordered `H` pad, 2 side decks,
   4 corner ramps, solar HVACs, rooftop planters, 28 guardrails, 14 barrels, dense skyline).
-- `warsaw_bemowo/` — `.tscn` + `.gd` (`WarsawBemowo`, `warsaw_palette.tres`) + `layout.json` from
-  `tools/assets/warsaw_kit/make_layout.py`: raised street (4.4 m), car park, blocks, school, `hill`, roof Drone Crate.
 - `education_town/` — `.tscn` + `.gd` (`EducationTown`, `EducationTownZones`, `EducationTownTower`, `BowlingPin`, T-055) + `layout.json` from
   `tools/assets/education_town/make_layout.py`: 300x300 m `missions_only` town (zones 3, 4, 6, 8, 10, 11; `balloon_lift`).
+- Downloadable arena packs (`pack/`): `ArenaLibrary` + `tools/vehicle_packs/arenas_src/warsaw_bemowo/` (Warsaw Bemowo packaged as a downloadable pack; all mechanics built-in).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),

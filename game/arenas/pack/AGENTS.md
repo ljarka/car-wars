@@ -14,6 +14,8 @@ Downloadable arena packs (T-056a, mirrors ADR 0023): data-only arenas (`manifest
   atomic replace (failed update keeps the old version), `uninstall`, `installed_version`.
 - `arena_pack_loader.gd` (`ArenaPackLoader`) — scans `user://arena_packs/`, validates
   `manifest.json` + `layout.json` + `pack://assets/*.glb` triangle caps, registers in `ArenaRegistry`.
+- `arena_library.gd` (`ArenaLibrary`, T-056b) — HTTP client for `<server>/arenas/catalog.json`,
+  downloads `.zip` + thumbnails using `LibraryServer`, installs/updates/uninstalls via `ArenaPackInstaller`.
 - `pack_arena.tscn` + `pack_arena.gd` (`PackArena`) — generic arena scene that loads any
   registered pack's `layout.json`, `LookPalette`, `ArenaBuilder`, and optional `EducationTownZones`.
 

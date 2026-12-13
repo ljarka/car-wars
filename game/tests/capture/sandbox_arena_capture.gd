@@ -14,6 +14,6 @@ func _ready() -> void:
 		return
 	var arena: String = OS.get_environment("CW_SANDBOX_ARENA")
 	var car: String = OS.get_environment("CW_SANDBOX_CAR")
-	SandboxWorld.arena_id = arena if arena != "" else ArenaRegistry.WARSAW_BEMOWO
+	SandboxWorld.arena_id = arena if arena != "" else ArenaRegistry.PRAIRIE_FARM
 	SandboxVehicles.player_vehicle = car if VehicleRegistry.has(car) else VehicleRegistry.VIPER
 	add_child((load("res://arenas/sandbox/sandbox.tscn") as PackedScene).instantiate())

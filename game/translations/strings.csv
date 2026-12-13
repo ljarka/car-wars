@@ -313,3 +313,13 @@ ARENA_EDUCATION_TOWN,Education Town,Miasteczko Edukacyjne
 ARENA_DESC_EDUCATION_TOWN,Big 300 m learning town · islands · towers · skittles · coin street · paint shop,Duże miasteczko 300 m · wyspy · wieże · kręgle · ulica monet · lakiernia
 ARENA_SELECT_TITLE_MISSIONS,CHOOSE MISSION ARENA,WYBIERZ ARENĘ MISJI
 ARENA_MISSIONS_HINT,Big learning arenas · no combat · drive at your own pace,Duże areny edukacyjne · bez walki · jedź w swoim tempie
+LIB_TAB_VEHICLES,CARS,AUTA
+LIB_TAB_ARENAS,ARENAS,ARENY
+LIB_ARENA_TITLE,ARENA LIBRARY,BIBLIOTEKA AREN
+LIB_ARENA_EMPTY,No downloadable arenas on this server yet.,Na tym serwerze nie ma jeszcze aren do pobrania.
+LIB_ARENA_HINT,"Download arenas to play in solo battles, Sandbox, or Missions.","Pobierz areny, aby grać w bitwach solo, Sandboxie lub Misjach."
+LIB_ARENA_BATTLE,Battle & Sandbox,Bitwa i Sandbox
+LIB_ARENA_BATTLE_MISSIONS,Battle · Sandbox · Missions,Bitwa · Sandbox · Misje
+LIB_ARENA_MISSIONS_ONLY,Missions only,Tylko misje
+LIB_DELETED_OK,Removed %s.,Usunięto %s.
+ARENA_LIBRARY_BTN,LIBRARY,BIBLIOTEKA

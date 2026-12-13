@@ -5,7 +5,8 @@ FROM python:3.12-alpine
 WORKDIR /app
 RUN pip install --no-cache-dir pillow
 COPY game/config/default_tuning.json game/config/tuning_schema.json game/config/
-COPY tools/vehicle_packs/build_catalog.py tools/vehicle_packs/render_thumb.py tools/vehicle_packs/
+COPY tools/vehicle_packs/build_catalog.py tools/vehicle_packs/build_arena_catalog.py \
+     tools/vehicle_packs/render_thumb.py tools/vehicle_packs/
 COPY tools/vehicle_packs/server/server.py tools/vehicle_packs/server/admin.py \
      tools/vehicle_packs/server/admin_store.py tools/vehicle_packs/server/admin.html \
      tools/vehicle_packs/server/admin_auth.py tools/vehicle_packs/server/admin_login.html \

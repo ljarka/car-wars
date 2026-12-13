@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "warsaw_bemowo",
+  "name": "Warszawa · Bemowo",
+  "version": 1,
+  "palette": "warsaw",
+  "missions_only": false,
+  "description": "Osiedle bloków, park, boisko, garaż i wjazd windą na dach z dronem."
+}

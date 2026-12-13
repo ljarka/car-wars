@@ -55,6 +55,21 @@ custom_minimum_size = Vector2(160, 62)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
+[node name="TabRow" type="HBoxContainer" parent="Safe/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="VehiclesTabBtn" type="Button" parent="Safe/VBox/TabRow"]
+custom_minimum_size = Vector2(210, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="ArenasTabBtn" type="Button" parent="Safe/VBox/TabRow"]
+custom_minimum_size = Vector2(210, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
 [node name="Status" type="Label" parent="Safe/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.86, 0.78, 0.92)

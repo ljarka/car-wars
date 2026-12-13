@@ -48,57 +48,40 @@ func test_car_rides_lift_to_roof_and_back() -> void:
 			"car returned safely to street level (y=%.2f)" % car.global_position.y)
 
 
-## Owner report 2026-12-10: the guide frame stuck out above the roof (car drove through the top
-## beam) and the rooftop house had no collider. Frame now ends at roof level; the house is solid.
-func test_warsaw_lift_frame_ends_at_roof_and_roof_house_is_solid() -> void:
-	var arena: Node3D = (load(ArenaRegistry.scene_path(ArenaRegistry.WARSAW_BEMOWO)) as PackedScene).instantiate() as Node3D
-	_world.add_child(arena)
+## Guide frame ends at roof level and a car rides `car_lift.tscn` to a roof and drives off onto it.
+func test_lift_frame_ends_at_roof_and_car_drives_onto_roof() -> void:
+	tick_budget = 1400
+	var lift: CarLift = (load(LIFT) as PackedScene).instantiate() as CarLift
+	lift.dwell_bottom_s = 0.5
+	lift.travel_s = 6.5
+	lift.dwell_top_s = 3.5
+	_world.add_child(lift)
+	var roof_y: float = lift.travel_height_m
+	var roof_body := StaticBody3D.new()
+	roof_body.collision_layer = 1
+	roof_body.position = Vector3(0.0, roof_y * 0.5, -14.4)
+	var roof_col := CollisionShape3D.new()
+	var roof_box := BoxShape3D.new()
+	roof_box.size = Vector3(20.0, roof_y, 22.0)
+	roof_col.shape = roof_box
+	roof_body.add_child(roof_col)
+	_world.add_child(roof_body)
 	await await_physics_frames(2)
-	var lift: CarLift = arena.find_children("*", "CarLift", true, false)[0] as CarLift
-	var roof_y: float = lift.global_position.y + lift.travel_height_m
 	var frame_top: float = -INF
 	for n: Node in lift.get_node("GuideFrame").get_children():
 		if n is MeshInstance3D:
 			var mi: MeshInstance3D = n as MeshInstance3D
 			frame_top = maxf(frame_top, (mi.global_transform * mi.get_aabb()).end.y)
 	assert_true(frame_top <= roof_y + 0.05, "frame top %.2f not above roof %.2f" % [frame_top, roof_y])
-	var space: PhysicsDirectSpaceState3D = arena.get_world_3d().direct_space_state
-	var house: Dictionary = space.intersect_ray(
-			PhysicsRayQueryParameters3D.create(Vector3(6.0, roof_y + 10.0, -68.5), Vector3(6.0, 0.0, -68.5)))
-	assert_true(not house.is_empty() and (house["position"] as Vector3).y > roof_y + 2.0,
-			"roof house collider tops out above the roof (%s)" % str(house.get("position")))
-	var side: Dictionary = space.intersect_ray(
-			PhysicsRayQueryParameters3D.create(Vector3(-0.5, roof_y + 1.0, -68.5), Vector3(12.0, roof_y + 1.0, -68.5)))
-	assert_true(not side.is_empty() and absf((side["position"] as Vector3).x - 3.0) < 0.1,
-			"a car driving east on the roof hits the house's west wall (%s)" % str(side.get("position")))
-
-
-## T-037: a car rides the real Warsaw lift to the tower roof, drives off north onto the roof and
-## stays on it (no frame to pass through, no fall).
-func test_warsaw_car_rides_lift_and_drives_onto_roof() -> void:
-	tick_budget = 1400
-	var arena: Node3D = (load(ArenaRegistry.scene_path(ArenaRegistry.WARSAW_BEMOWO)) as PackedScene).instantiate() as Node3D
-	_world.add_child(arena)
-	var lift: CarLift = arena.find_children("*", "CarLift", true, false)[0] as CarLift
-	var roof_y: float = lift.global_position.y + lift.travel_height_m
 	var car: ChassisPhysics = VehicleRegistry.instantiate(VehicleRegistry.BRUISER, 0)
-	car.position = lift.global_position + Vector3(0.0, 1.2, 1.0)
+	car.position = Vector3(0.0, 1.2, 1.0)
 	_world.add_child(car)
-	var frames_to_top: int = ceili((lift.dwell_bottom_s + lift.travel_s + 0.4) * 60.0)
-	for _i: int in frames_to_top:
+	for _i: int in ceili((lift.dwell_bottom_s + lift.travel_s + 0.3) * 60.0):
 		ChassisFixture.drive(car, 0.0, 0.0)
 		await await_physics_frames(1)
-	assert_true(car.global_position.y > roof_y - 0.5, "car at the roof on the lift (y=%.2f, roof %.2f)"
-			% [car.global_position.y, roof_y])
-	var forward: Vector3 = -car.global_transform.basis.z
-	var z0: float = car.global_position.z
+	assert_true(car.global_position.y > roof_y - 0.5, "car at roof on lift (y=%.2f)" % car.global_position.y)
 	for _i: int in 90:
 		ChassisFixture.drive(car, 0.6, 0.0)
 		await await_physics_frames(1)
-	for _i: int in 30:
-		ChassisFixture.drive(car, -1.0, 0.0)
-		await await_physics_frames(1)
-	var moved: float = (car.global_position.z - z0) * signf(forward.z)
-	print("[T-037] lift->roof: moved %.1f m, y %.2f (roof %.2f), z %.1f" % [moved, car.global_position.y, roof_y, car.global_position.z])
-	assert_true(car.global_position.z < -64.0, "car drove off the lift onto the roof (z=%.1f)" % car.global_position.z)
-	assert_true(absf(car.global_position.y - roof_y) < 1.5, "car stays on the roof (y=%.2f)" % car.global_position.y)
+	assert_true(car.global_position.z < -4.0, "car drove off lift onto roof (z=%.1f)" % car.global_position.z)
+	assert_true(absf(car.global_position.y - roof_y) < 1.5, "car stays on roof (y=%.2f)" % car.global_position.y)

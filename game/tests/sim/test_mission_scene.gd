@@ -10,7 +10,7 @@ var _scene: MissionScene = null
 func before_each() -> void:
 	tick_budget = 1200
 	_scene = (load("res://missions/mission_scene.tscn") as PackedScene).instantiate() as MissionScene
-	_scene.configure(ArenaRegistry.WARSAW_BEMOWO, VehicleRegistry.PROTOTYPE, ProfileStore.new(PROFILE_PATH))
+	_scene.configure(ArenaRegistry.EDUCATION_TOWN, VehicleRegistry.PROTOTYPE, ProfileStore.new(PROFILE_PATH))
 	add_child(_scene)
 
 
@@ -46,7 +46,7 @@ func test_right_lane_passes_wrong_lane_shows_answer() -> void:
 	assert_eq(_scene.director.phase, MissionDirector.Phase.RESULT, "result banner after the lane")
 	assert_eq(_scene.director.goal.state, MissionGoal.State.PASSED, "right lane passes")
 	assert_false(_scene.hud.card_open(), "no modal card after passing")
-	assert_true(int(_scene.profile.mission_stars.get("w_gate_1", 0)) >= 1, "stars saved")
+	assert_true(int(_scene.profile.mission_stars.get("et_drawbridge", 0)) >= 1, "stars saved")
 	_scene.director.next()
 	_scene.director.show_mission(0)
 	_scene.director.reset_requested.emit(_lane_spawn(false))
