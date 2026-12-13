@@ -159,8 +159,16 @@ func _wire_director() -> void:
 		hud.show_intro(i, total, text))
 	director.goal_started.connect(func(goal: MissionGoal) -> void:
 		markers.build(goal)
-		_target.global_position = markers.target_position()
-		hud.set_target(_target if not goal.zones.is_empty() else null)
+		var layout_d: Dictionary = arena.get("layout") as Dictionary if arena != null else {}
+		var t_pos: Variant = _goal_waypoint(goal, layout_d)
+		var zone_pts: Array[Vector3] = []
+		for z: Dictionary in goal.zones:
+			zone_pts.append(z["pos"] as Vector3)
+		if t_pos is Vector3:
+			_target.global_position = t_pos as Vector3
+			hud.set_target(_target, zone_pts)
+		else:
+			hud.set_target(null)
 		hud.show_running(goal))
 	director.progress_changed.connect(hud.update_progress)
 	director.result_shown.connect(func(info: Dictionary) -> void:
@@ -174,6 +182,27 @@ func _wire_director() -> void:
 	hud.retry_pressed.connect(director.retry)
 	hud.next_pressed.connect(director.next)
 	hud.back_pressed.connect(func() -> void: quit_requested.emit())
+
+
+func _goal_waypoint(goal: MissionGoal, layout: Dictionary) -> Variant:
+	if not goal.zones.is_empty():
+		return markers.target_position()
+	if goal.kind == "knock_count":
+		var want: String = str(goal.spec.get("prop_kind", ""))
+		var sum := Vector3.ZERO
+		var count: int = 0
+		for spec: Dictionary in ArenaBuilder.prop_specs(layout):
+			if want.is_empty() or str(spec.get("kind", "")) == want:
+				sum += spec["pos"] as Vector3
+				count += 1
+		if count > 0:
+			return sum / float(count)
+	if goal.kind == "pickup":
+		var want_pad: String = str(goal.spec.get("pickup_kind", ""))
+		for pad: Dictionary in _pads(layout):
+			if want_pad.is_empty() or str(pad.get("kind", "")) == want_pad:
+				return pad["pos"] as Vector3
+	return null
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:

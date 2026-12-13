@@ -35,6 +35,7 @@ var _primary: Button = null
 var _secondary: Button = null
 var _controls: DriveControls = null
 var _arrow: EdgeArrow = null
+var _minimap: MissionMinimap = null
 var _task_text: String = ""
 var _pill_prefix: String = ""
 var _count_suffix: String = ""
@@ -57,6 +58,8 @@ func _ready() -> void:
 	_root.add_child(_controls)
 	_arrow = EdgeArrow.new()
 	_root.add_child(_arrow)
+	_minimap = MissionMinimap.new()
+	_root.add_child(_minimap)
 	_bar = PanelContainer.new()
 	_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_bar.offset_left = -560.0
@@ -114,12 +117,17 @@ func bind(host: Node) -> void:
 		return host.call("boost_meter", 0) if is_instance_valid(host) else null)
 	_cam = (host.get("camera") as ChaseCamera).camera
 	_car = host.call("get_car", 0) as Node3D
+	var arena_node: Node = host.get("arena") as Node
+	var layout: Dictionary = arena_node.get("layout") as Dictionary if arena_node != null and arena_node.get("layout") is Dictionary else {}
+	_minimap.setup(layout, _car)
 
 
-## The arrow points at `node` (null = no arrow).
-func set_target(node: Node3D) -> void:
+## The arrow and minimap point at `node` (null = no target).
+func set_target(node: Node3D, zones: Array[Vector3] = []) -> void:
 	_arrow.set_targets(_cam, _car, node)
 	_arrow.visible = node != null
+	if _minimap != null:
+		_minimap.set_target_pos(node.global_position if node != null else Vector3.ZERO, node != null, zones)
 
 
 func card_open() -> bool:
@@ -153,7 +161,8 @@ func update_progress(goal: MissionGoal) -> void:
 		_count_suffix = " · %d" % goal.count
 	else:
 		_count_suffix = ""
-	_refresh_pill()
+	if _pill != null:
+		_pill.text = "%s%s ▼" % [_pill_prefix if not _pill_prefix.is_empty() else "?", _count_suffix]
 
 
 func show_result(info: Dictionary) -> void:
@@ -190,9 +199,7 @@ func toggle_bar() -> void:
 
 
 func _on_bar_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
-		_set_bar_expanded(false)
-	elif ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed:
+	if (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed) or (ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed):
 		_set_bar_expanded(false)
 
 
@@ -217,10 +224,6 @@ func _set_bar_expanded(expanded: bool, auto_hide_s: float = 0.0) -> void:
 	_bar.visible = _bar_active and expanded
 	_pill.visible = _bar_active and not expanded
 	_bar_timer = auto_hide_s if expanded else 0.0
-	_refresh_pill()
-
-
-func _refresh_pill() -> void:
 	if _pill != null:
 		_pill.text = "%s%s ▼" % [_pill_prefix if not _pill_prefix.is_empty() else "?", _count_suffix]
 
