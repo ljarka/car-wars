@@ -98,8 +98,8 @@ def terrain():
 
 def prefabs():
     return [
-        # Car lift on the south face of Tower 4 (58, -58, depth 22 -> south wall at z = -47).
-        {"scene": "car_lift", "pos": [58.0, 0.0, -43.6], "yaw_deg": 0},
+        # Hot-air balloon lift on the south face of Tower 4 (58, -58, depth 22 -> south wall at z = -47).
+        {"scene": "balloon_lift", "pos": [58.0, 0.0, -43.6], "yaw_deg": 0},
         # Roll-up garage door at the Paint Workshop entrance (spans X when yaw = 90).
         {"scene": "garage_door", "pos": [0.0, 0.0, 82.4], "yaw_deg": 90},
     ]

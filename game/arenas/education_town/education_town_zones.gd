@@ -80,6 +80,8 @@ static func _build_rooftops(root: Node3D, cfg: Dictionary, mats: Dictionary) -> 
 		var flat: Label3D = _label(holder, txt, pos + Vector3(0.0, 0.14, 0.0), 420, Color(0.98, 0.96, 0.88), 0.0)
 		flat.rotation_degrees.x = -90.0
 		_label(holder, txt, pos + Vector3(0.0, 3.6, 0.0), 320, Color(1.0, 0.92, 0.25), 0.0, true)
+		if pos.y >= 30.0:
+			EducationTownTower.build(holder, pos, mats)
 		i += 1
 
 

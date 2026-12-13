@@ -737,7 +737,7 @@
   ],
   "prefabs": [
     {
-      "scene": "car_lift",
+      "scene": "balloon_lift",
       "pos": [
         58.0,
         0.0,

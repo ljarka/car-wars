@@ -1,0 +1,247 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://sim/props/car_lift.gd" id="1_lift"]
+
+[sub_resource type="BoxShape3D" id="deck_shape"]
+size = Vector3(6, 0.36, 6.8)
+[sub_resource type="BoxMesh" id="deck_mesh"]
+size = Vector3(6, 0.36, 6.8)
+[sub_resource type="StandardMaterial3D" id="wicker_mat"]
+albedo_color = Color(0.62, 0.42, 0.22, 1)
+roughness = 0.78
+[sub_resource type="BoxMesh" id="rail_mesh"]
+size = Vector3(0.32, 0.56, 6.8)
+[sub_resource type="StandardMaterial3D" id="wicker_dark_mat"]
+albedo_color = Color(0.46, 0.29, 0.14, 1)
+roughness = 0.75
+[sub_resource type="BoxMesh" id="brass_trim_mesh"]
+size = Vector3(0.36, 0.1, 6.84)
+[sub_resource type="StandardMaterial3D" id="brass_mat"]
+albedo_color = Color(0.95, 0.76, 0.24, 1)
+metallic = 0.65
+roughness = 0.3
+[sub_resource type="SphereMesh" id="lantern_mesh"]
+radius = 0.22
+height = 0.44
+radial_segments = 10
+rings = 6
+[sub_resource type="StandardMaterial3D" id="flame_mat"]
+albedo_color = Color(1, 0.78, 0.22, 1)
+emission_enabled = true
+emission = Color(1, 0.54, 0.1, 1)
+emission_energy_multiplier = 2.6
+roughness = 0.25
+[sub_resource type="CylinderMesh" id="rope_front_mesh"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 5.8
+radial_segments = 8
+[sub_resource type="CylinderMesh" id="rope_back_mesh"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 6.36
+radial_segments = 8
+[sub_resource type="StandardMaterial3D" id="rope_mat"]
+albedo_color = Color(0.86, 0.76, 0.56, 1)
+roughness = 0.85
+[sub_resource type="TorusMesh" id="burner_ring_mesh"]
+inner_radius = 1.2
+outer_radius = 1.48
+rings = 16
+ring_segments = 8
+[sub_resource type="SphereMesh" id="flame_mesh"]
+radius = 0.52
+height = 1.25
+radial_segments = 12
+rings = 8
+[sub_resource type="CylinderMesh" id="throat_mesh"]
+top_radius = 2.4
+bottom_radius = 1.35
+height = 2.2
+radial_segments = 18
+[sub_resource type="SphereMesh" id="env_gold_mesh"]
+radius = 3.8
+height = 8.4
+radial_segments = 20
+rings = 12
+[sub_resource type="SphereMesh" id="env_gore_mesh"]
+radius = 3.86
+height = 8.46
+radial_segments = 20
+rings = 12
+[sub_resource type="TorusMesh" id="belt_mesh"]
+inner_radius = 3.68
+outer_radius = 3.96
+rings = 24
+ring_segments = 8
+[sub_resource type="StandardMaterial3D" id="gold_fabric_mat"]
+albedo_color = Color(1, 0.8, 0.16, 1)
+roughness = 0.42
+[sub_resource type="StandardMaterial3D" id="red_fabric_mat"]
+albedo_color = Color(0.92, 0.2, 0.22, 1)
+roughness = 0.42
+[sub_resource type="StandardMaterial3D" id="blue_fabric_mat"]
+albedo_color = Color(0.16, 0.54, 0.96, 1)
+roughness = 0.42
+[sub_resource type="StandardMaterial3D" id="white_fabric_mat"]
+albedo_color = Color(0.97, 0.97, 0.99, 1)
+roughness = 0.4
+[sub_resource type="BoxMesh" id="dock_border_x"]
+size = Vector3(7.0, 0.14, 0.34)
+[sub_resource type="CylinderMesh" id="bollard_mesh"]
+top_radius = 0.22
+bottom_radius = 0.26
+height = 1.1
+radial_segments = 10
+
+[node name="BalloonLift" type="Node3D"]
+script = ExtResource("1_lift")
+
+[node name="Platform" type="AnimatableBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = true
+
+[node name="DeckCol" type="CollisionShape3D" parent="Platform"]
+position = Vector3(0, -0.12, 0)
+shape = SubResource("deck_shape")
+[node name="DeckMesh" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, -0.12, 0)
+mesh = SubResource("deck_mesh")
+material_override = SubResource("wicker_mat")
+[node name="RailL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-2.88, 0.32, 0)
+mesh = SubResource("rail_mesh")
+material_override = SubResource("wicker_dark_mat")
+[node name="RailR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(2.88, 0.32, 0)
+mesh = SubResource("rail_mesh")
+material_override = SubResource("wicker_dark_mat")
+[node name="TrimL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-2.88, 0.62, 0)
+mesh = SubResource("brass_trim_mesh")
+material_override = SubResource("brass_mat")
+[node name="TrimR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(2.88, 0.62, 0)
+mesh = SubResource("brass_trim_mesh")
+material_override = SubResource("brass_mat")
+[node name="LanternFL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-2.88, 0.88, 3.15)
+cast_shadow = 0
+mesh = SubResource("lantern_mesh")
+material_override = SubResource("flame_mat")
+[node name="LanternFR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(2.88, 0.88, 3.15)
+cast_shadow = 0
+mesh = SubResource("lantern_mesh")
+material_override = SubResource("flame_mat")
+[node name="LanternBL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-2.88, 0.88, -3.15)
+cast_shadow = 0
+mesh = SubResource("lantern_mesh")
+material_override = SubResource("flame_mat")
+[node name="LanternBR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(2.88, 0.88, -3.15)
+cast_shadow = 0
+mesh = SubResource("lantern_mesh")
+material_override = SubResource("flame_mat")
+[node name="RopeFL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-1.9, 2.75, 2.425)
+rotation = Vector3(-0.249, 0, -0.334)
+cast_shadow = 0
+mesh = SubResource("rope_front_mesh")
+material_override = SubResource("rope_mat")
+[node name="RopeFR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(1.9, 2.75, 2.425)
+rotation = Vector3(-0.249, 0, 0.334)
+cast_shadow = 0
+mesh = SubResource("rope_front_mesh")
+material_override = SubResource("rope_mat")
+[node name="RopeBL" type="MeshInstance3D" parent="Platform"]
+position = Vector3(-1.9, 2.75, -1.625)
+rotation = Vector3(0.508, 0, -0.304)
+cast_shadow = 0
+mesh = SubResource("rope_back_mesh")
+material_override = SubResource("rope_mat")
+[node name="RopeBR" type="MeshInstance3D" parent="Platform"]
+position = Vector3(1.9, 2.75, -1.625)
+rotation = Vector3(0.508, 0, 0.304)
+cast_shadow = 0
+mesh = SubResource("rope_back_mesh")
+material_override = SubResource("rope_mat")
+[node name="BurnerRing" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 5.4, 0.8)
+cast_shadow = 0
+mesh = SubResource("burner_ring_mesh")
+material_override = SubResource("brass_mat")
+[node name="BurnerFlame" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 5.85, 0.8)
+cast_shadow = 0
+mesh = SubResource("flame_mesh")
+material_override = SubResource("flame_mat")
+[node name="Throat" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 6.7, 0.8)
+cast_shadow = 0
+mesh = SubResource("throat_mesh")
+material_override = SubResource("red_fabric_mat")
+[node name="EnvelopeGold" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 11.1, 0.8)
+cast_shadow = 0
+mesh = SubResource("env_gold_mesh")
+material_override = SubResource("gold_fabric_mat")
+[node name="GoreRed" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 11.1, 0.8)
+scale = Vector3(1, 1, 0.38)
+cast_shadow = 0
+mesh = SubResource("env_gore_mesh")
+material_override = SubResource("red_fabric_mat")
+[node name="GoreBlue" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 11.1, 0.8)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1, 1, 0.38)
+cast_shadow = 0
+mesh = SubResource("env_gore_mesh")
+material_override = SubResource("blue_fabric_mat")
+[node name="BeltWhite" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 11.1, 0.8)
+cast_shadow = 0
+mesh = SubResource("belt_mesh")
+material_override = SubResource("white_fabric_mat")
+[node name="CrownCap" type="MeshInstance3D" parent="Platform"]
+position = Vector3(0, 15.25, 0.8)
+scale = Vector3(0.45, 0.16, 0.45)
+cast_shadow = 0
+mesh = SubResource("env_gold_mesh")
+material_override = SubResource("red_fabric_mat")
+
+[node name="LandingDock" type="Node3D" parent="."]
+[node name="DockFront" type="MeshInstance3D" parent="LandingDock"]
+position = Vector3(0, 0.04, 3.65)
+cast_shadow = 0
+mesh = SubResource("dock_border_x")
+material_override = SubResource("gold_fabric_mat")
+[node name="DockBack" type="MeshInstance3D" parent="LandingDock"]
+position = Vector3(0, 0.04, -3.65)
+cast_shadow = 0
+mesh = SubResource("dock_border_x")
+material_override = SubResource("gold_fabric_mat")
+[node name="BollardFL" type="MeshInstance3D" parent="LandingDock"]
+position = Vector3(-3.45, 0.55, 3.65)
+cast_shadow = 0
+mesh = SubResource("bollard_mesh")
+material_override = SubResource("red_fabric_mat")
+[node name="BollardFR" type="MeshInstance3D" parent="LandingDock"]
+position = Vector3(3.45, 0.55, 3.65)
+cast_shadow = 0
+mesh = SubResource("bollard_mesh")
+material_override = SubResource("blue_fabric_mat")
+[node name="BollardBL" type="MeshInstance3D" parent="LandingDock"]
+position = Vector3(-3.45, 0.55, -3.65)
+cast_shadow = 0
+mesh = SubResource("bollard_mesh")
+material_override = SubResource("blue_fabric_mat")
+[node name="BollardBR" type="MeshInstance3D" parent="LandingDock"]
+position = Vector3(3.45, 0.55, -3.65)
+cast_shadow = 0
+mesh = SubResource("bollard_mesh")
+material_override = SubResource("red_fabric_mat")
