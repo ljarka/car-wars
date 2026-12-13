@@ -7,6 +7,8 @@ class_name FerrisWheel
 extends Node3D
 
 const LAYER_WORLD: int = 1
+const LAYER_HAZARDS: int = 64
+const MASK_VEHICLES: int = 2
 const HUB_Y: float = 20.5
 const RADIUS: float = 17.5
 const HANG_Y: float = 2.85
@@ -20,6 +22,9 @@ var gondolas: Array[AnimatableBody3D] = []
 var _wheel: Node3D = null
 var _angle: float = 0.0
 var _prev_global: Array[Vector3] = []
+var _vels: Array[Vector3] = []
+var _riders: Array = []
+var _providers: Array[Callable] = []
 
 
 func setup(pal: Array[Material], white: Material) -> void:
@@ -57,10 +62,9 @@ func _update_pose(delta: float, init: bool) -> void:
 		var local_p := Vector3(cos(a) * RADIUS, HUB_Y + sin(a) * RADIUS - HANG_Y, 0.0)
 		g.position = local_p
 		var world_p: Vector3 = to_global(local_p)
-		if init or delta <= 0.0001:
-			g.set_meta(&"surface_velocity", Vector3.ZERO)
-		else:
-			g.set_meta(&"surface_velocity", (world_p - _prev_global[i]) / delta)
+		var vel: Vector3 = Vector3.ZERO if (init or delta <= 0.0001) else (world_p - _prev_global[i]) / delta
+		_vels[i] = vel
+		g.set_meta(&"surface_velocity", vel)
 		_prev_global[i] = world_p
 
 
@@ -166,8 +170,51 @@ func _build_gondolas(pal: Array[Material], white: Material, dark: Material, glow
 		_mi(g, roof_mesh, accent, Vector3(0.0, HANG_Y + 0.16, 0.0))
 		var bar: MeshInstance3D = _mi(g, bar_mesh, white, Vector3(0.0, HANG_Y + 0.16, 0.0))
 		bar.rotation_degrees.x = 90.0
+		_attach_carry_zone(g, i)
 		gondolas.append(g)
 		_prev_global.append(Vector3.ZERO)
+		_vels.append(Vector3.ZERO)
+
+
+func _attach_carry_zone(g: AnimatableBody3D, idx: int) -> void:
+	var area := Area3D.new()
+	area.name = "CarryZone"
+	area.collision_layer = LAYER_HAZARDS
+	area.collision_mask = MASK_VEHICLES
+	area.monitoring = true
+	area.monitorable = false
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(5.2, 2.4, 6.4)
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position = Vector3(0.0, 1.2, 0.0)
+	area.add_child(col)
+	g.add_child(area)
+	var provider: Callable = func() -> Vector3:
+		var v: Vector3 = _vels[idx]
+		return Vector3(v.x, 0.0, v.z)
+	_providers.append(provider)
+	var list: Array[ChassisPhysics] = []
+	_riders.append(list)
+	area.body_entered.connect(func(body: Node3D) -> void:
+		var car: ChassisPhysics = body as ChassisPhysics
+		if car != null and not list.has(car):
+			list.append(car)
+			car.set_belt(provider, true))
+	area.body_exited.connect(func(body: Node3D) -> void:
+		var car: ChassisPhysics = body as ChassisPhysics
+		if car != null and list.has(car):
+			list.erase(car)
+			car.set_belt(provider, false))
+
+
+func _exit_tree() -> void:
+	for i: int in _riders.size():
+		var list: Array[ChassisPhysics] = _riders[i] as Array[ChassisPhysics]
+		for car: ChassisPhysics in list:
+			if is_instance_valid(car):
+				car.set_belt(_providers[i], false)
+		list.clear()
 
 
 func _build_boarding_ramps(gold: Material) -> void:
