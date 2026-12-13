@@ -6,7 +6,7 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 
 ## Progress log
 - 2026-12-13: `MathQuiz` + `MissionGoal` + their unit tests (`test_math_quiz.gd`, `test_mission_goal.gd`, green),
-  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** capture of the running HUD with the gate in view + the wrong-answer card (intro card and Title with MISJE already captured and fine 2026-12-13); full `./scripts/verify.sh`; emulator check; then mark T-054 done (STATUS.md, CHANGELOG.md, README row) and start T-055.
+  5 `match.mission_*` tuning keys, `game/missions/AGENTS.md`. **Next step:** full `./scripts/verify.sh`; emulator check; then mark T-054 done (STATUS.md, CHANGELOG.md, README row) and start T-055.
 - Godot binary on the owner's Mac: `/Applications/Godot.app/Contents/MacOS/Godot` (not on PATH).
 
 - 2026-12-13: `MissionCatalog` + `missions/warsaw_bemowo/missions.json` + `test_mission_catalog.gd` (green).
@@ -14,6 +14,9 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 - 2026-12-13: `MissionMarkers` + `test_mission_markers.gd` (green).
 - 2026-12-13: `MissionHud` + `test_mission_hud.gd` (green); 14 `TITLE_MISSIONS`/`MISSION_*` strings in `strings.csv`.
 - 2026-12-13: `MissionScene` (+ `.tscn`), Title `MissionsBtn`, `SceneRouter.goto_missions`, `tests/sim/test_mission_scene.gd` (green). Mission Mode is playable on Warsaw.
+- 2026-12-13: `tests/capture/mission_capture.tscn` (`CW_MISSION_VIEW=intro|gate|wrong`) captured + inspected;
+  gates moved off the Warsaw conveyor belts (west gate z = +24, east gate z = -24); result card in the lower half
+  so the green/red lanes stay visible.
 
 ## Owner decisions (do not re-litigate)
 - The owner's son is in 2nd grade (Polish primary school). Learning is **not** part of combat: math
@@ -85,12 +88,12 @@ Written 2026-12-13 by Claude Code so any agent can continue if the session is dr
 `{q}` = `quiz.text()`. Text is shown big (≥ 40 px), plain words, short sentences (the reader is 8).
 
 ### First Warsaw missions (coordinates from `arenas/warsaw_bemowo/layout.json`; street level y = 4.4)
-1. `w_gate_1` pick_zone gate on the west street x = -62 at z = -24, yaw 0 (lanes across x). Spawn slot 0 is (-62, 5.6, 0) yaw 270.
+1. `w_gate_1` pick_zone gate on the west street x = -62 at z = +24 (belts occupy z -50..-10), yaw 0 (lanes across x). Spawn slot 0 is (-62, 5.6, 0) yaw 270.
 2. `w_lamps` knock_count `lamp_post`, max 6 — 10 lamps on the boulevard z = ±6.5, x -50..50 near the spawn.
 3. `w_drone` pickup `drone` — "Wjedź windą na dach wieżowca i weź skrzynkę-drona" (lift at (0, 4.4, -59.6), pad at (-8, 36.7, -68.5)).
 4. `w_hill` reach_zone hill crest (-18, 8.4, -39), radius 6 — "Sfruń dronem na górkę saneczkową" (spawn on the roof would be nicer: give a `spawn` near the drone pad).
 5. `w_spots` pick_zone spots on the centre street x = 0: (0, 4.4, -36), (0, 4.4, 0), (0, 4.4, 36).
-6. `w_gate_2` pick_zone gate on the east street x = 62 at z = 24, yaw 0.
+6. `w_gate_2` pick_zone gate on the east street x = 62 at z = -24 (belts occupy z 10..50), yaw 0.
 
 ### Tests (each feature its own file, ADR 0008)
 - `tests/unit/test_math_quiz.gd`: per level the answer range, 3 distinct non-negative choices with the

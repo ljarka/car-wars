@@ -2,7 +2,7 @@
   "arena": "warsaw_bemowo",
   "missions": [
     {
-      "id": "w_gate_1", "kind": "pick_zone", "pos": [-62, 4.4, -24], "yaw_deg": 0, "par_s": 30,
+      "id": "w_gate_1", "kind": "pick_zone", "pos": [-62, 4.4, 24], "yaw_deg": 0, "par_s": 30,
       "text": {"pl": "Przejedź przez bramkę z wynikiem: {q}", "en": "Drive through the gate with the answer: {q}"}
     },
     {
@@ -26,7 +26,7 @@
       "text": {"pl": "Wjedź do koła z wynikiem: {q}", "en": "Drive into the circle with the answer: {q}"}
     },
     {
-      "id": "w_gate_2", "kind": "pick_zone", "pos": [62, 4.4, 24], "yaw_deg": 0, "par_s": 60,
+      "id": "w_gate_2", "kind": "pick_zone", "pos": [62, 4.4, -24], "yaw_deg": 0, "par_s": 60,
       "text": {"pl": "Jedź na drugą stronę osiedla. Przejedź przez bramkę z wynikiem: {q}",
                "en": "Cross the estate. Drive through the gate with the answer: {q}"}
     }

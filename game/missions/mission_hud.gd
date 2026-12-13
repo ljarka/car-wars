@@ -173,8 +173,9 @@ func _build_card() -> void:
 	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_card.offset_left = -520.0
 	_card.offset_right = 520.0
-	_card.offset_top = -260.0
-	_card.offset_bottom = 260.0
+	# Lower half: the gate / circles (green = right, red = picked) stay visible above the card.
+	_card.offset_top = -30.0
+	_card.offset_bottom = 330.0
 	_root.add_child(_card)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
