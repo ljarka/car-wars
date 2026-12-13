@@ -298,8 +298,85 @@ def scenery():
         ("signage_arrow_stand_blue.gltf", [-15, 0.0, -15], 45),
         ("signage_arrow_stand_green.gltf", [15, 0.0, -15], 315),
         ("signage_arrows_right_yellow.gltf", [15, 0.0, 15], 180),
+        ("signage_arrow_stand_blue.gltf", [-15, 0.0, 15], 135),
     ]:
         s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.5, "cast_shadow": False})
+
+    # Padded colourful carnival railings along the 4 main avenues.
+    rail_models = ["railing_straight_padded_blue.gltf", "railing_straight_padded_red.gltf",
+                   "railing_straight_padded_yellow.gltf", "railing_straight_padded_green.gltf"]
+    for i, z in enumerate([-42, -32, 32, 42, 52]):
+        s.append({"scene": KAY + rail_models[i % 4], "pos": [-8.5, 0.0, z], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
+        s.append({"scene": KAY + rail_models[(i + 2) % 4], "pos": [8.5, 0.0, z], "yaw_deg": 90, "scale": 2.4, "cast_shadow": False})
+    for i, x in enumerate([-56, -42, -32, 32, 42, 56]):
+        s.append({"scene": KAY + rail_models[i % 4], "pos": [x, 0.0, -8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
+        s.append({"scene": KAY + rail_models[(i + 1) % 4], "pos": [x, 0.0, 8.5], "yaw_deg": 0, "scale": 2.4, "cast_shadow": False})
+
+    # Outer ring stunt boulevard: checkered finish gantries, tall arches, rainbow hoop tunnels & barriers.
+    for pos, yaw in [
+        ([0, 0.0, -132], 90), ([0, 0.0, 132], 90), ([-132, 0.0, 0], 0), ([132, 0.0, 0], 0),
+    ]:
+        s.append({"scene": KAY + "signage_finish_wide.gltf", "pos": pos, "yaw_deg": yaw, "scale": 3.4, "cast_shadow": False})
+
+    for model, pos, yaw in [
+        ("arch_tall_blue.gltf", [-132, 0.0, -70], 0), ("arch_tall_yellow.gltf", [-132, 0.0, 70], 0),
+        ("arch_tall_red.gltf", [132, 0.0, -70], 0), ("arch_tall_green.gltf", [132, 0.0, 70], 0),
+        ("arch_tall_red.gltf", [-70, 0.0, -132], 90), ("arch_tall_blue.gltf", [70, 0.0, -132], 90),
+        ("arch_tall_green.gltf", [-70, 0.0, 132], 90), ("arch_tall_yellow.gltf", [70, 0.0, 132], 90),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.2, "cast_shadow": False})
+
+    # Rainbow stunt-hoop tunnels on the West & East outer ring straights.
+    hoops = ["hoop_angled_yellow.gltf", "hoop_blue.gltf", "hoop_red.gltf", "hoop_green.gltf"]
+    for i, z in enumerate([-45, -25, 25, 45]):
+        s.append({"scene": KAY + hoops[i % 4], "pos": [-132, 0.0, z], "yaw_deg": 0, "scale": 3.5, "cast_shadow": False})
+        s.append({"scene": KAY + hoops[(i + 2) % 4], "pos": [132, 0.0, z], "yaw_deg": 0, "scale": 3.5, "cast_shadow": False})
+
+    # Colourful barriers framing the 4 ring corners and plazas.
+    barriers = ["barrier_4x1x2_red.gltf", "barrier_4x1x2_blue.gltf", "barrier_4x1x2_yellow.gltf", "barrier_4x1x2_green.gltf"]
+    for i, (x, z, yaw) in enumerate([
+        (-142, -142, 45), (142, -142, 315), (-142, 142, 135), (142, 142, 225),
+        (-28, 76, 30), (28, 76, 330), (-36, -68, 0), (36, -68, 0),
+    ]):
+        s.append({"scene": KAY + barriers[i % 4], "pos": [x, 0.0, z], "yaw_deg": yaw, "scale": 2.4, "cast_shadow": False})
+
+    # Mario-style giant colourful pipes rising out of the grassy meadows.
+    pipe_ends = ["pipe_end_green.gltf", "pipe_end_red.gltf", "pipe_end_blue.gltf", "pipe_end_yellow.gltf"]
+    for i, (x, z) in enumerate([
+        (-32, -32), (32, -32), (-32, 36), (32, 36),
+        (-120, -18), (120, -18), (-120, 24), (120, 24),
+        (-38, 114), (38, 114),
+    ]):
+        s.append({"scene": KAY + pipe_ends[i % 4], "pos": [x, 0.0, z], "yaw_deg": 0, "scale": 2.6, "cast_shadow": False})
+    for model, pos, yaw in [
+        ("pipe_180_A_green.gltf", [-56, 0.0, 22], 0),
+        ("pipe_180_A_red.gltf", [56, 0.0, 22], 90),
+        ("pipe_180_A_blue.gltf", [56, 0.0, -22], 0),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 3.0, "cast_shadow": False})
+
+    # Toy-block monuments, bouncy balls, spring pads, floating power-ups & gems in the meadows.
+    blocks = ["platform_decorative_2x2x2_blue.gltf", "platform_decorative_2x2x2_red.gltf",
+              "platform_decorative_2x2x2_yellow.gltf", "platform_decorative_2x2x2_green.gltf"]
+    balls = ["ball_red.gltf", "ball_blue.gltf", "ball_yellow.gltf", "ball_green.gltf"]
+    gems = ["power_yellow.gltf", "diamond_blue.gltf", "diamond_green.gltf", "power_blue.gltf"]
+    for i, (x, z) in enumerate([
+        (-52, 18), (52, 18), (-52, -14), (52, -14),
+        (-32, 92), (32, 92), (-118, 66), (-118, 102),
+    ]):
+        s.append({"scene": KAY + blocks[i % 4], "pos": [x, 0.0, z], "yaw_deg": (i * 25) % 90, "scale": 2.0, "cast_shadow": False})
+        s.append({"scene": KAY + blocks[(i + 1) % 4], "pos": [x, 4.0, z], "yaw_deg": (i * 45) % 90, "scale": 1.4, "cast_shadow": False})
+        s.append({"scene": KAY + gems[i % 4], "pos": [x, 8.2, z], "yaw_deg": i * 40, "scale": 2.2, "cast_shadow": False})
+        s.append({"scene": KAY + balls[i % 4], "pos": [x + 5.5, 1.5, z + 3.5], "yaw_deg": 0, "scale": 2.2, "cast_shadow": False})
+
+    # Carnival scaffolding towers, toy cannons & decorative spring pads.
+    for model, pos, yaw in [
+        ("structure_A.gltf", [-116, 0.0, 22], 0), ("structure_B.gltf", [116, 0.0, 22], 90),
+        ("structure_A.gltf", [116, 0.0, -24], 180), ("structure_B.gltf", [-28, 0.0, -112], 0),
+        ("cannon_base_red.gltf", [-24, 0.0, -48], 45), ("cannon_base_red.gltf", [24, 0.0, -48], 315),
+        ("spring_pad_yellow.gltf", [-22, 0.0, 48], 0), ("spring_pad_yellow.gltf", [22, 0.0, 48], 0),
+    ]:
+        s.append({"scene": KAY + model, "pos": pos, "yaw_deg": yaw, "scale": 2.8, "cast_shadow": False})
     return s
 
 
