@@ -100,22 +100,23 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 	var origin: Vector3 = mg_m.global_position if mg_m != null else (
 		mount.global_transform * muzzle if mount != null \
 		else car.global_position - car.global_basis.z * 1.3 + Vector3.UP * 0.35)
-	var ray_from: Vector3 = car.global_position + Vector3.UP * 0.25
+	var up: Vector3 = car.global_basis.y.normalized()
+	var body_h: float = Tuning.get_float("vehicles.%s.body_height_m" % car.vehicle_id)
+	# Bumper-level ray height (~0.6-0.8 m above ground) so tall cars (Crusher) hit low cars & barrels.
+	var ray_from: Vector3 = car.global_position + up * (0.18 - body_h * 0.5)
 	var fwd: Vector3 = (-car.global_basis.z).normalized()
 	var dir: Vector3 = fwd
 	var space: PhysicsDirectSpaceState3D = car.get_world_3d().direct_space_state
 	var target_car: ChassisPhysics = ctx.get("target_car") as ChassisPhysics
 	if use_aim_assist and target_car != null and is_instance_valid(target_car):
-		var target_pos: Vector3 = target_car.global_position + Vector3.UP * 0.25
+		var target_pos: Vector3 = target_car.global_position + Vector3.UP * 0.1
 		var los_q := PhysicsRayQueryParameters3D.create(ray_from, target_pos, HITSCAN_WORLD_MASK,
 				[car.get_rid(), target_car.get_rid()])
 		var has_los: bool = space.intersect_ray(los_q).is_empty()
 		dir = AimAssist.ballistic_direction(ray_from, fwd, target_pos, Tuning.config, has_los)
 	var range_m: float = Tuning.get_float("weapons.aim_ballistic_range_m")
-	var shot_q := PhysicsRayQueryParameters3D.create(ray_from, ray_from + dir * range_m,
-			HITSCAN_HIT_MASK, [car.get_rid()])
-	shot_q.hit_from_inside = true
-	var hit: Dictionary = space.intersect_ray(shot_q)
+	var muzzle_from: Vector3 = origin - up * (origin - ray_from).dot(up)
+	var hit: Dictionary = _best_hitscan(space, ray_from, muzzle_from, dir, range_m, car.get_rid(), target_car)
 	var end_pos: Vector3 = (hit["position"] as Vector3) if not hit.is_empty() \
 		else (origin + dir * range_m)
 	var auth: Node = ctx.get("authority", Authority) as Node
@@ -132,6 +133,34 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 		elif col != null and col.has_method(&"apply_prop_damage"):
 			col.call(&"apply_prop_damage", damage, WeaponRegistry.weapon_ref(weapon_id))
 	return true
+
+
+## Casts from both the gun muzzle line and the car centreline (at bumper height) so tracers from
+## offset fender mounts never visually pass through barrels or narrow targets.
+static func _best_hitscan(space: PhysicsDirectSpaceState3D, center_from: Vector3,
+		muzzle_from: Vector3, dir: Vector3, range_m: float, self_rid: RID,
+		target_car: ChassisPhysics) -> Dictionary:
+	var c_q := PhysicsRayQueryParameters3D.create(center_from, center_from + dir * range_m,
+			HITSCAN_HIT_MASK, [self_rid])
+	c_q.hit_from_inside = true
+	var c_hit: Dictionary = space.intersect_ray(c_q)
+	if _is_damageable_hit(c_hit, target_car):
+		return c_hit
+	if muzzle_from.distance_squared_to(center_from) > 0.01:
+		var m_q := PhysicsRayQueryParameters3D.create(muzzle_from, muzzle_from + dir * range_m,
+				HITSCAN_HIT_MASK, [self_rid])
+		m_q.hit_from_inside = true
+		var m_hit: Dictionary = space.intersect_ray(m_q)
+		if _is_damageable_hit(m_hit, target_car):
+			return m_hit
+	return c_hit
+
+
+static func _is_damageable_hit(hit: Dictionary, target_car: ChassisPhysics) -> bool:
+	if hit.is_empty():
+		return false
+	var col: Object = hit.get("collider")
+	return (col == target_car and target_car != null) or (col != null and col.has_method(&"apply_prop_damage"))
 
 
 ## Pod helper: instances a generated weapon pod (`assets/generated/weapons/<file>.glb`, built by
