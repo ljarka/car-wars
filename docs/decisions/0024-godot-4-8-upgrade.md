@@ -1,6 +1,6 @@
 # 0024 — Engine upgrade to Godot 4.8
 
-- Status: Proposed (branch `chore/godot-4.8`; accepted when the owner merges it)
+- Status: Accepted (merged to `main` 2026-12-23)
 - Date: 2026-12-22
 
 ## Context
