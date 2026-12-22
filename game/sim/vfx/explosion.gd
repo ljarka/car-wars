@@ -10,6 +10,9 @@ extends Node3D
 
 signal finished
 
+## Built once and shared: per-instance materials leak a particle shader at exit (Godot 4.8).
+static var _materials: Array[ParticleProcessMaterial] = []
+
 const SCENE: String = "res://sim/vfx/explosion.tscn"
 const FLASH_S: float = 0.18
 const SMOKE_DELAY_S: float = 0.08
@@ -67,9 +70,12 @@ var _scorch_mat: StandardMaterial3D = null
 func _ready() -> void:
 	_flash.scale = Vector3.ZERO
 	_light.visible = false
-	_fire.process_material = ParticlePresets.build(FIRE)
-	_smoke.process_material = ParticlePresets.build(SMOKE)
-	_debris.process_material = ParticlePresets.build(DEBRIS)
+	if _materials.is_empty():
+		_materials = [ParticlePresets.build(FIRE), ParticlePresets.build(SMOKE),
+			ParticlePresets.build(DEBRIS)]
+	_fire.process_material = _materials[0]
+	_smoke.process_material = _materials[1]
+	_debris.process_material = _materials[2]
 	_shock_mat = (_shock.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 	_shock.material_override = _shock_mat
 	_scorch_mat = (_scorch.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D

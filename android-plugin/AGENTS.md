@@ -28,9 +28,9 @@ Godot singleton `CarWarsNearby` (use only via `AndroidBridge`): `getPluginVersio
 `getNearbyAvailability()`, `openAppSettings()`, `openLocationSettings()`, `setNearbyMaxInFlight(n)`.
 Signals: `camera_permission_result(bool)`, `face_cam_frame(ByteArray)`, `app_resumed()` (emitted via `runOnRenderThread`).
 
-## Versions (from the Godot 4.6.3 build template `config.gradle`; verify.sh fails on drift)
-- AGP `8.6.1`, Gradle `8.11.1`, Kotlin `2.1.21`, compileSdk/targetSdk `36`, buildTools `36.1.0`,
-  NDK `29.0.14206865`, JDK `17`; `org.godotengine:godot:4.6.3.stable` (`compileOnly`).
+## Versions (from the Godot 4.8 build template `config.gradle`; verify.sh fails on drift)
+- AGP `8.13.2`, Gradle `8.14.5`, Kotlin `2.1.21`, compileSdk/targetSdk `36`, buildTools `36.1.0`,
+  NDK `29.0.14206865`, JDK `17`; `org.godotengine:godot:4.8.0.stable` (`compileOnly`).
 - `play-services-nearby:19.3.0` — newest release whose Kotlin metadata Kotlin 2.1 can read
   (19.4.0 needs 2.3, 19.5.x needs 2.4). Re-check on every engine upgrade.
 

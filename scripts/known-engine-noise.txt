@@ -5,3 +5,7 @@
 # Placeholder that can never match real output (keeps grep -f happy with an empty list).
 ^@@CARWARS_NO_NOISE_PLACEHOLDER@@$
 
+
+# Godot 4.8: Android export logs this while the editor shuts down, after the APK is written and with
+# exit code 0 (check-manifest.sh still validates the APK). https://github.com/godotengine/godot/issues/126006
+EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit"

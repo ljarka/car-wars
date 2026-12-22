@@ -4,6 +4,13 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Engine upgrade to Godot 4.8 (2026-12-22, branch `chore/godot-4.8`)
+
+- Owner request. Versions, code changes and open checks: [ADR 0024](decisions/0024-godot-4-8-upgrade.md).
+- Full `verify.sh` green; APK booted on the emulator into a solo match.
+- Seen but not caused by 4.8 (also on 4.6.3): one full `capture-screenshots.sh` run can exceed its
+  180 s limit; single `--shot` runs pass.
+
 ## T-056a Arena pack format, runtime loader & dynamic `ArenaRegistry` (2026-12-13)
 
 - Owner: downloadable arenas from the server just like vehicle packs (ADR 0023 — data only, zero `.gd`).

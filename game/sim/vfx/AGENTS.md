@@ -36,3 +36,4 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
   `test_explosion_plays_and_frees_itself`, `test_sandbox_explosion_hook`); `tests/sim/test_guided_weapons.gd`,
   `tests/sim/test_loopback_guided.gd`, `tests/sim/test_slow_mo_and_damage.gd` (pool, vignette). Gotcha (4.6.3): set a runtime `GPUParticles3D.process_material`
   only once the node is in the tree, or a particle shader leaks at exit.
+  Gotcha (4.8): `Explosion` shares its three materials; per-instance ones leak a shader at exit.

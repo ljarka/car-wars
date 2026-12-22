@@ -14,7 +14,10 @@ for a in "$@"; do
 done
 
 BASE="https://github.com/godotengine/godot/releases/download/$CW_GODOT_VERSION"
-if [ "$(cw_os)" = macos ]; then ZIP="Godot_v${CW_GODOT_VERSION}_macos.universal.zip"
+# Since 4.8 the macOS editor ships per architecture instead of one universal zip.
+if [ "$(cw_os)" = macos ]; then
+  if [ "$(uname -m)" = arm64 ]; then MAC_ARCH=arm64; else MAC_ARCH=x86_64; fi
+  ZIP="Godot_v${CW_GODOT_VERSION}_macos.${MAC_ARCH}.zip"
 else ZIP="Godot_v${CW_GODOT_VERSION}_linux.x86_64.zip"; fi
 
 TMP="$(mktemp -d)"

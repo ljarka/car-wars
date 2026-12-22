@@ -1,9 +1,11 @@
 # Car Wars — Status
 
-Updated: 2026-12-13 · Keep this file **short (< 120 lines)**: current state only. Finished-task
+Updated: 2026-12-22 · Keep this file **short (< 120 lines)**: current state only. Finished-task
 hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
+
+**Engine: Godot 4.8 on branch `chore/godot-4.8` (not merged; phone and 2P checks open, ADR 0024).**
 
 **Post-MVP polish (`v1.3.0` released 2026-12-06).** All planned tasks `T-001`–`T-026b`, Etap A+B
 arena upgrades, weathered roads, animated boot splash, and `BotTactics` AI + 4-arena nav audit

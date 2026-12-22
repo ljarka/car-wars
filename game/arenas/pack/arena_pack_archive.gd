@@ -35,6 +35,10 @@ static func extract(zip_path: String, dest_dir: String) -> PackedStringArray:
 		problems.append("archive: not a valid .zip")
 		return problems
 	var names: PackedStringArray = zip.get_files()
+	# ZIPPacker (Godot 4.8+) and common zip tools add this bare directory entry; never extracted.
+	var dir_at: int = names.find("assets/")
+	if dir_at >= 0:
+		names.remove_at(dir_at)
 	var glb_count: int = 0
 	for entry: String in names:
 		if not is_allowed_entry(entry):
