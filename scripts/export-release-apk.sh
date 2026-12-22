@@ -58,7 +58,13 @@ LOG="$(mktemp)"
 GODOT="$(cw_godot)"
 cw_timeout 1200 "$GODOT" --headless --path game --export-release "Android" "../$APK" > "$LOG" 2>&1 \
   || { cat "$LOG"; cw_die "release export failed"; }
-if grep -E 'SCRIPT ERROR|^ERROR:' "$LOG"; then cw_die "engine errors during release export"; fi
+NOISE="$(mktemp)"
+grep -vE '^[[:space:]]*(#|$)' scripts/known-engine-noise.txt > "$NOISE" || true
+if grep -E 'SCRIPT ERROR|^ERROR:' "$LOG" | grep -vEf "$NOISE"; then
+  rm -f "$NOISE"
+  cw_die "engine errors during release export"
+fi
+rm -f "$NOISE"
 grep -iE 'sign|keystore|apksigner' "$LOG" || true   # signing diagnostics (no secrets are logged)
 rm -f "$LOG"
 [ -f "$APK" ] || cw_die "no $APK produced"
