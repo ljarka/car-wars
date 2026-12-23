@@ -45,6 +45,16 @@ if grep -E 'SCRIPT ERROR|^ERROR:' "$LOG" | grep -vEf "$NOISE"; then
 fi
 [ -d build/ios/CarWars.xcodeproj ] || { cat "$LOG"; cw_die "no Xcode project produced"; }
 
+if [ -f ios-plugin/QrScannerBridge.swift ]; then
+  cp ios-plugin/QrScannerBridge.swift build/ios/CarWars/dummy.swift
+  cat > build/ios/CarWars/dummy.cpp <<'EOF'
+extern "C" void carwars_ios_qr_init();
+extern "C" void carwars_ios_qr_deinit();
+void godot_apple_embedded_plugins_initialize() { carwars_ios_qr_init(); }
+void godot_apple_embedded_plugins_deinitialize() { carwars_ios_qr_deinit(); }
+EOF
+fi
+
 cw_log "building the app"
 xcodebuild -project build/ios/CarWars.xcodeproj -scheme CarWars -configuration "$CONFIG" \
   -destination 'generic/platform=iOS' -derivedDataPath build/ios/derived \

@@ -323,3 +323,17 @@ LIB_ARENA_BATTLE_MISSIONS,Battle · Sandbox · Missions,Bitwa · Sandbox · Misj
 LIB_ARENA_MISSIONS_ONLY,Missions only,Tylko misje
 LIB_DELETED_OK,Removed %s.,Usunięto %s.
 ARENA_LIBRARY_BTN,LIBRARY,BIBLIOTEKA
+LIB_SERVER_SHARE_QR,SHARE QR,POKAŻ QR
+LIB_SERVER_SCAN_QR,SCAN QR,SKANUJ QR
+LIB_QR_TITLE,Share server settings,Udostępnij serwer
+LIB_QR_HINT,On the other phone: open Library -> SERVER -> SCAN QR.,Na drugim telefonie: otwórz Bibliotekę -> SERWER -> SKANUJ QR.
+LIB_QR_INCLUDES_KEY,Includes API key,Zawiera klucz API
+LIB_QR_NO_KEY,No API key,Bez klucza API
+LIB_QR_COPY,COPY LINK,KOPIUJ LINK
+LIB_QR_COPIED,COPIED!,SKOPIOWANO!
+LIB_QR_CLOSE,CLOSE,ZAMKNIJ
+LIB_QR_NO_SERVER,Enter a server address first.,Najpierw wpisz adres serwera.
+LIB_QR_TOO_LONG,Server address or API key is too long for a QR code.,Adres serwera lub klucz API jest za długi dla kodu QR.
+LIB_QR_INVALID,That QR code is not a Car Wars server link.,Ten kod QR nie zawiera danych serwera Car Wars.
+LIB_QR_CAM_DENIED,Camera permission is needed to scan a QR code.,Wymagany jest dostęp do aparatu aby zeskanować kod QR.
+LIB_QR_SCAN_FAILED,Could not start the QR scanner.,Nie udało się uruchomić skanera QR.

@@ -15,8 +15,8 @@ profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singl
 - `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 - `net_codec.gd`, `net_codec_{input,snapshot,reliable,facecam}.gd`; `face_cam_mode.gd` (`FaceCamMode`).
-- `aim_assist.gd` (T-010 cones), `mortar_math.gd` (T-011); `profile_store.gd` (`ProfileStore`, T-019:
-  `user://profile.json` atomic save, schema migration, corruption recovery).
+- `aim_assist.gd` (T-010 cones), `mortar_math.gd` (T-011); `profile_store.gd` (`ProfileStore`, T-019);
+  `qr_reed_solomon.gd` (`QrReedSolomon`) + `qr_encoder.gd` (`QrEncoder`, ISO 18004 V1–14 ECC M).
 
 ## Public API
 - `TuningConfig.from_files(schema, defaults)` / `.new(schema_dict, defaults_dict)`; `validate()`,
@@ -52,8 +52,8 @@ profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singl
   (2 x `Car`), `projectiles` (`add_projectile` <= 16), `Flag`, `has_flag/set_flag`, `copy()`.
 - `FlightRecorder`: `Category {INP PHY WPN VFX NET ERR}`, 150-entry ring, `record`,
   `record_sim_event`, `entries(n)`, `format_line`, `format_markdown_report(category, snapshot)`.
-- `CarState`: `position`, `rotation` (Quaternion), `linear_velocity`, `angular_velocity`,
-  `from_transform()`, `transform()`, `copy()`, `lerp_to()`, `distance_to()`.
+- `CarState`: `position`, `rotation` (Quaternion), `linear_velocity`, `angular_velocity`, `copy()`, `lerp_to()`, `distance_to()`.
+- `QrEncoder`: `encode(text) -> {size, version, modules}`, `to_image(text, module_px, quiet_modules) -> Image`.
 
 ## Tests
-- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`, `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`, `test_mortar_math.gd`, `test_profile_and_i18n.gd`.
+- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`, `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`, `test_mortar_math.gd`, `test_profile_and_i18n.gd`, `test_library_qr.gd`.

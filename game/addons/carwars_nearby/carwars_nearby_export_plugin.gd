@@ -6,6 +6,7 @@ extends EditorExportPlugin
 
 const PLUGIN_NAME: String = "CarWarsNearby"
 const NEARBY_DEP: String = "com.google.android.gms:play-services-nearby:19.3.0"
+const ZXING_DEP: String = "com.google.zxing:core:3.5.3"
 const KOTLIN_DEP: String = "org.jetbrains.kotlin:kotlin-stdlib:2.1.21"
 
 
@@ -23,4 +24,4 @@ func _get_android_libraries(_platform: EditorExportPlatform, debug: bool) -> Pac
 
 
 func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
-	return PackedStringArray([NEARBY_DEP, KOTLIN_DEP])
+	return PackedStringArray([NEARBY_DEP, ZXING_DEP, KOTLIN_DEP])

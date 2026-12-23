@@ -73,6 +73,8 @@ check_android_versions() {
     || { echo "drift: godotVersion != $(cw_godot_maven_version)"; bad=1; }
   grep -q "play-services-nearby:$(prop nearbyVersion)\"" "$exp" \
     || { echo "drift: NEARBY_DEP in $exp != $(prop nearbyVersion)"; bad=1; }
+  grep -q "com\.google\.zxing:core:$(prop zxingVersion)\"" "$exp" \
+    || { echo "drift: ZXING_DEP in $exp != $(prop zxingVersion)"; bad=1; }
   grep -q "kotlin-stdlib:$(prop kotlinVersion)\"" "$exp" \
     || { echo "drift: KOTLIN_DEP in $exp != $(prop kotlinVersion)"; bad=1; }
   want="$(sed -n 's/^distributionUrl=//p' "$CW_ANDROID_BUILD/gradle/wrapper/gradle-wrapper.properties")"

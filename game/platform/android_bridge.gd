@@ -22,11 +22,15 @@ signal packet_received(bytes: PackedByteArray)
 signal bandwidth_changed(quality: int)
 signal connection_error(reason: String)
 signal app_resumed()
+signal qr_scanned(text: String)
+signal qr_scan_cancelled()
+signal qr_scan_error(reason: String)
 
 const SINGLETON_NAME: String = "CarWarsNearby"
 
 var _plugin: Object = null
 var _face_cam_running: bool = false
+var _ios_qr: IosQrScanner = IosQrScanner.new()
 
 
 func _ready() -> void:
@@ -44,6 +48,24 @@ func _ready() -> void:
 		_connect_plugin_signal("bandwidth_changed", func(q: int) -> void: bandwidth_changed.emit(q))
 		_connect_plugin_signal("connection_error", func(r: String) -> void: connection_error.emit(r))
 		_connect_plugin_signal("app_resumed", func() -> void: app_resumed.emit())
+		_connect_plugin_signal("qr_scanned", func(t: String) -> void: qr_scanned.emit(t))
+		_connect_plugin_signal("qr_scan_cancelled", func() -> void: qr_scan_cancelled.emit())
+		_connect_plugin_signal("qr_scan_error", func(r: String) -> void: qr_scan_error.emit(r))
+
+
+func _process(_delta: float) -> void:
+	if not _ios_qr.scanning:
+		return
+	var res: Dictionary = _ios_qr.poll()
+	if res.is_empty():
+		return
+	var st: String = str(res.get("status", "failed"))
+	if st == "ok":
+		qr_scanned.emit(str(res.get("text", "")))
+	elif st == "cancelled":
+		qr_scan_cancelled.emit()
+	else:
+		qr_scan_error.emit(st)
 
 
 func _connect_plugin_signal(sig_name: String, cb: Callable) -> void:
@@ -134,6 +156,25 @@ func update_face_cam_config(fps: int, jpeg_quality: int, smoothing: float) -> vo
 
 func is_face_cam_running() -> bool:
 	return _face_cam_running
+
+
+func has_qr_scanner() -> bool:
+	if OS.has_feature("ios"):
+		return true
+	return bool(_plugin.call("hasQrScanner")) if _plugin != null else false
+
+
+func start_qr_scan() -> bool:
+	if OS.has_feature("ios"):
+		return _ios_qr.start()
+	return bool(_plugin.call("startQrScan")) if _plugin != null else false
+
+
+func cancel_qr_scan() -> void:
+	if OS.has_feature("ios"):
+		_ios_qr.cancel()
+	elif _plugin != null:
+		_plugin.call("cancelQrScan")
 
 
 func has_wireless_permissions() -> bool:

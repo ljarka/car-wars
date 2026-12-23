@@ -32,6 +32,7 @@ android {
 dependencies {
     compileOnly "org.godotengine:godot:${project.property('carwars.godotVersion')}"
     implementation "com.google.android.gms:play-services-nearby:${project.property('carwars.nearbyVersion')}"
+    implementation "com.google.zxing:core:${project.property('carwars.zxingVersion')}"
     testImplementation "org.junit.jupiter:junit-jupiter:${project.property('carwars.junitVersion')}"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }

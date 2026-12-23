@@ -18,7 +18,7 @@ func _ready() -> void:
 	add_child(garage)
 	garage.select_car("pack.dune_buggy")
 	var mode: String = OS.get_environment("CARWARS_CAPTURE_LIBRARY")
-	if mode != "1" and mode != "server" and mode != "live":
+	if mode != "1" and mode != "server" and mode != "qr" and mode != "live":
 		return
 	var lib: VehicleLibraryScreen = garage.packs_ui.open_library()
 	await get_tree().process_frame
@@ -36,7 +36,9 @@ func _ready() -> void:
 	hover["format"] = 2
 	lib.library.load_catalog_text(JSON.stringify({"format": 1, "packs": [installed, fresh, hover]}))
 	lib.show_catalog("")
-	if mode == "server":
+	if mode == "server" or mode == "qr":
 		lib.server_dialog.open()
 		lib.server_dialog.url_edit.text = "https://cars.example.com/catalog.json"
-		lib.server_dialog.key_edit.text = "my-secret-key"
+		lib.server_dialog.key_edit.text = "my-very-long-secret-api-key-1234567890"
+		if mode == "qr":
+			lib.server_dialog.open_share_qr()

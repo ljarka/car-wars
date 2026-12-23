@@ -4,6 +4,19 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Vehicle Library server QR sharing (2026-12-23)
+
+- Owner request: typing a long Vehicle/Arena Library API key on a phone is tedious; share all server
+  settings (`carwars://library?u=...&k=...`) via QR code between phones.
+- Pure GDScript QR encoder (`QrReedSolomon` + `QrEncoder`, ISO/IEC 18004 Versions 1–14, ECC M) and
+  payload codec (`LibraryServerShare`: encodes `carwars://library?...`, also decodes plain http(s)
+  URLs and JSON).
+- Native QR scanners on both mobile platforms via `AndroidBridge`: Android Camera2 + ZXing
+  `core:3.5.3` (`QrDecoder`, `QrScannerController`, `QrScannerOverlay`) and iOS AVFoundation
+  (`ios-plugin/QrScannerBridge.swift` + `IosQrScanner`, wired into `export-ios.sh`).
+- `LibraryServerDialog` adds `SHARE QR` (opens `LibraryQrDialog` with QR + `COPY LINK`) and
+  `SCAN QR` (saves & reloads catalog automatically), with EN/PL strings.
+
 ## iPhone 2P over Wi-Fi (2026-12-23)
 
 - Unicast probe discovery ([ADR 0026](decisions/0026-ios-lan-discovery-by-unicast-probe.md)), no Apple

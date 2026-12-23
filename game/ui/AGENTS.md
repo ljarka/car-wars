@@ -28,11 +28,10 @@ Menus, HUD (`ui/hud/`), `DBG`, `TUNE`, Pause, Garage, Vehicle Library, 2P Lobby.
 - `settings_screen.tscn` + `.gd` (`SettingsScreen`, `ui:settings`, T-019) — `ProfileStore` + local `Tuning`, live EN/PL, Credits → `credits_panel.gd` (`CreditsPanel`, T-036, CC BY authors, ADR 0003);
   `results_screen.tscn` + `.gd` (`ResultsScreen`, `ui:results`) — outcome, score, damage, W/L, Rematch / Back.
 - `garage_screen.tscn` + `.gd` (`GarageScreen`, `ui:garage`, T-020) — 3D SubViewport turntable for all 5 cars (incl. Nova), bottom thumbnail carousel with `◀`/`▶` arrows (`step_car`), drop-in & suspension bounce (`garage_drop_anim.gd`) with landing SFX (preloaded, started early on phones, T-029), drag-to-turn (`garage_turntable_drag.gd`, T-029), live Tuning stats, Special desc.
-- T-027b: `garage_carousel.gd` (`GarageCarousel`: cards, pack badge/thumb), `garage_packs_ui.gd`
-  (`GaragePacksUi`: VEHICLE LIBRARY + DELETE), `vehicle_library_screen.tscn` + `.gd`
-  (`VehicleLibraryScreen`, `ui:vehicle_library`; SERVER = `library_server_dialog.gd` URL + API key,
-  T-027d). `GarageScreen.include_packs` (false in 2P until T-027c), `car_ids()`, `reload_cars()`, `packs_ui`;
-  `SceneRouter` loads packs at boot (`[packs] <id> loaded/rejected`: stdout + FlightLog).
+- T-027b: `garage_carousel.gd` (`GarageCarousel`), `garage_packs_ui.gd` (`GaragePacksUi`),
+  `vehicle_library_screen.tscn` + `.gd` (`VehicleLibraryScreen`, `ui:vehicle_library`; SERVER =
+  `library_server_dialog.gd` URL + API key + Share/Scan QR via `library_qr_dialog.gd`, T-027d).
+  `GarageScreen.include_packs`, `car_ids()`, `reload_cars()`, `packs_ui`; `SceneRouter` loads packs at boot.
 - `arena_select_screen.tscn` + `.gd` (`ArenaSelectScreen`, `ui:arena_select`, T-020) — `ArenaRegistry` cards on pages of 4 (◀ / ▶ or swipe, `page`, `show_page(i)`, `page_of(id)`, T-032) + bot difficulty; `for_2p`: Host pick inside the lobby, no bots, host hint + "READY ▸"; `for_sandbox` (T-034): test field card first, no difficulty, "PLAY ▸".
 - `scene_router.gd` (autoload `SceneRouter`, T-020) — Title → Garage → Arena Select → Battle → Results → Rematch/Title; Sandbox (T-034): Title → Garage → Arena Select (`for_sandbox`) → Sandbox; 2P: Title → Lobby (picks inside); `reset_runtime_state()` (public: slow-mo, time_scale, pause, orientation; 2P screens call it on disconnect). `_swap_to` only `queue_free`s the old screen (never `remove_child` mid-stack: re-entrant `_exit_tree` teardown of live transports trapped natively, crash 2026-12-05); lobby/spike Back handlers swap via `call_deferred`.
 
