@@ -207,4 +207,9 @@ func _close() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
-		_close()
+		if server_dialog != null and server_dialog.qr_dialog.visible:
+			server_dialog.qr_dialog.close()
+		elif server_dialog != null and server_dialog.visible:
+			server_dialog.cancel()
+		else:
+			_close()
