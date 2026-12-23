@@ -61,7 +61,8 @@ func _ready() -> void:
 	slider = ThrottleSlider.new(cfg)
 	stick = VirtualStick.new(cfg)
 	accel_feel = AccelFeel.new(cfg)
-	gyro = GyroProcessor.new(cfg, true)  # pinned 4.6.3 rotates sensors to the screen (input/AGENTS.md)
+	# Android rotates sensors to the screen, iOS does not (input/AGENTS.md)
+	gyro = GyroProcessor.new(cfg, not OS.has_feature("ios"))
 	zones = TouchZones.new(cfg)
 	_configure_from_display()
 	Tuning.tuning_changed.connect(_on_tuning_changed)
@@ -117,6 +118,7 @@ func _process(delta: float) -> void:
 	var steer: float = 0.0
 	if tilt_active():
 		steer = gyro.update(gravity_source.call(), gyro_source.call(), real_dt, rotation_source.call())
+		gyro.try_auto_center(RealClock.now_ms())
 	else:
 		steer = stick.steer()
 	var keys: float = Input.get_axis(&"steer_left", &"steer_right")
@@ -269,6 +271,7 @@ func _apply_layout(area: Rect2, px_per_dp: float) -> void:
 		_layout_tilt = tilt_active()
 		slider.reset()
 		stick.reset()
+		gyro.reset()
 
 
 func _configure_from_display() -> void:

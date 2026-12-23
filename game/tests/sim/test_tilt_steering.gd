@@ -32,6 +32,7 @@ func test_tilt_turns_car_and_tuning_applies_live() -> void:
 	controller.gyro_source = func() -> Vector3: return Vector3.ZERO
 	controller.rotation_source = func() -> int: return 1
 	_world.add_child(controller)
+	controller.calibrate()  # neutral = level; no auto-centre on the constant tilt below
 	var car: ChassisPhysics = ChassisFixture.spawn_car(_world, Vector3(0, 1.2, 0))
 	controller.handle_event(_key(&"throttle_up"))
 	assert_eq(controller.current_input().throttle, 1.0, "holding W -> full throttle")

@@ -93,8 +93,11 @@ func release_multicast_lock() -> void:
 		_plugin.call("releaseMulticastLock")
 
 
-## Real display rotation from the plugin (Godot only reports the requested orientation, ADR 0011).
+## Real display rotation from the plugin (Godot only reports the requested orientation, ADR 0011);
+## on iPhone derived from gravity (`IosRotation`, ADR 0025).
 func display_rotation() -> int:
+	if OS.has_feature("ios"):
+		return IosRotation.current()
 	return int(_plugin.call("getDisplayRotation")) if _plugin != null else -1
 
 

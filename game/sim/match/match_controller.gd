@@ -42,7 +42,6 @@ var _writer_cb: Callable = Callable()
 var _reader_cb: Callable = Callable()
 var _phase_end_ms: float = 0.0
 var _last_countdown_int: int = -1
-var _calibrated_this_round: bool = false
 var _pending_winner: int = RoundRules.DRAW
 var _guest_round_index: int = -1
 
@@ -133,7 +132,6 @@ func set_paused(on: bool, is_networked: bool = false) -> void:
 func _begin_round() -> void:
 	sudden_death = false
 	_pending_winner = RoundRules.DRAW
-	_calibrated_this_round = false
 	_reset_round_entities()
 	round_time_left_s = Tuning.get_float("match.round_s")
 	countdown_left_s = Tuning.get_float("match.countdown_s")
@@ -162,10 +160,9 @@ func _process(_delta: float) -> void:
 		if sec != _last_countdown_int:
 			_last_countdown_int = sec
 			countdown_tick.emit(sec)
-		if not _calibrated_this_round and countdown_left_s <= 1.0:
-			_calibrated_this_round = true
-			if _controller != null:
-				_controller.calibrate()
+		# Follow the grip through the last second: the pose at GO is the neutral.
+		if countdown_left_s <= 1.0 and _controller != null:
+			_controller.calibrate()
 		if now >= _phase_end_ms:
 			_set_cars_frozen(false)
 			_set_phase(Phase.FIGHTING)

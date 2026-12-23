@@ -39,6 +39,9 @@ mirror to keep driving opposite the front camera, `TouchZones.drive_side_for`); 
 - Emulator check (API 37, `adb emu sensor set acceleration 9.218:3.355:0`, ROTATION_90): roll
   `+20.0°`; `-3.355` → `-20.0°`. Owner sanity check on a phone: `DBG` raw gravity (T-006b).
 
+- iPhone: Godot 4.8 leaves sensors in the portrait device frame, so `screen_aligned = false` and
+  `platform/ios_rotation.gd` supplies the rotation (ADR 0025).
+
 ## Tests
 - `tests/unit/test_input_controls.gd`, `tests/unit/test_throttle.gd` (slider, stick),
   `tests/sim/test_tilt_steering.gd` (live `controls.*`, touch slider + stick), `tests/sim/test_analog_throttle.gd`.

@@ -39,7 +39,7 @@ profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singl
 - `PlayerInput`: `steer`, `throttle` (-1..1 lever), `fire_held`, `boost_counter`, `special_counter`,
   `weapon_cycle_counter` (one-shots are counters), `copy()`, `equals()`, `*_presses_since(prev)`.
 - `GyroProcessor.new(config, screen_aligned)`: `update(gravity, gyro, real_dt, rotation) -> steer`,
-  `calibrate()`, raw `raw_gravity/raw_roll_deg/filtered_roll_deg/neutral_deg/steer` (for `DBG`).
+  `calibrate()`, `try_auto_center(now_ms)`, raw `raw_gravity/raw_roll_deg/filtered_roll_deg/neutral_deg/steer` (for `DBG`).
 - `TouchZones.new(config)`: `Zone {NONE, TOP, LEFT, RIGHT, SPECIAL, PAD_LEFT, PAD_RIGHT}`,
   `configure(safe_area, px_per_dp, tilt_enabled)`, `begin/zone_of/end(index)`, `active_in(zone)`.
 - `GestureRecognizer.new(config, px_per_dp)`: `Gesture {NONE, SWIPE_UP, DOUBLE_SWIPE_UP,

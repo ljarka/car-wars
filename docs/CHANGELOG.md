@@ -11,8 +11,13 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - Owner: "steering jams, e.g. left on the pad". iOS repeats `pressed` (`long_press`) after 0.5 s; with
   the thumb outside the ring the touch lost its stick and never released. Repeats are now ignored,
   and leaving the app releases every held touch.
+- Owner: "tilt does not work". Sensors come in the portrait frame on iOS (ADR 0025 item 3); new
+  `platform/ios_rotation.gd` supplies the side, so steering, the round lock and the drive side work.
+- Owner: "tilt works but I had to re-center". The countdown now keeps centring until GO (was one
+  sample 1 s earlier). The Sandbox auto-centre (settled landscape grip) moved to `GyroProcessor`
+  and now also covers switching tilt on in Pause, missions and the 2P Guest. Android too.
 - Installed and started on the owner's iPhone 17 Pro Max (no crash in the first 25 s);
-  owner confirmed the stick fix on the phone. Other play checks: STATUS.md.
+  owner confirmed stick, tilt and auto-centring on the phone. Other play checks: STATUS.md.
 
 ## Engine upgrade to Godot 4.8 (2026-12-22, branch `chore/godot-4.8`)
 

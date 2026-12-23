@@ -148,7 +148,43 @@ func test_orientation_lock_mapping() -> void:
 	assert_eq(OrientationLock.fixed_orientation(2), DisplayServer.SCREEN_REVERSE_LANDSCAPE, "camera right")
 	assert_eq(OrientationLock.fixed_orientation(1, true), DisplayServer.SCREEN_REVERSE_LANDSCAPE, "iPhone camera left")
 	assert_eq(OrientationLock.fixed_orientation(2, true), DisplayServer.SCREEN_LANDSCAPE, "iPhone camera right")
-	assert_eq(OrientationLock.auto_lock_orientation(-1, true), DisplayServer.SCREEN_SENSOR_LANDSCAPE, "iPhone auto")
+	for side: int in [1, 3]:
+		var locked: int = OrientationLock.auto_lock_orientation(side, true)
+		assert_eq(IosRotation.resolve(Vector3.ZERO, locked, 0), side, "iPhone auto lock keeps the held side")
+
+
+func test_switching_tilt_on_centres_the_current_grip() -> void:
+	Tuning.set_value("controls.tilt_enabled", false)
+	var pic: PlayerInputController = PlayerInputController.new()
+	var grip: Vector3 = Vector3(sin(deg_to_rad(25.0)), -cos(deg_to_rad(25.0)), 0.0) * 9.81
+	pic.gravity_source = func() -> Vector3: return grip
+	pic.gyro_source = func() -> Vector3: return Vector3.ZERO
+	add_child(pic)
+	Tuning.set_value("controls.auto_center_settle_ms", 0.0)
+	Tuning.set_value("controls.tilt_enabled", true)
+	await await_process_frames(3)
+	assert_near(pic.gyro.neutral_deg, 25.0, 0.1, "the held angle is the centre")
+	assert_near(pic.current_input().steer, 0.0, 0.01, "no steering until the phone turns")
+	pic.queue_free()
+	Tuning.reset_all()
+
+
+## Device-frame gravity as logged on the owner's iPhone (camera left, phone leaning back).
+func test_iphone_portrait_frame_tilt() -> void:
+	var free: int = DisplayServer.SCREEN_SENSOR_LANDSCAPE
+	assert_eq(IosRotation.resolve(Vector3(-6.72, -0.75, -7.1), free, 3), 1, "camera left")
+	assert_eq(IosRotation.resolve(Vector3(6.72, 0.75, -7.1), free, 1), 3, "camera right")
+	assert_eq(IosRotation.resolve(Vector3(1.0, 0.0, -9.7), free, 3), 3, "near flat keeps the side")
+	for side: int in [1, 3]:
+		var gp: GyroProcessor = GyroProcessor.new(Tuning.config, false)
+		for deg: float in [0.0, 20.0, -20.0]:
+			# Screen-space gravity for a clockwise (right) turn, rotated back into the device frame.
+			var g: Vector3 = Vector3(sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)), 0.0) * 9.81
+			var device: Vector3 = GyroProcessor.align(g, 4 - side)
+			assert_eq(IosRotation.resolve(device, free, side), side, "side stable while steering")
+			gp.reset()
+			gp.update(device, Vector3.ZERO, 0.016, side)
+			assert_near(gp.raw_roll_deg, deg, 0.1, "roll on side %d" % side)
 
 
 func test_player_input_one_shot_counters_wrap_in_u8_space() -> void:

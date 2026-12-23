@@ -7,6 +7,7 @@ desktop/headless and returns a neutral value (ADR 0014 item 5).
 
 ## Files
 - `android_bridge.gd` — autoload `AndroidBridge` (`project.godot` `[autoload]`).
+- `ios_rotation.gd` (`IosRotation`) — iPhone landscape side from gravity; used by `display_rotation()`.
 
 ## Public API
 - `is_available() -> bool`, `plugin_version() -> String`

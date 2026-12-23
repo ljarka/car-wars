@@ -5,7 +5,7 @@
 ## comes from `AndroidBridge.display_rotation()` (Godot's `screen_get_orientation()` only returns the
 ## requested mode). Desktop/unknown rotation -> `SCREEN_LANDSCAPE`.
 ## iPhone: Godot's `SCREEN_LANDSCAPE` puts the camera on the right (Android: left), so fixed choices
-## swap; the held side is unknown there, so auto stays `sensor_landscape` instead of flipping it.
+## and the locked side swap.
 ## Public (static): `Choice`, `orientation_for_rotation(rotation) -> int`,
 ## `fixed_orientation(choice, ios) -> int` (-1 = auto), `auto_lock_orientation(rotation, ios) -> int`,
 ## `lock_current_landscape() -> int`, `unlock()`, `apply(locked)`.
@@ -35,7 +35,9 @@ static func fixed_orientation(choice: int, ios: bool = OS.has_feature("ios")) ->
 ## Orientation for the round when the choice is `AUTO`.
 static func auto_lock_orientation(rotation: int,
 		ios: bool = OS.has_feature("ios")) -> DisplayServer.ScreenOrientation:
-	return DisplayServer.SCREEN_SENSOR_LANDSCAPE if ios else orientation_for_rotation(rotation)
+	if ios:
+		return DisplayServer.SCREEN_LANDSCAPE if rotation == 3 else DisplayServer.SCREEN_REVERSE_LANDSCAPE
+	return orientation_for_rotation(rotation)
 
 
 static func lock_current_landscape() -> DisplayServer.ScreenOrientation:

@@ -5,7 +5,7 @@
 ## Pipeline: (rotate if not screen aligned) -> roll -> low-pass (`gyro_smoothing_hz`, real time)
 ## + optional gyro blend -> minus neutral -> deadzone / max tilt / curve -> invert.
 ## Public: `screen_aligned`, `update(gravity, gyro, real_dt, display_rotation) -> float` (steer),
-## `calibrate()`, `reset()`, raw values `raw_gravity`, `raw_roll_deg`, `filtered_roll_deg`,
+## `calibrate()`, `try_auto_center(now_ms)`, `needs_center`, `reset()`, raw values `raw_gravity`, `raw_roll_deg`, `filtered_roll_deg`,
 ## `neutral_deg`, `steer`, static `roll_deg(gravity)`, `align(v, rotation)`, `shape(angle_deg, cfg)`.
 class_name GyroProcessor
 extends RefCounted
@@ -13,6 +13,8 @@ extends RefCounted
 ## Hysteresis threshold (m/s^2) to detect Godot Android's stale `cachedRotation` after a 180 deg
 ## landscape <-> reverse-landscape flip (Android skips `onConfigurationChanged` on 180 deg turns).
 const FLIP_180_Y_THRESHOLD: float = 1.5
+## Shorter gravity vectors (m/s^2) mean no sensor (desktop) or free fall.
+const MIN_GRAVITY: float = 0.1
 
 var screen_aligned: bool = true
 var raw_gravity: Vector3 = Vector3.ZERO
@@ -23,6 +25,10 @@ var steer: float = 0.0
 var _config: TuningConfig
 var _has_sample: bool = false
 var _flipped_180: bool = false
+## No neutral captured since start / `reset()`: `try_auto_center` takes one from a settled grip.
+var needs_center: bool = true
+var _settle_ref_deg: float = INF
+var _settle_since_ms: float = 0.0
 
 
 func _init(config: TuningConfig, aligned: bool = true) -> void:
@@ -35,7 +41,7 @@ func update(gravity: Vector3, gyro: Vector3, real_dt: float, display_rotation: i
 	raw_gravity = gravity
 	var g: Vector3 = gravity if screen_aligned else align(gravity, display_rotation)
 	var w: Vector3 = gyro if screen_aligned else align(gyro, display_rotation)
-	if g.length() < 0.1:  # no sensor (desktop) or free fall: keep the last value
+	if g.length() < MIN_GRAVITY:  # keep the last value
 		return steer
 	if screen_aligned:
 		var was_flipped: bool = _flipped_180
@@ -66,10 +72,28 @@ func update(gravity: Vector3, gyro: Vector3, real_dt: float, display_rotation: i
 func calibrate() -> void:
 	neutral_deg = filtered_roll_deg
 	steer = 0.0
+	needs_center = false
+
+
+## Auto neutral only from a plausible landscape grip held still for `auto_center_settle_ms`
+## (real time): a portrait first sample, the emulator default or a fused gravity sensor still
+## swinging into landscape would otherwise offset the neutral and pin the steering.
+func try_auto_center(now_ms: float) -> void:
+	if not needs_center:
+		return
+	if raw_gravity.length() < MIN_GRAVITY \
+			or absf(filtered_roll_deg) > _config.get_float("controls.gyro_max_tilt_deg") \
+			or absf(filtered_roll_deg - _settle_ref_deg) > _config.get_float("controls.gyro_deadzone_deg"):
+		_settle_ref_deg = filtered_roll_deg
+		_settle_since_ms = now_ms
+	elif now_ms - _settle_since_ms >= _config.get_float("controls.auto_center_settle_ms"):
+		calibrate()
 
 
 ## Clears filter history and neutral offset (e.g. after a 180 deg display rotation).
 func reset() -> void:
+	needs_center = true
+	_settle_ref_deg = INF
 	_has_sample = false
 	filtered_roll_deg = 0.0
 	neutral_deg = 0.0

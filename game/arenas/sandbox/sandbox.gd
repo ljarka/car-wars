@@ -13,8 +13,6 @@ const LAYOUT: String = "res://arenas/sandbox/layout.json"
 const PLAYER_SLOT: int = 0
 const TARGET_SLOT: int = 1
 const LABELS: PackedStringArray = ["P1", "P2"]
-## `GyroProcessor` ignores gravity vectors shorter than this (no sensor); same threshold here.
-const MIN_GRAVITY: float = 0.1
 const HUD_SAMPLE: String = "res://ui/hud/battle_hud.tscn"
 ## Sandbox-bar explosion demo: this far ahead of the player car, on the ground.
 const EXPLOSION_AHEAD_M: float = 11.0
@@ -33,9 +31,6 @@ var _cars: Array[ChassisPhysics] = []
 var _drivers: Array[Object] = []
 var _meters: Array[BoostMeter] = []
 var _last_inputs: Array[PlayerInput] = []
-var _calibrated: bool = false
-var _settle_ref_deg: float = INF
-var _settle_since_ms: float = 0.0
 var _audio: AudioDirector
 var _target_driver: DummyDriver = DummyDriver.new(DummyDriver.Mode.CIRCLE)
 
@@ -170,28 +165,6 @@ func _physics_process(delta: float) -> void:
 			car.boosting = false
 		if combat != null: combat.step_slot(slot, input, prev, delta)
 		car.set_input(input)
-
-
-func _process(_delta: float) -> void:
-	if not _calibrated and Tuning.get_bool("controls.tilt_enabled") and _grip_settled():
-		controller.calibrate()
-		_calibrated = true
-
-
-## Auto neutral only from a plausible landscape grip held still for `auto_center_settle_ms`
-## (real time): a portrait first sample, the emulator default or a fused gravity sensor still
-## swinging into landscape would otherwise offset the neutral and pin the steering.
-func _grip_settled() -> bool:
-	var gyro: GyroProcessor = controller.gyro
-	var roll: float = gyro.filtered_roll_deg
-	var now: float = RealClock.now_ms()
-	if gyro.raw_gravity.length() < MIN_GRAVITY \
-			or absf(roll) > Tuning.get_float("controls.gyro_max_tilt_deg") \
-			or absf(roll - _settle_ref_deg) > Tuning.get_float("controls.gyro_deadzone_deg"):
-		_settle_ref_deg = roll
-		_settle_since_ms = now
-		return false
-	return now - _settle_since_ms >= Tuning.get_float("controls.auto_center_settle_ms")
 
 
 func _lock_orientation(locked: bool) -> void:
