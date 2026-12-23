@@ -4,6 +4,14 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## iPhone 2P over Wi-Fi (2026-12-23)
+
+- Unicast probe discovery ([ADR 0026](decisions/0026-ios-lan-discovery-by-unicast-probe.md)), no Apple
+  entitlement or plugin needed.
+- Checked on the owner's iPhone against a Mac on the same Wi-Fi: iPhone as Host was found and joined
+  over ENet; iPhone as Guest found the Mac Host and played (about 30 s logged). Not yet checked with
+  an Android phone.
+
 ## iPhone solo build, stage 1 (2026-12-23)
 
 - Owner request. "iOS" export preset + `./scripts/export-ios.sh [--release] [--install]`, iOS icon,

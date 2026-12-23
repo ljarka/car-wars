@@ -38,6 +38,39 @@ func test_unicast_discovery_and_expiry() -> void:
 	scanner.stop()
 
 
+## iPhone path: the Host's broadcast never arrives; the Guest's unicast probe gets the beacon back.
+func test_probe_finds_a_host_without_broadcast() -> void:
+	tick_budget = 2400  # wall clock: outlasts HOST_EXPIRE_MS
+	var host: LanDiscovery = LanDiscovery.new()
+	assert_true(host.start_advertising("iPhone", "ab12cd34", 47778, "127.0.0.1", 9, 0), "beacons go nowhere")
+	var scanner: LanDiscovery = LanDiscovery.new()
+	assert_true(scanner.start_scanning(0), "scanner up")
+	scanner.probe_targets = PackedStringArray(["127.0.0.1"])
+	scanner.probe_port = host.bound_port
+	var found: Array[String] = []
+	var lost: Array[String] = []
+	scanner.host_found.connect(func(ip: String, n: String, id: String, port: int) -> void:
+		found.append("%s|%s|%s|%d" % [ip, n, id, port]))
+	scanner.host_lost.connect(func(id: String) -> void: lost.append(id))
+	var deadline: int = Time.get_ticks_msec() + 4500  # longer than HOST_EXPIRE_MS
+	while Time.get_ticks_msec() < deadline:
+		host.poll()
+		scanner.poll()
+		await await_process_frames(1)
+	assert_eq(found, ["127.0.0.1|iPhone|ab12cd34|47778"] as Array[String], "found once through the probe")
+	assert_true(lost.is_empty(), "repeated sweeps keep the row alive")
+	host.stop()
+	scanner.stop()
+
+
+func test_sweep_targets() -> void:
+	var t: PackedStringArray = LanDiscovery.sweep_targets(PackedStringArray(["192.168.0.7", "192.168.0.9"]))
+	assert_eq(t.size(), 252, "one /24 without the own addresses")
+	assert_true(t.has("192.168.0.1") and t.has("192.168.0.254"), "whole range")
+	assert_false(t.has("192.168.0.7") or t.has("192.168.0.9"), "own addresses skipped")
+	assert_true(LanDiscovery.sweep_targets(PackedStringArray()).is_empty(), "no Wi-Fi: nothing to probe")
+
+
 func test_lan_lobby_one_tap_auto_start() -> void:
 	var host_lan: LanMatchTransport = LanMatchTransport.new(3000, 8000)
 	assert_eq(host_lan.host(0), OK, "host bound an ephemeral ENet port")

@@ -6,7 +6,7 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
 
 ## Files
 - `match_transport.gd`, `loopback_match_transport.gd`, `lan_match_transport.gd` (+`connection_failed`),
-  `nearby_match_transport.gd`, `lan_discovery.gd` (UDP 47777), `host_finder.gd` (LAN-first, `skip_lan`).
+  `nearby_match_transport.gd`, `lan_discovery.gd` (UDP 47777, broadcast + `/24` probe, ADR 0026), `host_finder.gd` (LAN-first, `skip_lan`).
 - `connection_fsm.gd` (`ConnectionFsm`), `host_input_queue.gd` (`HostInputQueue`) — FSM + jitter queue.
 - `host_session.gd` (`HostSession`), `guest_session.gd` (`GuestSession`) — Host (30 Hz snapshots,
   event forwarding, `apply_external_impulse`) & Guest sessions (T-008b, T-024 degradation).

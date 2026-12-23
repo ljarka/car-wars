@@ -166,7 +166,7 @@ func transport_name() -> String:
 static func local_ipv4() -> String:
 	var priv_10: String = ""
 	var fallback: String = ""
-	for addr: String in IP.get_local_addresses():
+	for addr: String in LanDiscovery.lan_ipv4s():
 		if addr.contains(":") or addr.begins_with("127.") or addr.begins_with("169.254."):
 			continue
 		if addr.begins_with("192.168."):

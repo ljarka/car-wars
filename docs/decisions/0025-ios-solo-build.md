@@ -28,8 +28,7 @@ behind `AndroidBridge`, which returns neutral values when the plugin is absent.
 - A free Apple account allows 3 development apps per phone and builds expire after 7 days.
 - The simulator cannot run the official 4.8 template: its Godot library is x86_64 only and its
   AccessKit library arm64 only. Test on a phone.
-- 2P on iOS is out of scope here: LAN discovery uses UDP broadcast, which needs Apple's multicast
-  entitlement (or Bonjour).
+- 2P over Wi-Fi on iOS: ADR 0026.
 - `verify.sh` and CI do not build iOS.
 
 ## How to verify it still holds

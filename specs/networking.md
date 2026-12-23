@@ -40,6 +40,8 @@ row per `host_instance_id` (both badges) and prefers LAN when both are available
   `WifiManager.MulticastLock`: the scanner acquires it through `AndroidBridge.acquire_multicast_lock()`
   while the Join list is open and releases it on leave. Manifest: `INTERNET`, `ACCESS_WIFI_STATE`,
   `CHANGE_WIFI_MULTICAST_STATE` (§6).
+- iOS blocks broadcasts: the Guest also probes each address of its `/24` by unicast and the Host
+  answers with its beacon (ADR 0026).
 - Each Android emulator sits behind its own NAT (`10.0.2.x`): two emulators **cannot** discover or
   reach each other directly. Supported emulator setup = desktop Host + emulator Guest joining by IP
   `10.0.2.2`. Two desktop instances on one Mac work with discovery.
