@@ -22,8 +22,11 @@ const APP_TAG: String = "carwars_lan_v1"
 ## Probes per `poll()` and pause between sweeps: 254 addresses take about 0.5 s at 60 FPS.
 const SWEEP_BATCH: int = 8
 const SWEEP_PAUSE_MS: int = 1500
-## Interfaces that are never the shared Wi-Fi: cellular, VPN, AirDrop (iOS / Android names).
-const SKIP_INTERFACES: PackedStringArray = ["pdp_ip", "utun", "ipsec", "awdl", "llw", "rmnet", "tun", "ccmni"]
+## Interfaces that are never the shared Wi-Fi: cellular, VPN, AirDrop, container/VM bridges.
+const SKIP_INTERFACES: PackedStringArray = [
+	"pdp_ip", "utun", "ipsec", "awdl", "llw", "rmnet", "tun", "ccmni",
+	"docker", "br-", "veth", "virbr",
+]
 
 var _udp: PacketPeerUDP = null
 var _advertising: bool = false
@@ -110,7 +113,6 @@ func poll() -> void:
 	if _advertising:
 		_answer_probes()
 	if _scanning:
-		_sweep(now)
 		while _udp.get_available_packet_count() > 0:
 			var pkt: PackedByteArray = _udp.get_packet()
 			var ip: String = _udp.get_packet_ip()
@@ -123,6 +125,7 @@ func poll() -> void:
 		for id: String in expired:
 			_seen.erase(id)
 			host_lost.emit(id)
+		_sweep(now)
 
 
 ## This device's private IPv4 addresses, without cellular / VPN interfaces.

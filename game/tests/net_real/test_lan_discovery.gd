@@ -7,12 +7,14 @@ extends TestCase
 
 
 func test_unicast_discovery_and_expiry() -> void:
+	tick_budget = 2400  # wall clock: outlasts HOST_EXPIRE_MS
 	var scanner: LanDiscovery = LanDiscovery.new()
 	assert_true(scanner.start_scanning(0), "scanner bound an ephemeral port")
 	assert_true(scanner.bound_port > 0, "ephemeral port exposed")
+	scanner.probe_targets = PackedStringArray()  # loopback test: do not sweep host/CI subnets
 	var advertiser: LanDiscovery = LanDiscovery.new()
 	assert_true(advertiser.start_advertising("MacHost", "cafe1234", 47778,
-		"127.0.0.1", scanner.bound_port), "unicast advertising started")
+		"127.0.0.1", scanner.bound_port, 0), "unicast advertising started")
 	var found: Array[Dictionary] = []
 	var lost: Array[String] = []
 	scanner.host_found.connect(func(ip: String, hname: String, id: String, port: int) -> void:
@@ -23,18 +25,20 @@ func test_unicast_discovery_and_expiry() -> void:
 		advertiser.poll()
 		scanner.poll()
 		await await_process_frames(1)
-	assert_eq(found.size(), 1, "beacon discovered once (deduped by instance id)")
-	assert_eq(str(found[0]["id"]), "cafe1234", "instance id carried")
-	assert_eq(str(found[0]["name"]), "MacHost", "host name carried")
-	assert_eq(int(found[0]["port"]), 47778, "game port carried")
-	assert_eq(str(found[0]["ip"]), "127.0.0.1", "unicast source ip")
+	if assert_eq(found.size(), 1, "beacon discovered once (deduped by instance id)"):
+		assert_eq(str(found[0]["id"]), "cafe1234", "instance id carried")
+		assert_eq(str(found[0]["name"]), "MacHost", "host name carried")
+		assert_eq(int(found[0]["port"]), 47778, "game port carried")
+		assert_eq(str(found[0]["ip"]), "127.0.0.1", "unicast source ip")
 	advertiser.stop()  # Host left: the row must expire (HOST_EXPIRE_MS 3500)
 	deadline = Time.get_ticks_msec() + 5500
 	while lost.is_empty() and Time.get_ticks_msec() < deadline:
 		scanner.poll()
 		await await_process_frames(1)
-	assert_eq(lost.size(), 1, "silent host removed after the timeout")
-	assert_eq(str(lost[0]), "cafe1234", "the expired instance id")
+	if lost.is_empty():
+		scanner.poll()
+	if assert_eq(lost.size(), 1, "silent host removed after the timeout"):
+		assert_eq(str(lost[0]), "cafe1234", "the expired instance id")
 	scanner.stop()
 
 
@@ -77,8 +81,9 @@ func test_lan_lobby_one_tap_auto_start() -> void:
 	var beacon: LanDiscovery = LanDiscovery.new()
 	var scanner: LanDiscovery = LanDiscovery.new()
 	assert_true(scanner.start_scanning(0), "scanner up")
+	scanner.probe_targets = PackedStringArray()  # loopback test: do not sweep host/CI subnets
 	assert_true(beacon.start_advertising("Host", "beef01", host_lan.bound_port,
-		"127.0.0.1", scanner.bound_port), "beacon up")
+		"127.0.0.1", scanner.bound_port, 0), "beacon up")
 	var finder: HostFinder = HostFinder.new()
 	scanner.host_found.connect(finder.add_lan)
 	var deadline: int = Time.get_ticks_msec() + 3000
