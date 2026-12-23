@@ -55,9 +55,24 @@ void godot_apple_embedded_plugins_deinitialize() { carwars_ios_qr_deinit(); }
 EOF
 fi
 
-cw_log "building the app"
+DEVICE="${CARWARS_IOS_DEVICE:-}"
+if [ "$INSTALL" = 1 ] && [ -z "$DEVICE" ]; then
+  DEVICE="$(xcrun devicectl list devices 2>/dev/null | grep -i 'physical' | grep 'iPhone' \
+    | grep -oE '[0-9A-F]{8}-[0-9A-F]{16}|[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | sort -u)" || true
+  [ "$(printf '%s\n' "$DEVICE" | grep -c .)" = 1 ] || cw_die "set CARWARS_IOS_DEVICE (no single paired iPhone)"
+fi
+DEST='generic/platform=iOS'
+if [ -n "$DEVICE" ]; then
+  if printf '%s' "$DEVICE" | grep -qE '^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{16}|([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12})$'; then
+    DEST="id=$DEVICE"
+  else
+    DEST="platform=iOS,name=$DEVICE"
+  fi
+fi
+
+cw_log "building the app ($DEST)"
 xcodebuild -project build/ios/CarWars.xcodeproj -scheme CarWars -configuration "$CONFIG" \
-  -destination 'generic/platform=iOS' -derivedDataPath build/ios/derived \
+  -destination "$DEST" -derivedDataPath build/ios/derived \
   -allowProvisioningUpdates CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM" \
   CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER= build \
   > build/ios/xcodebuild.log 2>&1 \
@@ -68,12 +83,6 @@ codesign --verify --deep --strict "$APP" || cw_die "code signature is not valid"
 cw_log "built $APP ($(du -sh "$APP" | cut -f1 | tr -d ' '))"
 
 if [ "$INSTALL" = 1 ]; then
-  DEVICE="${CARWARS_IOS_DEVICE:-}"
-  if [ -z "$DEVICE" ]; then
-    DEVICE="$(xcrun devicectl list devices 2>/dev/null | grep -i 'physical' | grep 'iPhone' \
-      | grep -oE '[0-9A-F]{8}-[0-9A-F]{16}|[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | sort -u)" || true
-    [ "$(printf '%s\n' "$DEVICE" | grep -c .)" = 1 ] || cw_die "set CARWARS_IOS_DEVICE (no single paired iPhone)"
-  fi
   if ! xcrun devicectl device install app --device "$DEVICE" "$APP" > "$LOG" 2>&1; then
     cat "$LOG"
     grep -q 'MIFreeProfileValidatedAppTracker' "$LOG" \
@@ -82,6 +91,6 @@ if [ "$INSTALL" = 1 ]; then
   fi
   BUNDLE="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")"
   xcrun devicectl device process launch --device "$DEVICE" "$BUNDLE" \
-    || cw_die "installed, but not started: unlock the phone; first time also trust the developer in Settings > General > VPN & Device Management"
+    || cw_die "installed, but not started: unlock the device; first time also trust the developer in Settings > General > VPN & Device Management"
 fi
 echo "$APP"
