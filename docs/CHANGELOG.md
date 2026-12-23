@@ -9,8 +9,8 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - Unicast probe discovery ([ADR 0026](decisions/0026-ios-lan-discovery-by-unicast-probe.md)), no Apple
   entitlement or plugin needed.
 - Checked on the owner's iPhone against a Mac on the same Wi-Fi: iPhone as Host was found and joined
-  over ENet; iPhone as Guest found the Mac Host and played (about 30 s logged). Not yet checked with
-  an Android phone.
+  over ENet; iPhone as Guest found the Mac Host and played (about 30 s logged).
+- Owner confirmed iPhone + Android 2P. Both need this build: release 1.11.0 cannot find an iPhone.
 
 ## iPhone solo build, stage 1 (2026-12-23)
 
