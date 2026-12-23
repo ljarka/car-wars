@@ -146,6 +146,9 @@ func test_orientation_lock_mapping() -> void:
 	assert_eq(OrientationLock.fixed_orientation(0), -1, "auto")
 	assert_eq(OrientationLock.fixed_orientation(1), DisplayServer.SCREEN_LANDSCAPE, "camera left")
 	assert_eq(OrientationLock.fixed_orientation(2), DisplayServer.SCREEN_REVERSE_LANDSCAPE, "camera right")
+	assert_eq(OrientationLock.fixed_orientation(1, true), DisplayServer.SCREEN_REVERSE_LANDSCAPE, "iPhone camera left")
+	assert_eq(OrientationLock.fixed_orientation(2, true), DisplayServer.SCREEN_LANDSCAPE, "iPhone camera right")
+	assert_eq(OrientationLock.auto_lock_orientation(-1, true), DisplayServer.SCREEN_SENSOR_LANDSCAPE, "iPhone auto")
 
 
 func test_player_input_one_shot_counters_wrap_in_u8_space() -> void:
@@ -195,9 +198,60 @@ func test_touch_on_ui_button_does_not_fire() -> void:
 	pic.queue_free()
 
 
-func _touch(index: int, pos: Vector2, pressed: bool) -> void:
+## iOS repeats `pressed` with `long_press` after 0.5 s; by then the thumb can be outside the ring or
+## over a button. The touch must stay with the stick, and a lost release must not jam it.
+func test_ios_long_press_repeat_keeps_the_stick_touch() -> void:
+	Tuning.set_value("controls.tilt_enabled", false)
+	var pic: PlayerInputController = PlayerInputController.new()
+	add_child(pic)
+	var vis: Rect2 = get_viewport().get_visible_rect()
+	pic.configure_zones(vis, 1.0, true)
+	var outside: Vector2 = pic.stick.center - Vector2(pic.stick.radius * 1.3, 0.0)
+	var layer: CanvasLayer = CanvasLayer.new()
+	add_child(layer)
+	var button: Button = Button.new()
+	button.position = outside - Vector2(10, 10)
+	button.size = Vector2(20, 20)
+	button.hide()
+	layer.add_child(button)
+	for over_button: bool in [false, true]:
+		_touch(0, pic.stick.center, true)
+		_drag(0, outside)
+		button.visible = over_button
+		_touch(0, outside, true, true)
+		button.hide()
+		assert_near(pic.stick.steer(), -1.0, 0.01, "still full left after the repeat")
+		_drag(0, pic.stick.center)
+		assert_near(pic.stick.steer(), 0.0, 0.01, "still follows the thumb")
+		_drag(0, outside)
+		_touch(0, outside, false)
+		assert_false(pic.stick.grabbed, "released (button %s)" % over_button)
+		assert_near(pic.stick.steer(), 0.0, 0.01, "springs back")
+	var boosts: int = pic.current_input().boost_counter
+	_touch(1, pic.zones.boost_rect.get_center(), true)
+	_touch(1, pic.zones.boost_rect.get_center(), true, true)
+	_touch(1, pic.zones.boost_rect.get_center(), false)
+	assert_eq(pic.current_input().boost_counter, boosts + 1, "holding BOOST counts once")
+	_touch(0, pic.stick.center, true)
+	_drag(0, outside)
+	pic.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_false(pic.stick.grabbed, "leaving the app releases the stick")
+	layer.queue_free()
+	pic.queue_free()
+	Tuning.reset_all()
+
+
+func _drag(index: int, pos: Vector2) -> void:
+	var ev: InputEventScreenDrag = InputEventScreenDrag.new()
+	ev.index = index
+	ev.position = pos
+	get_viewport().push_input(ev, true)
+
+
+func _touch(index: int, pos: Vector2, pressed: bool, long_press: bool = false) -> void:
 	var ev: InputEventScreenTouch = InputEventScreenTouch.new()
 	ev.index = index
 	ev.position = pos
 	ev.pressed = pressed
+	ev.long_press = long_press
 	get_viewport().push_input(ev, true)  # viewport coords (headless window stretch differs)

@@ -58,6 +58,8 @@ None of these blocks T-024; record the result here (and drop the line) when done
 - **2P on two phones (`v1.0.0` sign-off)** — run [verify-2p-wireless.md](playbooks/verify-2p-wireless.md)
   (covers T-013b combat checklist, T-023 same-Wi-Fi discovery + 1-tap match, T-024 10-cycle soak +
   deny-then-grant permissions, T-025 Guest audio/haptics/slow-mo, and Obtainium in-place upgrade).
+- **iPhone solo (ADR 0025)** — tilt on both landscape sides, camera left/right
+  setting, FPS on Warsaw at scale 0.8: `./scripts/export-ios.sh --install`.
 - **Feel checks** — T-007a tilt in both landscape sides; T-010/T-011 weapons; T-012 KO slow-mo and
   smoke; T-013 Crusher grab; T-014 the three Specials; throttle slider (ADR 0018).
 

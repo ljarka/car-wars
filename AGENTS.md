@@ -30,7 +30,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 | **In-game AI Debug Overlay (`COPY FOR AI`) & canonical IDs; "fine on desktop, wrong on phone" (§6)** | [docs/debug-protocol.md](docs/debug-protocol.md) |
 | **GitHub Actions Releases & Obtainium setup** | [docs/release-and-obtainium.md](docs/release-and-obtainium.md) |
 | **What to do next, exactly** | [docs/tasks/README.md](docs/tasks/README.md) (`T-001`–`T-033`, 47 briefs incl. `a`/`b`/`c` parts) |
-| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0024`) |
+| **Architecture Decision Records (ADRs)** | [docs/decisions/README.md](docs/decisions/README.md) (`0001`–`0025`) |
 | **Current status / per-task history** | [docs/STATUS.md](docs/STATUS.md) (short) · [docs/CHANGELOG.md](docs/CHANGELOG.md) (do not read whole) |
 | **Subsystem scope, files & Public API (`< 60` lines each)** | `game/<dir>/AGENTS.md` (+ nested, e.g. `game/sim/chassis/AGENTS.md`), `android-plugin/AGENTS.md` |
 
@@ -111,7 +111,7 @@ This file is the index. Keep it short (< 140 lines); details live where the tabl
 - `./scripts/verify.sh` · `./scripts/verify.sh --quick` · `./scripts/android-env.sh` ·
   `./scripts/capture-scene.sh` · `./scripts/capture-screenshots.sh` ·
   `./scripts/pull-bug-report.sh [--package …]` · `./scripts/pull-crash-report.sh [--package …]` ·
-  `./scripts/two-phone-probe.sh`.
+  `./scripts/two-phone-probe.sh` · iPhone (Mac + Xcode): `./scripts/export-ios.sh --install`.
 - Android packages: `io.carwars.game` (release / Obtainium) · `io.carwars.game.debug` (debug / CI).
 - **Code intelligence (Serena MCP):** `.serena/project.yml` (`gdscript` + `kotlin`). Prefer Serena
   symbol tools over full-file reads/grep (`kotlin` LSP works headless for `android-plugin/`;

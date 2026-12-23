@@ -31,6 +31,7 @@ the ADR's status line.)
 | [0022](0022-elevenlabs-audio-and-music-pipeline.md) | ElevenLabs API for SFX (per-car engines, weapons, impacts, suspension, Specials) & arena music | Accepted |
 | [0023](0023-vehicle-packs-and-chassis-types.md) | Vehicle packs (data-only: model + physics), 2P physics in the lobby & built-in chassis types | Accepted |
 | [0024](0024-godot-4-8-upgrade.md) | Engine upgrade to Godot 4.8 | Proposed |
+| [0025](0025-ios-solo-build.md) | iPhone solo build: preset, signing script, orientation | Accepted |
 
 ## Template
 

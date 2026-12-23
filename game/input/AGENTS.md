@@ -26,7 +26,7 @@ mirror to keep driving opposite the front camera, `TouchZones.drive_side_for`); 
   buttons, DBG / TUNE / Pause panels, Face-Cam) never fires or steers. HUD art must stay `IGNORE`.
 - `OrientationLock`: `Choice {AUTO, CAMERA_LEFT, CAMERA_RIGHT}` (`controls.screen_orientation`),
   `apply(locked)`, `lock_current_landscape()` / `unlock()`, `fixed_orientation(choice)`,
-  `orientation_for_rotation(rotation)`.
+  `orientation_for_rotation(rotation)`, `auto_lock_orientation(rotation, ios)` (iPhone: ADR 0025).
 - Input actions (`project.godot`): `steer_left` A, `steer_right` D, `throttle_up` W,
   `throttle_down` S, `boost` Shift, `fire` Space, `special` E, `cycle_weapon` Q/Tab (`trigger_weapon_cycle()`), `toggle_debug` F3, `toggle_tune` F4.
 

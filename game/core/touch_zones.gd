@@ -7,7 +7,7 @@
 ## Public: `Zone`, `configure(safe_area, px_per_dp, tilt_enabled, drive_on_right := true)`, `classify(pos) -> Zone`,
 ## `drive_on_right`, static `drive_side_for(cutouts, window_width, rotation) -> bool`,
 ## `begin(index, pos) -> Zone`, `zone_of(index) -> Zone`, `end(index) -> Zone`,
-## `active_in(zone) -> int`, `special_rect`, `boost_rect`, `slider_rect` (hit + drawn track), `slider_knob_radius`,
+## `active_in(zone) -> int`, `touches() -> Array` (live indices), `special_rect`, `boost_rect`, `slider_rect` (hit + drawn track), `slider_knob_radius`,
 ## `stick_center`, `stick_radius`, `stick_knob_radius`, `split_x`, `px_per_dp`.
 class_name TouchZones
 extends RefCounted
@@ -106,6 +106,10 @@ func end(index: int) -> Zone:
 	var zone: Zone = zone_of(index)
 	_owners.erase(index)
 	return zone
+
+
+func touches() -> Array:
+	return _owners.keys()
 
 
 ## Number of live touches owned by `zone`.

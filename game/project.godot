@@ -166,6 +166,7 @@ common/physics_interpolation=true
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 scaling_3d/scale.android=0.6
+scaling_3d/scale.ios=0.8
 
 [car_wars]
 

@@ -135,11 +135,26 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _is_touch(event):
 		handle_event(event)
+	elif _is_long_press_repeat(event as InputEventScreenTouch):
+		get_viewport().set_input_as_handled()  # a button under the thumb must not take the touch
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _is_touch(event):
 		handle_event(event)
+
+
+## iOS sends `pressed` again (`long_press`) for a touch held 0.5 s: not a new touch.
+func _is_long_press_repeat(touch: InputEventScreenTouch) -> bool:
+	return touch != null and touch.pressed and touch.long_press \
+			and zones.zone_of(touch.index) != TouchZones.Zone.NONE
+
+
+## Leaving the app can swallow releases: let go of everything held.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and zones != null:
+		for index: int in zones.touches():
+			_touch_up(index, RealClock.now_ms())
 
 
 static func _is_touch(event: InputEvent) -> bool:
@@ -150,15 +165,11 @@ func handle_event(event: InputEvent) -> void:
 	var now: float = RealClock.now_ms()
 	var touch: InputEventScreenTouch = event as InputEventScreenTouch
 	if touch != null:
-		if touch.pressed:
+		if not touch.pressed:
+			_touch_up(touch.index, now)
+		elif not _is_long_press_repeat(touch):
+			_touch_up(touch.index, now)  # index reused after a lost release
 			_touch_down(touch.index, touch.position, now)
-		else:
-			var zone: TouchZones.Zone = zones.end(touch.index)
-			if zone == TouchZones.Zone.SLIDER:
-				slider.release(touch.index)
-			elif zone == TouchZones.Zone.STICK:
-				stick.release(touch.index, now)
-			_orbit_touches.erase(touch.index)
 		return
 	var drag: InputEventScreenDrag = event as InputEventScreenDrag
 	if drag != null:
@@ -197,6 +208,15 @@ func handle_event(event: InputEvent) -> void:
 		debug_toggled.emit()
 	elif event.is_action_pressed(&"toggle_tune"):
 		tune_toggled.emit()
+
+
+func _touch_up(index: int, now: float) -> void:
+	var zone: TouchZones.Zone = zones.end(index)
+	if zone == TouchZones.Zone.SLIDER:
+		slider.release(index)
+	elif zone == TouchZones.Zone.STICK:
+		stick.release(index, now)
+	_orbit_touches.erase(index)
 
 
 func _touch_down(index: int, pos: Vector2, now: float) -> void:

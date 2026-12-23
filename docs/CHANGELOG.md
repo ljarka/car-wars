@@ -4,6 +4,16 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## iPhone solo build, stage 1 (2026-12-23)
+
+- Owner request. "iOS" export preset + `./scripts/export-ios.sh [--release] [--install]`, iOS icon,
+  render scale 0.8, iPhone orientation mapping. Decisions and limits: [ADR 0025](decisions/0025-ios-solo-build.md).
+- Owner: "steering jams, e.g. left on the pad". iOS repeats `pressed` (`long_press`) after 0.5 s; with
+  the thumb outside the ring the touch lost its stick and never released. Repeats are now ignored,
+  and leaving the app releases every held touch.
+- Installed and started on the owner's iPhone 17 Pro Max (no crash in the first 25 s);
+  owner confirmed the stick fix on the phone. Other play checks: STATUS.md.
+
 ## Engine upgrade to Godot 4.8 (2026-12-22, branch `chore/godot-4.8`)
 
 - Owner request. Versions, code changes and open checks: [ADR 0024](decisions/0024-godot-4-8-upgrade.md).
