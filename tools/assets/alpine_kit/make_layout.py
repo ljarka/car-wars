@@ -93,8 +93,8 @@ both(piece, -8.0, 42.0, 0.0, name="chalet", keep=7.5)
 both(piece, 56.0, 50.0, -90.0, name="chalet", keep=7.5)
 both(piece, 24.0, 71.0, 180.0, name="chalet", keep=7.5)
 for sx in (30.0, 40.0):                                       # both sides of the level crossings
-    both(piece, sx, 4.2, 180.0, name="crossing_signal", keep=2.0)
-    both(piece, sx, -4.2, 0.0, name="crossing_signal", keep=2.0)
+    both(piece, sx, 4.2, 0.0, name="crossing_signal", keep=2.0)
+    both(piece, sx, -4.2, 180.0, name="crossing_signal", keep=2.0)
 for x, z, s in ((20.0, 33.0, 1.0), (-15.0, 24.0, 0.8), (28.0, 46.0, 1.1), (72.0, 26.0, 1.2),
                 (-54.0, 34.0, 1.1), (-44.0, 68.0, 1.2), (72.0, 56.0, 1.0), (57.0, -8.0, 0.8)):
     both(piece, x, z, rnd.uniform(0, 360), name="snow_rock", scale=s, keep=3.5 * s)

@@ -120,7 +120,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-056a Arena pack format, runtime loader & dynamic `ArenaRegistry`](T-056a-arena-pack-format-and-runtime-loader.md) | owner request | `game/arenas/pack/`, `game/arenas/` | done (Antigravity, 2026-12-13) |
 | [T-056b Online Arena Library: server catalog, admin tab & in-game browser](T-056b-online-arena-library-and-server.md) | owner request | `game/arenas/pack/`, `game/ui/`, `tools/vehicle_packs/` | ready |
 | [T-057 Frost Pass: winter mountain arena with a frozen lake](T-057-frost-pass-winter-arena.md) | owner request | `game/arenas/`, `game/sim/`, `tools/assets/alpine_kit/` | done (Claude Code, 2026-12-24; waiting for owner: phone FPS and ice feel check) |
-| [T-058 Frost Pass: the train](T-058-frost-pass-train.md) | owner request | `game/sim/props/`, `game/sim/bot/`, `game/arenas/frost_pass/` | queued (after T-057) |
+| [T-058 Frost Pass: the train](T-058-frost-pass-train.md) | owner request | `game/sim/props/`, `game/sim/bot/`, `game/arenas/frost_pass/` | done (Claude Code, 2026-12-24; waiting for owner: phone FPS and feel check) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

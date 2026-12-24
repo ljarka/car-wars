@@ -24,6 +24,7 @@ var active: bool = true
 var steering: BotSteering = BotSteering.new()
 var nav_map: ArenaNavMap = ArenaNavMap.new()
 var _nav_built: bool = false
+var _rail: BotRail = BotRail.new()
 
 var _foe: ChassisPhysics = null
 var _combat: CombatRig = null
@@ -76,7 +77,8 @@ func teardown() -> void:
 func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 	if not active or car == null or not is_instance_valid(car):
 		return PlayerInput.new()
-	if not _nav_built:
+	_rail.update(car)
+	if not _nav_built and not _rail.train_running():
 		nav_map.build_for_path(car, steering.path)
 		_nav_built = true
 	_decay_mortars(sim_delta)
@@ -113,6 +115,7 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 		if BotTactics.should_fire(lo, int(difficulty), fdist2, flos, _angle_to_deg(car, lead_pt)):
 			_want_fire = true
 			_flank_left_s = 0.0
+	target = _rail.safe_target(car, target)
 	var edge: bool = BotPerception.near_drop_edge(car)
 	var wall_avoid: Dictionary = BotPerception.wall_avoidance(car)
 	if bool(wall_avoid.get("blocked", false)) and _recover_left_s <= 0.0:

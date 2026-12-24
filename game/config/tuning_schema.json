@@ -3555,5 +3555,11 @@
   "match.mission_gate_lane_width_m": {"type": "float", "min": 2.5, "max": 10.0, "step": 0.5, "unit": "m", "label_en": "Missions: gate lane width", "label_pl": "Misje: szerokość pasa bramki"},
   "match.mission_gate_depth_m": {"type": "float", "min": 1.0, "max": 10.0, "step": 0.5, "unit": "m", "label_en": "Missions: gate depth", "label_pl": "Misje: głębokość bramki"},
   "match.mission_level_up_streak": {"type": "int", "min": 1, "max": 10, "step": 1, "unit": "", "label_en": "Missions: right answers to level up", "label_pl": "Misje: dobre odpowiedzi do awansu"},
-  "match.mission_level_down_streak": {"type": "int", "min": 1, "max": 10, "step": 1, "unit": "", "label_en": "Missions: wrong answers to level down", "label_pl": "Misje: złe odpowiedzi do spadku"}
+  "match.mission_level_down_streak": {"type": "int", "min": 1, "max": 10, "step": 1, "unit": "", "label_en": "Missions: wrong answers to level down", "label_pl": "Misje: złe odpowiedzi do spadku"},
+  "train.interval_s": {"type": "float", "min": 20.0, "max": 120.0, "step": 1.0, "unit": "s", "label_en": "Time between trains", "label_pl": "Pociąg: co ile przejeżdża"},
+  "train.speed_mps": {"type": "float", "min": 12.0, "max": 45.0, "step": 1.0, "unit": "m/s", "label_en": "Train speed", "label_pl": "Pociąg: prędkość"},
+  "train.warning_s": {"type": "float", "min": 1.0, "max": 10.0, "step": 0.5, "unit": "s", "label_en": "Train warning time", "label_pl": "Pociąg: czas ostrzeżenia"},
+  "train.damage_frac": {"type": "float", "min": 0.0, "max": 1.0, "step": 0.05, "unit": "x", "label_en": "Train hit damage (share of max HP)", "label_pl": "Pociąg: obrażenia (część maks. HP)"},
+  "train.throw_side_mps": {"type": "float", "min": 5.0, "max": 40.0, "step": 0.5, "unit": "m/s", "label_en": "Train hit: sideways throw", "label_pl": "Pociąg: wyrzut na bok"},
+  "train.throw_up_mps": {"type": "float", "min": 0.0, "max": 20.0, "step": 0.5, "unit": "m/s", "label_en": "Train hit: upward throw", "label_pl": "Pociąg: wyrzut w górę"}
 }

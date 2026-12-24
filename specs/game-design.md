@@ -354,7 +354,11 @@ pooled swept queries (ray/shape cast from previous to current position each tick
    the track (crates on top), chalets, a station and snowy pines as cover, ploughed snow banks as
    the perimeter. Snow drives like normal ground; on the ice (`IceZone`) grip is
    `× driving.ice_grip_mult` (`0.16`) and engine / brake force `× driving.ice_traction_mult`
-   (`0.5`). The train itself is T-058.
+   (`0.5`). **The train (T-058):** every `train.interval_s` (`35 s`) a steam engine with eight wagons
+   crosses at `train.speed_mps` (`22 m/s`), alternating direction, and closes any one spot for 4 s.
+   Lamps, bells and a red line along the rails warn `train.warning_s` (`4 s`) ahead. In front of the
+   plough: `-50 %` of max HP once per pass and a throw sideways; the wagons are a solid wall. Bridges
+   stay open.
 
 ## 8. Match Rules
 

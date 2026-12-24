@@ -17,6 +17,7 @@ import _mesh_kit as mk
 from _alpine_buildings import bridge, chalet, station, tunnel_portal
 from _alpine_props import (crossing_signal, rail_track, snow_bank, snow_pine_a, snow_pine_b,
                            snow_rock, snowman)
+from _alpine_train import locomotive, train_wheel, wagon_box, wagon_logs, wagon_tank
 from _ao_bake import bake_ao_into_base_color
 from _blender_common import out_dir, reset_scene
 
@@ -33,9 +34,15 @@ PIECES = {
     "station": (station, 65, 9000),
     "tunnel_portal": (tunnel_portal, 66, 8000),
     "bridge": (bridge, 67, 8000),
+    "locomotive": (locomotive, 68, 12000),
+    "wagon_box": (wagon_box, 69, 4000),
+    "wagon_tank": (wagon_tank, 70, 4000),
+    "wagon_logs": (wagon_logs, 71, 4000),
+    "train_wheel": (train_wheel, 72, 1200),
 }
 # Colour x AO baked into a texture (name -> size), T-038.
-BAKE_AO = {"chalet": 1024, "station": 1024, "tunnel_portal": 1024, "bridge": 1024}
+BAKE_AO = {"chalet": 1024, "station": 1024, "tunnel_portal": 1024, "bridge": 1024, "locomotive": 1024,
+           "wagon_box": 512, "wagon_tank": 512, "wagon_logs": 512}
 
 
 def main():

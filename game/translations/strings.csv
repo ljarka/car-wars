@@ -34,6 +34,7 @@ TUNE_TAB_VEHICLES,Vehicles,Pojazdy
 TUNE_TAB_WEAPONS,Weapons,Bronie
 TUNE_TAB_SLOWMO,Slow-Mo,Slow-Mo
 TUNE_TAB_MATCH,Match,Mecz
+TUNE_TAB_TRAIN,Train,Pociąg
 TUNE_TAB_CAMERA,Camera,Kamera
 TUNE_TAB_HAPTICS,Haptics,Wibracje
 TUNE_TAB_BOT,Bot,Bot

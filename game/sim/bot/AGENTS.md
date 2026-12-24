@@ -17,6 +17,7 @@ strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
   moves (chase and pickups stay on the `WaypointPath` graph — grid steering lost to it in tests).
 - `bot_tactics.gd` (`BotTactics`) — target lead prediction, barrel-trap targeting, per-weapon &
   per-vehicle Special triggers, close-range anti-joust spacing, clear-side missile evasion.
+- `bot_rail.gd` (`BotRail`, T-058) — `safe_target(car, target)`: leaves the track / skirts it while a `Train` is near.
 - `bot_brain.gd` (`BotBrain`) — `SEEK_PICKUP / CHASE / ATTACK / EVADE / RECOVER` FSM, difficulty
   tuning (`bot.<difficulty>.*`), `SimClock` reaction delay & stuck timer, seeded aim noise.
 
@@ -31,5 +32,6 @@ strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
 - `BotSteering`: `set_path`, `set_goal`, `next_waypoint`, `build_input`.
 
 ## Tests
+- `tests/sim/test_train_bot.gd` (bots cross the railway but keep clear of trains).
 - `tests/unit/test_waypoint_path.gd` (A*, one-way edges, disconnected, all 4 arenas).
 - `tests/sim/test_bot_matches.gd` (Bot vs Bot on all 3 core arenas, Hard vs Easy ≥ 65% over 20 seeded matches, no stuck > 5 s).

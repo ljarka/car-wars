@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://arenas/frost_pass/frost_pass.gd" id="1_fp"]
 [ext_resource type="Script" path="res://assets/look/arena_look.gd" id="2_look"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://assets/look/frost_palette.tres" id="4_palette"]
 [ext_resource type="Script" path="res://arenas/frost_pass/snowfall.gd" id="5_snow"]
 [ext_resource type="Texture2D" path="res://assets/generated/textures/flash.png" id="6_flake"]
+[ext_resource type="PackedScene" path="res://arenas/prefabs/train.tscn" id="7_train"]
 
 [sub_resource type="StandardMaterial3D" id="flake_mat"]
 transparency = 1
@@ -29,3 +30,5 @@ palette = ExtResource("4_palette")
 [node name="Snowfall" type="GPUParticles3D" parent="."]
 draw_pass_1 = SubResource("flake_quad")
 script = ExtResource("5_snow")
+
+[node name="Train" parent="." instance=ExtResource("7_train")]

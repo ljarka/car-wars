@@ -25,6 +25,8 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   `driving.oil_*`) + speed-scaled yaw kick; derived per peer like `WaterZone`. Prefab `arenas/prefabs/oil_slick.tscn`.
 - `ice_zone.gd` (`IceZone`, T-057) — Frost Pass lake (`hazards`, ellipse `size_m`): `ChassisPhysics.set_on_ice`,
   `driving.ice_*`; per peer like `WaterZone`. Tests: `test_ice.gd`, `test_loopback_ice.gd`.
+- `train.gd` (`Train`, T-058) + `train_schedule.gd` (`TrainSchedule`, pure timetable), `train_visual.gd`, `rail_warning.gd` — Frost Pass
+  train on the world clock: `train.*` (`sim`), one hit per pass, sideways throw on every peer. Prefab `arenas/prefabs/train.tscn`, group `trains`.
 - `garage_door.gd` (`GarageDoor`, T-033) — solid roll-up car park door (`AnimatableBody3D`, `world`):
   rolls up while a car is within `weapons.garage_door_range_m` (`sim`), derived per peer like
   `WaterZone`. Prefab `arenas/prefabs/garage_door.tscn`. Public: `openness`, `range_override_m`.
@@ -32,8 +34,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   cars drive on moving ground (`ChassisPhysics.set_belt`) along its local -Z at
   `driving.conveyor_speed_mps` (`sim`); derived per peer like `WaterZone`. Prefab `arenas/prefabs/conveyor_belt.tscn`
   (shader `assets/look/conveyor_belt.gdshader`, scrolling chevrons). Public: `belt_velocity()`, `cars_inside()`.
-- `car_lift.gd` (`CarLift`, T-036/T-037) — `AnimatableBody3D` platform street → tower roof; Solo: local
-  cycle; 2P: phase from `Authority.world_tick()` (shared clock). Prefab `arenas/prefabs/car_lift.tscn`.
+- `car_lift.gd` (`CarLift`, T-036/T-037) — platform street → tower roof; Solo local cycle, 2P `Authority.world_tick()`. Prefab `car_lift.tscn`.
 - `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest spawn,
   `fall_invuln_s`, event `fall_off_respawn`; keep its top below `weapons.compactor_fall_y`.
 
@@ -50,9 +51,8 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 - `FallOffZone`: `setup(cars, hulls, spawns, size, auth)`, `nearest_spawn(pos)`, `respawns`.
 
 ## Tests
-- `tests/sim/test_garage_door.gd`, `tests/sim/test_loopback_garage_door.gd` (T-033).
-- `tests/sim/test_[loopback_]conveyor_belt.gd` (T-035), `tests/sim/test_[loopback_]car_lift.gd` (T-036/T-037).
-- `tests/sim/test_water.gd` (slows > 20 %, capped top speed, recovery, zone bookkeeping).
+- `tests/sim/test_[loopback_]train.gd`, `test_train_bot.gd` (T-058), `test_[loopback_]garage_door.gd` (T-033).
+- `tests/sim/test_[loopback_]conveyor_belt.gd` (T-035), `tests/sim/test_[loopback_]car_lift.gd` (T-036/T-037), `test_water.gd`.
 - `tests/sim/test_loopback_water.gd` (Guest prediction through water, 80 ms RTT profile).
 - `tests/sim/test_loopback_blasts.gd` (Host prop chain + round reset and Bass Quake seen on the Guest).
 - `tests/sim/test_desert_and_props.gd`, `tests/sim/test_loopback_props.gd` (T-015),

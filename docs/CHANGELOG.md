@@ -4,6 +4,20 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-058 Frost Pass: the train (2026-12-24)
+
+- `Train` on `TrainSchedule` (pure function of the clock, `train.*` in the new `sim` category): 87 m,
+  every 35 s, 22 m/s, warned 4 s ahead. The body is one convex hull with a pointed plough; under the
+  bridges, where both sides are walled, the plough carries a car out before throwing it.
+- The 2P world clock now slows down with slow-mo (Host `HostSession.world_ticks`, Guest `WorldClock`,
+  no wire change): before, timed props ran at full speed while the cars were slowed. Also used by `CarLift`.
+- Every peer throws the cars it simulates; damage is Host-only. Loopback at 80 ms RTT: trains at most
+  0.13 s apart, one hit, cars at rest in the same place.
+- Bots do not stop at the track: they skirt it on their side until the train is gone (`BotRail`).
+  5 seeds, 70 bot-passes: 2 hits, 76 crossings.
+- Mac render cost at one viewpoint: 66 draws / 125k primitives without the train, up to 97 / 170k with it.
+- Crossing signals now face the drivers (they faced the track). Sounds: `tools/assets/train_sfx/`.
+
 ## T-057 Frost Pass: winter mountain arena (2026-12-24)
 
 - Owner request. Fifth battle arena `arena:frost_pass`, built in (packs hold no scripts and are

@@ -421,5 +421,11 @@
   "match.mission_gate_lane_width_m": 4.5,
   "match.mission_gate_depth_m": 3.0,
   "match.mission_level_up_streak": 3,
-  "match.mission_level_down_streak": 2
+  "match.mission_level_down_streak": 2,
+  "train.interval_s": 35.0,
+  "train.speed_mps": 22.0,
+  "train.warning_s": 4.0,
+  "train.damage_frac": 0.5,
+  "train.throw_side_mps": 17.0,
+  "train.throw_up_mps": 6.0
 }

@@ -31,8 +31,8 @@ var match_id: String = ""
 var event_seq: int = 0
 ## `() -> int`: sim tick stamped on emitted envelopes.
 var tick_source: Callable = _physics_tick
-## `() -> float`: shared 2P world clock in sim ticks for timed props (`CarLift`, T-037).
-## Host: its `sim_tick`; Guest: its smoothed estimate of the Host's tick. Unset in Solo.
+## `() -> float`: shared 2P world clock in sim ticks, slowed by slow-mo, for timed props (`CarLift`,
+## `Train`). Host: `HostSession.world_ticks`; Guest: its `WorldClock` estimate. Unset in Solo.
 var world_tick_source: Callable = Callable()
 
 var _last_remote_seq: int = -1

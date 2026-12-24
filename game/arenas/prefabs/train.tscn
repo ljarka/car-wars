@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/props/train.gd" id="1_train"]
+[ext_resource type="Script" path="res://sim/props/train_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://sim/props/rail_warning.gd" id="3_warning"]
+[ext_resource type="Texture2D" path="res://assets/generated/textures/smoke_flipbook.png" id="4_smoke"]
+
+[sub_resource type="StandardMaterial3D" id="puff_mat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4_smoke")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="steam_quad"]
+material = SubResource("puff_mat")
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="QuadMesh" id="snow_quad"]
+material = SubResource("puff_mat")
+size = Vector2(1.7, 1.7)
+
+[node name="Train" type="Node3D"]
+script = ExtResource("1_train")
+
+[node name="Body" type="AnimatableBody3D" parent="."]
+sync_to_physics = false
+
+[node name="Visual" type="Node3D" parent="Body"]
+script = ExtResource("2_visual")
+
+[node name="Steam" type="GPUParticles3D" parent="Body/Visual"]
+position = Vector3(0, 4.05, 2.7)
+emitting = false
+amount = 90
+lifetime = 2.2
+local_coords = false
+draw_pass_1 = SubResource("steam_quad")
+
+[node name="SnowL" type="GPUParticles3D" parent="Body/Visual"]
+position = Vector3(-1, 0.4, 1)
+emitting = false
+amount = 60
+lifetime = 0.9
+local_coords = false
+draw_pass_1 = SubResource("snow_quad")
+
+[node name="SnowR" type="GPUParticles3D" parent="Body/Visual"]
+position = Vector3(1, 0.4, 1)
+emitting = false
+amount = 60
+lifetime = 0.9
+local_coords = false
+draw_pass_1 = SubResource("snow_quad")
+
+[node name="Warning" type="Node3D" parent="."]
+script = ExtResource("3_warning")

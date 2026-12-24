@@ -1,5 +1,6 @@
 ## Capture scene (T-057): Frost Pass — `wide` (overview), `spawn` (chase camera at the start),
-## `lake` (sliding over the ice), `bridge` (view along the track), `graph` (bot waypoints from above).
+## `lake` (sliding over the ice), `bridge` (view along the track),
+## `train`, `train_side`, `train_enter`, `train_top`, `train_warning`, `train_lamps` (T-058), `graph` (bot waypoints from above).
 ## Pick one with the `CARWARS_SHOT` environment variable.
 extends Node3D
 
@@ -36,12 +37,37 @@ func _ready() -> void:
 			inp.throttle = 1.0
 			inp.steer = -0.6 if mode == "lake" else 0.0
 			cars[0].set_input(inp)
+		"train", "train_side", "train_enter", "train_top", "train_warning", "train_lamps":
+			_train_shot(arena, mode, cars)
 		"bridge":
 			_camera(Vector3(24.0, 4.0, 9.0), Vector3(60.0, 3.5, -1.0), 60.0)
 		"graph":
 			_camera(Vector3(0.0, 175.0, 0.1), Vector3.ZERO, 55.0)
 		_:
 			_camera(Vector3(66.0, 40.0, 84.0), Vector3(0.0, 1.0, 0.0), 55.0)
+
+
+## `CARWARS_TRAIN_X`: where the nose is in the first frame (default 6).
+func _train_shot(arena: FrostPass, mode: String, cars: Array[ChassisPhysics]) -> void:
+	arena.setup_hazards(cars, _rig.hulls, [])
+	var x: String = OS.get_environment("CARWARS_TRAIN_X")
+	var s: TrainSchedule = arena.train.schedule.at(0.0)
+	arena.train.clock_offset_s = s.eta_s(float(x) if x != "" else 6.0)
+	match mode:
+		"train":
+			_camera(Vector3(27.0, 3.2, 12.0), Vector3(4.0, 2.2, 0.0), 55.0)
+		"train_side":
+			_camera(Vector3(-2.0, 2.4, 11.0), Vector3(-2.0, 2.0, 0.0), 65.0)
+		"train_enter":
+			_camera(Vector3(-56.0, 5.0, 14.0), Vector3(-80.0, 3.0, 0.0), 55.0)
+		"train_top":
+			_camera(Vector3(-52.0, 30.0, 40.0), Vector3(-84.0, 3.0, 0.0), 55.0)
+		"train_warning":
+			arena.train.clock_offset_s = s.first_warning_s() + 0.4
+			_camera(Vector3(4.0, 4.0, 34.0), Vector3(30.0, 1.0, 0.0), 60.0)
+		"train_lamps":
+			arena.train.clock_offset_s = s.first_warning_s() + 0.4
+			_camera(Vector3(35.0, 2.5, 16.0), Vector3(35.0, 2.2, 0.0), 60.0)
 
 
 func _camera(from: Vector3, to: Vector3, fov: float) -> void:

@@ -28,7 +28,7 @@ tune parameters directly on the phone and hand the exact delta JSON to an AI age
 
    | Scope | Categories | Meaning |
    |---|---|---|
-   | **`sim`** | `driving`, `vehicles`, `weapons`, `slowmo`, `match` | Changes outcomes; identical on both phones in 2P (sent by Host) |
+   | **`sim`** | `driving`, `vehicles`, `weapons`, `slowmo`, `match`, `train` | Changes outcomes; identical on both phones in 2P (sent by Host) |
    | **`local`** | `controls`, `camera`, `haptics`, `net`, `audio`, `bot` | Personal feel / device / Solo-only; never synced |
 
 5. **Instant live application:** editing a value saves overrides (debounced, real time) and emits
@@ -105,6 +105,7 @@ list of offending keys. Lets the owner test a proposed preset in 5 seconds witho
 | `weapons` (sim) | `aim_assist_ballistic_deg`, `aim_assist_homing_deg`, `sky_mortar_apex_m`, `sky_mortar_scatter_m`, `sky_mortar_warning_s`, `sky_mortar_damage`, `homing_missile_speed`, `homing_turn_rate_deg`, `homing_damage`, `rocket_salvo_damage`, `autocannon_damage`, `mine_damage`, `compactor_range_m`, `compactor_crush_ms`, `compactor_damage`, `compactor_drive_scale`, `compactor_eject_impulse`, `compactor_timeout_ms`, `bass_quake_radius_m`, `bass_quake_damage`, `bass_quake_up_impulse`, `swarm_missile_damage`, `barrel_damage`, `guardrail_break_speed_mps`, `rooftop_fall_damage` | Weapon accuracy, Special devastation & hazard lethality |
 | `slowmo` (sim) | `ko_scale`, `ko_ms`, `impact_scale`, `impact_ms`, `cooldown_ms`, `min_damage`, `burst_window_ms` | *Burnout* slow-mo drama (host-decided in 2P) |
 | `match` (sim) | `round_s`, `sudden_death_s`, `sudden_death_dmg_mult`, `crate_respawn_s`, `golden_first_s`, `golden_respawn_s`, `repair_hp`, `repair_respawn_s` | Round flow & pickup economy |
+| `train` (sim) | `interval_s`, `speed_mps`, `warning_s`, `damage_frac`, `throw_side_mps`, `throw_up_mps` | Frost Pass train: how often, how fast, how hard it hits |
 | `camera` (local) | `distance_m`, `height_m`, `pitch_deg`, `follow_lerp_speed`, `boost_fov_add_deg`, `shake_intensity` | Chase cam framing & shake |
 | `haptics` (local) | `master_strength`, `gesture_tick_strength`, `throttle_rumble_strength`, `detent_strength`, `hard_launch_accel_mps2`, `hard_brake_decel_mps2`, `hard_brake_min_mps`, `accel_smoothing_hz`, `boost_kick_strength`, `weapon_recoil_strength`, `impact_and_explosion_strength` | Tactile punch |
 | `net` (local, debug builds only) | `input_send_hz`, `interp_buffer_ms`, `prediction_blend`, `prediction_blend_slowmo`, `slowmo_resync_ms`, `prediction_snap_m`, `prediction_vel_snap_mps`, `impulse_flag_ticks`, `prediction_history`, `host_input_queue_target`, `input_starved_neutral_ticks`, `nearby_max_in_flight`, `nearby_upgrade_wait_s`, `host_list_empty_after_s`, `nearby_degrade_drop_pct`, `nearby_degrade_rtt_ms`, `nearby_degrade_hold_s`, `nearby_recover_hold_s` | Guest prediction & link behavior (ADR 0012) |

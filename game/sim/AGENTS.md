@@ -17,7 +17,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
 
 ## Public API
 - `Authority`: `is_authority`, `local_slot`, `match_id`, `event_seq`, `tick_source`, `world_tick()`
-  (2P shared clock: Host `sim_tick`, Guest estimate; T-037); signals
+  (2P shared clock, slowed by slow-mo: Host `world_ticks`, Guest `WorldClock`); signals
   `sim_event(kind, data)`, `envelope_emitted(envelope)`, `stale_event_dropped(envelope)`;
   `begin_match(id)`, `emit(kind, data) -> bool` (authority only, normalized + validated),
   `deliver_remote(wire_envelope) -> bool` (Guest; dedups `event_seq`, out-of-order OK within 256), `require(api) -> bool` — **every mutation API

@@ -6,7 +6,7 @@
 class_name TuningSchema
 extends RefCounted
 
-const SIM_CATEGORIES: PackedStringArray = ["driving", "vehicles", "weapons", "slowmo", "match"]
+const SIM_CATEGORIES: PackedStringArray = ["driving", "vehicles", "weapons", "slowmo", "match", "train"]
 const LOCAL_CATEGORIES: PackedStringArray = ["controls", "camera", "haptics", "net", "audio", "bot",
 	"vfx", "facecam", "packs"]
 const TYPES: PackedStringArray = ["float", "int", "bool"]

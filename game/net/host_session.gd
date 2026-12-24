@@ -17,6 +17,8 @@ signal degradation_changed(stage: int, prev_stage: int, reason: String)
 var match_id: String = "1"
 var match_id_hash: int = 1
 var sim_tick: int = 0
+## Shared world clock: `sim_tick`s scaled by slow-mo (`Authority.world_tick_source`, T-058).
+var world_ticks: float = 0.0
 var snapshot_seq: int = 0
 var snapshots_sent: int = 0
 var guest_boosts_applied: int = 0
@@ -56,6 +58,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	match_id = p_match_id
 	match_id_hash = NetCodec.match_id_hash(match_id)
 	sim_tick = 0
+	world_ticks = 0.0
 	snapshot_seq = 0
 	snapshots_sent = 0
 	guest_boosts_applied = 0
@@ -93,7 +96,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	_authority.set("local_slot", 0)
 	_authority.call("begin_match", match_id)
 	_authority.set("tick_source", func() -> int: return sim_tick)
-	_authority.set("world_tick_source", func() -> float: return float(sim_tick))
+	_authority.set("world_tick_source", func() -> float: return world_ticks)
 	_authority.call("set_history_provider", position_history.sample)
 	_writer_cb = Callable(self, "_write_cars_snapshot")
 	_authority.call("register_snapshot_writer", _writer_cb)
@@ -158,6 +161,7 @@ func _physics_process(delta: float) -> void:
 	if _transport != null:
 		_transport.poll()
 	sim_tick += 1
+	world_ticks += delta * 60.0
 	var now_ms: float = RealClock.now_ms()
 	degradation.step(now_ms)
 	_step_guest_input(delta)

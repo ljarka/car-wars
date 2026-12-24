@@ -1,6 +1,6 @@
 # T-058 — *Frost Pass*: the train
 
-- **Status:** queued (after T-057)
+- **Status:** done (Claude Code, 2026-12-24; waiting for owner: phone FPS and feel check)
 - **Read first (context budget):** [T-057](T-057-frost-pass-winter-arena.md), `game/sim/props/AGENTS.md`, `game/sim/props/car_lift.gd`, `game/sim/bot/AGENTS.md`, `game/arenas/frost_pass/frost_pass.gd`, `game/tests/sim/test_loopback_car_lift.gd`
 - **Touch ONLY:** `game/sim/props/`, `game/sim/bot/`, `game/arenas/frost_pass/`, `tools/assets/alpine_kit/`, `game/config/`, `game/tests/` (+ shared files)
 
