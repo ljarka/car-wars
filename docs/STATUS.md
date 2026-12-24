@@ -11,8 +11,8 @@ hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 arena upgrades, weathered roads, animated boot splash, and `BotTactics` AI + 4-arena nav audit
 are shipped. Latest release tag: **`v1.8.0`** (2026-12-11).
 
-What the game has today: 4 combat cars + Nova (`prototype`), 4 arenas (Desert Canyon, Scrapyard
-Ring, Rooftop Helipad, Prairie Farm) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
+What the game has today: 4 combat cars + Nova (`prototype`), 5 arenas (Desert Canyon, Scrapyard
+Ring, Rooftop Helipad, Prairie Farm, Frost Pass) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
 barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D /
 Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
 pick car & arena), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
@@ -62,6 +62,7 @@ None of these blocks T-024; record the result here (and drop the line) when done
   record: each side as Host, rematch and leave.
 - **iPhone solo (ADR 0025)** — tilt on both landscape sides, camera left/right
   setting, FPS on Warsaw at scale 0.8: `./scripts/export-ios.sh --install`.
+- **Frost Pass (T-057)** — FPS on a phone and how slippery the lake feels (`TUNE`: `driving.ice_*`).
 - **Feel checks** — T-007a tilt in both landscape sides; T-010/T-011 weapons; T-012 KO slow-mo and
   smoke; T-013 Crusher grab; T-014 the three Specials; throttle slider (ADR 0018).
 

@@ -31,6 +31,12 @@ const SCENERY_COLLIDERS: Dictionary = {
 	"arena_kit/saguaro_b.glb": ["cyl", 0.38, 6.0, Vector3(0.0, 3.0, 0.0)],
 	"arena_kit/saguaro_c.glb": ["cyl", 0.38, 5.0, Vector3(0.0, 2.5, 0.0)],
 	"arena_kit/billboard.glb": ["box", Vector3(9.2, 8.0, 1.4), Vector3(0.0, 4.0, 0.3)],
+	"alpine_kit/snow_pine_a.glb": ["cyl", 0.5, 6.0, Vector3(0.0, 3.0, 0.0)],
+	"alpine_kit/snow_pine_b.glb": ["cyl", 0.45, 5.0, Vector3(0.0, 2.5, 0.0)],
+	"alpine_kit/snow_rock.glb": ["cyl", 1.8, 2.2, Vector3(0.3, 1.1, 0.0)],
+	"alpine_kit/chalet.glb": ["box", Vector3(8.4, 7.6, 7.6), Vector3(0.0, 3.8, 0.0)],
+	"alpine_kit/station.glb": ["box", Vector3(20.0, 6.0, 9.0), Vector3(0.0, 3.0, 0.0)],
+	"alpine_kit/crossing_signal.glb": ["cyl", 0.14, 3.8, Vector3(0.0, 1.9, 0.0)],
 	"kenney_racing-kit/billboard.glb": ["box", Vector3(1.0, 1.0, 0.45), Vector3(0.44, 0.5, -0.2)],
 	"kenney_racing-kit/lightPostLarge.glb": ["cyl", 0.12, 0.8, Vector3(0.0, 0.4, 0.03)],
 	"kenney_racing-kit/lightPostModern.glb": ["cyl", 0.08, 0.78, Vector3(0.0, 0.39, 0.05)],
@@ -138,13 +144,14 @@ static func _road_materials() -> Dictionary:
 	var shader: Shader = load(ROAD_SHADER) as Shader
 	var dirt := _road_mat(shader, noise, Color(0.41, 0.31, 0.20), Color(0.55, 0.44, 0.30), Color(0.22, 0.16, 0.10), 0.78, 0.32, 0.96)
 	var asphalt := _road_mat(shader, noise, Color(0.21, 0.21, 0.22), Color(0.35, 0.34, 0.33), Color(0.08, 0.08, 0.09), 0.68, 0.65, 0.92)
+	var snow := _road_mat(shader, noise, Color(0.70, 0.76, 0.84), Color(0.80, 0.86, 0.93), Color(0.52, 0.58, 0.66), 0.6, 0.12, 0.85)
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.52, 0.1)
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.42, 0.08)
 	glow.emission_energy_multiplier = 1.6
 	glow.roughness = 0.4
-	return {"dirt": dirt, "asphalt": asphalt, "hazard": load(LayoutSchema.MATERIALS["ramp"]) as Material, "edge_glow": glow}
+	return {"dirt": dirt, "asphalt": asphalt, "snow": snow, "hazard": load(LayoutSchema.MATERIALS["ramp"]) as Material, "edge_glow": glow}
 
 
 static func _road_mat(shader: Shader, noise: Texture2D, base: Color, worn: Color, crack: Color, wear: float, cstr: float, rough: float) -> ShaderMaterial:

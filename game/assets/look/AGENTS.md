@@ -15,6 +15,7 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `scrapyard_palette.tres`, `rooftop_palette.tres` — Scrapyard Ring (hazy industrial) & Rooftop Helipad (dusk skyline, T-016).
 - `water_surface.gdshader` + `water_surface.tres` — shallow pond (scrolling-noise ripples, fresnel
   sky tint, UV.x edge fade; no depth/screen textures).
+- `frost_palette.tres`, `surface_snow.tres`, `ice_surface.gdshader` + `.tres` — Frost Pass (T-057); `LookPalette.dust_tint` colours tyre dust.
 - `road_surface.gdshader` — weathered dirt/asphalt road strips (ragged edges, worn holes, cracks, ruts).
 - `oil_slick.gdshader` (T-049) — `OilSlick` puddle: glossy black, rainbow edge sheen, soft edge (UV.x = radius).
 - `look_sky.gdshader` (T-038) — arena sky: procedural gradient + sun glow + painted horizon panorama

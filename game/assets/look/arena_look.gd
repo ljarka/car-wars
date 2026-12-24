@@ -96,6 +96,7 @@ func apply(p: LookPalette) -> void:
 		&"look_surface_2": p.surface_2, &"look_surface_3": p.surface_3, &"look_accent": p.accent}
 	for key: StringName in globals:
 		RenderingServer.global_shader_parameter_set(key, globals[key])
+	ParticlePresets.dust_tint = p.dust_tint
 	_apply_quality()
 
 

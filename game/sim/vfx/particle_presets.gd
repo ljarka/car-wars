@@ -4,11 +4,13 @@
 ## material built at runtime is not. Draw-pass materials (flipbook textures) stay in the scenes.
 ## Spec: any `ParticleProcessMaterial` property name -> value, plus `ramp` (alpha/colour over
 ## life) as `[[offset, Color], ...]`. Public (static): `build(spec) -> ParticleProcessMaterial`,
-## `apply(material, spec)`.
+## `apply(material, spec)`, `dust_tint` (tyre dust colour of the current arena, set by `ArenaLook`).
 class_name ParticlePresets
 extends RefCounted
 
 const RAMP_KEY: String = "ramp"
+
+static var dust_tint: Color = Color(0.82, 0.58, 0.4)
 
 
 static func build(spec: Dictionary) -> ParticleProcessMaterial:

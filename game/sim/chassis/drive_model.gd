@@ -15,9 +15,11 @@
 ## held car rides along and the throttle adds to the belt's speed.
 ## Oil (T-049 `OilSlick`): while `slip_left_s` > 0 the lateral grip drops to
 ## `driving.oil_grip_mult` and the steering's yaw authority to `driving.oil_steer_mult` (a skid).
+## Ice (T-057 `IceZone`): while `ice_zones` > 0 the lateral grip drops to `driving.ice_grip_mult` and
+## engine / brake force to `driving.ice_traction_mult`; steering keeps its yaw, so the car slides.
 ## Public: `apply(state, body, input, cfg, prefix, grounded_ratio, speed_mult, grip_mult,
 ## ground_normal, boost_throttle, ground_velocity) -> void`,
-## `drifting`, `forward_speed`, `slip_left_s`.
+## `drifting`, `forward_speed`, `slip_left_s`, `ice_zones`.
 class_name DriveModel
 extends RefCounted
 
@@ -31,6 +33,8 @@ const AGAINST_BELT_SPEED_MULT: float = 0.72
 var drifting: bool = false
 var forward_speed: float = 0.0
 var slip_left_s: float = 0.0
+## Overlapping `IceZone`s (static arena geometry: Host and Guest derive it identically).
+var ice_zones: int = 0
 
 
 func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInput,
@@ -84,6 +88,9 @@ func apply(state: PhysicsDirectBodyState3D, body: RigidBody3D, input: PlayerInpu
 				minf(engine * _taper(forward_speed + rev * -throttle, rev, cfg), 0.0))
 	else:
 		force = -cfg.get_float(prefix + "brake_force") * clampf(forward_speed, -1.0, 1.0)
+	if ice_zones > 0:
+		force *= cfg.get_float("driving.ice_traction_mult")
+		grip_mult *= cfg.get_float("driving.ice_grip_mult")
 	state.apply_central_force(drive_forward * force * grounded_ratio)
 	state.apply_torque(right * force * grounded_ratio * cfg.get_float("driving.pitch_transfer_height_m"))
 	# Lateral grip: removes sideways speed at `grip` per second (lower while drifting).

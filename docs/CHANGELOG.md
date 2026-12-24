@@ -4,6 +4,17 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-057 Frost Pass: winter mountain arena (2026-12-24)
+
+- Owner request. Fifth battle arena `arena:frost_pass`, built in (packs hold no scripts and are
+  hidden in 2P). Railway on Z = 0 between two tunnels; the train itself is T-058.
+- `IceZone` + `driving.ice_grip_mult` / `ice_traction_mult` (`sim`): applied in `DriveModel`
+  (`ice_zones`), derived per peer. Loopback at 80 ms RTT: average prediction error 0.04 m.
+- `layout.json` is generated: edit `tools/assets/alpine_kit/make_layout.py`, never the JSON.
+- New kits `alpine_kit`, `skyline_frost`; road style and material `snow`; `LookPalette.dust_tint`
+  (default = the old sand colour). Bridge clearance for the train: 4.3 m.
+- `chassis_physics.gd` is at 297 lines: split it before adding anything.
+
 ## Vehicle Library server QR sharing (2026-12-23)
 
 - Owner request: typing a long Vehicle/Arena Library API key on a phone is tedious; share all server

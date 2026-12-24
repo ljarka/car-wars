@@ -11,16 +11,16 @@ const MIN_GROUNDED_CORNERS: int = 2
 ## Rear wheel contact points in car space (body centre origin), metres.
 const REAR_CONTACT_X: float = 0.62
 const REAR_CONTACT_Z: float = 1.0
-const DUST_TINT: Color = Color(0.82, 0.58, 0.4)
 const DUST: Dictionary = {
 	"direction": Vector3(0, 0.8, 1), "spread": 35.0, "initial_velocity_min": 0.8,
 	"initial_velocity_max": 2.4, "gravity": Vector3(0, 0.4, 0), "damping_min": 1.0,
 	"damping_max": 2.0, "scale_min": 0.7, "scale_max": 1.6, "angle_min": -180.0,
 	"angle_max": 180.0, "anim_speed_min": 1.0, "anim_speed_max": 1.0,
-	"ramp": [[0.0, Color(DUST_TINT, 0.0)], [0.15, Color(DUST_TINT, 0.7)], [1.0, Color(DUST_TINT, 0.0)]],
+	"ramp": [[0.0, Color(1.0, 1.0, 1.0, 0.0)], [0.15, Color(1.0, 1.0, 1.0, 0.7)], [1.0, Color(1.0, 1.0, 1.0, 0.0)]],
 }
 const SPRAY_TINT: Color = Color(0.76, 0.94, 1.0)
 const SPRAY: Dictionary = {
+	"color": Color.WHITE,
 	"direction": Vector3(0, 1.7, 0.9), "spread": 48.0, "initial_velocity_min": 2.8,
 	"initial_velocity_max": 6.0, "gravity": Vector3(0, -7.2, 0), "damping_min": 0.4,
 	"damping_max": 0.9, "scale_min": 0.7, "scale_max": 1.55, "angle_min": -180.0,
@@ -54,7 +54,7 @@ func _ready() -> void:
 		_car.landed.connect(func(_v: float) -> void: _landing_dust_s = 0.28)
 	_visual = _car.get_node_or_null("Visual") if _car != null else null
 	skid_marks = $SkidMarks
-	var dust: ParticleProcessMaterial = ParticlePresets.build(DUST)
+	var dust: ParticleProcessMaterial = ParticlePresets.build(_dust_spec())
 	for d: GPUParticles3D in _dust:
 		d.process_material = dust
 	for fs: GPUParticles3D in _front_spray:
@@ -64,6 +64,13 @@ func _ready() -> void:
 	Tuning.tuning_changed.connect(func(key: String, _v: Variant) -> void:
 		if key == "vfx.low_quality":
 			_apply_quality())
+
+
+## `DUST` in the arena's colour (sand, or snow on Frost Pass).
+static func _dust_spec() -> Dictionary:
+	var spec: Dictionary = DUST.duplicate()
+	spec["color"] = ParticlePresets.dust_tint
+	return spec
 
 
 func _bind_exhausts() -> void:
@@ -101,7 +108,7 @@ func _physics_process(delta: float) -> void:
 		# Dust emitters turn into water spray while wading: same material re-tuned in place.
 		_wet = wet
 		ParticlePresets.apply(_dust[0].process_material as ParticleProcessMaterial,
-				SPRAY if wet else DUST)
+				SPRAY if wet else _dust_spec())
 	var min_speed: float = Tuning.get_float("vfx.dust_min_speed_mps") * (0.3 if wet else 1.0)
 	var kicking: bool = grounded and (speed > min_speed or _car.drifting or _landing_dust_s > 0.0)
 	for d: GPUParticles3D in _dust:

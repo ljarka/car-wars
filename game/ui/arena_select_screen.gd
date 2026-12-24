@@ -18,6 +18,7 @@ const ARENA_DESC_KEYS: Dictionary = {
 	"scrapyard_ring": "ARENA_DESC_SCRAPYARD_RING",
 	"rooftop_helipad": "ARENA_DESC_ROOFTOP_HELIPAD",
 	"prairie_farm": "ARENA_DESC_PRAIRIE_FARM",
+	"frost_pass": "ARENA_DESC_FROST_PASS",
 	"warsaw_bemowo": "ARENA_DESC_WARSAW_BEMOWO",
 	"education_town": "ARENA_DESC_EDUCATION_TOWN",
 	"sandbox": "ARENA_DESC_TEST_FIELD",

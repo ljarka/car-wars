@@ -1,0 +1,31 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://arenas/frost_pass/frost_pass.gd" id="1_fp"]
+[ext_resource type="Script" path="res://assets/look/arena_look.gd" id="2_look"]
+[ext_resource type="Environment" path="res://assets/look/world_environment_base.tres" id="3_env"]
+[ext_resource type="Resource" path="res://assets/look/frost_palette.tres" id="4_palette"]
+[ext_resource type="Script" path="res://arenas/frost_pass/snowfall.gd" id="5_snow"]
+[ext_resource type="Texture2D" path="res://assets/generated/textures/flash.png" id="6_flake"]
+
+[sub_resource type="StandardMaterial3D" id="flake_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 0.85)
+albedo_texture = ExtResource("6_flake")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="flake_quad"]
+material = SubResource("flake_mat")
+size = Vector2(0.11, 0.11)
+
+[node name="FrostPass" type="Node3D"]
+script = ExtResource("1_fp")
+
+[node name="Look" type="Node" parent="."]
+script = ExtResource("2_look")
+base_environment = ExtResource("3_env")
+palette = ExtResource("4_palette")
+
+[node name="Snowfall" type="GPUParticles3D" parent="."]
+draw_pass_1 = SubResource("flake_quad")
+script = ExtResource("5_snow")

@@ -25,6 +25,8 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 | `warsaw_kit` | Blender `generate.py` + `make_layout.py` (Python 3) | Warsaw Bemowo (T-033): `block_tall` (prefab panel block), `block_modern` (white-frame tower), `parking_podium` (underground car park, ramp trenches, plaza), `school` (roof court, ramp rails), `basketball_court` / `_hoop`, `swing_set`, `slide`, `lamp_post`, `bench`; `make_layout.py` writes `arenas/warsaw_bemowo/layout.json` (colliders from the same `_dims.py`) |
 | `skyline_warsaw` | Blender `generate.py` | `warsaw_skyline.png` (T-046): 8192 x 512 equirectangular band (-1..21.5 deg) of a stylised 3D city rendered in Cycles: stepped palace tower, mast tower, twisted ribbon tower, glass offices, panel blocks, tree belt, distance haze. `CARWARS_SKY_PREVIEW=1` (fast), `CARWARS_SKY_MARKERS=1` (u checks) |
 | `farm_kit` | Blender `generate.py` | Prairie Farm (ADR 0017): `barn` (drive-through, collision in `arenas/prefabs/barn.tscn`), `pond` (UV.x = radial distance for `look/water_surface.gdshader`), `silo`, `windmill`, `hay_bale`, `ranch_fence` |
+| `alpine_kit` | Blender `generate.py` + `make_layout.py` (Python 3) | Frost Pass (T-057): `snow_pine_a/b` (vertex colours, ≤ 900 tris), `snow_rock`, `snow_bank` (20 m, tiles), `snowman`, `rail_track` (20 m), `crossing_signal`, `chalet`, `station`, `tunnel_portal`, `bridge`; `make_layout.py` writes `arenas/frost_pass/layout.json` |
+| `skyline_frost` | Blender `generate.py` (numpy) | `frost_skyline.png` (T-057): 4096 x 512 panorama ray-cast from a ridged-noise mountain terrain, lit from the arena sun |
 
 `_blender_common.py` holds shared helpers (flat shading, outward normals, budget check, GLB export).
 

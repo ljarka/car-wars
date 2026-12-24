@@ -336,7 +336,7 @@ pooled swept queries (ray/shape cast from previous to current position each tick
   *Drive-through buildings* (`barn.tscn`): solid walls/roof, open 6 m doors at both ends. Used by
   Prairie Farm only (not Desert Canyon).
 
-### 7.2 The Four Arenas
+### 7.2 The Battle Arenas
 1. **Desert Canyon (`arena:desert_canyon`)** — red-rock mesas, two opposing jump ramps over a
    central plateau (Golden Crate), 4 sandstone pillars, barrel clusters.
 2. **Scrapyard Ring (`arena:scrapyard_ring`)** — shipping containers, sunken central pit with 4
@@ -348,6 +348,13 @@ pooled swept queries (ray/shape cast from previous to current position each tick
 4. **Prairie Farm (`arena:prairie_farm`, ADR 0017)** — 1970s Midwest farm at late afternoon: two
    red drive-through barns, three shallow ponds that slow cars, silos and a windmill as cover,
    round hay bales, ranch-fence perimeter, Golden Crate inside the central barn.
+
+5. **Frost Pass (`arena:frost_pass`, T-057)** — sunny winter mountain pass: a railway crosses the
+   arena from tunnel to tunnel over a **frozen lake** (Golden Crate on the track), two bridges span
+   the track (crates on top), chalets, a station and snowy pines as cover, ploughed snow banks as
+   the perimeter. Snow drives like normal ground; on the ice (`IceZone`) grip is
+   `× driving.ice_grip_mult` (`0.16`) and engine / brake force `× driving.ice_traction_mult`
+   (`0.5`). The train itself is T-058.
 
 ## 8. Match Rules
 

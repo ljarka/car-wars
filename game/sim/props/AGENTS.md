@@ -23,6 +23,8 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   through and burst it into straw chunks (`weapons.hay_bale_hp`, synced via `intact_props_mask`).
 - `oil_slick.gd` (`OilSlick`, T-049) — Scrapyard puddle (`hazards`): entering car skids (`ChassisPhysics.oil_slip`,
   `driving.oil_*`) + speed-scaled yaw kick; derived per peer like `WaterZone`. Prefab `arenas/prefabs/oil_slick.tscn`.
+- `ice_zone.gd` (`IceZone`, T-057) — Frost Pass lake (`hazards`, ellipse `size_m`): `ChassisPhysics.set_on_ice`,
+  `driving.ice_*`; per peer like `WaterZone`. Tests: `test_ice.gd`, `test_loopback_ice.gd`.
 - `garage_door.gd` (`GarageDoor`, T-033) — solid roll-up car park door (`AnimatableBody3D`, `world`):
   rolls up while a car is within `weapons.garage_door_range_m` (`sim`), derived per peer like
   `WaterZone`. Prefab `arenas/prefabs/garage_door.tscn`. Public: `openness`, `range_override_m`.
@@ -49,8 +51,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
 
 ## Tests
 - `tests/sim/test_garage_door.gd`, `tests/sim/test_loopback_garage_door.gd` (T-033).
-- `tests/sim/test_conveyor_belt.gd`, `tests/sim/test_loopback_conveyor_belt.gd` (T-035).
-- `tests/sim/test_car_lift.gd`, `tests/sim/test_loopback_car_lift.gd` (T-036/T-037).
+- `tests/sim/test_[loopback_]conveyor_belt.gd` (T-035), `tests/sim/test_[loopback_]car_lift.gd` (T-036/T-037).
 - `tests/sim/test_water.gd` (slows > 20 %, capped top speed, recovery, zone bookkeeping).
 - `tests/sim/test_loopback_water.gd` (Guest prediction through water, 80 ms RTT profile).
 - `tests/sim/test_loopback_blasts.gd` (Host prop chain + round reset and Bass Quake seen on the Guest).

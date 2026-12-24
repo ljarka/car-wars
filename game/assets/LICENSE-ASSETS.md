@@ -39,6 +39,8 @@ author is credited on the in-game Credits panel (`game/ui/credits_panel.gd`, che
 | `generated/skyline/` | `tools/assets/skyline/generate.gd` (Godot, seeded): painted horizon panoramas for the non-Warsaw arenas (T-038) | 2026-12-11 | CC0 1.0 |
 | `generated/skyline_warsaw/` | `tools/assets/skyline_warsaw/generate.py` (Blender Cycles, seeded): Warsaw horizon panorama rendered from an original stylised 3D city (T-046) | 2026-12-11 | CC0 1.0 |
 | `generated/clouds/` | `tools/assets/clouds/generate.gd` (Godot, seeded): tileable painted cloud layers for the arena skies (T-040) | 2026-12-11 | CC0 1.0 |
+| `generated/alpine_kit/` | `tools/assets/alpine_kit/generate.py` (Blender 5.2.3, seeded): snowy pines, rock, snow bank, snowman, track, crossing sign, chalet, station, tunnel portal, bridge | 2026-12-24 | CC0 1.0 |
+| `generated/skyline_frost/` | `tools/assets/skyline_frost/generate.py` (numpy in Blender 5.2.3, seeded): ray-cast alpine panorama | 2026-12-24 | CC0 1.0 |
 | `generated/farm_kit/` | `tools/assets/farm_kit/generate.py` (Blender 5.2.3, seeded): barn, pond, silo, windmill, hay bale, ranch fence | 2026-11-30 | CC0 1.0 |
 | `generated/foliage/` | `tools/assets/foliage/generate.py` (Blender 5.2.3, seeded): oak tree, pine tree, green bush, desert sagebrush, joshua tree, rooftop planter bush | 2026-12-03 | CC0 1.0 |
 | `generated/cars/` | `tools/assets/cars/generate.py` (Blender 5.2.3, combat upgrades on CC0 Kenney Car Kit) | 2026-11-30 | CC0 1.0 |

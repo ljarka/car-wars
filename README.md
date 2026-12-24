@@ -37,6 +37,10 @@ no router required.
 |---|---|---|
 | <img src="game/assets/generated/textures/arena_prairie_farm.png" alt="Prairie Farm" width="300"/> | <img src="game/assets/generated/textures/arena_warsaw_bemowo.png" alt="Warsaw Bemowo" width="300"/> | <img src="game/assets/generated/textures/arena_sandbox.png" alt="Sandbox Test Field" width="300"/> |
 
+| Frost Pass |
+|---|
+| <img src="game/assets/generated/textures/arena_frost_pass.png" alt="Frost Pass" width="300"/> |
+
 ## Install & Update (Obtainium)
 
 Signed APKs are built by GitHub Actions on every `v*` tag and published to

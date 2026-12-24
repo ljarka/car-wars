@@ -29,6 +29,8 @@ every arena folder except `prefabs/`).
 - Downloadable arena packs (`pack/`): `ArenaLibrary` + `tools/vehicle_packs/arenas_src/warsaw_bemowo/` (Warsaw Bemowo packaged as a downloadable pack; all mechanics built-in).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
+- `frost_pass/` — `frost_pass.tscn` + `.gd` (`FrostPass`, `arena:frost_pass`, T-057), `snowfall.gd`, `layout.json` from `tools/assets/alpine_kit/make_layout.py`
+  (164x164 m, railway on Z = 0, frozen lake `ice_zone.tscn`, 2 bridges, tunnels, chalets, station).
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
   `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel;
   Controls ▸ opens the shared `ui/controls_submenu.tscn` page — tilt/stick toggle + gated Re-center),

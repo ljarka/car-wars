@@ -48,6 +48,8 @@
   "driving.oil_grip_mult": 0.12,
   "driving.oil_steer_mult": 0.15,
   "driving.oil_spin": 0.12,
+  "driving.ice_grip_mult": 0.16,
+  "driving.ice_traction_mult": 0.5,
   "driving.ram_min_closing_mps": 8.0,
   "driving.ram_damage_per_mps": 1.5,
   "driving.ram_damage_max": 20.0,

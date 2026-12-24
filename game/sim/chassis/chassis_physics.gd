@@ -126,6 +126,10 @@ func in_water() -> bool:
 	return _water_zones > 0
 
 
+func set_on_ice(on: bool) -> void:
+	_drive.ice_zones = maxi(0, _drive.ice_zones + (1 if on else -1))
+
+
 func oil_slip(seconds: float) -> void:
 	_drive.slip_left_s = maxf(_drive.slip_left_s, seconds)
 

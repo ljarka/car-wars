@@ -17,7 +17,7 @@ const MATERIALS: Dictionary = {
 	"ground": "res://assets/look/surface_ground.tres", "rock": "res://assets/look/surface_rock.tres",
 	"concrete": "res://assets/look/surface_concrete.tres", "ramp": "res://assets/look/surface_ramp.tres",
 	"metal": "res://assets/look/surface_metal.tres", "accent": "res://assets/look/surface_accent.tres",
-	"grass": "res://assets/look/surface_grass.tres",
+	"grass": "res://assets/look/surface_grass.tres", "snow": "res://assets/look/surface_snow.tres",
 }
 const PREFABS: Dictionary = {
 	"wall": "res://arenas/prefabs/wall.tscn", "pillar": "res://arenas/prefabs/pillar.tscn",
@@ -29,11 +29,12 @@ const PREFABS: Dictionary = {
 	"car_lift": "res://arenas/prefabs/car_lift.tscn",
 	"balloon_lift": "res://arenas/prefabs/balloon_lift.tscn",
 	"oil_slick": "res://arenas/prefabs/oil_slick.tscn",
+	"ice_zone": "res://arenas/prefabs/ice_zone.tscn",
 }
 const PAD_KINDS: PackedStringArray = ["crate", "repair", "boost", "special", "drone"]
 const PROP_KINDS: PackedStringArray = ["fuel_barrel", "gas_pump", "guardrail", "hay_bale", "lamp_post", "gas_station"]
 const TERRAIN_TYPES: PackedStringArray = ["box", "ramp", "cylinder", "hill"]
-const ROAD_STYLES: PackedStringArray = ["dirt", "asphalt", "hazard", "edge_glow"]
+const ROAD_STYLES: PackedStringArray = ["dirt", "asphalt", "hazard", "edge_glow", "snow"]
 const EDGE_TYPES: PackedStringArray = ["drive", "ramp", "jump"]
 const MAX_PADS: int = 16
 const MAX_PROPS: int = 48

@@ -47,3 +47,6 @@ extends Resource
 @export var surface_2: Color = Color(0.68, 0.45, 0.3)
 @export var surface_3: Color = Color(0.36, 0.4, 0.48)
 @export var accent: Color = Color(1.0, 0.62, 0.12)
+@export_group("Wheels")
+## Colour of the dust (or snow) the tyres kick up (`CarVfx`); > 1 brightens the grey smoke sprite to white.
+@export var dust_tint: Color = Color(0.82, 0.58, 0.4)
