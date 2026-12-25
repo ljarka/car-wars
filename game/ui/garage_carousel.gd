@@ -2,7 +2,7 @@
 ## id (roster thumbnail, or a vehicle pack's own `thumb.png` / its base car's), orange border on
 ## the selected card, a `DOWNLOADED` badge on pack cards, and scroll-into-view.
 ## Public: `build(ids, on_select: Callable(id))` (rebuilds), `refresh(selected)`,
-## `scroll_into_view(selected)`, `ids`, static `card_style(selected) -> StyleBoxFlat`.
+## `scroll_into_view(selected)`, `ids`, static `card_style(selected) -> StyleBoxFlat`, `straighten(btn)`.
 class_name GarageCarousel
 extends RefCounted
 
@@ -125,3 +125,11 @@ static func _badge() -> Label:
 	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return badge
+
+
+## The theme's slant grows with the button height: on these tall arrows it would cover a card.
+static func straighten(btn: Button) -> void:
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var sb: StyleBoxFlat = btn.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		sb.skew = Vector2.ZERO
+		btn.add_theme_stylebox_override(state, sb)

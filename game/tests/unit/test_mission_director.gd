@@ -105,3 +105,15 @@ func test_summary_and_spawn() -> void:
 	var xf: Transform3D = d.spawn_of({"spawn": {"pos": [1, 2, 3], "yaw_deg": 90}})
 	assert_eq(xf.origin, Vector3(1, 2, 3), "mission spawn")
 	d.queue_free()
+
+
+func test_paint_shop_price_survives_a_wreck() -> void:
+	var d := MissionDirector.new()
+	d.setup([{"id": "shop", "kind": "paint_shop", "shop_pos": [0, 0, 0], "price_range": [12, 12],
+			"coins": [], "text": {"pl": "Lakiernia", "en": "Shop"}}] as Array[Dictionary],
+			ProfileStore.new(PROFILE_PATH), Transform3D.IDENTITY, 3)
+	d.show_mission(0)
+	assert_eq(d.goal.price, 12, "drawn price")
+	d.restart_attempt()
+	assert_eq(d.goal.price, 12, "same price after a wreck")
+	d.free()

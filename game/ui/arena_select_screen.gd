@@ -71,6 +71,8 @@ func _ready() -> void:
 	_back_btn.pressed.connect(func() -> void: back_requested.emit())
 	_lib_btn.pressed.connect(open_library)
 	_fight_btn.pressed.connect(func() -> void: arena_confirmed.emit(selected_arena, selected_difficulty))
+	GarageCarousel.straighten(_prev_btn)
+	GarageCarousel.straighten(_next_btn)
 	_prev_btn.pressed.connect(func() -> void: show_page(page - 1))
 	_next_btn.pressed.connect(func() -> void: show_page(page + 1))
 	_grid.mouse_filter = Control.MOUSE_FILTER_PASS

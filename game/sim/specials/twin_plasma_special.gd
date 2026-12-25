@@ -176,6 +176,8 @@ func _rays() -> Array[Dictionary]:
 
 
 func _spawn_beam(start: Vector3, end: Vector3) -> void:
+	if start.is_equal_approx(end):
+		return  # muzzle pressed into a wall or a car: no beam to draw
 	var length: float = maxf(0.1, start.distance_to(end))
 	var mi := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()

@@ -35,7 +35,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   `driving.conveyor_speed_mps` (`sim`); derived per peer like `WaterZone`. Prefab `arenas/prefabs/conveyor_belt.tscn`
   (shader `assets/look/conveyor_belt.gdshader`, scrolling chevrons). Public: `belt_velocity()`, `cars_inside()`.
 - `car_lift.gd` (`CarLift`, T-036/T-037) — platform street → tower roof; Solo local cycle, 2P `Authority.world_tick()`. Prefab `car_lift.tscn`.
-- `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest spawn,
+- `fall_off_zone.gd` (`FallOffZone`) — `hazards` box: `rooftop_fall_damage`, nearest free spawn,
   `fall_invuln_s`, event `fall_off_respawn`; keep its top below `weapons.compactor_fall_y`.
 
 ## Public API
