@@ -7,7 +7,7 @@
 ## Public: `rng` (match RNG), `setup(cars, hulls, authority, match_seed)`, `teardown()`,
 ## `reset_round()`, `spawn_mine(owner_slot, pos) -> int`, `spawn(type, owner, pos, vel, extra) -> int`,
 ## `active_count(owner_slot := -1)`, `active_entries()`, `car(slot)`, `is_alive(slot)`,
-## `is_locked_on(slot)`, `sweep(from, to, owner_slot) -> Dictionary`, `hit_car(...)`, `blast(...)`,
+## `is_locked_on(slot)`, `aim_target(slot)`, `nearest_enemy(slot, current)`, `sweep(from, to, owner_slot) -> Dictionary`, `hit_car(...)`, `blast(...)`,
 ## `detonate(entry, pos)`.
 class_name ProjectilePool
 extends Node
@@ -115,6 +115,16 @@ func is_alive(slot: int) -> bool:
 	return slot >= _hulls.size() or _hulls[slot] == null or _hulls[slot].is_alive()
 
 
+## The enemy slot `slot` aims at (`Teams.aim_target`).
+func aim_target(slot: int) -> int:
+	return Teams.aim_target(slot, _cars, _hulls)
+
+
+## The enemy a bot in `slot` should drive after (`Teams.nearest_enemy`).
+func nearest_enemy(slot: int, current: int) -> int:
+	return Teams.nearest_enemy(slot, _cars, _hulls, current)
+
+
 func is_locked_on(slot: int) -> bool:
 	for e: Dictionary in _entries:
 		if int(e["type"]) == WeaponRegistry.PROJ_MISSILE and bool(e["locked"]) \
@@ -124,7 +134,7 @@ func is_locked_on(slot: int) -> bool:
 
 
 ## Swept query `from -> to`: world/props ray first, then a proximity fuse
-## (`weapons.projectile_fuse_m`) around every live car except `owner_slot` along the clear part.
+## (`weapons.projectile_fuse_m`) around every live car except `owner_slot` and its allies along the clear part.
 ## Returns `{"hit": bool, "pos": Vector3, "car": int}` (`car` = -1 for world / no hit).
 func sweep(from: Vector3, to: Vector3, owner_slot: int) -> Dictionary:
 	var end: Vector3 = to
@@ -142,7 +152,7 @@ func sweep(from: Vector3, to: Vector3, owner_slot: int) -> Dictionary:
 	var fuse: float = Tuning.get_float("weapons.projectile_fuse_m")
 	var best: float = INF
 	for slot: int in _cars.size():
-		if slot == owner_slot or not is_alive(slot):
+		if slot == owner_slot or not is_alive(slot) or Teams.are_allies(owner_slot, slot, _cars.size()):
 			continue
 		var center: Vector3 = _cars[slot].global_position + Vector3.UP * AIM_HEIGHT_M
 		var p: Vector3 = Geometry3D.get_closest_point_to_segment(center, from, end)
@@ -164,10 +174,12 @@ func hit_car(slot: int, dmg: int, source: String, pos: Vector3, dv: Vector3) -> 
 		c.apply_external_impulse(dv * c.mass)
 
 
-## Area blast: every live car within `radius_m` (horizontal) takes `dmg` and an upward `up_mps`.
-func blast(pos: Vector3, radius_m: float, dmg: int, source: String, up_mps: float) -> void:
+## Area blast: every live car within `radius_m` (horizontal) takes `dmg` and an upward `up_mps`,
+## except allies of `owner_slot` (T-059).
+func blast(pos: Vector3, radius_m: float, dmg: int, source: String, up_mps: float,
+		owner_slot: int = -1) -> void:
 	for slot: int in _cars.size():
-		if is_alive(slot) and MortarMath.is_hit(pos, _cars[slot].global_position, radius_m) \
+		if is_alive(slot) and not Teams.are_allies(owner_slot, slot, _cars.size()) and MortarMath.is_hit(pos, _cars[slot].global_position, radius_m) \
 				and absf(_cars[slot].global_position.y - pos.y) < radius_m + 2.0:
 			hit_car(slot, dmg, source, pos, Vector3.UP * up_mps)
 	for node: Node in get_tree().get_nodes_in_group(&"destructible_props"):
@@ -229,7 +241,7 @@ func _step_mine(e: Dictionary, delta: float) -> bool:
 	var radius: float = Tuning.get_float("weapons.mine_trigger_radius_m")
 	var owner_slot: int = int(e["owner"])
 	for slot: int in _cars.size():
-		if slot == owner_slot or not is_alive(slot):
+		if slot == owner_slot or not is_alive(slot) or Teams.are_allies(owner_slot, slot, _cars.size()):
 			continue
 		if _cars[slot].global_position.distance_squared_to(mpos) <= radius * radius:
 			hit_car(slot, Tuning.get_int("weapons.mine_damage"),

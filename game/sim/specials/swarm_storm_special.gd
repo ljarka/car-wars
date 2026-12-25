@@ -163,7 +163,7 @@ func _fire_one() -> void:
 	var idx: int = ROCKET_COUNT - _queued
 	_queued -= 1
 	_timer_s = FIRE_INTERVAL_S
-	var target_slot: int = 1 - _slot if _cars.size() >= 2 else -1
+	var target_slot: int = _pool.aim_target(_slot)
 	var model: Node3D = _car.get_node_or_null("Visual/Model") as Node3D
 	var port_idx: int = idx % PORTS_MODEL.size()
 	var origin: Vector3 = model.global_transform * PORTS_MODEL[port_idx] if model != null \

@@ -136,8 +136,10 @@ func _physics_process(delta: float) -> void:
 
 func _find_target() -> int:
 	for i: int in _cars.size():
-		if i == _slot or _cars[i] == null or not _alive(i):
+		if i == _slot or _cars[i] == null or not _alive(i) or Teams.are_allies(_slot, i, _cars.size()):
 			continue
+		if _hulls[i].exclusive_source != "":
+			continue  # already in the jaws of another Crusher
 		if _capturable(_cars[i].global_position, _cars[i]):
 			return i
 		var rewound: Vector3 = _rewound(i)
@@ -165,7 +167,7 @@ func _capturable(target_pos: Vector3, target: ChassisPhysics) -> bool:
 
 ## 2P lag compensation for a remote Crusher (Host side); `Vector3.INF` when not applicable.
 func _rewound(target: int) -> Vector3:
-	if _auth.local_slot == _slot or str(_auth.match_id) == "":
+	if _auth.local_slot == _slot or _slot >= Teams.PLAYERS or str(_auth.match_id) == "":
 		return Vector3.INF
 	var ago: float = minf(float(Tuning.get_int("net.interp_buffer_ms")) + LAG_EXTRA_MS,
 			float(Tuning.get_int("weapons.compactor_lag_cap_ms")))
@@ -183,6 +185,7 @@ func _write_snapshot(state: SnapshotState) -> void:
 	state.set_flag(_slot, SnapshotState.Flag.COMPACTOR_ACTIVE, grab.is_busy())
 	if grab.is_busy() and grab.victim_slot >= 0 and grab.victim_slot < state.cars.size():
 		state.set_flag(grab.victim_slot, SnapshotState.Flag.GRABBED_IN_COMPACTOR, true)
+		state.set_grabber(grab.victim_slot, _slot)
 
 
 func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
@@ -193,7 +196,8 @@ func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
 		_crusher.drive_scale = Tuning.get_float("weapons.compactor_drive_scale") if active else 1.0
 	var victim: int = -1
 	for i: int in mini(newest.cars.size(), _cars.size()):
-		if active and i != _slot and newest.has_flag(i, SnapshotState.Flag.GRABBED_IN_COMPACTOR):
+		if active and i != _slot and newest.has_flag(i, SnapshotState.Flag.GRABBED_IN_COMPACTOR) \
+				and newest.grabber(i) == _slot:
 			victim = i
 	if victim != _attached:
 		_detach(newest)

@@ -2,6 +2,8 @@
 ## Authority-only transitions; `3-2-1` and `round_over` run on `RealClock`, round timer on
 ## `SimClock`. Waits for Takedown slow-mo before `round_over`. Registers snapshot writer/reader
 ## for `match_phase`, `round_index`, `round_time_ms` and `SnapshotState.Flag.FROZEN` (bit 10).
+## Results are per team (`Teams`, T-059): winner / `total_damage` index 0 = Host or both players in
+## co-op, 1 = Guest or the bots; a co-op round ends when one whole team is wrecked.
 ## Public: `Phase`, `phase`, `round_index`, `round_time_left_s`, `countdown_left_s`,
 ## `host_wins`, `guest_wins`, `match_winner`, `total_damage`, `sudden_death`, `setup(...)`,
 ## `teardown()`, `start_match(match_id)`, `start_from_net(match_start)`, `is_cars_frozen()`,
@@ -182,9 +184,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _combat == null or _combat.hulls.size() < 2:
 		return
-	var h0: DamageHull = _combat.hulls[0]
-	var h1: DamageHull = _combat.hulls[1]
-	var ko: Dictionary = RoundRules.ko_winner(h0.hp, h1.hp)
+	var hp0: Vector2i = Teams.team_hp(0, _combat.hulls)
+	var hp1: Vector2i = Teams.team_hp(1, _combat.hulls)
+	var ko: Dictionary = RoundRules.ko_winner(hp0.x, hp1.x)
 	if ko["decided"]:
 		_pending_winner = int(ko["winner"])
 		if SlowMoDirector.is_takedown_active():
@@ -194,7 +196,7 @@ func _physics_process(delta: float) -> void:
 		return
 	round_time_left_s = maxf(0.0, round_time_left_s - delta)
 	if round_time_left_s <= 0.0:
-		var res: Dictionary = RoundRules.timeout_winner(h0.hp, h0.max_hp, h1.hp, h1.max_hp, sudden_death)
+		var res: Dictionary = RoundRules.timeout_winner(hp0.x, hp0.y, hp1.x, hp1.y, sudden_death)
 		if res["start_sudden_death"]:
 			sudden_death = true
 			round_time_left_s = Tuning.get_float("match.sudden_death_s")
@@ -228,8 +230,8 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 	if kind == &"hit_confirmed":
 		var target: int = int(data.get("target", -1))
 		var dmg: int = int(data.get("dmg", 0))
-		if target in [0, 1] and dmg > 0:
-			total_damage[1 - target] += dmg
+		if target >= 0 and target < _cars.size() and dmg > 0:
+			total_damage[1 - Teams.team_of(target, _cars.size())] += dmg
 			if _auth.is_authority and phase == Phase.SUDDEN_DEATH \
 					and str(data.get("source", "")) != "sudden_death" and _combat != null:
 				var mult: float = Tuning.get_float("match.sudden_death_dmg_mult")
@@ -263,7 +265,7 @@ func _write_snapshot(state: SnapshotState) -> void:
 	state.round_index = round_index
 	state.round_time_ms = maxi(0, roundi(round_time_left_s * 1000.0))
 	var frozen: bool = is_cars_frozen()
-	for slot: int in mini(_cars.size(), SnapshotState.CAR_COUNT):
+	for slot: int in mini(_cars.size(), state.cars.size()):
 		state.set_flag(slot, SnapshotState.Flag.FROZEN, frozen)
 
 
@@ -278,7 +280,7 @@ func _read_snapshot(_playout: SnapshotState, newest: SnapshotState) -> void:
 	if newest.round_index != _guest_round_index:
 		_guest_round_index = newest.round_index
 		round_index = newest.round_index
-	for slot: int in mini(_cars.size(), SnapshotState.CAR_COUNT):
+	for slot: int in mini(_cars.size(), newest.cars.size()):
 		_cars[slot].frozen_by_special = newest.has_flag(slot, SnapshotState.Flag.FROZEN)
 
 

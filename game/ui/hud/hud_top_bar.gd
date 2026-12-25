@@ -1,7 +1,7 @@
 ## Battle HUD top bar sub-scene (T-017b): mirrored HP bars with delayed drain + damage flash,
 ## round timer, Best-of-3 score pips, flashing `INCOMING!` warning and center countdown/KO banner.
 ## All animations run on real time (`ignore_time_scale` / `RealClock`).
-## Public: `set_names(p1, p2)`, `show_hp(idx, hp, max_hp)`, `set_score(my_w, foe_w, needed)`,
+## Public: `set_names(p1, p2)`, `set_foe_color(color)`, `show_hp(idx, hp, max_hp)`, `set_score(my_w, foe_w, needed)`,
 ## `set_timer(secs, sudden_death)`, `set_incoming(on)`, `show_banner(text, dur_s)`, `step_real(dt, now_ms)`.
 class_name HudTopBar
 extends Control
@@ -22,6 +22,14 @@ func _ready() -> void:
 func set_names(p1: String, p2: String) -> void:
 	($P1/Name as Label).text = p1
 	($P2/Name as Label).text = p2
+
+
+## Recolours the right-hand bar (co-op: the bots' red instead of the second player's blue).
+func set_foe_color(color: Color) -> void:
+	var bar: ProgressBar = $P2/BarWrap/Hp as ProgressBar
+	var fill: StyleBoxFlat = bar.get_theme_stylebox(&"fill").duplicate() as StyleBoxFlat
+	fill.bg_color = color
+	bar.add_theme_stylebox_override(&"fill", fill)
 
 
 func show_hp(idx: int, hp: int, max_hp: int) -> void:

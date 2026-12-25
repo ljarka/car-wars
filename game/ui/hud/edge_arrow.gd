@@ -1,7 +1,7 @@
 ## Off-screen opponent edge arrow with distance readout (T-017b, specs/game-design.md §10).
 ## Pure presentation (`MOUSE_FILTER_IGNORE`): projects the opponent into viewport space; when
 ## behind the camera or outside the safe area, draws a directional chevron + metre label pinned
-## to the safe-area border. Public: `set_targets(camera, local_car, foe_car)`, `safe_area`,
+## to the safe-area border. Public: `set_targets(camera, local_car, foe_car)`, `safe_area`, `fill_color`,
 ## `is_offscreen()`.
 class_name EdgeArrow
 extends Control
@@ -9,11 +9,11 @@ extends Control
 const MARGIN_PX: float = 54.0
 const ARROW_LEN: float = 24.0
 const ARROW_HALF_W: float = 15.0
-const FILL_COL: Color = Color(0.15, 0.78, 0.96, 0.94)
 const RIM_COL: Color = Color(0.08, 0.05, 0.03, 0.92)
 const TEXT_COL: Color = Color(0.99, 0.96, 0.88, 0.96)
 
 var safe_area: Rect2 = Rect2()
+var fill_color: Color = Color(0.15, 0.78, 0.96, 0.94)
 
 var _camera: Camera3D = null
 var _local: Node3D = null
@@ -83,7 +83,7 @@ func _draw() -> void:
 	var pts: PackedVector2Array = PackedVector2Array([
 		tip, base + perp * ARROW_HALF_W, base - perp * ARROW_HALF_W,
 	])
-	draw_colored_polygon(pts, FILL_COL)
+	draw_colored_polygon(pts, fill_color)
 	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[0]]), RIM_COL, 3.0, true)
 	var font: Font = get_theme_default_font()
 	if font != null:

@@ -28,6 +28,16 @@ func copy() -> PlayerInput:
 	return out
 
 
+## The same input with the car parked: brake, no fire; the one-shot counters keep running so
+## presses made meanwhile are not replayed later (wrecked player in co-op, T-059).
+func parked() -> PlayerInput:
+	var out: PlayerInput = copy()
+	out.steer = 0.0
+	out.throttle = 0.0
+	out.fire_held = false
+	return out
+
+
 func equals(other: PlayerInput) -> bool:
 	return other != null and steer == other.steer and throttle == other.throttle \
 			and fire_held == other.fire_held and boost_counter == other.boost_counter \

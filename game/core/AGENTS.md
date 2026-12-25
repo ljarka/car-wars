@@ -49,7 +49,7 @@ profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singl
   (vec3 -> array), `parse_envelope(json_dict)`. New kinds: add to `KINDS` + `CATEGORY`.
 - `SnapshotState`: header (`match_id_hash snapshot_seq sim_tick last_input_seq round_time_ms
   match_phase round_index time_scale_percent intact_props_mask active_pickups_mask`), `cars`
-  (2 x `Car`), `projectiles` (`add_projectile` <= 16), `Flag`, `has_flag/set_flag`, `copy()`.
+  (2-4 x `Car`, `resize_cars`, `grabber`), `projectiles` (`add_projectile` <= 16), `Flag`, `has_flag/set_flag`, `copy()`.
 - `FlightRecorder`: `Category {INP PHY WPN VFX NET ERR}`, 150-entry ring, `record`,
   `record_sim_event`, `entries(n)`, `format_line`, `format_markdown_report(category, snapshot)`.
 - `CarState`: `position`, `rotation` (Quaternion), `linear_velocity`, `angular_velocity`, `copy()`, `lerp_to()`, `distance_to()`.

@@ -19,7 +19,8 @@ Never append tests to another task's file: each feature adds its own `test_*.gd`
   `user://test_vehicle_packs/`; `support/tiny_http_server.gd` (`TinyHttpServer`, real sockets).
 - `support/fake_nearby_transport.gd` — synchronous Nearby-like fake (weak peer ref) for gate tests.
 - `capture/lobby_*_capture.tscn` — T-023 lobby states: setup/host_waiting/join_list/picking/
-  optimizing/error (`lobby_capture.gd` drives `WirelessLobby` with a loopback/fake peer).
+  optimizing/error/coop_arena/coop_lobby (`lobby_capture.gd` drives `WirelessLobby` with a loopback/fake peer).
+- `capture/coop_{battle,spectator}_capture.tscn` — T-059 co-op fight and spectator view.
 - `support/loopback_harness.gd` (`LoopbackHarness`) — in-process Host + Guest worlds; set
   `vehicle_ids` before `setup()` (T-013). The runner cancels slow-mo between tests (T-012).
 - `capture/chassis_ramp_capture.tscn` — car on a ramp through the ChaseCamera (T-004b look).

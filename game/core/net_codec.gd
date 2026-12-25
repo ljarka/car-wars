@@ -6,7 +6,7 @@
 class_name NetCodec
 extends RefCounted
 
-const PROTOCOL_VERSION: int = 1
+const PROTOCOL_VERSION: int = 2
 const MAX_RELIABLE_BYTES: int = 30000
 const MIN_INPUT_BATCH: int = 4
 const MAX_INPUT_BATCH: int = 12

@@ -150,7 +150,7 @@ func try_activate() -> bool:
 	var full_r: float = minf(Tuning.get_float("weapons.bass_quake_full_radius_m"), radius - 0.01)
 	var hit_pos: Vector3 = Vector3.INF
 	for i: int in _cars.size():
-		if i == _slot:
+		if i == _slot or Teams.are_allies(_slot, i, _cars.size()):
 			continue
 		var foe: ChassisPhysics = _cars[i]
 		if foe == null or not is_instance_valid(foe):

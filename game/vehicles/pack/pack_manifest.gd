@@ -4,7 +4,7 @@
 ##   "model_forward": "+z", "physics": {<the 13 vehicles.<id>.* fields>}}`
 ## `model_forward` is the axis the model's nose points along (glTF default `+z`).
 ## Public: `FORMAT`, `CHASSIS_TYPES`, `SPECIAL_NEEDS_BASE`, fields below, `vehicle_id()`
-## (`pack.<id>`), `parse(text) -> PackedStringArray` (problems; empty = valid), static
+## (`pack.<id>`, `pack.<id>@peer` when `peer`), `parse(text) -> PackedStringArray` (problems; empty = valid), static
 ## `from_dict(data) -> PackManifest`, `to_dict()`, `valid_id(text)`, `int_of(dict, key)` (-1 if not
 ## an integer). Physics ranges are checked by `TuningPackOverlay`.
 class_name PackManifest
@@ -12,6 +12,8 @@ extends RefCounted
 
 const FORMAT: int = 1
 const ID_PREFIX: String = "pack."
+## Transient copy of the 2P opponent's pack (`PeerPack`); `@` can never be part of a pack id.
+const PEER_SUFFIX: String = "@peer"
 const CHASSIS_TYPES: PackedStringArray = ["car"]
 const FORWARD_AXES: PackedStringArray = ["+z", "-z"]
 ## Specials whose presentation needs nodes only one roster car has (`Visual/CrusherJaws`).
@@ -29,10 +31,11 @@ var charges: int = 0
 var model: String = ""
 var model_forward: String = "+z"
 var physics: Dictionary = {}
+var peer: bool = false
 
 
 func vehicle_id() -> String:
-	return ID_PREFIX + id
+	return ID_PREFIX + id + (PEER_SUFFIX if peer else "")
 
 
 func parse(text: String) -> PackedStringArray:

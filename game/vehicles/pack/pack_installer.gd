@@ -4,11 +4,13 @@
 ## installed version in place (and registered). Uninstall unregisters and deletes the folder.
 ## Public (static): `STAGING_DIR`, `install_zip(zip_path, id, sha256, root) -> PackedStringArray`,
 ## `uninstall(vehicle_id, root)`, `installed_version(id, root) -> int` (0 = not installed),
-## `file_sha256(path) -> String`, `remove_tree(path)`.
+## `installed_sha256(dir) -> String`, `file_sha256(path) -> String`, `remove_tree(path)`.
 class_name PackInstaller
 extends RefCounted
 
 const STAGING_DIR: String = "user://vehicle_packs_staging"
+## Written beside the manifest: the zip checksum, so 2P peers can compare packs (T-027c).
+const SHA_FILE: String = "source.sha256"
 const HASH_CHUNK: int = 64 * 1024
 
 
@@ -30,6 +32,10 @@ static func install_zip(zip_path: String, id: String, sha256: String,
 		if DirAccess.dir_exists_absolute(final_dir):
 			PackLoader.load_pack(final_dir)  # the failed check unregistered the installed version
 		return problems
+	var sha_file: FileAccess = FileAccess.open(stage.path_join(SHA_FILE), FileAccess.WRITE)
+	if sha_file != null:
+		sha_file.store_string(got)
+		sha_file.close()
 	PackLoader.unload(PackManifest.ID_PREFIX + id)
 	remove_tree(final_dir)
 	DirAccess.make_dir_recursive_absolute(root)
@@ -50,6 +56,12 @@ static func installed_version(id: String, root: String = PackLoader.PACKS_DIR) -
 	var text: String = FileAccess.get_file_as_string(root.path_join(id).path_join(PackLoader.MANIFEST))
 	var m: PackManifest = PackManifest.new()
 	return m.version if not text.is_empty() and m.parse(text).is_empty() else 0
+
+
+## Checksum of the zip a pack folder came from; "" when it was installed before T-027c.
+static func installed_sha256(dir: String) -> String:
+	var path: String = dir.path_join(SHA_FILE)
+	return FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
 
 
 static func file_sha256(path: String) -> String:

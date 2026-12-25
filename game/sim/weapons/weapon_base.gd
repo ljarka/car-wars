@@ -23,7 +23,7 @@ func cooldown_s() -> float:
 
 
 ## Executes one shot on the authority. `ctx` keys: `slot`, `car`, `target_car`, `target_hull`,
-## `target_slot`, `pool` (`ProjectilePool`), `authority`.
+## `target_slot`, `pool` (`ProjectilePool`), `authority`, `enemies` (car -> hull, T-059).
 func try_fire(_ctx: Dictionary) -> bool:
 	return false
 
@@ -115,8 +115,9 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 		var has_los: bool = space.intersect_ray(los_q).is_empty()
 		dir = AimAssist.ballistic_direction(ray_from, fwd, target_pos, Tuning.config, has_los)
 	var range_m: float = Tuning.get_float("weapons.aim_ballistic_range_m")
+	var enemies: Dictionary = ctx.get("enemies", {target_car: ctx.get("target_hull")})
 	var muzzle_from: Vector3 = origin - up * (origin - ray_from).dot(up)
-	var hit: Dictionary = _best_hitscan(space, ray_from, muzzle_from, dir, range_m, car.get_rid(), target_car)
+	var hit: Dictionary = _best_hitscan(space, ray_from, muzzle_from, dir, range_m, car.get_rid(), enemies)
 	var end_pos: Vector3 = (hit["position"] as Vector3) if not hit.is_empty() \
 		else (origin + dir * range_m)
 	var auth: Node = ctx.get("authority", Authority) as Node
@@ -126,8 +127,8 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 	})
 	if not hit.is_empty():
 		var col: Object = hit.get("collider")
-		var target_hull: DamageHull = ctx.get("target_hull") as DamageHull
-		if col == target_car and target_hull != null:
+		var target_hull: DamageHull = enemies.get(col) as DamageHull
+		if target_hull != null:
 			target_hull.queue_aggregated_damage(damage, WeaponRegistry.weapon_ref(weapon_id),
 					hit["position"] as Vector3)
 		elif col != null and col.has_method(&"apply_prop_damage"):
@@ -139,28 +140,28 @@ func hitscan_fire(ctx: Dictionary, mount_name: String, muzzle: Vector3, damage: 
 ## offset fender mounts never visually pass through barrels or narrow targets.
 static func _best_hitscan(space: PhysicsDirectSpaceState3D, center_from: Vector3,
 		muzzle_from: Vector3, dir: Vector3, range_m: float, self_rid: RID,
-		target_car: ChassisPhysics) -> Dictionary:
+		enemies: Dictionary) -> Dictionary:
 	var c_q := PhysicsRayQueryParameters3D.create(center_from, center_from + dir * range_m,
 			HITSCAN_HIT_MASK, [self_rid])
 	c_q.hit_from_inside = true
 	var c_hit: Dictionary = space.intersect_ray(c_q)
-	if _is_damageable_hit(c_hit, target_car):
+	if _is_damageable_hit(c_hit, enemies):
 		return c_hit
 	if muzzle_from.distance_squared_to(center_from) > 0.01:
 		var m_q := PhysicsRayQueryParameters3D.create(muzzle_from, muzzle_from + dir * range_m,
 				HITSCAN_HIT_MASK, [self_rid])
 		m_q.hit_from_inside = true
 		var m_hit: Dictionary = space.intersect_ray(m_q)
-		if _is_damageable_hit(m_hit, target_car):
+		if _is_damageable_hit(m_hit, enemies):
 			return m_hit
 	return c_hit
 
 
-static func _is_damageable_hit(hit: Dictionary, target_car: ChassisPhysics) -> bool:
+static func _is_damageable_hit(hit: Dictionary, enemies: Dictionary) -> bool:
 	if hit.is_empty():
 		return false
 	var col: Object = hit.get("collider")
-	return (col == target_car and target_car != null) or (col != null and col.has_method(&"apply_prop_damage"))
+	return col != null and (enemies.has(col) or col.has_method(&"apply_prop_damage"))
 
 
 ## Pod helper: instances a generated weapon pod (`assets/generated/weapons/<file>.glb`, built by

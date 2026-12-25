@@ -30,6 +30,7 @@ const STATUS_UNSUPPORTED: String = "unsupported"
 var entries: Array[Dictionary] = []
 var busy_id: String = ""
 var packs_root: String = PackLoader.PACKS_DIR
+var download_dir: String = DOWNLOAD_DIR
 
 var _catalog_req: HTTPRequest = null
 var _pack_req: HTTPRequest = null
@@ -104,7 +105,7 @@ func install(e: Dictionary) -> bool:
 	if int(e["size_bytes"]) > cap:
 		install_finished.emit(str(e["id"]), PackedStringArray(["download: pack larger than allowed"]))
 		return false
-	DirAccess.make_dir_recursive_absolute(DOWNLOAD_DIR)
+	DirAccess.make_dir_recursive_absolute(download_dir)
 	_pack_req.download_file = _zip_path(str(e["id"]))
 	_pack_req.body_size_limit = cap
 	var zip_url: String = LibraryCatalog.resolve(catalog_url(), str(e["url"]))
@@ -193,7 +194,7 @@ func _headers(request_url: String) -> PackedStringArray:
 
 
 func _zip_path(id: String) -> String:
-	return DOWNLOAD_DIR.path_join("%s.zip" % id)
+	return download_dir.path_join("%s.zip" % id)
 
 
 func _new_request(done: Callable) -> HTTPRequest:

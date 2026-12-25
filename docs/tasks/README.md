@@ -89,7 +89,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-027b Online vehicle library: catalog, download, verify & custom cars in the Garage](T-027b-online-vehicle-library.md) | 7.2 | `game/vehicles/pack/`, `game/ui/` | done (Claude Code, 2026-12-09; waiting for owner: catalog hosting) |
 | [T-027d Vehicle Library server URL + API key set in the game](T-027d-library-server-settings-in-game.md) | 7.2b | `game/vehicles/pack/`, `game/ui/` | done (Claude Code, 2026-12-09) |
 | [T-027e Vehicle Library card grid + thumbnails rendered from the real model](T-027e-library-grid-and-rendered-thumbnails.md) | 7.2c | `game/ui/`, `tools/vehicle_packs/` | done (Claude Code, 2026-12-09) |
-| [T-027c Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)](T-027c-vehicle-packs-in-2p.md) | 7.3 | `game/net/`, `game/vehicles/pack/` | ready |
+| [T-027c Vehicle packs in 2P (physics in the lobby, auto-download of the peer's car)](T-027c-vehicle-packs-in-2p.md) | 7.3 | `game/net/`, `game/vehicles/pack/` | done (Claude Code, 2026-12-25; waiting for owner: 2-phone check) |
 | [T-029 Garage: rotate the car by touch + landing sound in sync on the phone](T-029-garage-touch-rotate-and-drop-sound-sync.md) | owner request | `game/ui/` | done (Claude Code, 2026-12-09) |
 | [T-030 Vehicle packs: reverse lights from the model's own lamp glass](T-030-pack-reverse-lights-from-model.md) | owner request | `game/vehicles/` | done (Claude Code, 2026-12-10) |
 | [T-031 Vehicle packs: turn signals blink while steering](T-031-pack-turn-signals-blink.md) | owner request | `game/vehicles/` | done (Claude Code, 2026-12-10) |
@@ -121,6 +121,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-056b Online Arena Library: server catalog, admin tab & in-game browser](T-056b-online-arena-library-and-server.md) | owner request | `game/arenas/pack/`, `game/ui/`, `tools/vehicle_packs/` | ready |
 | [T-057 Frost Pass: winter mountain arena with a frozen lake](T-057-frost-pass-winter-arena.md) | owner request | `game/arenas/`, `game/sim/`, `tools/assets/alpine_kit/` | done (Claude Code, 2026-12-24; waiting for owner: phone FPS and ice feel check) |
 | [T-058 Frost Pass: the train](T-058-frost-pass-train.md) | owner request | `game/sim/props/`, `game/sim/bot/`, `game/arenas/frost_pass/` | done (Claude Code, 2026-12-24; waiting for owner: phone FPS and feel check) |
+| [T-059 Two players together against bots (2P co-op)](T-059-two-players-vs-bots.md) | owner request | `game/sim/match/`, `game/net/`, `game/ui/` | done (Claude Code, 2026-12-25; waiting for owner: 2-phone check) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

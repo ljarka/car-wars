@@ -220,17 +220,27 @@ compared with the last applied value, so each increment triggers exactly once.
 ### 4.1 Reliable Control & Combat Events (UTF-8 JSON, frame prefix `0x10`)
 Sent over Nearby `Payload.fromBytes` / ENet channel 0. **Max frame size `30 000 B`** (Nearby's
 `BYTES` limit is `32 768 B`); the codec asserts it.
-- `hello`: `{ "protocol_version": 1, "app": "0.3.0", "name": "Player", "sim_schema_hash": "<sha256 hex>", "sim_defaults_hash": "<sha256 hex>" }`
+- `hello`: `{ "protocol_version": 2, "app": "0.3.0", "name": "Player", "sim_schema_hash": "<sha256 hex>", "sim_defaults_hash": "<sha256 hex>" }`
   `protocol_version` mismatch → `reject` (`reason: "incompatible_protocol"`),
   `sim_schema_hash` mismatch → `reject` (`reason: "incompatible_tuning_schema"`),
   `sim_defaults_hash` mismatch → `reject` (`reason: "incompatible_tuning_defaults"`). All three
   show "Update the app on both phones".
-- `lobby_state`: `{ "host_car": "interceptor", "guest_car": "bruiser", "arena": "rooftop_helipad", "host_ready": true, "guest_ready": false }`
+- `lobby_state`: `{ "host_car": "interceptor", "guest_car": "bruiser", "arena": "rooftop_helipad", "host_ready": true, "guest_ready": false, "coop": false, "bot_level": 1 }`
+  — `coop` / `bot_level` (`0` easy .. `2` hard) are the Host's match mode (T-059); the Guest only shows them;
+  — when the **sender's own** car is a vehicle pack (`pack.<id>`, ADR 0023) it adds `pack_spec`:
+  `{ "id", "version", "sha256" (of the zip, "" if unknown), "name", "base", "chassis", "special", "charges", "physics": { 13 fields } }`,
+  max `2048 B`. The receiver registers it as the transient car `pack.<id>@peer` (base visual) and
+  downloads the same pack from its own library in the background; malformed → `reject`
+  (`reason: "incompatible_vehicle_pack"`).
 - `match_start`: `{ "match_id": "8f9c2a1e", "arena": "rooftop_helipad", "host_car": "interceptor", "guest_car": "bruiser", "seed": 918273, "tuning_diff": { ... }, "sim_config_hash": "<sha256 hex>" }`
   — `match_id` is a Host-generated random non-zero `u32` hex string (new value on every rematch);
   `tuning_diff` contains **only `sim`-scope keys** (ADR 0009, §4.3); `sim_config_hash` is the hash
   of the Host's **effective** `sim` config — the Guest recomputes it after applying the diff and
-  answers `reject` (`reason: "incompatible_session_tuning"`) on mismatch.
+  answers `reject` (`reason: "incompatible_session_tuning"`) on mismatch. When a car is a vehicle
+  pack, `pack_hash`: `[host, guest]` carries the hash of each car's pack physics + Special ("" for a
+  roster car); mismatch → `reject` (`"incompatible_vehicle_pack"`). Downloads pause during a match.
+  Co-op (T-059) adds `bots`: `[car, car]`, two roster cars for slots `2` and `3`; its presence is what
+  makes the match co-op. Anything but two known roster ids → the message is rejected.
 - `combat_event` (one-shot gameplay events, defined in `game/core/sim_event_schema.gd`, ADR 0015):
   envelope fields always present: `match_id`, `event_seq` (`u32`, monotonic per match), `sim_tick`
   (Host tick of the event, for presentation timing §3.5), `kind`, `data`.
@@ -278,21 +288,22 @@ Prefix byte = `packet_type`. ENet channel 1 (unreliable ordered); on Nearby, sam
    time until a snapshot acknowledges it in `last_input_seq` is the **RTT sample** (≈ 30 samples/s;
    `ping`/`pong` is liveness only).
 
-2. **`StateSnapshotPacket` (Host → Guest at 30 Hz, `115 B + 19 B` per projectile, max 16 → ≤ `419 B`):**
+2. **`StateSnapshotPacket` (Host → Guest at 30 Hz, `34 B + 47 B` per car `+ 19 B` per projectile, max 16 → ≤ `432 B` in a duel, ≤ `526 B` in co-op):**
    - `u8 packet_type` (`0x02`), `u32 match_id_hash`, `u32 snapshot_seq` (monotonic per match),
      `u32 sim_tick`, `u32 last_input_seq`
    - `u16 round_time_ms_div10`, `u8 match_phase`, `u8 round_index`, `u8 time_scale_percent`
      (`100` normal; slow-mo values from `slowmo.*`, e.g. `35` / `22`)
    - `u64 intact_props_bitmask` (≤ 48 props per arena, game-design §7.1)
    - `u16 active_pickups_bitmask` (≤ 16 pickup pads)
-   - **2 × `CarSnapshot` (41 B each):**
+   - `u8 car_count` (`2` duel, `4` co-op: slots `0` Host, `1` Guest, `2`–`3` bots)
+   - **`car_count` × `CarSnapshot` (47 B each):**
      - `f32 x, y, z` (12 B) · `i16 qx, qy, qz, qw` (quaternion × 32767, 8 B) · `i16 vx, vy, vz`
        (cm/s, 6 B) · `i16 wx, wy, wz` (angular velocity, mrad/s, 6 B — needed for tumbling cars)
      - `i16 hp` (2 B) · `u8 boost_meter`, `u8 standard_weapon_id`, `u8 standard_ammo`,
-       `u8 special_ammo` (4 B) · `u16 status_flags` (2 B: bit 0 boosting, 1 drifting, 2 burning,
+       `u8 special_ammo` (4 B) · 3 × (`u8 weapon_id`, `u8 ammo`) inventory (6 B) · `u16 status_flags` (2 B: bit 0 boosting, 1 drifting, 2 burning,
        3 missile_locked_warning, 4 invulnerable, 5 grabbed_in_compactor, 6 firing_standard,
        7 braking, 8 compactor_active, 9 external_impulse, 10 frozen (countdown/respawn),
-       11–15 reserved = 0) · `i8 steer_visual` (1 B)
+       11 drone, 12–13 slot of the Crusher holding this car (valid with bit 5), 14–15 reserved = 0) · `i8 steer_visual` (1 B)
    - `u8 projectile_count` + `ProjectileSnapshot` × N (`u16 id`, `u8 type`, `f32 x, y, z`, `i16 yaw`,
      `i16 pitch` = 19 B; mines included; priority rules §3.5).
 

@@ -22,7 +22,8 @@ Title Screen (Nickname + Stats + Quick Debug toggle)
   ├── Solo vs. AI Bot (Easy / Normal / Hard) ──► Garage & Arena Select ──┐
   └── 2P Wireless ──► 1-Tap Nearby / LAN List ──► Shared Lobby ──────────┼──► 3-2-1 Countdown
                       (Host advertises,           (Both pick any car,    │    (auto-zeros gyro)
-                       Guest taps Host)            Host picks arena,     │           │
+                       Guest taps Host)            Host picks arena and  │           │
+                                                   duel / vs. bots,      │           │
                                                    both tap READY)       │           ▼
                                                                          │    3D Arena Battle
                                                                          │   (Best of 3 Rounds)
@@ -370,6 +371,21 @@ pooled swept queries (ray/shape cast from previous to current position each tick
 - **Pause:** Solo pauses the simulation (`get_tree().paused`, slow-mo reset to `1.0`). In 2P the
   Pause menu is an overlay only (simulation keeps running; `TUNE` shows `sim` categories read-only);
   backgrounding the app is handled as a disconnect (specs/networking.md §6).
+
+### 8.1 Together vs. Bots (2P co-op, T-059)
+
+- Both players fight as **one team against two bots**. The Host picks `DUEL` or `TOGETHER VS BOTS`
+  and the bots' difficulty on Arena Select. Bots drive two different roster cars, not the players' own.
+- **Spawns:** partners side by side on the Host's arena spawn, bots on the Guest's.
+- **No friendly fire:** weapons, Specials, blasts and rams never hurt a partner; bots do not hurt
+  each other either. Barrels, falls and other hazards hurt everyone.
+- **Round:** won by wrecking both bots, lost when both players are wrecked. A wrecked player is out
+  until the next round (no repair) and after `2.5 s` watches the partner's car. Timeout compares the
+  summed HP percentage of the teams; Best of 3, Sudden Death and the 5-round cap work as above.
+- **Aim** goes to the enemy that is near and in front; each bot prefers its own opposite number, so
+  they do not both hunt one player for free.
+- **HUD:** partner's HP bar under the own one, all bots' HP in the red bar on the right, a name and
+  HP tag over every other car, edge arrows to the nearest bot (red) and the partner (green).
 
 ## 9. Solo AI Bot
 

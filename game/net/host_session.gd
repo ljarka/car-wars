@@ -2,9 +2,9 @@
 ## Runs with `PROCESS_MODE_ALWAYS`. Sets `Authority.is_authority = true`, drives the Guest car
 ## (`slot 1`, `AUTHORITATIVE`) from `HostInputQueue`, forwards `Authority.envelope_emitted` over
 ## reliable JSON, publishes `StateSnapshotPacket` at `net.snapshot_send_hz` (30 Hz real time) via
-## `Authority.collect_snapshot`, tracks `external_impulse` ticks, and installs `PositionHistory`.
+## `Authority.collect_snapshot` and installs `PositionHistory`. Per-car state lives in `HostCars`.
 ## Public: `setup(...)`, `teardown()`, `apply_external_impulse(slot, imp, torque)`, `request_slow_mo()`, `set_host_input`,
-## `input_queue`, `position_history`, `sim_tick`, `snapshot_seq`, `snapshots_sent`, `guest_boosts_applied`,
+## `add_bot_car(car, meter)` (co-op), `guest_alive`, `input_queue`, `position_history`, `sim_tick`, `snapshot_seq`, `snapshots_sent`, `guest_boosts_applied`,
 ## signal `guest_input_applied(input, prev_input, sim_delta)` (T-013b: feed `CombatRig.step_slot(1, ...)`).
 class_name HostSession
 extends Node
@@ -23,17 +23,15 @@ var snapshot_seq: int = 0
 var snapshots_sent: int = 0
 var guest_boosts_applied: int = 0
 var stale_packet_drops: int = 0
+## `() -> bool`: false while the Guest car is a wreck — it stops obeying the lever (co-op, T-059).
+var guest_alive: Callable = Callable()
 var input_queue: HostInputQueue = HostInputQueue.new()
 var position_history: PositionHistory = PositionHistory.new()
 var degradation: LinkDegradation = LinkDegradation.new()
 
 var _transport: MatchTransport = null
 var _authority: Node = null
-var _cars: Array[ChassisPhysics] = []
-var _boosts: Array[BoostMeter] = []
-var _impulse_ticks: PackedInt32Array = PackedInt32Array([0, 0])
-var _steer_visual: PackedInt32Array = PackedInt32Array([0, 0])
-var _ram_callbacks: Array[Callable] = []
+var _cars: HostCars = HostCars.new()
 var _last_snapshot_ms: float = -1e9
 var _active: bool = false
 var _writer_cb: Callable = Callable()
@@ -50,11 +48,8 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	teardown()
 	_transport = transport
 	_authority = authority_node if authority_node != null else get_node("/root/Authority")
-	_cars = [host_car, guest_car]
-	_boosts = [
-		host_boost if host_boost != null else BoostMeter.new(Tuning.config),
-		guest_boost if guest_boost != null else BoostMeter.new(Tuning.config),
-	]
+	_cars.add(host_car, host_boost)
+	_cars.add(guest_car, guest_boost)
 	match_id = p_match_id
 	match_id_hash = NetCodec.match_id_hash(match_id)
 	sim_tick = 0
@@ -68,9 +63,6 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	if not degradation.stage_changed.is_connected(_on_degradation_changed):
 		degradation.stage_changed.connect(_on_degradation_changed)
 	_guest_prev_input = null
-	_impulse_ticks = PackedInt32Array([0, 0])
-	_steer_visual = PackedInt32Array([0, 0])
-	_ram_callbacks.clear()
 	_last_snapshot_ms = -1e9
 	input_queue = HostInputQueue.new(
 		Tuning.get_int("net.host_input_queue_target"),
@@ -79,26 +71,13 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	)
 	position_history.clear()
 
-	for i: int in _cars.size():
-		if _cars[i] != null:
-			_cars[i].control_mode = ChassisPhysics.ControlMode.AUTHORITATIVE
-			var ram_cb: Callable = Callable(self, "_on_car_ram").bind(i)
-			_ram_callbacks.append(ram_cb)
-			if not _cars[i].ram_detected.is_connected(ram_cb):
-				_cars[i].ram_detected.connect(ram_cb)
-			var imp_cb: Callable = Callable(self, "_on_car_impulse").bind(i)
-			if not _cars[i].external_impulse_applied.is_connected(imp_cb):
-				_cars[i].external_impulse_applied.connect(imp_cb)
-		else:
-			_ram_callbacks.append(Callable())
-
 	_authority.set("is_authority", true)
 	_authority.set("local_slot", 0)
 	_authority.call("begin_match", match_id)
 	_authority.set("tick_source", func() -> int: return sim_tick)
 	_authority.set("world_tick_source", func() -> float: return world_ticks)
 	_authority.call("set_history_provider", position_history.sample)
-	_writer_cb = Callable(self, "_write_cars_snapshot")
+	_writer_cb = _cars.write_snapshot
 	_authority.call("register_snapshot_writer", _writer_cb)
 	if not _authority.is_connected("envelope_emitted", _on_envelope_emitted):
 		_authority.connect("envelope_emitted", _on_envelope_emitted)
@@ -119,32 +98,28 @@ func teardown() -> void:
 			_authority.disconnect("envelope_emitted", _on_envelope_emitted)
 	if _transport != null and _transport.packet_received.is_connected(_on_packet_received):
 		_transport.packet_received.disconnect(_on_packet_received)
-	for i: int in _cars.size():
-		if _cars[i] == null or i >= _ram_callbacks.size():
-			continue
-		var ram_cb: Callable = _ram_callbacks[i]
-		if ram_cb.is_valid() and _cars[i].ram_detected.is_connected(ram_cb):
-			_cars[i].ram_detected.disconnect(ram_cb)
-		var imp_cb: Callable = Callable(self, "_on_car_impulse").bind(i)
-		if _cars[i].external_impulse_applied.is_connected(imp_cb):
-			_cars[i].external_impulse_applied.disconnect(imp_cb)
-	_ram_callbacks.clear()
+	_cars.clear()
+
+
+## Co-op (T-059): the next slot is a bot car simulated on this phone, replicated like the others.
+func add_bot_car(car: ChassisPhysics, meter: BoostMeter) -> void:
+	_cars.add(car, meter)
 
 
 func set_host_input(inp: PlayerInput) -> void:
-	if _cars.size() > 0 and _cars[0] != null and inp != null:
-		_cars[0].set_input(inp)
-		_steer_visual[0] = clampi(roundi(inp.steer * 127.0), -127, 127)
+	if _cars.get_car(0) != null and inp != null:
+		_cars.get_car(0).set_input(inp)
+		_cars.set_steer(0, inp.steer)
 
 
 ## Authoritative external impulse on `slot` (knockback, launch, blast); sets `EXTERNAL_IMPULSE` flag.
 func apply_external_impulse(slot: int, impulse: Vector3, torque: Vector3 = Vector3.ZERO) -> void:
-	if not _active or slot < 0 or slot >= _cars.size() or _cars[slot] == null:
+	if not _active or _cars.get_car(slot) == null:
 		return
 	if not _authority.call("require", &"HostSession.apply_external_impulse"):
 		return
-	_cars[slot].apply_external_impulse(impulse, torque)
-	_impulse_ticks[slot] = maxi(_impulse_ticks[slot], Tuning.get_int("net.impulse_flag_ticks"))
+	_cars.get_car(slot).apply_external_impulse(impulse, torque)
+	_cars.flag_impulse(slot)
 
 
 
@@ -165,37 +140,30 @@ func _physics_process(delta: float) -> void:
 	var now_ms: float = RealClock.now_ms()
 	degradation.step(now_ms)
 	_step_guest_input(delta)
-	_step_boost(0, delta)
-	for i: int in _cars.size():
-		if _cars[i] != null:
-			position_history.record(i, _cars[i].global_position, now_ms)
+	_cars.step_boost(0, delta)
+	_cars.record(position_history, now_ms)
 	_maybe_send_snapshot(now_ms)
-	for i: int in _impulse_ticks.size():
-		if _impulse_ticks[i] > 0:
-			_impulse_ticks[i] -= 1
+	_cars.end_tick()
 
 
 func _step_guest_input(delta: float) -> void:
 	var res: HostInputQueue.TickResult = input_queue.pop_tick()
-	if _cars.size() > 1 and _cars[1] != null:
-		_cars[1].set_input(res.input)
-		_steer_visual[1] = clampi(roundi(res.input.steer * 127.0), -127, 127)
-		for _k: int in res.boost_presses:
-			if _boosts[1].try_activate():
+	var car: ChassisPhysics = _cars.get_car(1)
+	if car != null:
+		var alive: bool = not guest_alive.is_valid() or bool(guest_alive.call())
+		if not alive:
+			res.input = res.input.parked()
+		car.set_input(res.input)
+		_cars.set_steer(1, res.input.steer)
+		for _k: int in (res.boost_presses if alive else 0):
+			if _cars.boost(1).try_activate():
 				guest_boosts_applied += 1
 				_authority.call("emit", &"boost_activated", {"player_slot": 1})
 			else:
 				_authority.call("emit", &"boost_denied", {"player_slot": 1})
-	_step_boost(1, delta)
+	_cars.step_boost(1, delta)
 	guest_input_applied.emit(res.input, _guest_prev_input, delta)
 	_guest_prev_input = res.input.copy()
-
-
-func _step_boost(slot: int, delta: float) -> void:
-	if slot >= _cars.size() or _cars[slot] == null:
-		return
-	_boosts[slot].tick(delta, _cars[slot].drifting)
-	_cars[slot].boosting = _boosts[slot].is_active()
 
 
 func _maybe_send_snapshot(now_ms: float) -> void:
@@ -211,6 +179,7 @@ func _maybe_send_snapshot(now_ms: float) -> void:
 	state.match_id_hash = match_id_hash
 	state.snapshot_seq = snapshot_seq
 	state.sim_tick = sim_tick
+	state.resize_cars(_cars.size())
 	state.last_input_seq = input_queue.last_applied_seq
 	state.time_scale_percent = clampi(roundi(Engine.time_scale * 100.0), 1, 200)
 	_authority.call("collect_snapshot", state)
@@ -222,25 +191,6 @@ func _maybe_send_snapshot(now_ms: float) -> void:
 	degradation.record_send(sent)
 	if sent:
 		snapshots_sent += 1
-
-
-func _write_cars_snapshot(state: SnapshotState) -> void:
-	for i: int in mini(SnapshotState.CAR_COUNT, _cars.size()):
-		var car: ChassisPhysics = _cars[i]
-		if car == null:
-			continue
-		var cs: CarState = car.capture_state()
-		var sc: SnapshotState.Car = state.cars[i]
-		sc.position = cs.position
-		sc.rotation = cs.rotation
-		sc.linear_velocity = cs.linear_velocity
-		sc.angular_velocity = cs.angular_velocity
-		sc.boost_meter = clampi(roundi(_boosts[i].value), 0, 100)
-		sc.steer_visual = _steer_visual[i]
-		state.set_flag(i, SnapshotState.Flag.BOOSTING, car.boosting)
-		state.set_flag(i, SnapshotState.Flag.DRIFTING, car.drifting)
-		state.set_flag(i, SnapshotState.Flag.EXTERNAL_IMPULSE, _impulse_ticks[i] > 0)
-		state.set_flag(i, SnapshotState.Flag.FROZEN, car.frozen_by_special)
 
 
 func _on_packet_received(bytes: PackedByteArray, reliable: bool) -> void:
@@ -271,16 +221,6 @@ func _on_envelope_emitted(envelope: Dictionary) -> void:
 	var bytes: PackedByteArray = NetCodecReliable.encode_combat_event(envelope)
 	if not bytes.is_empty():
 		_transport.send_reliable(bytes)
-
-
-func _on_car_impulse(_impulse: Vector3, slot: int) -> void:
-	if slot >= 0 and slot < _impulse_ticks.size():
-		_impulse_ticks[slot] = maxi(_impulse_ticks[slot], Tuning.get_int("net.impulse_flag_ticks"))
-
-
-func _on_car_ram(_other: ChassisPhysics, _closing: float, _dmg: float, slot: int) -> void:
-	if slot >= 0 and slot < _impulse_ticks.size():
-		_impulse_ticks[slot] = maxi(_impulse_ticks[slot], Tuning.get_int("net.impulse_flag_ticks"))
 
 
 func _on_degradation_changed(new_stage: int, prev_stage: int, reason: String) -> void:

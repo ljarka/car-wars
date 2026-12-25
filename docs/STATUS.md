@@ -1,6 +1,6 @@
 # Car Wars — Status
 
-Updated: 2026-12-23 · Keep this file **short (< 120 lines)**: current state only. Finished-task
+Updated: 2026-12-25 · Keep this file **short (< 120 lines)**: current state only. Finished-task
 hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
@@ -15,17 +15,17 @@ What the game has today: 4 combat cars + Nova (`prototype`), 5 arenas (Desert Ca
 Ring, Rooftop Helipad, Prairie Farm, Frost Pass) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
 barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D /
 Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
-pick car & arena), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
+pick car & arena), 2P duel or both players together against two bots (T-059), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
 Face-Cam PiP (optional).
 
 **Next: vehicle packs (ADR 0023, `T-027a`–`T-028b`).** Cars downloaded from the owner's curated
 server: data only (manifest + `.glb`), own physics, an existing Special. Done: `T-027a` (format,
 loader, physics overlay, registry), `T-027b` (Vehicle Library from the Garage, download + verify +
-install, DELETE, boot scan; hidden in 2P), `T-027d` (server URL + API key typed in the game:
+install, DELETE, boot scan), `T-027c` (packs in 2P: the opponent's pack downloads by itself, a stand-in with the same physics until then), `T-027d` (server URL + API key typed in the game:
 Library → SERVER), `T-030` (a pack model's own `reverse_light` glass replaces the box reverse
 lenses), `T-031` (pack turn signals blink with the steer), `T-032` (Arena Select pages ◀ / ▶), `T-033` (Warsaw Bemowo
 arena with a drive-in car park), `T-034` (Sandbox: pick any car, then any arena or the test field),
-`T-035` (Warsaw conveyor belt: moving ground that carries cars), `T-053` (Drone Crate: hover drone mode, on the Warsaw tower roof), `T-054` (Mission Mode engine: read-and-drive math/driving missions on Warsaw, emulator-verified), `T-055` (Education Town: 300x300 m `missions_only` learning arena), `T-056a` (Arena pack format, ZIP installer, runtime `.glb` batching & dynamic `ArenaRegistry`). Next `ready`: `T-056b` (Online Arena Library + server) and `T-027c` (packs in 2P).
+`T-035` (Warsaw conveyor belt: moving ground that carries cars), `T-053` (Drone Crate: hover drone mode, on the Warsaw tower roof), `T-054` (Mission Mode engine: read-and-drive math/driving missions on Warsaw, emulator-verified), `T-055` (Education Town: 300x300 m `missions_only` learning arena), `T-056a` (Arena pack format, ZIP installer, runtime `.glb` batching & dynamic `ArenaRegistry`). Next `ready`: `T-056b` (Online Arena Library + server).
 Open owner decisions: catalog hosting ([vehicle-library.md](vehicle-library.md)), first new
 chassis type (T-028b).
 Packs confirmed on the Android emulator (download, boot load, Garage, solo match).
@@ -58,6 +58,11 @@ None of these blocks T-024; record the result here (and drop the line) when done
 - **2P on two phones (`v1.0.0` sign-off)** — run [verify-2p-wireless.md](playbooks/verify-2p-wireless.md)
   (covers T-013b combat checklist, T-023 same-Wi-Fi discovery + 1-tap match, T-024 10-cycle soak +
   deny-then-grant permissions, T-025 Guest audio/haptics/slow-mo, and Obtainium in-place upgrade).
+- **Downloaded cars in 2P (T-027c)** — both phones on the new version: play with a pack both have,
+  then with one only one phone has (it downloads in the lobby; `Library → SERVER` set on both).
+- **Two players vs. bots (T-059)** — both phones on the new version (protocol 2): Arena Select →
+  `TOGETHER VS BOTS`; FPS with 4 cars, difficulty of two bots, and the duel feel now that the Guest's
+  gun and boost run at the tuned rate (they were 2x too fast / half as long).
 - **iPhone + Android 2P on one Wi-Fi (ADR 0026)** — owner confirmed it works (2026-12-23); still to
   record: each side as Host, rematch and leave.
 - **iPhone solo (ADR 0025)** — tilt on both landscape sides, camera left/right

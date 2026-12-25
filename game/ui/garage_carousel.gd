@@ -88,7 +88,7 @@ func scroll_into_view(selected: String) -> void:
 
 ## Roster thumbnail; a pack's own `thumb.png`, else its base car's thumbnail.
 static func thumbnail(id: String) -> Texture2D:
-	if VehicleRegistry.is_pack(id):
+	if VehicleRegistry.is_pack(id) and not VehicleRegistry.pack_dir(id).is_empty():
 		var path: String = VehicleRegistry.pack_dir(id).path_join(THUMB_FILE)
 		var img: Image = Image.new()
 		if FileAccess.file_exists(path) and img.load(path) == OK:

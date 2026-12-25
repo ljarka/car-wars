@@ -96,7 +96,7 @@ func build_pod_mesh() -> Node3D:
 func _explode(e: Dictionary, pool: ProjectilePool, pos: Vector3) -> void:
 	pool.blast(pos, Tuning.get_float("weapons.sky_mortar_blast_radius_m"),
 			Tuning.get_int("weapons.sky_mortar_damage"), WeaponRegistry.weapon_ref(weapon_id),
-			Tuning.get_float("weapons.sky_mortar_blast_impulse"))
+			Tuning.get_float("weapons.sky_mortar_blast_impulse"), int(e["owner"]))
 	pool.detonate(e, pos)
 
 
