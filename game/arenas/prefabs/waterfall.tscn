@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://arenas/prefabs/waterfall.gd" id="1_fall"]
+[ext_resource type="Texture2D" path="res://assets/generated/textures/smoke_flipbook.png" id="2_smoke"]
+
+[sub_resource type="StandardMaterial3D" id="mist_mat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_smoke")
+billboard_mode = 3
+particles_anim_h_frames = 4
+particles_anim_v_frames = 4
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="mist_quad"]
+material = SubResource("mist_mat")
+size = Vector2(1.4, 1.4)
+
+[node name="Waterfall" type="Node3D"]
+script = ExtResource("1_fall")
+
+[node name="Mist" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 26
+lifetime = 1.8
+visibility_aabb = AABB(-5, -2, -4, 10, 7, 9)
+draw_pass_1 = SubResource("mist_quad")

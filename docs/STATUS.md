@@ -11,8 +11,8 @@ hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 arena upgrades, weathered roads, animated boot splash, and `BotTactics` AI + 4-arena nav audit
 are shipped. Latest release tag: **`v1.8.0`** (2026-12-11).
 
-What the game has today: 4 combat cars + Nova (`prototype`), 5 arenas (Desert Canyon, Scrapyard
-Ring, Rooftop Helipad, Prairie Farm, Frost Pass) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
+What the game has today: 4 combat cars + Nova (`prototype`), 6 arenas (Desert Canyon, Scrapyard
+Ring, Rooftop Helipad, Prairie Farm, Frost Pass, Paradise Island (T-060)) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
 barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D /
 Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
 pick car & arena), 2P duel or both players together against two bots (T-059), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),

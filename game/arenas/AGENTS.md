@@ -13,8 +13,7 @@ every arena folder except `prefabs/`).
   Visuals from `assets/generated/arena_kit|farm_kit/`; shapes on layer `world`.
 - `layout_schema.gd` (`LayoutSchema`, T-015) — `layout.json` keys + validation against the §7.1
   contract (`validate(layout, contract)`), material / prefab name maps, `load_file`, `vec3`.
-- `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: colliders, `roads`, beacons),
-  `kaykit_props.gd` (`KaykitProps`: KayKit colliders + knockable cones/balls), `scenery_batcher.gd`, `scenery_animator.gd`.
+- `arena_builder.gd` (`ArenaBuilder`), `arena_decor.gd` (`ArenaDecor`: colliders, `roads`, beacons), `kaykit_props.gd` (`KaykitProps`: KayKit colliders + knockable cones/balls), `scenery_batcher.gd`, `scenery_animator.gd`.
 - `arena_registry.gd` (`ArenaRegistry`) — `DESERT_CANYON`..`EDUCATION_TOWN` + runtime packs (`pack/`):
   `ids(include_packs)`, `all_ids()`, `pack_ids()`, `register_pack`, `instantiate(id)`.
 - `desert_canyon/` — `desert_canyon.tscn` + `.gd` (`DesertCanyon`, `arena:desert_canyon`) + `layout.json`
@@ -30,7 +29,8 @@ every arena folder except `prefabs/`).
 - `prairie_farm/` — `prairie_farm.tscn` + `.gd` (`PrairieFarm`, `arena:prairie_farm`) + `layout.json`
   (164x164 m, 3 drive-through barns, 4 ponds, 2 jump berms, oak/pine groves, green bushes, silos/windmills).
 - `frost_pass/` — `frost_pass.tscn` + `.gd` (`FrostPass`, `arena:frost_pass`, T-057), `snowfall.gd`, `layout.json` from `tools/assets/alpine_kit/make_layout.py`
-  (164x164 m, railway on Z = 0, frozen lake `ice_zone.tscn`, 2 bridges, tunnels, chalets, station; `Train` node + `setup_hazards`, T-058).
+  (railway on Z = 0, frozen lake `ice_zone.tscn`, 2 bridges, tunnels, chalets; `Train` node + `setup_hazards`, T-058).
+- `paradise_island/` (`ParadiseIsland`, T-060; `seagulls.gd`, `sea_sounds.gd`), `layout.json` from `tools/assets/island_kit/make_layout.py`; `ground.heightmap` → `heightmap_ground.gd`.
 - `sandbox/` — `sandbox.tscn` + `sandbox.gd` (`Sandbox`, `arena:sandbox`, main scene),
   `layout.json` (spawns by slot), `sandbox_pause.tscn/.gd` (`PAUSE` / `DBG` buttons + panel;
   Controls ▸ opens the shared `ui/controls_submenu.tscn` page — tilt/stick toggle + gated Re-center),
@@ -52,7 +52,7 @@ every arena folder except `prefabs/`).
 
 ## Tests
 - `tests/sim/test_desert_and_props.gd`, `test_loopback_props.gd`, `test_education_town.gd`, `test_arena_pack.gd`,
-  `tests/sim/test_all_arenas.gd`; captures: `warsaw_preview.tscn`, `education_town_preview.tscn`.
+  `tests/sim/test_all_arenas.gd`, `test_[loopback_]paradise_island.gd`; captures: `warsaw_preview.tscn`, `education_town_preview.tscn`.
 - `tests/sim/test_sandbox.gd` (loads, 10 s drive, dummy circle, driver swap, auto-neutral), `test_sandbox_pick.gd`,
   `tests/sim/test_barn.gd`, `tests/sim/test_water.gd`, `tests/sim/test_loopback_water.gd`, `test_conveyor_belt.gd`.
 - Farm look-dev: `res://tests/capture/farm_wide.tscn`, `farm_drive.tscn` (`--frames 215`).

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/props/ocean.gd" id="1_ocean"]
+
+[node name="Ocean" type="Area3D"]
+script = ExtResource("1_ocean")
+height_map = "res://assets/generated/island_terrain/island_height.exr"

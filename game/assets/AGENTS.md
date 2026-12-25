@@ -16,6 +16,7 @@ particle flipbooks, `generated/` (outputs of `tools/assets/`), `LICENSE-ASSETS.m
   prefabs, scenery (`saguaro_*`, `pole_line`, `billboard`, `gas_station`).
 - `generated/farm_kit/` — Prairie Farm pieces (ADR 0017, `tools/assets/farm_kit/`): `barn`,
   `pond` (material `water` → `look/water_surface.tres`), `silo`, `windmill`, `hay_bale`, `ranch_fence`.
+- `generated/island_kit/`, `island_terrain/`, `skyline_island/`, `surf_sfx/` — Paradise Island (T-060): models, height map + sea textures, panorama, sounds.
 - `generated/foliage/` — low-poly stylized arena vegetation (`tools/assets/foliage/`): `oak_tree`,
   `pine_tree`, `bush_green`, `desert_bush`, `joshua_tree`, `planter_bush`.
 - `generated/cars/` — round-1 Blender combat-upgraded GLBs (no longer used by the game) (`prototype`, `crusher`, `interceptor`,

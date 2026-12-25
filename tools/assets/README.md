@@ -27,6 +27,10 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 | `farm_kit` | Blender `generate.py` | Prairie Farm (ADR 0017): `barn` (drive-through, collision in `arenas/prefabs/barn.tscn`), `pond` (UV.x = radial distance for `look/water_surface.gdshader`), `silo`, `windmill`, `hay_bale`, `ranch_fence` |
 | `alpine_kit` | Blender `generate.py` + `make_layout.py` (Python 3) | Frost Pass (T-057): `snow_pine_a/b` (vertex colours, ≤ 900 tris), `snow_rock`, `snow_bank` (20 m, tiles), `snowman`, `rail_track` (20 m), `crossing_signal`, `chalet`, `station`, `tunnel_portal`, `bridge`; `make_layout.py` writes `arenas/frost_pass/layout.json` |
 | `skyline_frost` | Blender `generate.py` (numpy) | `frost_skyline.png` (T-057): 4096 x 512 panorama ray-cast from a ridged-noise mountain terrain, lit from the arena sun |
+| `island_kit` | Blender `generate.py` + `make_layout.py` (Python 3 + numpy) | Paradise Island (T-060): `palm_a/b/c`, `jungle_bush`, `fern`, `beach_grass` (vertex colours, UV.x = wind weight), `shore_rock`, `rock_arch`, `sea_stack_a/b`, `wreck_bow/stern`, `plank_ramp`, `drift_log`; `make_layout.py` writes `arenas/paradise_island/layout.json` (run it before `island_terrain`) |
+| `island_terrain` | Blender `generate.py` (numpy), shape in `_shape.py` | `island_height.exr` (193 x 193, metres), `island_mask.png` (grass / trails / occlusion), `island_detail.png`, `ocean_waves.png` (wind sea from an inverse FFT) |
+| `skyline_island` | Blender `generate.py` (numpy) | `island_skyline.png` (T-060): far volcanic islands and cumulus, lit from the arena sun |
+| `surf_sfx` | Blender `generate.py` (numpy) | `surf_loop.wav`, `waterfall_loop.wav` (T-060) |
 
 `_blender_common.py` holds shared helpers (flat shading, outward normals, budget check, GLB export).
 

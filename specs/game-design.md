@@ -361,6 +361,12 @@ pooled swept queries (ray/shape cast from previous to current position each tick
    plough: `-50 %` of max HP once per pass and a throw sideways; the wagons are a solid wall. Bridges
    stay open.
 
+6. **Paradise Island (`arena:paradise_island`, T-060)** — uninhabited tropical island at noon: a 5 m
+   lookout hill (Golden Crate, ramps east and west, a waterfall and pool on the other sides), palm
+   groves, two stone arches, two mounds with crates, a wrecked sailing ship. All around lies a
+   turquoise lagoon that slows cars like shallow water (`driving.water_*`); the reef at `85 m` from
+   the centre closes the arena. Sea stacks and far islands beyond.
+
 ## 8. Match Rules
 
 - **1v1 Best of 3 rounds**, `120 s` per round (sim time). One life per round (no respawn except
