@@ -226,11 +226,18 @@ Sent over Nearby `Payload.fromBytes` / ENet channel 0. **Max frame size `30 000 
   `sim_defaults_hash` mismatch → `reject` (`reason: "incompatible_tuning_defaults"`). All three
   show "Update the app on both phones".
 - `lobby_state`: `{ "host_car": "interceptor", "guest_car": "bruiser", "arena": "rooftop_helipad", "host_ready": true, "guest_ready": false }`
+  — when the **sender's own** car is a vehicle pack (`pack.<id>`, ADR 0023) it adds `pack_spec`:
+  `{ "id", "version", "sha256" (of the zip, "" if unknown), "name", "base", "chassis", "special", "charges", "physics": { 13 fields } }`,
+  max `2048 B`. The receiver registers it as the transient car `pack.<id>@peer` (base visual) and
+  downloads the same pack from its own library in the background; malformed → `reject`
+  (`reason: "incompatible_vehicle_pack"`).
 - `match_start`: `{ "match_id": "8f9c2a1e", "arena": "rooftop_helipad", "host_car": "interceptor", "guest_car": "bruiser", "seed": 918273, "tuning_diff": { ... }, "sim_config_hash": "<sha256 hex>" }`
   — `match_id` is a Host-generated random non-zero `u32` hex string (new value on every rematch);
   `tuning_diff` contains **only `sim`-scope keys** (ADR 0009, §4.3); `sim_config_hash` is the hash
   of the Host's **effective** `sim` config — the Guest recomputes it after applying the diff and
-  answers `reject` (`reason: "incompatible_session_tuning"`) on mismatch.
+  answers `reject` (`reason: "incompatible_session_tuning"`) on mismatch. When a car is a vehicle
+  pack, `pack_hash`: `[host, guest]` carries the hash of each car's pack physics + Special ("" for a
+  roster car); mismatch → `reject` (`"incompatible_vehicle_pack"`). Downloads pause during a match.
 - `combat_event` (one-shot gameplay events, defined in `game/core/sim_event_schema.gd`, ADR 0015):
   envelope fields always present: `match_id`, `event_seq` (`u32`, monotonic per match), `sim_tick`
   (Host tick of the event, for presentation timing §3.5), `kind`, `data`.

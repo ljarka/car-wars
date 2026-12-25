@@ -20,7 +20,7 @@ const TYPE_LINK_QUALITY: String = "link_quality"
 const PROTOCOL_VERSION: int = 1
 const REJECT_REASONS: PackedStringArray = [
 	"incompatible_protocol", "incompatible_tuning_schema", "incompatible_tuning_defaults",
-	"incompatible_session_tuning", "lobby_full", "cancelled",
+	"incompatible_session_tuning", "lobby_full", "cancelled", "incompatible_vehicle_pack",
 ]
 
 
@@ -127,20 +127,29 @@ static func encode_hello(app: String, player_name: String, schema_hash: String,
 
 
 ## `match_start` (T-022): Host-generated non-zero hex `match_id`, arena, cars, seed, `sim`-only
-## `tuning_diff` and the Host's effective `sim_config_hash` (specs/networking.md §4.1, §4.3).
+## `tuning_diff` and the Host's effective `sim_config_hash` (specs/networking.md §4.1, §4.3);
+## `pack_hash` ([Host car, Guest car]) only when a car is a vehicle pack (T-027c).
 static func encode_match_start(match_id: String, arena: String, host_car: String,
 		guest_car: String, seed: int, tuning_diff: Dictionary,
-		sim_config_hash: String) -> PackedByteArray:
-	return encode_message(TYPE_MATCH_START, {"match_id": match_id, "arena": arena,
+		sim_config_hash: String, pack_hash: PackedStringArray = PackedStringArray()) -> PackedByteArray:
+	var body: Dictionary = {"match_id": match_id, "arena": arena,
 		"host_car": host_car, "guest_car": guest_car, "seed": seed,
-		"tuning_diff": tuning_diff, "sim_config_hash": sim_config_hash})
+		"tuning_diff": tuning_diff, "sim_config_hash": sim_config_hash}
+	if not pack_hash.is_empty():
+		body["pack_hash"] = Array(pack_hash)
+	return encode_message(TYPE_MATCH_START, body)
 
 
+## `pack_spec` (the sender's own car, T-027c) is only sent when that car is a vehicle pack.
 static func encode_lobby_state(host_car: String, guest_car: String, arena: String,
-		host_ready: bool, guest_ready: bool, optimizing: bool = false) -> PackedByteArray:
-	return encode_message(TYPE_LOBBY_STATE, {"host_car": host_car, "guest_car": guest_car,
+		host_ready: bool, guest_ready: bool, optimizing: bool = false,
+		pack_spec: Dictionary = {}) -> PackedByteArray:
+	var body: Dictionary = {"host_car": host_car, "guest_car": guest_car,
 		"arena": arena, "host_ready": host_ready, "guest_ready": guest_ready,
-		"optimizing": optimizing})
+		"optimizing": optimizing}
+	if not pack_spec.is_empty():
+		body["pack_spec"] = pack_spec
+	return encode_message(TYPE_LOBBY_STATE, body)
 
 
 static func encode_reject(reason: String) -> PackedByteArray:
@@ -191,7 +200,13 @@ static func _validate_match_start(msg: Dictionary) -> bool:
 	msg["seed"] = roundi(float(msg["seed"]))
 	if not msg.get("tuning_diff") is Dictionary:
 		return false
-	return true
+	return not msg.has("pack_hash") or _is_hash_pair(msg["pack_hash"])
+
+
+static func _is_hash_pair(value: Variant) -> bool:
+	if not value is Array or (value as Array).size() != 2:
+		return false
+	return (value as Array).all(func(v: Variant) -> bool: return v is String)
 
 
 static func _validate_lobby_state(msg: Dictionary) -> bool:

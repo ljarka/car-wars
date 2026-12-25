@@ -4,6 +4,19 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-027c Vehicle packs in 2P (2026-12-25)
+
+- The 2P Garage offers downloaded cars (and the Vehicle Library). `lobby_state` carries the sender's
+  `pack_spec`, `match_start` a `pack_hash`; roster-only matches send the same messages as before.
+- The peer plays the pack as a transient `pack.<id>@peer` (spec physics, base car's visual at the
+  pack's length) until the same zip is installed; the download runs in the lobby, is cancelled at
+  match start (loading a model would stall the link) and resumes when the match ends.
+- Never replaced by a download: a pack this phone drives itself, or a newer installed version.
+- Installed packs now keep their zip checksum (`source.sha256`); older installs compare by version + physics.
+- Loopback at 80 ms RTT: pack vs stand-in, 5 s of driving, max prediction error 0.004 m. Two desktop
+  instances over LAN with an HTTP catalog: download and offline stand-in both played.
+- `match_session.gd` is at 296 and `wireless_lobby.gd` at 300 lines: split before adding anything.
+
 ## T-058 Frost Pass: the train (2026-12-24)
 
 - `Train` on `TrainSchedule` (pure function of the clock, `train.*` in the new `sim` category): 87 m,

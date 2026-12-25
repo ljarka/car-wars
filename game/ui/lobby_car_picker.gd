@@ -1,14 +1,12 @@
 ## T-023 Shared Lobby car picker: one roster carousel (◀ thumbnail ▶) with the car name and its
 ## P1/P2 paint trim preview (`PaintTrim`). The local player's picker is editable; the peer's is a
 ## read-only mirror of `lobby_state` (mirror matches allowed — both may pick the same car).
-## Public: `configure(role_key, paint_slot, editable)`, `set_car(id)`, `car_id`,
+## Public: `configure(role_key, paint_slot, editable)`, `set_car(id)`, `show_peer(session)` (T-027c), `car_id`,
 ## signal `car_changed(id)`.
 class_name LobbyCarPicker
 extends VBoxContainer
 
 signal car_changed(car_id: String)
-
-const THUMB_DIR: String = "res://assets/generated/roster/"
 
 var car_id: String = VehicleRegistry.CRUSHER
 
@@ -18,6 +16,8 @@ var _role: Label = null
 var _thumb: TextureRect = null
 var _name: Label = null
 var _paint: ColorRect = null
+var _note: Label = null
+var _packs: LobbyPackSync = null
 var _prev: Button = null
 var _next: Button = null
 
@@ -56,6 +56,12 @@ func _ready() -> void:
 	_paint = ColorRect.new()
 	_paint.custom_minimum_size = Vector2(0, 10)
 	add_child(_paint)
+	_note = Label.new()
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.add_theme_font_size_override("font_size", 18)
+	_note.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
+	add_child(_note)
 	set_car(car_id)
 
 
@@ -75,13 +81,33 @@ func set_car(id: String) -> void:
 	car_id = id
 	if _name == null:
 		return  # not in tree yet; _ready applies it
+	_packs = null
+	_note.visible = false
 	if id == "":
 		_name.text = "…"  # peer hasn't picked yet
 		_thumb.texture = null
 		return
 	_name.text = tr(VehicleRegistry.name_key(id))
-	var thumb_path: String = THUMB_DIR + "thumb_%s.png" % id
-	_thumb.texture = load(thumb_path) as Texture2D if ResourceLoader.exists(thumb_path) else null
+	_thumb.texture = GarageCarousel.thumbnail(id)
+
+
+## The opponent's car of `ms` (null = nobody connected), with the download state of its pack.
+func show_peer(ms: MatchSession) -> void:
+	set_car(ms.packs.peer_vehicle(ms.peer_car) if ms != null else "")
+	if ms == null:
+		return
+	_packs = ms.packs
+	if not _packs.progress_changed.is_connected(_refresh_note):
+		_packs.progress_changed.connect(_refresh_note)
+	_refresh_note()
+
+
+func _refresh_note() -> void:
+	if _packs == null:
+		return
+	_note.visible = _packs.state in [LobbyPackSync.State.DOWNLOADING, LobbyPackSync.State.FALLBACK]
+	_note.text = tr("LOBBY_PACK_DOWNLOADING") % _packs.percent() \
+		if _packs.state == LobbyPackSync.State.DOWNLOADING else tr("LOBBY_PACK_FALLBACK")
 
 
 func _step(delta: int) -> void:

@@ -5,7 +5,8 @@
 ## Public: `setup(...)`, `teardown()`, `host_session`, `guest_session`, `host_authority`,
 ## `guest_authority`, `host_car_h`, `guest_car_h`, `host_car_g`, `guest_car_g`,
 ## `host_transport`, `guest_transport`, `guest_error_m()`, `set_host_input()`, `set_guest_input()`,
-## `vehicle_ids` (set before `setup`: per slot, e.g. `["crusher", "prototype"]`, T-013).
+## `vehicle_ids` (set before `setup`: per slot, e.g. `["crusher", "prototype"]`, T-013),
+## `guest_vehicle_ids` (the same cars under the Guest's ids; empty = `vehicle_ids`, T-027c).
 class_name LoopbackHarness
 extends Node
 
@@ -26,6 +27,7 @@ var guest_car_h: ChassisPhysics
 var host_car_g: ChassisPhysics
 var guest_car_g: ChassisPhysics
 var vehicle_ids: Array[String] = ["prototype", "prototype"]
+var guest_vehicle_ids: Array[String] = []
 
 
 func setup(host_spawn: Vector3 = Vector3(-12.0, 1.0, 0.0), host_yaw_deg: float = 0.0,
@@ -43,10 +45,11 @@ func setup(host_spawn: Vector3 = Vector3(-12.0, 1.0, 0.0), host_yaw_deg: float =
 	ChassisFixture.build_ground(host_world, 400.0)
 	ChassisFixture.build_ground(guest_world, 400.0)
 
+	var on_guest: Array[String] = guest_vehicle_ids if not guest_vehicle_ids.is_empty() else vehicle_ids
 	host_car_h = ChassisFixture.spawn_car(host_world, host_spawn, host_yaw_deg, vehicle_ids[0])
 	guest_car_h = ChassisFixture.spawn_car(host_world, guest_spawn, guest_yaw_deg, vehicle_ids[1])
-	host_car_g = ChassisFixture.spawn_car(guest_world, host_spawn, host_yaw_deg, vehicle_ids[0])
-	guest_car_g = ChassisFixture.spawn_car(guest_world, guest_spawn, guest_yaw_deg, vehicle_ids[1])
+	host_car_g = ChassisFixture.spawn_car(guest_world, host_spawn, host_yaw_deg, on_guest[0])
+	guest_car_g = ChassisFixture.spawn_car(guest_world, guest_spawn, guest_yaw_deg, on_guest[1])
 
 	var auth_script: Script = load(AUTHORITY_SCRIPT_PATH) as Script
 	host_authority = auth_script.new()

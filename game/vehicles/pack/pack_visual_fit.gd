@@ -5,7 +5,9 @@
 ## `DamageAnchor`, `CompactorBay`) and blob shadow are mapped from the base model's bounds onto the
 ## pack model's bounds (so a roof mount lands on the pack's roof); a model
 ## without `builtin_mg` gets the base car's MG (+ `mg_muzzle`) beside `RightMount`.
-## Public (static): `apply(car, manifest, model)`, `model_aabb(node) -> AABB`.
+## `apply_base` keeps the base car's own model, resized to the pack's length (2P opponent's pack
+## that is not installed here, T-027c).
+## Public (static): `apply(car, manifest, model)`, `apply_base(car, manifest)`, `model_aabb(node) -> AABB`.
 class_name PackVisualFit
 extends RefCounted
 
@@ -49,6 +51,21 @@ static func apply(car: ChassisPhysics, manifest: PackManifest, model: Node3D) ->
 	var shadow: Node3D = visual.get_node_or_null("BlobShadow") as Node3D
 	if shadow != null:
 		shadow.scale = Vector3(shadow.scale.x * ratio.x, shadow.scale.y, shadow.scale.z * ratio.z)
+
+
+static func apply_base(car: ChassisPhysics, manifest: PackManifest) -> void:
+	var visual: Node3D = car.get_node("Visual") as Node3D
+	var model: Node3D = visual.get_node(MODEL_NODE) as Node3D
+	var base_pref: String = "vehicles.%s." % manifest.base
+	var pack_pref: String = "vehicles.%s." % manifest.vehicle_id()
+	var scale: float = _dim(pack_pref, "half_length_m") / _dim(base_pref, "half_length_m")
+	var box: AABB = model_aabb(model)
+	var from: AABB = model.transform * box
+	model.transform = model.transform.scaled(Vector3.ONE * scale)
+	_fit_markers(car, from, model.transform * box, base_pref, pack_pref)
+	var shadow: Node3D = visual.get_node_or_null("BlobShadow") as Node3D
+	if shadow != null:
+		shadow.scale = Vector3(shadow.scale.x * scale, shadow.scale.y, shadow.scale.z * scale)
 
 
 ## Bounds of every mesh under `node`, in `node`'s own space.

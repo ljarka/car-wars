@@ -144,6 +144,8 @@ static func lobby_status_key(ms: MatchSession, _is_host: bool) -> String:
 static func reject_reason_key(reason: String) -> String:
 	if reason == "incompatible_session_tuning":
 		return "LOBBY_REJECT_SESSION"
+	if reason == "incompatible_vehicle_pack":
+		return "LOBBY_REJECT_PACK"
 	if reason == "lobby_full":
 		return "NET_REJECT_FULL"
 	return "LOBBY_REJECT_UPDATE"

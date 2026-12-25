@@ -1,7 +1,8 @@
 ## Handshake validation and `match_start` payload builder for `MatchSession` (T-022): keeps
 ## `match_session.gd` cleanly below the 300-line cap.
 ## Public (static): `validate_hello(msg) -> String`, `encode_hello_bytes(player_name)`,
-## `build_match_start(arena_id, host_car, guest_car) -> Dictionary`.
+## `build_match_start(arena_id, host_car, guest_car, packs) -> Dictionary` (Host),
+## `accept_match_start(msg, packs) -> String` (Guest: checks + applies the session tuning).
 class_name SessionHandshake
 extends RefCounted
 
@@ -25,16 +26,29 @@ static func validate_hello(msg: Dictionary) -> String:
 	return ""
 
 
-static func build_match_start(arena_id: String, host_car: String, guest_car: String) -> Dictionary:
+static func build_match_start(arena_id: String, host_car: String, guest_car: String,
+		packs: LobbyPackSync) -> Dictionary:
 	var mid: String = NetCodecReliable.random_match_id()
 	var diff: Dictionary = Tuning.config.host_sim_diff()
 	var seed_val: int = randi()
 	var cfg_hash: String = Tuning.config.sim_config_hash()
-	return {
-		"msg": {
-			"match_id": mid, "arena": arena_id, "host_car": host_car, "guest_car": guest_car,
-			"seed": seed_val, "tuning_diff": diff, "sim_config_hash": cfg_hash,
-		},
-		"bytes": NetCodecReliable.encode_match_start(
-				mid, arena_id, host_car, guest_car, seed_val, diff, cfg_hash),
+	var msg: Dictionary = {
+		"match_id": mid, "arena": arena_id, "host_car": host_car, "guest_car": guest_car,
+		"seed": seed_val, "tuning_diff": diff, "sim_config_hash": cfg_hash,
 	}
+	return {
+		"msg": msg,
+		"bytes": NetCodecReliable.encode_match_start(
+				mid, arena_id, host_car, guest_car, seed_val, diff, cfg_hash, packs.hashes(msg, true)),
+	}
+
+
+## Empty string = accepted, session tuning active; non-empty = `reject` reason code.
+static func accept_match_start(msg: Dictionary, packs: LobbyPackSync) -> String:
+	if not packs.matches(msg, false):
+		return "incompatible_vehicle_pack"
+	var problems: PackedStringArray = Tuning.begin_session(msg["tuning_diff"] as Dictionary)
+	if not problems.is_empty() or Tuning.config.sim_config_hash() != str(msg["sim_config_hash"]):
+		Tuning.end_session()
+		return "incompatible_session_tuning"
+	return ""
