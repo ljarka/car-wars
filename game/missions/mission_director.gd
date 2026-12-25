@@ -103,11 +103,7 @@ func go() -> void:
 
 
 func _start_goal(teleport: bool) -> void:
-	var m_spec: Dictionary = missions[index]
-	if _mission_price > 0:
-		m_spec = m_spec.duplicate()
-		m_spec["price"] = _mission_price
-	goal = MissionGoal.create(m_spec, quiz)
+	goal = _create_goal()
 	phase = Phase.RUNNING
 	_settle_left = SETTLE_TICKS if teleport else 0
 	if teleport:
@@ -115,11 +111,20 @@ func _start_goal(teleport: bool) -> void:
 	goal_started.emit(goal)
 
 
+## The current mission's goal; the drawn paint-shop price stays the same on every attempt.
+func _create_goal() -> MissionGoal:
+	var spec: Dictionary = missions[index]
+	if _mission_price > 0:
+		spec = spec.duplicate()
+		spec["price"] = _mission_price
+	return MissionGoal.create(spec, quiz)
+
+
 ## Wrecked or stuck: back to the spawn, same attempt, no penalty.
 func restart_attempt() -> void:
 	if phase != Phase.RUNNING:
 		return
-	goal = MissionGoal.create(missions[index], quiz)
+	goal = _create_goal()
 	_settle_left = SETTLE_TICKS
 	reset_requested.emit(spawn_of(missions[index]))
 	goal_started.emit(goal)

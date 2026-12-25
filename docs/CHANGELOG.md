@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Whole-game review fixes (2026-12-25)
+
+- Rooftop: a car that fell off came back on the nearest spawn even when another car stood there; the
+  two were put inside each other and one hung on the other's roof for up to 13 s. `SpawnPicker` gives
+  the nearest free spawn (also for a Compactor victim). Test: `test_free_spawn.gd`.
+- Missions: wrecking the car in the paint-shop mission reset the drawn price to 8 zł.
+- Interceptor: firing the plasma with the nose against a wall logged an engine error for each beam.
+- Arena Select: the slanted `NEXT` arrow covered part of the right-hand cards.
+- Checked: bots and random drivers on all arenas, all 9 missions (`test_mission_playthrough.gd`),
+  menus in PL + EN at 20:9 and 4:3, duel / co-op / rematch / leave / lost peer over local ENet.
+  Not checked: real phones (frame rate, touch, tilt, sound, vibration, Nearby, camera).
+
 ## Frost Pass review fixes (2026-12-25)
 
 - The train threw cars off the bridges while it passed below: anything over the track counted as

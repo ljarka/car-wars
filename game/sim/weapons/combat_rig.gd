@@ -275,11 +275,4 @@ func _make_special(slot: int) -> Node:
 
 
 func _nearest_spawn(slot: int, near: Vector3) -> Transform3D:
-	var best: Transform3D = _cars[slot].global_transform
-	var best_d: float = INF
-	for xf: Transform3D in spawn_points:
-		var d: float = xf.origin.distance_to(near)
-		if d < best_d:
-			best_d = d
-			best = xf
-	return best
+	return SpawnPicker.pick(spawn_points, near, slot, _cars, [], _cars[slot].global_transform)
