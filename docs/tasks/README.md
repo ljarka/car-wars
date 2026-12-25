@@ -123,6 +123,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-058 Frost Pass: the train](T-058-frost-pass-train.md) | owner request | `game/sim/props/`, `game/sim/bot/`, `game/arenas/frost_pass/` | done (Claude Code, 2026-12-24; waiting for owner: phone FPS and feel check) |
 | [T-059 Two players together against bots (2P co-op)](T-059-two-players-vs-bots.md) | owner request | `game/sim/match/`, `game/net/`, `game/ui/` | done (Claude Code, 2026-12-25; waiting for owner: 2-phone check) |
 | [T-060 Paradise Island: tropical arena with a realistic sea](T-060-paradise-island-arena.md) | owner request | `game/arenas/`, `game/assets/look/`, `tools/assets/island_kit/` | done (Claude Code, 2026-12-25; waiting for owner: phone FPS and look check) |
+| [T-061 Fewer draw calls, same picture](T-061-fewer-draw-calls.md) | owner request | `game/sim/props/`, `game/sim/pickups/`, `game/sim/vfx/`, `game/vehicles/prototype/` | done (Claude Code, 2026-12-25; waiting for owner: phone FPS check) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

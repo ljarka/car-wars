@@ -20,7 +20,7 @@
   (`vfx.wheel_steer_max_deg` / `vfx.wheel_steer_response`; PUPPET cars estimate it from their
   yaw rate), P1/P2 paint slot, delegates 5-stage physical hull damage to `prototype/damage_rig.gd`
   (`VehicleDamageRig`: `dmg_1..4` morph targets, `detach_1..3` bend/tear-off, Crusher's fixed
-  side rails hidden only when WRECKED, paint wear, sag).
+  side rails hidden only when WRECKED, paint wear, sag). Shadows: `ShadowMerge` (`sim/vfx/`).
 - `prototype/drone_rig.gd` (`DroneRig`, T-053): child of `Visual`; on `hovering` folds the wheels flat
   under the sills on struts (DeLorean-style) with glowing rotors (`vfx.drone_*`); `blend`.
 - `prototype/lamp_rig.gd` (`VehicleLampRig`, T-030 / T-031): reverse lights (model `reverse_light`

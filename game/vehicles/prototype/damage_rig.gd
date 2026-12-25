@@ -81,6 +81,7 @@ func apply(stage: int, paint: BaseMaterial3D, base_color: Color) -> void:
 			var idx: int = _blend_idx[i]
 			if idx >= 0:
 				_body.set_blend_shape_value(idx, 1.0 if s == i + 1 else 0.0)
+		ShadowMerge.sync_blend_shapes(_body)
 	if _fixed_rails != null:
 		_fixed_rails.visible = s < 4
 	for i: int in _detach_nodes.size():

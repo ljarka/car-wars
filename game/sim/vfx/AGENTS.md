@@ -9,6 +9,7 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
 - `explosion.tscn` / `explosion.gd` (`Explosion`) — flash, fireball, unshaded smoke, debris, ground
   scorch quad (raycast-snapped to world) on real-time `Tween`, frees itself and emits `finished`.
   `FlashLight` hides as soon as the flash fades so it never lingers in the mobile light cluster.
+- `shadow_merge.gd` (`ShadowMerge`, T-061) — cars / crates: one shadow-only child per multi-material mesh.
 - `particle_presets.gd` (`ParticlePresets`) — runtime `ParticleProcessMaterial` builder.
 - `skid_marks.gd` (`SkidMarks`) — ring-buffered tyre-mark ribbon mesh.
 - `mortar_warning_ring.tscn` / `.gd` (`MortarWarningRing`) — pulsing Sky Mortar ground ring (T-011).
@@ -25,6 +26,7 @@ exhaust flames, and layered barrel explosions with `vfx.low_quality` support.
   `mute_light()`, `pooled` (hide instead of free), `busy`, signal `finished`.
 - `ExplosionPool`: `setup(capacity)`, `spawn(pos, size) -> Explosion`, `size()`, `busy_count()`.
 - `SlowMoVignette`: `pulse(strength, ms)`, `clear()`, `strength()`, static `shader()`.
+- `ShadowMerge.apply(root)` (after material overrides), `sync_blend_shapes(mi)`.
 - `ParticlePresets.build(spec: Dictionary) -> ParticleProcessMaterial`.
 - `SkidMarks.track(slot: int, world_pos: Vector3, active: bool)`.
 - `MortarWarningRing`: `SCENE`, `setup(show_after_s, impact_after_s, radius_m)`, `finish()`, `shown`.

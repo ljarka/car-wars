@@ -9,6 +9,7 @@ Guest bitmask visibility replication (`SnapshotState.active_pickups_mask`).
 - `pickup_pad.gd` (`PickupPad`) — `Area3D` trigger (layer 4, mask vehicles) + floating spinning
   crate (`assets/generated/crates/*.glb`: wooden `?` weapon crate, green `REPAIR` crate; the
   `special` kind maps to the gold-star `SPECIAL` crate for T-013) or glowing Boost disc.
+- `boost_pad_visual.gd` (`BoostPadVisual`, T-061) — Boost Pad look: repeated parts are shared `MultiMesh`es (9 draws per pad, was 27).
 - `pickup_manager.gd` (`PickupManager`) — authority pickup resolution + Guest bitmask reader.
 - `golden_special_crate.gd` (`GoldenSpecialCrate`, T-013) — `special` pad rules: first spawn
   `match.special_first_spawn_s`, respawn `match.special_respawn_s`, Slot 2 to max (kept when full);
