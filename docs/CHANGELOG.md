@@ -4,6 +4,15 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Frost Pass review fixes (2026-12-25)
+
+- The train threw cars off the bridges while it passed below: anything over the track counted as
+  "on the roof". `Train` now looks for a bridge deck between the car and the roof first.
+  Test: `test_cars_on_the_bridges_are_left_alone`.
+- One pine (and its mirror) stood 3.5 m from the start camera when two cars start side by side
+  (T-059) and hid part of the screen: `make_layout.py` keeps 6.5 m around the start cameras free;
+  every other tree stays where it was.
+
 ## T-058 Frost Pass: the train (2026-12-24)
 
 - `Train` on `TrainSchedule` (pure function of the clock, `train.*` in the new `sim` category): 87 m,

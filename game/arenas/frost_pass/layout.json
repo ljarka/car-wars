@@ -225,8 +225,6 @@
   {"scene": "res://assets/generated/alpine_kit/snow_pine_a.glb", "pos": [-70.4, 0, -63.01], "yaw_deg": -44.5, "scale": 0.88},
   {"scene": "res://assets/generated/alpine_kit/snow_pine_a.glb", "pos": [-35.94, 0, 58.05], "yaw_deg": 59.19, "scale": 0.98},
   {"scene": "res://assets/generated/alpine_kit/snow_pine_a.glb", "pos": [35.94, 0, -58.05], "yaw_deg": -120.81, "scale": 0.98},
-  {"scene": "res://assets/generated/alpine_kit/snow_pine_b.glb", "pos": [-5.91, 0, 67.37], "yaw_deg": -92.68, "scale": 1.04},
-  {"scene": "res://assets/generated/alpine_kit/snow_pine_b.glb", "pos": [5.91, 0, -67.37], "yaw_deg": 87.32, "scale": 1.04},
   {"scene": "res://assets/generated/alpine_kit/snow_pine_b.glb", "pos": [54.7, 0, 72.34], "yaw_deg": 133.27, "scale": 0.95},
   {"scene": "res://assets/generated/alpine_kit/snow_pine_b.glb", "pos": [-54.7, 0, -72.34], "yaw_deg": -46.73, "scale": 0.95},
   {"scene": "res://assets/generated/alpine_kit/snow_pine_b.glb", "pos": [48.91, 0, 43.8], "yaw_deg": -40.81, "scale": 0.83},

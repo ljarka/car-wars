@@ -123,7 +123,8 @@ func _step_car(slot: int, car: ChassisPhysics, delta: float) -> void:
 	if beside:
 		_carry_s.erase(slot)
 	elif above:
-		_throw(slot, car, _side_of(car, pos), 0.0)     # landed on the roof: slide it off, no damage
+		if not _is_over_bridge(car, pos):
+			_throw(slot, car, _side_of(car, pos), 0.0)     # landed on the roof: slide it off, no damage
 	elif ahead > -PLOUGH_M or gap < -DEEP_M:
 		_hit(slot, car, pos, reach, delta)
 
@@ -206,6 +207,15 @@ func _side_of(car: ChassisPhysics, pos: Vector3) -> float:
 	if absf(lean) < 0.05:
 		lean = -car.global_basis.z.dot(global_basis.z)
 	return 1.0 if lean >= 0.0 else -1.0
+
+
+## A bridge deck between the car and the roof: the train passes below and must leave the car alone.
+func _is_over_bridge(car: ChassisPhysics, pos: Vector3) -> bool:
+	if pos.y <= RIDGE_M:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(car.global_position,
+			to_global(Vector3(pos.x, RIDGE_M, pos.z)), LAYER_WORLD, [car.get_rid(), _body.get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _side_is_free(car: ChassisPhysics, side: float, reach: Vector2) -> bool:
