@@ -4,6 +4,23 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-059 Two players together against bots (2026-12-25)
+
+- The Host picks `DUEL` / `TOGETHER VS BOTS` + difficulty on Arena Select (`TwoPlayerModeRow`,
+  `LobbyMode`). `match_start.bots` carries two roster cars; its presence makes the match co-op.
+- `Teams` holds every team rule; more than 2 cars = co-op. `host_wins` / `guest_wins` are now per team.
+  Code that needs "the other car" asks `Teams.aim_target` / `nearest_enemy`, never `1 - slot`.
+- Wire: `car_count` in the snapshot, `protocol_version` 2 — **both phones need the new version**, an
+  older one gets the "update the app" message. Co-op snapshots are at most 526 B.
+- `HostCars` (split from `HostSession`) keeps the per-car state; `CoopHud` draws the partner / bot bars.
+- Fixed on the way, in every 2P match: the Guest's gun fired twice as fast as tuned and boost lasted
+  half as long for the Guest (`BattleScene` and `HostSession` both stepped the players), and
+  guns could fire during the countdown. `test_net_battle.gd` guards the rates.
+- A wreck can no longer be healed by a repair crate before the round ends.
+- Checked: two desktop instances over local ENet played co-op with the same HP and positions on both
+  sides. Not checked: real phones (frame rate with 4 cars, feel of two bots).
+- At 295+ lines: `battle_hud.gd`, `bot_brain.gd`, `match_session.gd`, `wireless_lobby.gd`. Split before adding.
+
 ## T-027c Vehicle packs in 2P (2026-12-25)
 
 - The 2P Garage offers downloaded cars (and the Vehicle Library). `lobby_state` carries the sender's

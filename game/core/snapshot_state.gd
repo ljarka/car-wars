@@ -1,13 +1,18 @@
-## Decoded `StateSnapshotPacket` (specs/networking.md §4.2, ADR 0015): header, 2 cars, masks,
+## Decoded `StateSnapshotPacket` (specs/networking.md §4.2, ADR 0015): header, 2-4 cars, masks,
 ## projectiles. Host writers fill it (`Authority.collect_snapshot`), Guest readers consume it
 ## (`Authority.apply_snapshot`). Shared append-only file (ADR 0008): features add fields here and
 ## in `net_codec_snapshot.gd`. Protocol sizes are wire-format constants, not tuning.
 ## Public: header fields, `cars: Array[SnapshotState.Car]`, `projectiles`, `add_projectile()`,
-## `has_flag/set_flag`, `copy()`, `reset()`.
+## `resize_cars(count)`, `has_flag/set_flag`, `grabber/set_grabber`, `copy()`, `reset()`.
 class_name SnapshotState
 extends RefCounted
 
 const CAR_COUNT: int = 2
+## Players + bots in co-op (T-059).
+const MAX_CARS: int = 4
+## `status_flags` bits 12-13: slot of the Crusher holding this car (with `GRABBED_IN_COMPACTOR`).
+const GRABBER_SHIFT: int = 12
+const GRABBER_MASK: int = 0x3
 const MAX_PROJECTILES: int = 16
 const INV_SLOTS: int = 3
 const TIME_SCALE_NORMAL_PERCENT: int = 100
@@ -109,6 +114,13 @@ func reset() -> void:
 	projectiles.clear()
 
 
+func resize_cars(count: int) -> void:
+	while cars.size() > count:
+		cars.pop_back()
+	while cars.size() < count:
+		cars.append(Car.new())
+
+
 ## Appends a projectile; false (and nothing added) once `MAX_PROJECTILES` is reached.
 func add_projectile(p: Projectile) -> bool:
 	if projectiles.size() >= MAX_PROJECTILES:
@@ -128,6 +140,15 @@ func set_flag(slot: int, flag: Flag, on: bool) -> void:
 		cars[slot].status_flags &= ~(1 << flag)
 
 
+func grabber(slot: int) -> int:
+	return (cars[slot].status_flags >> GRABBER_SHIFT) & GRABBER_MASK
+
+
+func set_grabber(slot: int, by_slot: int) -> void:
+	cars[slot].status_flags &= ~(GRABBER_MASK << GRABBER_SHIFT)
+	cars[slot].status_flags |= (by_slot & GRABBER_MASK) << GRABBER_SHIFT
+
+
 func copy() -> SnapshotState:
 	var s: SnapshotState = SnapshotState.new()
 	s.match_id_hash = match_id_hash
@@ -140,8 +161,9 @@ func copy() -> SnapshotState:
 	s.time_scale_percent = time_scale_percent
 	s.intact_props_mask = intact_props_mask
 	s.active_pickups_mask = active_pickups_mask
-	for i: int in CAR_COUNT:
-		s.cars[i] = cars[i].copy()
+	s.cars.clear()
+	for c: Car in cars:
+		s.cars.append(c.copy())
 	for p: Projectile in projectiles:
 		s.projectiles.append(p.copy())
 	return s

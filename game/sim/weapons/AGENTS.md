@@ -31,13 +31,13 @@ coordinator (`CombatRig`). Specs: game-design §2.3, §6.1; networking §3 (proj
   `standard_ids()`, `crate_ids()`, `is_infinite(id)`, `next_standard_id(cur)`, `create(id)`,
   `weapon_ref(id)`, `label_key(id)`, `mount_name(id)`, `is_hitscan(id)`, `weapon_for_projectile(type)`, `projectile_priority(type)`.
 - `WeaponBase`: `try_fire(ctx)` (ctx: `slot`, `car`, `target_car`, `target_hull`, `target_slot`,
-  `pool`, `authority`), `step_projectile(entry, delta, pool) -> bool` (true = finished),
+  `pool`, `authority`, `enemies` car -> hull), `step_projectile(entry, delta, pool) -> bool` (true = finished),
   `build_pod_mesh()`; static `mount_origin(car, mount, muzzle)`, `load_pod(name, glb)`; `hitscan_fire(ctx, mount,
   muzzle, dmg)`. `PodSpinner`: `setup(authority, slot, weapon_id)`, `spin_rps`. Subclasses
   must not use their own `class_name` (see net/AGENTS.md gotcha).
 - `ProjectilePool`: `rng` (match seed), `setup(cars, hulls, authority, match_seed)`, `spawn_mine`,
   `spawn(type, owner, pos, vel, extra) -> int`, `active_count`, `active_entries`, `car(slot)`,
-  `is_alive(slot)`, `is_locked_on(slot)`, `sweep(from, to, owner)`, `hit_car`, `blast`,
+  `is_alive(slot)`, `is_locked_on(slot)`, `aim_target(slot)`, `nearest_enemy(slot, current)` (`Teams`), `sweep(from, to, owner)`, `hit_car`, `blast(..., owner)` (spares allies),
   `detonate(entry, pos)` (emits `projectile_exploded`). Writer: priority-capped projectiles +
   `MISSILE_LOCKED_WARNING` flags.
 - `ProjectileView`: `setup(pool, authority)`, `visual_node(proj_id)`, `visual_count()`; Guest

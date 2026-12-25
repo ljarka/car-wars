@@ -1,6 +1,6 @@
 ## T-023 Shared Lobby capture fixture (ADR 0007): drives `WirelessLobby` into one of its states
 ## for `./scripts/capture-scene.sh res://tests/capture/lobby_<state>_capture.tscn out.png`.
-## States: setup / host_waiting / join_list / picking / optimizing / error. The loopback and fake
+## States: setup / host_waiting / join_list / picking / optimizing / error / coop_arena / coop_lobby (T-059). The loopback and fake
 ## Nearby peers live only in this fixture (no second window needed).
 extends Node
 
@@ -30,10 +30,24 @@ func _ready() -> void:
 			finder.add_lan("192.168.1.77", "Ania", "bb22", 47778)
 		"picking":
 			_setup_loopback_peer()
+		"coop_arena", "coop_lobby":
+			_setup_loopback_peer()
+			await _pick_coop()
 		"optimizing":
 			_setup_fake_nearby_peer()
 		"error":
 			_lobby.call("_on_rejected", "incompatible_protocol")
+
+
+## Host: Garage confirmed, co-op picked on Arena Select; `coop_lobby` also confirms the arena.
+func _pick_coop() -> void:
+	while not _lobby.pick.is_open():
+		await get_tree().process_frame
+	_lobby.pick.mode.coop = true
+	_lobby.pick._on_car_confirmed(VehicleRegistry.CRUSHER)
+	if state == "coop_lobby":
+		var arenas: ArenaSelectScreen = _lobby.pick._screen as ArenaSelectScreen
+		arenas.arena_confirmed.emit(ArenaRegistry.PRAIRIE_FARM, BotBrain.Difficulty.NORMAL)
 
 
 func _process(_delta: float) -> void:

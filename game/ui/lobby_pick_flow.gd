@@ -3,7 +3,7 @@
 ## The screens are overlays inside the lobby's `UiLayer`, so the transport stays alive.
 ## Picks go straight to `session` (`set_car` / Host `set_arena`) and `SceneRouter`; opening the
 ## Garage un-READYs, confirming the last screen = READY (the lobby shows its waiting panel).
-## Public: `layer`, `session`, `car`, `arena`, `open_garage(car_id, is_host, arena_id)`,
+## Public: `layer`, `session`, `car`, `arena`, `mode`, `open_garage(car_id, is_host, arena_id)`,
 ## `open_arena()`, `close()`, `is_open()`; signals `finished()`, `cancelled()` (Back on the Garage).
 class_name LobbyPickFlow
 extends Node
@@ -19,6 +19,8 @@ var session: MatchSession = null
 var car: String = VehicleRegistry.CRUSHER
 var arena: String = ArenaRegistry.DESERT_CANYON
 
+## Host's match mode (duel / co-op vs. bots, T-059); kept between picks and rematches.
+var mode: LobbyMode = LobbyMode.new()
 var _is_host: bool = false
 var _screen: Control = null
 
@@ -48,11 +50,16 @@ func open_arena() -> ArenaSelectScreen:
 	var a: ArenaSelectScreen = (load(ARENA_SCENE) as PackedScene).instantiate() as ArenaSelectScreen
 	a.for_2p = true
 	a.selected_arena = arena
+	a.selected_difficulty = mode.difficulty
+	a.mode_row.coop = mode.coop
 	a.back_requested.connect(func() -> void: open_garage(car, _is_host, arena))
-	a.arena_confirmed.connect(func(arena_id: String, _diff: int) -> void:
+	a.arena_confirmed.connect(func(arena_id: String, diff: int) -> void:
 		arena = arena_id
+		mode.coop = a.mode_row.coop
+		mode.difficulty = diff
 		SceneRouter.selected_arena = arena_id
 		if session != null:
+			session.mode = mode
 			session.set_arena(arena_id)
 		_finish())
 	_show(a)

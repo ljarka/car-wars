@@ -70,7 +70,7 @@ func test_snapshot_packet_sizes_and_round_trip() -> void:
 	s.cars[0].steer_visual = -64
 
 	var empty_bytes: PackedByteArray = NetCodecSnapshot.encode(s)
-	assert_eq(empty_bytes.size(), 127, "0 projectiles -> 127 B")
+	assert_eq(empty_bytes.size(), 128, "0 projectiles -> 128 B")
 
 	for i: int in SnapshotState.MAX_PROJECTILES:
 		var p: SnapshotState.Projectile = SnapshotState.Projectile.new()
@@ -82,7 +82,7 @@ func test_snapshot_packet_sizes_and_round_trip() -> void:
 		assert_true(s.add_projectile(p), "add projectile %d" % i)
 
 	var full_bytes: PackedByteArray = NetCodecSnapshot.encode(s)
-	assert_eq(full_bytes.size(), 431, "16 projectiles -> 431 B")
+	assert_eq(full_bytes.size(), 432, "16 projectiles -> 432 B")
 	assert_eq(NetCodec.packet_type(full_bytes), NetCodec.PacketType.SNAPSHOT, "SNAPSHOT prefix")
 
 	var dec: SnapshotState = NetCodecSnapshot.decode(full_bytes)

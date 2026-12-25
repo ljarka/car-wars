@@ -1,10 +1,10 @@
 ## Guest 2P session (specs/networking.md §3, ADR 0012, ADR 0015, T-008b).
 ## Runs with `PROCESS_MODE_ALWAYS`. Sets `Authority.is_authority = false`, drives own car
-## (`slot 1`, `PREDICTED`) with `GuestPrediction`, places opponent (`slot 0`, `PUPPET`) via
+## (`slot 1`, `PREDICTED`) with `GuestPrediction`, places the other cars (Host, co-op bots; `PUPPET`) via
 ## `SnapshotInterpolator`, applies snapshots through `Authority.apply_snapshot`, delivers remote
 ## `combat_event`s (own-car immediate, world events at interpolation playhead), and tracks RTT
 ## from `last_input_seq` echoes.
-## Public: `setup(...)`, `teardown()`, `set_local_input(PlayerInput)`, `prediction`, `interpolator`,
+## Public: `setup(...)`, `add_remote_car(slot, car)`, `teardown()`, `set_local_input(PlayerInput)`, `prediction`, `interpolator`,
 ## `rtt_ms`, `last_rtt_ms`, `local_input_seq`, `snapshots_received`, `synced_time_scale`,
 ## `world_clock`, `world_tick()` (shared world clock, T-037).
 class_name GuestSession
@@ -13,7 +13,6 @@ extends Node
 signal degradation_changed(stage: int, prev_stage: int, reason: String)
 
 const OWN_SLOT: int = 1
-const REMOTE_SLOT: int = 0
 const RTT_ALPHA: float = 0.2
 const MAX_INPUT_RING: int = 32
 
@@ -33,7 +32,7 @@ var degradation: LinkDegradation = LinkDegradation.new()
 
 var _transport: MatchTransport = null
 var _authority: Node = null
-var _host_car: ChassisPhysics = null
+var _remote_cars: Dictionary = {}  # slot: int -> ChassisPhysics (PUPPET)
 var _guest_car: ChassisPhysics = null
 var _local_input: PlayerInput = PlayerInput.new()
 var _input_ring: Array[PlayerInput] = []
@@ -54,7 +53,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 	teardown()
 	_transport = transport
 	_authority = authority_node if authority_node != null else get_node("/root/Authority")
-	_host_car = host_car
+	_remote_cars.clear()
 	_guest_car = guest_car
 	match_id = p_match_id
 	match_id_hash = NetCodec.match_id_hash(match_id)
@@ -79,8 +78,7 @@ func setup(transport: MatchTransport, host_car: ChassisPhysics, guest_car: Chass
 		Tuning.get_int("net.interp_buffer_ms"),
 		Tuning.get_int("net.interp_max_extrap_ms"),
 	)
-	if _host_car != null:
-		_host_car.control_mode = ChassisPhysics.ControlMode.PUPPET
+	add_remote_car(0, host_car)
 	if _guest_car != null:
 		_guest_car.control_mode = ChassisPhysics.ControlMode.PREDICTED
 
@@ -108,6 +106,13 @@ func teardown() -> void:
 		_transport.packet_received.disconnect(_on_packet_received)
 	if apply_engine_time_scale:
 		Engine.time_scale = 1.0
+
+
+## A car driven by the Host: its own (slot 0) or a co-op bot (slots 2+, T-059).
+func add_remote_car(slot: int, car: ChassisPhysics) -> void:
+	if car != null:
+		car.control_mode = ChassisPhysics.ControlMode.PUPPET
+		_remote_cars[slot] = car
 
 
 func set_local_input(inp: PlayerInput) -> void:
@@ -165,15 +170,18 @@ func _maybe_send_input(now_ms: float) -> void:
 
 
 func _read_cars_snapshot(playout: SnapshotState, newest: SnapshotState) -> void:
-	if _host_car != null and playout.cars.size() > REMOTE_SLOT:
-		var hc: SnapshotState.Car = playout.cars[REMOTE_SLOT]
+	for slot: int in _remote_cars:
+		if slot >= playout.cars.size():
+			continue
+		var hc: SnapshotState.Car = playout.cars[slot]
 		var cs: CarState = CarState.new()
 		cs.position = hc.position
 		cs.rotation = hc.rotation
 		cs.linear_velocity = hc.linear_velocity
 		cs.angular_velocity = hc.angular_velocity
-		_host_car.set_puppet_state(cs)
-		_host_car.boosting = playout.has_flag(REMOTE_SLOT, SnapshotState.Flag.BOOSTING)
+		var car: ChassisPhysics = _remote_cars[slot]
+		car.set_puppet_state(cs)
+		car.boosting = playout.has_flag(slot, SnapshotState.Flag.BOOSTING)
 	if _guest_car != null and newest.cars.size() > OWN_SLOT:
 		_guest_car.boosting = newest.has_flag(OWN_SLOT, SnapshotState.Flag.BOOSTING)
 		_guest_car.frozen_by_special = newest.has_flag(OWN_SLOT, SnapshotState.Flag.FROZEN)

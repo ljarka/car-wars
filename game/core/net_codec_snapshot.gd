@@ -1,15 +1,15 @@
-## Binary codec for `StateSnapshotPacket` <-> `SnapshotState` (Host -> Guest, `115 + 19*N` bytes,
-## max 16 projectiles -> 419 B; specs/networking.md §4.2). Little-endian `StreamPeerBuffer`.
+## Binary codec for `StateSnapshotPacket` <-> `SnapshotState` (Host -> Guest, `34 + 47*C + 19*N`
+## bytes for C = 2-4 cars, max 16 projectiles -> 432 B duel, 526 B co-op; specs/networking.md §4.2). Little-endian `StreamPeerBuffer`.
 ## Shared append-only file (ADR 0008). Pure `RefCounted`.
-## Public: `BASE_BYTES`, `CAR_BYTES`, `PROJECTILE_BYTES`, `expected_size(proj_count)`,
+## Public: `BASE_BYTES`, `CAR_BYTES`, `PROJECTILE_BYTES`, `expected_size(proj_count, car_count)`,
 ## `encode(state) -> PackedByteArray`, `decode(bytes) -> SnapshotState`.
 class_name NetCodecSnapshot
 extends RefCounted
 
-const HEADER_BYTES: int = 32
+const HEADER_BYTES: int = 33
 const CAR_BYTES: int = 47
 const PROJECTILE_BYTES: int = 19
-const BASE_BYTES: int = HEADER_BYTES + CAR_BYTES * SnapshotState.CAR_COUNT + 1  # 127 B
+const BASE_BYTES: int = HEADER_BYTES + CAR_BYTES * SnapshotState.CAR_COUNT + 1  # duel, no projectiles
 const QUAT_SCALE: float = 32767.0
 const VEL_SCALE: float = 100.0      # m/s -> cm/s
 const ANG_VEL_SCALE: float = 1000.0 # rad/s -> mrad/s
@@ -18,8 +18,8 @@ const I16_MIN: int = -32768
 const I16_MAX: int = 32767
 
 
-static func expected_size(projectile_count: int) -> int:
-	return BASE_BYTES + PROJECTILE_BYTES * projectile_count
+static func expected_size(projectile_count: int, car_count: int = SnapshotState.CAR_COUNT) -> int:
+	return HEADER_BYTES + CAR_BYTES * car_count + 1 + PROJECTILE_BYTES * projectile_count
 
 
 static func encode(state: SnapshotState) -> PackedByteArray:
@@ -37,7 +37,9 @@ static func encode(state: SnapshotState) -> PackedByteArray:
 	peer.put_u8(state.time_scale_percent & 0xFF)
 	peer.put_u64(state.intact_props_mask)
 	peer.put_u16(state.active_pickups_mask & 0xFFFF)
-	for i: int in SnapshotState.CAR_COUNT:
+	var car_n: int = mini(state.cars.size(), SnapshotState.MAX_CARS)
+	peer.put_u8(car_n)
+	for i: int in car_n:
 		_write_car(peer, state.cars[i])
 	peer.put_u8(proj_n)
 	for i: int in proj_n:
@@ -64,10 +66,15 @@ static func decode(bytes: PackedByteArray) -> SnapshotState:
 	s.time_scale_percent = peer.get_u8()
 	s.intact_props_mask = peer.get_u64()
 	s.active_pickups_mask = peer.get_u16()
-	for i: int in SnapshotState.CAR_COUNT:
+	var car_n: int = peer.get_u8()
+	if car_n < SnapshotState.CAR_COUNT or car_n > SnapshotState.MAX_CARS \
+			or bytes.size() < expected_size(0, car_n):
+		return null
+	s.resize_cars(car_n)
+	for i: int in car_n:
 		s.cars[i] = _read_car(peer)
 	var proj_n: int = peer.get_u8()
-	if proj_n > SnapshotState.MAX_PROJECTILES or bytes.size() != expected_size(proj_n):
+	if proj_n > SnapshotState.MAX_PROJECTILES or bytes.size() != expected_size(proj_n, car_n):
 		return null
 	for i: int in proj_n:
 		s.projectiles.append(_read_projectile(peer))

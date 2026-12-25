@@ -4,7 +4,7 @@
 ## Public: `slot`, `hp`, `max_hp`, `invulnerable`, `setup(car, slot)`, `teardown()`,
 ## `apply_damage(amount, source, hit_pos)`, `queue_aggregated_damage(amount, source, hit_pos)`,
 ## `heal(amount)`, `set_hp(value)`, `set_invulnerable(duration_s)`, `is_alive()`, `reset_round()`,
-## signal `hp_changed(slot, hp, max_hp)`. `exclusive_source` (T-013): when set, only damage with that
+## `allies` (T-059: rams by these cars do no damage), signal `hp_changed(slot, hp, max_hp)`. `exclusive_source` (T-013): when set, only damage with that
 ## `source` lands (a car held in the Compactor is immune to everything else).
 class_name DamageHull
 extends Node
@@ -16,6 +16,7 @@ var hp: int = 100
 var max_hp: int = 100
 var invulnerable: bool = false
 var exclusive_source: String = ""
+var allies: Array[ChassisPhysics] = []
 
 var _car: ChassisPhysics = null
 var _invuln_left_s: float = 0.0
@@ -145,8 +146,8 @@ func _excluded(source: String) -> bool:
 func heal(amount: int) -> int:
 	if _auth == null or not _auth.require(&"set_hp"):
 		return 0
-	if amount <= 0 or hp >= max_hp:
-		return 0
+	if amount <= 0 or hp <= 0 or hp >= max_hp:
+		return 0  # a wreck stays a wreck until the next round
 	var gained: int = mini(max_hp - hp, amount)
 	hp += gained
 	hp_changed.emit(slot, hp, max_hp)
@@ -177,8 +178,8 @@ func _flush_aggregated() -> void:
 	})
 
 
-func _on_ram_detected(_other: ChassisPhysics, _closing_speed: float, dmg: float) -> void:
-	if _auth == null or not _auth.is_authority:
+func _on_ram_detected(other: ChassisPhysics, _closing_speed: float, dmg: float) -> void:
+	if _auth == null or not _auth.is_authority or allies.has(other):
 		return
 	var pos: Vector3 = _car.global_position if _car != null else Vector3.ZERO
 	apply_damage(maxi(1, roundi(dmg)), "ram", pos)

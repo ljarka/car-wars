@@ -100,11 +100,7 @@ func _process(_delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if _net_battle == null or _net_battle.battle == null or _net_battle.battle.controller == null:
 		return
-	var inp: PlayerInput = _net_battle.battle.controller.current_input()
-	if _net_battle.host_session != null:
-		_net_battle.host_session.set_host_input(inp)
-	elif _net_battle.guest_session != null:
-		_net_battle.guest_session.set_local_input(inp)
+	_net_battle.push_local_input(_net_battle.battle.controller.current_input())
 
 
 func _request_and_run(action: String) -> void:

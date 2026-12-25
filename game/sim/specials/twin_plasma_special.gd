@@ -102,23 +102,24 @@ func cancel(_why: String) -> void:
 func try_activate() -> bool:
 	if _car == null or not is_instance_valid(_car) or _auth == null or not _auth.is_authority:
 		return false
-	var other_slot: int = 1 - _slot if _cars.size() >= 2 else -1
-	var foe: ChassisPhysics = _cars[other_slot] if other_slot >= 0 else null
 	var dmg: int = Tuning.get_int("weapons.twin_plasma_damage")
 	var knock: float = Tuning.get_float("weapons.twin_plasma_knockback_mps")
-	var hit_foe: bool = false
+	var hit_pos: Vector3 = Vector3.INF
 	for ray: Dictionary in _rays():
 		var col: Object = ray["collider"]
 		var end: Vector3 = ray["end"] as Vector3
 		var dir: Vector3 = ray["dir"] as Vector3
-		if col != null and col == foe and other_slot < _hulls.size() and _hulls[other_slot].is_alive():
-			_hulls[other_slot].apply_damage(dmg, REF_ID, end)
+		var foe: ChassisPhysics = col as ChassisPhysics
+		var foe_slot: int = _cars.find(foe) if foe != null else -1
+		if foe_slot >= 0 and foe_slot < _hulls.size() and _hulls[foe_slot].is_alive() \
+				and not Teams.are_allies(_slot, foe_slot, _cars.size()):
+			_hulls[foe_slot].apply_damage(dmg, REF_ID, end)
 			foe.apply_external_impulse((dir * 0.94 + Vector3.UP * 0.08) * (knock * 0.5) * foe.mass)
-			hit_foe = true
+			hit_pos = foe.global_position
 		elif col != null and col.has_method(&"apply_prop_damage"):
 			col.call(&"apply_prop_damage", dmg * 2, REF_ID)
-	if hit_foe:
-		SlowMoDirector.request(SlowMoDirector.IMPACT, foe.global_position)
+	if hit_pos != Vector3.INF:
+		SlowMoDirector.request(SlowMoDirector.IMPACT, hit_pos)
 	HapticsDirector.play(&"weapon_recoil")
 	if not _auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": _car.global_position}):
 		_present()
@@ -149,7 +150,7 @@ func _rays() -> Array[Dictionary]:
 	var range_m: float = Tuning.get_float("weapons.twin_plasma_range_m")
 	var fwd: Vector3 = (-_car.global_basis.z).normalized()
 	var right: Vector3 = _car.global_basis.x.normalized()
-	var other_slot: int = 1 - _slot if _cars.size() >= 2 else -1
+	var other_slot: int = Teams.aim_target(_slot, _cars, _hulls)
 	var foe: ChassisPhysics = _cars[other_slot] if other_slot >= 0 else null
 	var aim_dir: Vector3 = fwd
 	if foe != null and is_instance_valid(foe):
