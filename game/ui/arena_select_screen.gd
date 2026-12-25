@@ -1,7 +1,7 @@
 ## Arena & Bot Difficulty Selector (`ui:arena_select`, T-020, specs/game-design.md §1, §7.2).
 ## Builds one card per arena registered in `ArenaRegistry` plus Easy / Normal / Hard bot selector.
 ## `for_2p` (T-023, owner): the Host's pick inside the connected lobby (`LobbyPickFlow`) —
-## difficulty hidden, host hint, "READY ▸" confirm. Pages of `PAGE_SIZE` cards (T-032): ◀ / ▶
+## `mode_row` duel / co-op (T-059, difficulty only in co-op), "READY ▸" confirm. Pages of `PAGE_SIZE` cards (T-032): ◀ / ▶
 ## beside the grid or a horizontal swipe over it; the selected arena's page opens first.
 ## `for_sandbox` (T-034): the Sandbox pick — the test field card first, no difficulty, "PLAY".
 class_name ArenaSelectScreen
@@ -38,6 +38,9 @@ var for_2p: bool = false
 var for_sandbox: bool = false
 var for_missions: bool = false
 var page: int = 0
+var mode_row: TwoPlayerModeRow:  # set up by `LobbyPickFlow` before the screen enters the tree
+	get:
+		return $Safe/VBox/Footer/ModeRow
 
 @onready var _safe: MarginContainer = $Safe
 @onready var _back_btn: Button = $Safe/VBox/Header/BackBtn
@@ -63,6 +66,8 @@ func _ready() -> void:
 	_apply_safe_area()
 	_build_arena_cards()
 	_build_difficulty_buttons()
+	mode_row.build()
+	mode_row.changed.connect(refresh_labels)
 	_back_btn.pressed.connect(func() -> void: back_requested.emit())
 	_lib_btn.pressed.connect(open_library)
 	_fight_btn.pressed.connect(func() -> void: arena_confirmed.emit(selected_arena, selected_difficulty))
@@ -217,10 +222,12 @@ func refresh_labels() -> void:
 	_back_btn.text = tr("SETTINGS_BACK")
 	_lib_btn.visible = not for_2p
 	_lib_btn.text = tr("ARENA_LIBRARY_BTN")
-	_diff_lbl.text = tr("ARENA_2P_HOST_HINT" if for_2p else
-			("ARENA_MISSIONS_HINT" if for_missions else
-			("ARENA_SANDBOX_HINT" if for_sandbox else "ARENA_DIFFICULTY")))
-	_diff_row.visible = not for_2p and not for_sandbox and not for_missions
+	_diff_lbl.text = tr("ARENA_MISSIONS_HINT" if for_missions else
+			("ARENA_SANDBOX_HINT" if for_sandbox else "ARENA_DIFFICULTY"))
+	_diff_lbl.visible = not for_2p
+	_diff_row.visible = mode_row.coop if for_2p else not (for_sandbox or for_missions)
+	mode_row.visible = for_2p
+	mode_row.refresh()
 	_fight_btn.text = tr("GARAGE_NEXT_WAIT" if for_2p else
 			("ARENA_PLAY" if (for_sandbox or for_missions) else "ARENA_FIGHT"))
 	var ids: PackedStringArray = arena_ids()
@@ -249,24 +256,12 @@ func refresh_labels() -> void:
 		var is_sel: bool = (val == selected_difficulty)
 		btn.text = tr(str(d["key"]))
 		btn.disabled = false
-		var sb: StyleBoxFlat = _diff_style(is_sel)
+		var sb: StyleBoxFlat = TwoPlayerModeRow.chip_style(is_sel)
 		for st: String in ["normal", "hover", "pressed", "focus"]:
 			btn.add_theme_stylebox_override(st, sb)
 		btn.add_theme_color_override("font_color",
 				Color(1.0, 0.88, 0.42, 1.0) if is_sel else Color(0.76, 0.69, 0.63, 0.85))
 		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.92, 0.60, 1.0))
-
-
-static func _diff_style(selected: bool) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.20, 0.12, 0.07, 0.98) if selected else Color(0.11, 0.07, 0.06, 0.90)
-	sb.border_width_bottom = 4 if selected else 0
-	sb.border_color = Color(1.0, 0.58, 0.12, 1.0)
-	sb.skew = Vector2(0.14, 0.0)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 18.0
-	sb.content_margin_right = 18.0
-	return sb
 
 
 static func _card_style(selected: bool) -> StyleBoxFlat:

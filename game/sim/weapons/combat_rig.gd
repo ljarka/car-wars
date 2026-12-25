@@ -59,6 +59,7 @@ func setup(cars: Array[ChassisPhysics], meters: Array[BoostMeter],
 		h.name = "Hull_%d" % i
 		add_child(h)
 		h.setup(cars[i], i, _auth)
+		h.allies.assign(cars.filter(func(c: ChassisPhysics) -> bool: return Teams.are_allies(i, cars.find(c), cars.size())))
 		hulls.append(h)
 		var l := WeaponLoadout.new()
 		l.name = "Loadout_%d" % i
@@ -167,13 +168,14 @@ func _exit_tree() -> void:
 func step_slot(slot: int, input: PlayerInput, prev_input: PlayerInput, sim_delta: float) -> void:
 	if _auth == null or not _auth.is_authority or slot < 0 or slot >= loadouts.size():
 		return
-	var other_slot: int = 1 - slot if _cars.size() >= 2 else -1
+	var other_slot: int = Teams.aim_target(slot, _cars, hulls)
 	var ctx: Dictionary = {
 		"slot": slot,
 		"car": _cars[slot],
 		"target_car": _cars[other_slot] if other_slot >= 0 else null,
 		"target_hull": hulls[other_slot] if other_slot >= 0 and other_slot < hulls.size() else null,
 		"target_slot": other_slot,
+		"enemies": _enemy_hulls(slot),
 		"pool": pool,
 		"authority": _auth,
 	}
@@ -185,6 +187,15 @@ func step_slot(slot: int, input: PlayerInput, prev_input: PlayerInput, sim_delta
 		if presses > 0 and presses < 128:
 			_trigger_special(slot, presses)
 	loadouts[slot].step_fire(input.fire_held, sim_delta, ctx)
+
+
+## Car -> hull of everyone `slot` may hurt (hitscan can hit an enemy it did not aim at).
+func _enemy_hulls(slot: int) -> Dictionary:
+	var out: Dictionary = {}
+	for i: int in _cars.size():
+		if i != slot and not Teams.are_allies(slot, i, _cars.size()):
+			out[_cars[i]] = hulls[i]
+	return out
 
 
 ## Sandbox `CYCLE WEAPON` action (TUNE drawer): equips the next Standard Weapon on `slot`.

@@ -1,7 +1,7 @@
 # game/sim/bot
 
 ## Scope
-Solo AI bot navigation & combat (`Easy / Normal / Hard`, T-018, specs/game-design.md §9): drives
+AI bot (Solo, 2P co-op: picks its target with `ProjectilePool.nearest_enemy`) navigation & combat (`Easy / Normal / Hard`, T-018, specs/game-design.md §9): drives
 strictly through `PlayerInput` using the arena's `WaypointPath` A* graph.
 
 ## Files

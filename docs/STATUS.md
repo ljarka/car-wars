@@ -15,7 +15,7 @@ What the game has today: 4 combat cars + Nova (`prototype`), 5 arenas (Desert Ca
 Ring, Rooftop Helipad, Prairie Farm, Frost Pass) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
 barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D /
 Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
-pick car & arena), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
+pick car & arena), 2P duel or both players together against two bots (T-059), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
 Face-Cam PiP (optional).
 
 **Next: vehicle packs (ADR 0023, `T-027a`–`T-028b`).** Cars downloaded from the owner's curated
@@ -60,6 +60,9 @@ None of these blocks T-024; record the result here (and drop the line) when done
   deny-then-grant permissions, T-025 Guest audio/haptics/slow-mo, and Obtainium in-place upgrade).
 - **Downloaded cars in 2P (T-027c)** — both phones on the new version: play with a pack both have,
   then with one only one phone has (it downloads in the lobby; `Library → SERVER` set on both).
+- **Two players vs. bots (T-059)** — both phones on the new version (protocol 2): Arena Select →
+  `TOGETHER VS BOTS`; FPS with 4 cars, difficulty of two bots, and the duel feel now that the Guest's
+  gun and boost run at the tuned rate (they were 2x too fast / half as long).
 - **iPhone + Android 2P on one Wi-Fi (ADR 0026)** — owner confirmed it works (2026-12-23); still to
   record: each side as Host, rematch and leave.
 - **iPhone solo (ADR 0025)** — tilt on both landscape sides, camera left/right

@@ -11,7 +11,7 @@
 ## pre-start), `set_car(id)` / `set_ready(on)` (both peers, T-023 lobby), `start_match() -> Dictionary`
 ## (Host), `vote_rematch()`, `teardown()`; vars `is_host`, `local_car`, `peer_car`, `arena_id`,
 ## `match_id`, `lobby_complete`, `host_ready`, `guest_ready`, `auto_start`, `optimizing`,
-## `peer_optimizing`, `packs` (`LobbyPackSync`, T-027c: `peer_car` is the wire id,
+## `peer_optimizing`, `mode` (`LobbyMode`: duel / co-op; the Host sets it before `set_arena`), `packs` (`LobbyPackSync`, T-027c: `peer_car` is the wire id,
 ## `packs.peer_vehicle(peer_car)` the car to show; `match_starting` already carries that one); signals `lobby_ready(peer_car, arena_id)`, `lobby_changed()`,
 ## `match_starting(match_start)`, `rejected(reason)`, `peer_left()`, `rematch_ready()`.
 ## `auto_start` (T-023 lobby): both READY + the Nearby bandwidth gate open (`LobbyGate`, §2) →
@@ -38,6 +38,7 @@ var auto_start: bool = false
 var optimizing: bool = false
 var peer_optimizing: bool = false
 var packs: LobbyPackSync = LobbyPackSync.new()
+var mode: LobbyMode = LobbyMode.new()
 
 var _transport: MatchTransport = null
 var _player_name: String = "Player"
@@ -165,7 +166,7 @@ func start_match() -> Dictionary:
 	optimizing = false
 	if _gate.active and _gate.quality < LobbyGate.QUALITY_HIGH and FlightLog != null:
 		FlightLog.note(FlightRecorder.Category.NET, "started_without_wifi_upgrade quality=%d" % _gate.quality)
-	var built: Dictionary = SessionHandshake.build_match_start(arena_id, local_car, peer_car, packs)
+	var built: Dictionary = SessionHandshake.build_match_start(arena_id, local_car, peer_car, packs, mode)
 	var msg: Dictionary = built["msg"] as Dictionary
 	match_id = str(msg["match_id"])
 	_transport.send_reliable(built["bytes"] as PackedByteArray)
@@ -205,7 +206,7 @@ func _send_lobby_state() -> void:
 	var hc: String = local_car if is_host else peer_car
 	var gc: String = peer_car if is_host else local_car
 	_transport.send_reliable(NetCodecReliable.encode_lobby_state(hc, gc, arena_id,
-		host_ready, guest_ready, optimizing, packs.local_spec))
+		host_ready, guest_ready, optimizing, packs.local_spec, mode.to_wire()))
 
 
 func _on_packet(bytes: PackedByteArray, reliable: bool) -> void:
@@ -249,6 +250,7 @@ func _on_lobby_state(msg: Dictionary) -> void:
 	else:
 		host_ready = bool(msg["host_ready"])
 		arena_id = str(msg["arena"]) if str(msg["arena"]) != "" else arena_id
+		mode.read(msg)
 		peer_optimizing = bool(msg.get("optimizing", false))
 	lobby_changed.emit()
 	_check_lobby()

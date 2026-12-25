@@ -101,11 +101,7 @@ func _exit_tree() -> void:
 func _physics_process(_delta: float) -> void:
 	if _net_battle == null or _net_battle.battle == null or _net_battle.battle.controller == null:
 		return
-	var inp: PlayerInput = _net_battle.battle.controller.current_input()
-	if _net_battle.host_session != null:
-		_net_battle.host_session.set_host_input(inp)
-	elif _net_battle.guest_session != null:
-		_net_battle.guest_session.set_local_input(inp)
+	_net_battle.push_local_input(_net_battle.battle.controller.current_input())
 
 
 func _start_host() -> void:
@@ -205,7 +201,8 @@ func _refresh_lobby() -> void:
 	(_p2_picker if is_host else _p1_picker).show_peer(_ms)
 	_lobby_status.text = tr(LobbyOemHints.lobby_status_key(_ms, is_host)) if has_session else tr("LOBBY_WAIT_PEER")
 	if has_session:
-		_arena_btn.text = tr("NET_ARENA") % tr(ArenaRegistry.name_key(_ms.arena_id))
+		_arena_btn.text = "%s · %s" % [tr("NET_ARENA") % tr(ArenaRegistry.name_key(_ms.arena_id)),
+			TwoPlayerModeRow.describe(_ms.mode)]
 	(func() -> void:
 		var half_h: float = _lobby_panel.get_combined_minimum_size().y * 0.5
 		_lobby_panel.offset_top = -half_h
@@ -225,7 +222,7 @@ func _on_match_starting(msg: Dictionary) -> void:
 		_ms.packs.resume()
 		_match_status.text = tr("NET_MATCH_OVER"))
 	_match_status.text = ""
-	_net_battle.launch(_arena_slot, transport, is_host, msg)
+	_net_battle.launch(_arena_slot, transport, is_host, msg, _ms.mode.difficulty)
 	LobbyOemHints.log_net("match_start", {"match_id": str(msg["match_id"]), "arena": str(msg["arena"]), "host": is_host})
 
 

@@ -51,7 +51,7 @@ func reset_round(cars: Array[ChassisPhysics]) -> void:
 
 
 func write_snapshot(state: SnapshotState, cars: Array[ChassisPhysics]) -> void:
-	for i: int in mini(cars.size(), SnapshotState.CAR_COUNT):
+	for i: int in mini(cars.size(), state.cars.size()):
 		if cars[i] != null and is_instance_valid(cars[i]):
 			state.set_flag(i, SnapshotState.Flag.DRONE, cars[i].hovering)
 

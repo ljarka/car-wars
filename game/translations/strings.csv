@@ -229,7 +229,7 @@ NET_REJECTED,Rejected: %s,Odrzucono: %s
 LOBBY_TITLE,2P WIRELESS,2P BEZPRZEWODOWE
 LOBBY_HOST,HOST,HOSTUJ
 LOBBY_SCAN,FIND HOST,SZUKAJ HOSTA
-LOBBY_WAIT_PEER,Waiting for opponent…,Czekam na przeciwnika…
+LOBBY_WAIT_PEER,Waiting for the other player…,Czekam na drugiego gracza…
 LOBBY_HOST_FAILED,Could not start hosting. Close other apps using the network or turn on Bluetooth and try again.,Nie udało się założyć gry. Zamknij inne aplikacje korzystające z sieci lub włącz Bluetooth i spróbuj ponownie.
 LOBBY_P1,P1 · HOST,P1 · HOST
 LOBBY_P2,P2 · GUEST,P2 · GOŚĆ
@@ -248,7 +248,7 @@ LOBBY_REJECT_SESSION,Tuning mismatch — update the app on both phones,Niezgodne
 LOBBY_REJECT_PACK,The downloaded cars do not match — download them again on both phones,Pobrane auta się nie zgadzają — pobierzcie je ponownie na obu telefonach
 LOBBY_PACK_DOWNLOADING,Downloading this car… %d%%,Pobieram to auto… %d%%
 LOBBY_PACK_FALLBACK,Shown with a stand-in body — same driving and weapons,Zastępczy wygląd — jazda i broń bez zmian
-LOBBY_PEER_LEFT,Opponent left the lobby,Przeciwnik opuścił lobby
+LOBBY_PEER_LEFT,The other player left the lobby,Drugi gracz opuścił lobby
 NET_CONNECTION_DEGRADED,Connection degraded,Połączenie pogorszone
 LOBBY_OEM_BT_OFF,Bluetooth is off — Nearby discovery needs Bluetooth.,Bluetooth jest wyłączony — wykrywanie Nearby wymaga Bluetooth.
 LOBBY_OEM_LOC_OFF,Location is off — Android requires Location for Nearby discovery.,Lokalizacja jest wyłączona — Android wymaga jej do wykrywania Nearby.
@@ -261,8 +261,7 @@ LOBBY_BTN_OPEN_SETTINGS,OPEN SETTINGS,OTWÓRZ USTAWIENIA
 LOBBY_EMPTY_AFTER_FAIL,No hosts found after previous connection error. Check Wi-Fi/Bluetooth or join by IP.,Nie znaleziono hostów po poprzednim błędzie. Sprawdź Wi-Fi/Bluetooth lub połącz po IP.
 GARAGE_NEXT_WAIT,READY ▸,GOTOWE ▸
 LOBBY_CHANGE,◀ CHANGE PICK,◀ ZMIEŃ WYBÓR
-LOBBY_WAIT_PICK,Opponent is choosing…,Przeciwnik wybiera…
-ARENA_2P_HOST_HINT,You're the host — this arena is for both players,Jesteś hostem — ta arena obowiązuje obu graczy
+LOBBY_WAIT_PICK,The other player is choosing…,Drugi gracz wybiera…
 TUNE_TAB_PACKS,Vehicle packs,Pakiety aut
 GARAGE_LIBRARY,VEHICLE LIBRARY,BIBLIOTEKA AUT
 GARAGE_DELETE_PACK,DELETE,USUŃ
@@ -343,3 +342,10 @@ LIB_QR_TOO_LONG,Server address or API key is too long for a QR code.,Adres serwe
 LIB_QR_INVALID,That QR code is not a Car Wars server link.,Ten kod QR nie zawiera danych serwera Car Wars.
 LIB_QR_CAM_DENIED,Camera permission is needed to scan a QR code.,Wymagany jest dostęp do aparatu aby zeskanować kod QR.
 LIB_QR_SCAN_FAILED,Could not start the QR scanner.,Nie udało się uruchomić skanera QR.
+MODE_2P_DUEL,DUEL,POJEDYNEK
+MODE_2P_COOP,TOGETHER VS BOTS,RAZEM NA BOTY
+HUD_PARTNER,PARTNER,PARTNER
+HUD_BOT,BOT,BOT
+HUD_BOTS,BOTS,BOTY
+HUD_PARTNER_KO,PARTNER DOWN!,PARTNER ROZBITY!
+HUD_WATCHING_PARTNER,Your car is wrecked – cheer for your partner!,Twoje auto rozbite – kibicuj partnerowi!

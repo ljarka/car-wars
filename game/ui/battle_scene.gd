@@ -4,14 +4,17 @@
 ## Public: `REF_ID`, `PLAYER_SLOT`, `TARGET_SLOT`, `arena_id`, `p1_vehicle`, `p2_vehicle`,
 ## `match_seed`, `auto_start`, `is_networked`, `spawn_points`, `arena`, `controller`, `camera`,
 ## `combat`, `match_controller`, `hud`, `configure(...)`, `get_car(slot)`,
-## `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `set_paused(on)`.
+## `bot_vehicles` (T-059, set before `add_child`: co-op, the bots in slots 2+), `local_slot`,
+## `is_coop()`, `car_count()`, `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `set_paused(on)`.
 class_name BattleScene
 extends Node3D
 
 const REF_ID: String = "ui:battle"
 const PLAYER_SLOT: int = 0
 const TARGET_SLOT: int = 1
-const LABELS: PackedStringArray = ["P1", "P2"]
+const LABELS: PackedStringArray = ["P1", "P2", "B1", "B2"]
+## Co-op: real time a wrecked player watches their own car before the camera joins the partner.
+const SPECTATE_DELAY_MS: float = 2500.0
 const HUD_SCENE: String = "res://ui/hud/battle_hud.tscn"
 
 @export var arena_id: String = ArenaRegistry.DESERT_CANYON
@@ -29,7 +32,10 @@ var camera: ChaseCamera = null
 var combat: CombatRig = null
 var match_controller: MatchController = null
 var hud: Node = null
-var bot: BotBrain = null
+var bots: Array[BotBrain] = []
+var bot_vehicles: PackedStringArray = PackedStringArray()
+## The player on this phone: its camera, HUD and audio (2P Guest: 1).
+var local_slot: int = PLAYER_SLOT
 
 var _cars: Array[ChassisPhysics] = []
 var _drivers: Array[Object] = []
@@ -37,6 +43,7 @@ var _meters: Array[BoostMeter] = []
 var _last_inputs: Array[PlayerInput] = []
 var _audio: AudioDirector = null
 var _auth: Node = null
+var _wrecked_ms: float = -1.0
 
 @onready var _pause: PauseMenu = $Pause
 
@@ -59,9 +66,10 @@ func _ready() -> void:
 	arena = ArenaRegistry.instantiate(arena_id)
 	add_child(arena)
 	var layout: Dictionary = arena.get("layout") as Dictionary
-	spawn_points = ArenaBuilder.spawn_points(layout)
 	var vehicles: PackedStringArray = PackedStringArray([p1_vehicle, p2_vehicle])
-	for slot: int in mini(spawn_points.size(), 2):
+	vehicles.append_array(bot_vehicles)
+	spawn_points = Teams.spawn_points(ArenaBuilder.spawn_points(layout), vehicles.size())
+	for slot: int in vehicles.size():
 		var car: ChassisPhysics = VehicleRegistry.instantiate(vehicles[slot], slot)
 		car.name = "Car%s" % LABELS[slot]
 		car.transform = spawn_points[slot]
@@ -95,10 +103,12 @@ func _ready() -> void:
 	combat.setup(_cars, _meters, ArenaBuilder.pad_specs(layout), match_seed, auth,
 			ArenaBuilder.prop_specs(layout))
 	combat.set_spawn_points(spawn_points)
-	bot = BotBrain.new()
-	bot.setup(TARGET_SLOT, _cars[PLAYER_SLOT], combat, ArenaBuilder.waypoints(layout),
-			bot_difficulty, match_seed, auth)
-	set_car_driver(TARGET_SLOT, bot)
+	for slot: int in range(Teams.PLAYERS if is_coop() else TARGET_SLOT, _cars.size()):
+		var bot := BotBrain.new()
+		bot.setup(slot, _cars[PLAYER_SLOT], combat, ArenaBuilder.waypoints(layout),
+				bot_difficulty, match_seed, auth)
+		bots.append(bot)
+		set_car_driver(slot, bot)
 	if arena.has_method(&"setup_hazards"):
 		arena.call(&"setup_hazards", _cars, combat.hulls, spawn_points, auth)
 	match_controller = MatchController.new()
@@ -119,11 +129,19 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if bot != null:
+	for bot: BotBrain in bots:
 		bot.teardown()
 	get_tree().paused = false
 	DisplayServer.screen_set_keep_on(false)
 	DebugOverlay.extra_snapshot = Callable()
+
+
+func is_coop() -> bool:
+	return not bot_vehicles.is_empty()
+
+
+func car_count() -> int:
+	return _cars.size()
 
 
 func get_car(slot: int) -> ChassisPhysics:
@@ -160,6 +178,8 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if is_coop():
+		_update_spectator()
 	if hud == null or match_controller == null:
 		return
 	var clock: Label = hud.get_node_or_null("Root/Center/Timer") as Label
@@ -168,17 +188,41 @@ func _process(_delta: float) -> void:
 		clock.text = "%d:%02d" % [secs / 60, secs % 60]
 
 
+## Co-op: the camera of a wrecked player joins the partner until the next round.
+func _update_spectator() -> void:
+	var view: int = local_slot
+	if combat.hulls[local_slot].is_alive():
+		_wrecked_ms = -1.0
+	elif _wrecked_ms < 0.0:
+		_wrecked_ms = RealClock.now_ms()
+	elif RealClock.now_ms() - _wrecked_ms >= SPECTATE_DELAY_MS:
+		view = Teams.ally_slot(local_slot, _cars.size())
+		if not combat.hulls[view].is_alive():
+			return  # nobody left to follow: hold the last view
+	if camera.target != _cars[view]:
+		camera.target = _cars[view]
+		camera.snap()
+
+
 func _physics_process(delta: float) -> void:
 	var frozen: bool = match_controller != null and match_controller.is_cars_frozen()
 	for slot: int in _cars.size():
 		var car: ChassisPhysics = _cars[slot]
 		var driver: Object = _drivers[slot]
+		# The Host session runs both players' boost and the Guest's car: never step them twice.
+		var net_player: bool = is_networked and _auth.is_authority and slot < Teams.PLAYERS
+		if net_player and driver == null and not frozen:
+			continue
 		var inp: PlayerInput = driver.call("next_input", car, delta) as PlayerInput \
 				if (driver != null and not frozen) else PlayerInput.new()
+		var alive: bool = combat.hulls[slot].is_alive()
+		if not alive:
+			inp = inp.parked()
 		var prev: PlayerInput = _last_inputs[slot]
 		var meter: BoostMeter = _meters[slot]
-		meter.tick(delta, car.drifting)
-		if not frozen and prev != null and _auth.is_authority:
+		if not net_player:
+			meter.tick(delta, car.drifting)
+		if not frozen and alive and prev != null and _auth.is_authority:
 			for _i: int in inp.boost_presses_since(prev):
 				if meter.try_activate():
 					_auth.emit(&"boost_activated", {"player_slot": slot})
@@ -186,11 +230,11 @@ func _physics_process(delta: float) -> void:
 					_auth.emit(&"boost_denied", {"player_slot": slot})
 		car.boosting = meter.is_active()
 		car.set_input(inp)
-		if combat != null and not frozen:
+		if not frozen and alive:
 			combat.step_slot(slot, inp, prev, delta)
 		_last_inputs[slot] = inp
 	if controller != null and not _cars.is_empty():
-		controller.observe_motion(_cars[PLAYER_SLOT].forward_speed(), delta)
+		controller.observe_motion(_cars[local_slot].forward_speed(), delta)
 
 
 func _on_round_ended(_winner: int, host_w: int, guest_w: int, _over: bool) -> void:
@@ -228,5 +272,5 @@ func _debug_snapshot() -> Dictionary:
 		"screen": REF_ID, "arena": ArenaRegistry.ref_id(arena_id),
 		"round": "%d (%d-%d)" % [match_controller.round_index + 1,
 				match_controller.host_wins, match_controller.guest_wins],
-		"mode": "2P" if is_networked else "SOLO", "players": players,
+		"mode": ("2P COOP" if is_coop() else "2P") if is_networked else "SOLO", "players": players,
 	}

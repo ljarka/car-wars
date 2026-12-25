@@ -111,7 +111,7 @@ func _extrapolate(last: SnapshotState, extra_ticks: float) -> SnapshotState:
 func _lerp_snapshots(a: SnapshotState, b: SnapshotState, t: float) -> SnapshotState:
 	var out: SnapshotState = b.copy()
 	out.sim_tick = roundi(lerpf(float(a.sim_tick), float(b.sim_tick), t))
-	for i: int in SnapshotState.CAR_COUNT:
+	for i: int in mini(a.cars.size(), out.cars.size()):
 		var ca: SnapshotState.Car = a.cars[i]
 		var cb: SnapshotState.Car = b.cars[i]
 		var co: SnapshotState.Car = out.cars[i]

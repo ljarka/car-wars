@@ -100,7 +100,7 @@ func try_activate() -> bool:
 	if _car == null or not is_instance_valid(_car) or _auth == null or not _auth.is_authority:
 		return false
 	var fwd: Vector3 = (-_car.global_basis.z).normalized()
-	var other_slot: int = 1 - _slot if _cars.size() >= 2 else -1
+	var other_slot: int = Teams.aim_target(_slot, _cars, _hulls)
 	var foe: ChassisPhysics = _cars[other_slot] if other_slot >= 0 else null
 	var dir: Vector3 = fwd
 	if foe != null and is_instance_valid(foe):
@@ -112,7 +112,7 @@ func try_activate() -> bool:
 		else _car.global_position + fwd * 1.6 + Vector3.UP * 0.85
 	_recoil = 0.18
 	var node: Node3D = _spawn_star_node(origin, dir)
-	_shots.append({"node": node, "pos": origin, "vel": dir * SPEED_MPS, "age": 0.0, "foe": other_slot})
+	_shots.append({"node": node, "pos": origin, "vel": dir * SPEED_MPS, "age": 0.0})
 	_auth.emit(&"special_fired", {"player_slot": _slot, "special": REF_ID, "pos": origin})
 	HapticsDirector.play(&"weapon_recoil")
 	return true
@@ -147,8 +147,8 @@ func _physics_process(delta: float) -> void:
 			var impact: Vector3 = (hit["position"] as Vector3) if not hit.is_empty() else next_pos
 			if not hit.is_empty():
 				var col: Object = hit.get("collider")
-				var foe_slot: int = int(s["foe"])
-				if foe_slot >= 0 and foe_slot < _cars.size() and col == _cars[foe_slot]:
+				var foe_slot: int = _cars.find(col as ChassisPhysics)
+				if foe_slot >= 0 and not Teams.are_allies(_slot, foe_slot, _cars.size()):
 					if foe_slot < _hulls.size() and _hulls[foe_slot] != null and _hulls[foe_slot].is_alive():
 						_hulls[foe_slot].apply_damage(DAMAGE, REF_ID, impact)
 					var push: Vector3 = vel.normalized() * KNOCKBACK_MPS + Vector3.UP * 1.6

@@ -27,6 +27,7 @@ var _nav_built: bool = false
 var _rail: BotRail = BotRail.new()
 
 var _foe: ChassisPhysics = null
+var _foe_slot: int = -1  # co-op: re-picked on every decision (T-059)
 var _combat: CombatRig = null
 var _auth: Node = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -134,6 +135,9 @@ func next_input(car: ChassisPhysics, sim_delta: float) -> PlayerInput:
 
 
 func _decide(car: ChassisPhysics) -> void:
+	if _combat != null and Teams.is_coop(_combat.hulls.size()):
+		_foe_slot = _combat.pool.nearest_enemy(slot, _foe_slot)
+		_foe = _combat.pool.car(_foe_slot)
 	_want_fire = false
 	_want_boost = false
 	_want_special = false

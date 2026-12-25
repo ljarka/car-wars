@@ -95,7 +95,7 @@ func _run_audit(arena_id: String, v0: String, v1: String, seed_v: int, max_ticks
 					stuck[s] += 1.0 / 60.0
 					if stuck[s] > max_stuck:
 						max_stuck = stuck[s]
-						var br: BotBrain = _bot0 if s == 0 else _battle.bot
+						var br: BotBrain = _bot0 if s == 0 else _battle.bots[0]
 						worst_info = "slot=%d veh=%s pos=(%.1f,%.1f,%.1f) yaw=%.2f st=%d" % [
 							s, c.vehicle_id, p.x, p.y, p.z, c.global_rotation.y, int(br.state)]
 	return {"max_stuck_s": max_stuck, "worst_info": worst_info}
