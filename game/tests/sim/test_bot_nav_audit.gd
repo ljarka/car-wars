@@ -46,6 +46,8 @@ func test_all_four_arenas_roster_bots_never_get_stuck() -> void:
 		[ArenaRegistry.PRAIRIE_FARM, VehicleRegistry.INTERCEPTOR, VehicleRegistry.VIPER, 108],
 		[ArenaRegistry.FROST_PASS, VehicleRegistry.BRUISER, VehicleRegistry.CRUSHER, 109],
 		[ArenaRegistry.FROST_PASS, VehicleRegistry.INTERCEPTOR, VehicleRegistry.VIPER, 110],
+		[ArenaRegistry.PARADISE_ISLAND, VehicleRegistry.BRUISER, VehicleRegistry.CRUSHER, 111],
+		[ArenaRegistry.PARADISE_ISLAND, VehicleRegistry.INTERCEPTOR, VehicleRegistry.VIPER, 112],
 	]
 	for m: Array in matchups:
 		var arena_id: String = str(m[0])

@@ -16,6 +16,8 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `water_surface.gdshader` + `water_surface.tres` — shallow pond (scrolling-noise ripples, fresnel
   sky tint, UV.x edge fade; no depth/screen textures).
 - `frost_palette.tres`, `surface_snow.tres`, `ice_surface.gdshader` + `.tres` — Frost Pass (T-057); `LookPalette.dust_tint` colours tyre dust.
+- Paradise Island (T-060): `island_palette.tres`, `ocean.gdshader` (depth colour + foam from the height map, no
+  screen textures), `island_ground`, `island_rock`, `foliage_wind` (UV.x = sway), `waterfall`, `seagull` shaders, `driftwood.tres`.
 - `road_surface.gdshader` — weathered dirt/asphalt road strips (ragged edges, worn holes, cracks, ruts).
 - `oil_slick.gdshader` (T-049) — `OilSlick` puddle: glossy black, rainbow edge sheen, soft edge (UV.x = radius).
 - `look_sky.gdshader` (T-038) — arena sky: procedural gradient + sun glow + painted horizon panorama

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bwbrnlnvoyxhy"
+path="res://.godot/imported/island_height.exr-32f794ef52db2fb60d306040b8189748.image"
+
+[deps]
+
+source_file="res://assets/generated/island_terrain/island_height.exr"
+dest_files=["res://.godot/imported/island_height.exr-32f794ef52db2fb60d306040b8189748.image"]
+
+[params]
+

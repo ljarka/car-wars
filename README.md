@@ -37,9 +37,9 @@ no router required.
 |---|---|---|
 | <img src="game/assets/generated/textures/arena_prairie_farm.png" alt="Prairie Farm" width="300"/> | <img src="game/assets/generated/textures/arena_warsaw_bemowo.png" alt="Warsaw Bemowo" width="300"/> | <img src="game/assets/generated/textures/arena_sandbox.png" alt="Sandbox Test Field" width="300"/> |
 
-| Frost Pass |
-|---|
-| <img src="game/assets/generated/textures/arena_frost_pass.png" alt="Frost Pass" width="300"/> |
+| Frost Pass | Paradise Island |
+|---|---|
+| <img src="game/assets/generated/textures/arena_frost_pass.png" alt="Frost Pass" width="300"/> | <img src="game/assets/generated/textures/arena_paradise_island.png" alt="Paradise Island" width="300"/> |
 
 ## Install & Update (Obtainium)
 

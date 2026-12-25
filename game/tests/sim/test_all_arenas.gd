@@ -8,6 +8,7 @@ extends TestCase
 const ALL_ARENAS: PackedStringArray = [
 	ArenaRegistry.DESERT_CANYON, ArenaRegistry.SCRAPYARD_RING,
 	ArenaRegistry.ROOFTOP_HELIPAD, ArenaRegistry.PRAIRIE_FARM, ArenaRegistry.FROST_PASS,
+	ArenaRegistry.PARADISE_ISLAND,
 ]
 
 var _world: Node3D = null
@@ -74,6 +75,10 @@ func test_prairie_farm_every_waypoint_edge_drivable() -> void:
 
 func test_frost_pass_every_waypoint_edge_drivable() -> void:
 	await _drive_every_edge(ArenaRegistry.FROST_PASS)
+
+
+func test_paradise_island_every_waypoint_edge_drivable() -> void:
+	await _drive_every_edge(ArenaRegistry.PARADISE_ISLAND)
 
 
 func test_rooftop_guardrail_break_fall_off_and_respawn() -> void:
