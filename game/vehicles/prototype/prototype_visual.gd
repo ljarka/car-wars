@@ -101,6 +101,7 @@ func _ready() -> void:
 	drone_rig.name = "DroneRig"
 	add_child(drone_rig)
 	drone_rig.bind(_car, _wheels, _model)
+	ShadowMerge.apply(_model)
 	_place()
 	Tuning.tuning_changed.connect(func(_k: String, _v: Variant) -> void: _place())
 

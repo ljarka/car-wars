@@ -291,5 +291,7 @@ func _build_nodes() -> void:
 	add_child(_sensor)
 	_visual = PropVisual.build_body(prop_kind)
 	add_child(_visual)
+	if not is_pump:
+		BarrelBatch.join(_visual)
 	_scorch = PropVisual.build_scorch(prop_kind)
 	add_child(_scorch)

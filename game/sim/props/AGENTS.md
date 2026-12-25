@@ -10,7 +10,7 @@ pumps, guardrails, fall-off zones (T-015), shallow water (ADR 0017). Props are n
   (cylinder r 5.4 m + `farm_kit/pond.glb`).
 - `destructible_prop.gd` (`DestructibleProp`) — tactical `"fuel_barrel"` and `"gas_pump"` props:
   hitscan/projectile/ram damage, blast + impulse, staggered chain explosions, hidden pickup reveal
-  (`weapons.barrel_*` / `pump_*` / `prop_*` / `blast_*`, `sim`). `prop_visual.gd` (`PropVisual`) — meshes.
+  (`weapons.barrel_*` / `pump_*` / `prop_*` / `blast_*`, `sim`). `prop_visual.gd` (`PropVisual`) — meshes; `barrel_batch.gd` (`BarrelBatch`, T-061) draws all intact barrels at once.
   Barrels sit on `props` only (cars pass into them; any touch detonates), pumps are solid.
 - `breakable_guardrail.gd` (`BreakableGuardrail`) — rail on `barriers` + `props`; breaks before contact
   at `weapons.guardrail_break_speed_mps` (sensor `guardrail_sensor_m`) or by damage (`guardrail_hp`).

@@ -4,6 +4,20 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-061 Fewer draw calls, same picture (2026-12-25)
+
+- Godot 4.8's mobile renderer issues one draw per mesh surface and never batches equal nodes; its
+  own "draw calls" number (also in `DBG`) counts nodes, not draws. Numbers below are
+  `vkCmdDraw*` calls counted in a wrapper around the Vulkan driver, whole frame with HUD.
+- Boost Pad: bolts, chevrons and tracks are `MultiMesh`es (`BoostPadVisual`), 27 -> 9 draws per pad.
+- Barrels: `BarrelBatch` draws all intact ones at once; a hit barrel uses its own meshes for the flash.
+- Cars and crates: `ShadowMerge` joins a mesh's opaque surfaces for the shadow pass (same vertices,
+  LOD steps, damage shapes).
+- Duel start view: Desert 595 -> 470, Rooftop 490 -> 379, Scrapyard 554 -> 418. Barrels are no longer culled one by
+  one: up to ~11k extra triangles per frame.
+- Look: before / after captures (`docs/screenshots/t061/`) differ by rounding only.
+  Not checked: frame rate on a real phone. Test: `test_draw_batches.gd`.
+
 ## Whole-game review fixes (2026-12-25)
 
 - Rooftop: a car that fell off came back on the nearest spawn even when another car stood there; the

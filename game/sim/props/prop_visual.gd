@@ -1,6 +1,6 @@
 ## Look of a `DestructibleProp` (presentation only): the red fuel drum with a hazard band or the
 ## gas pump with its lit dial, plus the scorch decal shown after the blast.
-## Public: `PropVisual.build_body(kind) -> Node3D`, `PropVisual.build_scorch(kind) -> MeshInstance3D`.
+## Public: `PropVisual.sync_batch(visual)`, `PropVisual.build_body(kind) -> Node3D`, `PropVisual.build_scorch(kind) -> MeshInstance3D`.
 class_name PropVisual
 extends RefCounted
 
@@ -8,15 +8,24 @@ const SCORCH_TEX: String = "res://assets/generated/textures/scorch.png"
 const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
 const FLASH_TEX: String = "res://assets/generated/textures/flash.png"
 
+const BATCH_META: StringName = &"_batch"
+const BATCH_INDEX_META: StringName = &"_batch_index"
+
+## Shared by every barrel / pump (`BarrelBatch` draws all barrels with the first one's meshes).
+## Per-prop effects go through `material_overlay`, never through these materials.
+static var _drum: Mesh = null
+static var _band: Mesh = null
+static var _pump_body: Mesh = null
+static var _pump_dial: Mesh = null
+
 
 static func build_body(kind: String) -> Node3D:
 	var visual := Node3D.new()
 	visual.name = "Visual"
-	var noise: Texture2D = load(NOISE_TEX) as Texture2D
 	if kind == "gas_pump":
-		_build_pump(visual, noise)
+		_build_pump(visual)
 	else:
-		_build_barrel(visual, noise)
+		_build_barrel(visual)
 	return visual
 
 
@@ -36,66 +45,62 @@ static func build_scorch(kind: String) -> MeshInstance3D:
 	return scorch
 
 
-static func _build_barrel(visual: Node3D, noise: Texture2D) -> void:
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color(0.76, 0.14, 0.08)
-	red.albedo_texture = noise
-	red.uv1_triplanar = true
-	red.roughness = 0.65
-	red.metallic = 0.35
-	var drum := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.42
-	cyl.bottom_radius = 0.42
-	cyl.height = 1.2
-	cyl.radial_segments = 14
-	cyl.material = red
-	drum.mesh = cyl
-	drum.position = Vector3(0.0, 0.6, 0.0)
-	visual.add_child(drum)
-
-	var stripe_mat := StandardMaterial3D.new()
-	stripe_mat.albedo_color = Color(0.92, 0.72, 0.10)
-	stripe_mat.roughness = 0.7
-	var band := MeshInstance3D.new()
-	var bcyl := CylinderMesh.new()
-	bcyl.top_radius = 0.435
-	bcyl.bottom_radius = 0.435
-	bcyl.height = 0.24
-	bcyl.radial_segments = 14
-	bcyl.material = stripe_mat
-	band.mesh = bcyl
-	band.position = Vector3(0.0, 0.62, 0.0)
-	visual.add_child(band)
+static func _build_barrel(visual: Node3D) -> void:
+	if _drum == null:
+		_drum = _cylinder(0.42, 1.2, _paint(Color(0.76, 0.14, 0.08), 0.65, 0.35))
+		var stripe := StandardMaterial3D.new()
+		stripe.albedo_color = Color(0.92, 0.72, 0.10)
+		stripe.roughness = 0.7
+		_band = _cylinder(0.435, 0.24, stripe)
+	_add_mesh(visual, _drum, 0.6)
+	_add_mesh(visual, _band, 0.62)
 
 
-static func _build_pump(visual: Node3D, noise: Texture2D) -> void:
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color(0.74, 0.12, 0.08)
-	red.albedo_texture = noise
-	red.uv1_triplanar = true
-	red.roughness = 0.58
-	red.metallic = 0.30
-	var body := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.92, 1.75, 0.66)
-	bmesh.material = red
-	body.mesh = bmesh
-	body.position = Vector3(0.0, 0.875, 0.0)
-	visual.add_child(body)
+static func _build_pump(visual: Node3D) -> void:
+	if _pump_body == null:
+		_pump_body = _box(Vector3(0.92, 1.75, 0.66), _paint(Color(0.74, 0.12, 0.08), 0.58, 0.30))
+		var dial := StandardMaterial3D.new()
+		dial.albedo_color = Color(0.92, 0.90, 0.82)
+		dial.emission_enabled = true
+		dial.emission = Color(1.0, 0.92, 0.75)
+		dial.emission_energy_multiplier = 0.5
+		_pump_dial = _box(Vector3(0.64, 0.38, 0.70), dial)
+	_add_mesh(visual, _pump_body, 0.875)
+	_add_mesh(visual, _pump_dial, 1.32)
 
-	var dial_mat := StandardMaterial3D.new()
-	dial_mat.albedo_color = Color(0.92, 0.90, 0.82)
-	dial_mat.emission_enabled = true
-	dial_mat.emission = Color(1.0, 0.92, 0.75)
-	dial_mat.emission_energy_multiplier = 0.5
-	var dial := MeshInstance3D.new()
-	var dmesh := BoxMesh.new()
-	dmesh.size = Vector3(0.64, 0.38, 0.70)
-	dmesh.material = dial_mat
-	dial.mesh = dmesh
-	dial.position = Vector3(0.0, 1.32, 0.0)
-	visual.add_child(dial)
+
+static func _paint(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.albedo_texture = load(NOISE_TEX) as Texture2D
+	mat.uv1_triplanar = true
+	mat.roughness = roughness
+	mat.metallic = metallic
+	return mat
+
+
+static func _cylinder(radius: float, height: float, mat: Material) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 14
+	mesh.material = mat
+	return mesh
+
+
+static func _box(size: Vector3, mat: Material) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = mat
+	return mesh
+
+
+static func _add_mesh(visual: Node3D, mesh: Mesh, y: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = Vector3(0.0, y, 0.0)
+	visual.add_child(mi)
 
 
 ## Real-time hit flash + recoil jolt + spark flare on non-lethal prop hits (Host + Guest).
@@ -103,6 +108,8 @@ static func play_hit_feedback(visual: Node3D) -> void:
 	if visual == null or not is_instance_valid(visual) or not visual.is_inside_tree():
 		return
 	reset_hit_feedback(visual)
+	visual.set_meta(&"_hit_flash", true)
+	sync_batch(visual)
 	var flash := StandardMaterial3D.new()
 	flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -142,6 +149,22 @@ static func reset_hit_feedback(visual: Node3D) -> void:
 				(child as MeshInstance3D).visible = false
 			else:
 				(child as MeshInstance3D).material_overlay = null
+	if visual.has_meta(&"_hit_flash"):
+		visual.remove_meta(&"_hit_flash")
+	sync_batch(visual)
+
+
+## A batched barrel (`BarrelBatch`) draws its own meshes only during the hit flash.
+static func sync_batch(visual: Node3D) -> void:
+	if not visual.has_meta(BATCH_META):
+		return
+	var own: bool = visual.has_meta(&"_hit_flash")
+	for child: Node in visual.get_children():
+		if child is MeshInstance3D and child.name != "HitSpark":
+			(child as MeshInstance3D).visible = own
+	var batch: BarrelBatch = instance_from_id(int(visual.get_meta(BATCH_META))) as BarrelBatch
+	if batch != null:
+		batch.set_shown(int(visual.get_meta(BATCH_INDEX_META)), visual.visible and not own)
 
 
 static func _ensure_spark(visual: Node3D) -> MeshInstance3D:
