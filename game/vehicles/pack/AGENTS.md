@@ -16,6 +16,9 @@ on a roster `base`, downloaded only from the owner's curated library. Never code
   `pack_installer.gd` (`PackInstaller`: sha256, staging, atomic replace, a failed update keeps the
   old version), `library_catalog.gd` (`LibraryCatalog`), `vehicle_library.gd` (`VehicleLibrary`
   Node: HTTP catalog / zip / thumbnails, one download at a time) — T-027b.
+- `peer_pack.gd` (`PeerPack`, T-027c): the 2P opponent's pack as a transient `pack.<id>@peer` (spec
+  physics + base visual, never on disk or in `pack_ids()`); an installed folder keeps its zip's
+  checksum in `source.sha256`.
 - `library_server.gd` (`LibraryServer`: URL + API key typed in the game, `user://vehicle_library.cfg`;
   key sent as `Authorization: Bearer` + `X-API-Key` only to the catalog's origin) — T-027d.
 - `library_server_share.gd` (`LibraryServerShare`: `carwars://library?u=...&k=...` QR payload codec,
@@ -29,7 +32,8 @@ on a roster `base`, downloaded only from the owner's curated library. Never code
   `unload(vehicle_id)`, `load_model(path)`, `triangle_count(root)`; `PackVisualFit.apply(car,
   manifest, model)`, `model_aabb(node)`; `PackManifest.parse(text)`, `from_dict`, `valid_id`.
 - `PackInstaller.install_zip(zip, id, sha256, root)`, `uninstall(vehicle_id, root)`,
-  `installed_version(id, root)`, `file_sha256(path)`, `remove_tree(path)`.
+  `installed_version(id, root)`, `installed_sha256(dir)`, `file_sha256(path)`, `remove_tree(path)`.
+- `PeerPack.spec_of(id)`, `parse(raw)`, `register(raw) -> id`, `sim_hash(id)`; `PackVisualFit.apply_base(car, manifest)`.
 - `VehicleLibrary` (add to the tree): `catalog_url()` (in-game `LibraryServer.url()` > debug
   file `user://vehicle_library_url.txt` > `car_wars/vehicle_library_url`), `fetch_catalog()`, `load_catalog_text(text)`,
   `entries`, `entry(id)`, `status(e)` (`download/installed/update/unsupported`), `install(e)`,
@@ -40,7 +44,7 @@ on a roster `base`, downloaded only from the owner's curated library. Never code
   base_id / pack_manifest / pack_dir` (`game/vehicles/AGENTS.md`).
 
 ## Tests
-- `tests/unit/test_library_server.gd`, `test_library_qr.gd`, `test_vehicle_pack.gd`, `tests/sim/test_vehicle_pack.gd`, `tests/unit/test_vehicle_library.gd`,
+- `tests/unit/test_peer_pack.gd`, `tests/sim/test_loopback_vehicle_pack.gd` (2P, T-027c), `tests/unit/test_library_server.gd`, `test_library_qr.gd`, `test_vehicle_pack.gd`, `tests/sim/test_vehicle_pack.gd`, `tests/unit/test_vehicle_library.gd`,
   `tests/unit/test_vehicle_library_ui.gd`, `tests/net_real/test_vehicle_library_http.gd`
   (fixtures: `tests/support/pack_fixture.gd`, `tiny_http_server.gd`).
 - Look: `tests/capture/vehicle_pack_capture.tscn`, `tests/capture/vehicle_library_capture.tscn`

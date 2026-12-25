@@ -50,7 +50,7 @@ Menus, HUD (`ui/hud/`), `DBG`, `TUNE`, Pause, Garage, Vehicle Library, 2P Lobby.
   `report_dir()` (Android external files dir `/bug_reports`, else `user://bug_reports`; keeps 20).
 - `DriveControls`: `bind(controller)` (drawing only); `ControlsSubmenu`: signals `recenter_requested`,
   `back_requested`, `tilt_toggled(on)`; `refresh()`.
-- `WirelessLobby`: `REF_ID`, `transport`, `is_host`, `pick` (`LobbyPickFlow`: `open_garage`, `open_arena`, `close`, `is_open`, `car`, `arena`, signals `finished`/`cancelled`); picker `configure/set_car/car_changed`; join `set_status/update_hosts/set_scanning`.
+- `WirelessLobby`: `REF_ID`, `transport`, `is_host`, `pick` (`LobbyPickFlow`: `open_garage`, `open_arena`, `close`, `is_open`, `car`, `arena`, signals `finished`/`cancelled`); picker `configure/set_car/show_peer(session)/car_changed`; join `set_status/update_hosts/set_scanning`.
 
 ## Tests
 - Load check + `capture-scene.sh`; `tests/unit/test_tuning_panel.gd`, `test_debug_overlay.gd`,

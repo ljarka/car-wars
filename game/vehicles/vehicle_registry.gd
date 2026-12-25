@@ -76,8 +76,12 @@ static func is_pack(id: String) -> bool:
 	return _packs.has(id)
 
 
+## Installed packs only: a 2P opponent's transient `pack.<id>@peer` is not listed.
 static func pack_ids() -> PackedStringArray:
-	var out: PackedStringArray = PackedStringArray(_packs.keys())
+	var out: PackedStringArray = PackedStringArray()
+	for id: String in _packs.keys():
+		if not pack_manifest(id).peer:
+			out.append(id)
 	out.sort()
 	return out
 
@@ -91,7 +95,8 @@ static func pack_dir(id: String) -> String:
 
 
 ## Adds (or replaces) a validated pack; its physics must already be in `Tuning.config.packs`
-## (`PackLoader` does both). `model` is the fitted-ready glTF scene.
+## (`PackLoader` does both). `model` is the fitted-ready glTF scene; null = the base car's own
+## model at the pack's length (`PeerPack`).
 static func register_pack(manifest: PackManifest, model: PackedScene, dir: String) -> void:
 	_packs[manifest.vehicle_id()] = {"manifest": manifest, "model": model, "dir": dir}
 
@@ -108,7 +113,11 @@ static func instantiate(id: String, paint_slot: int) -> ChassisPhysics:
 		visual.set("paint_slot", paint_slot)
 	if _packs.has(id):
 		car.vehicle_id = id
-		PackVisualFit.apply(car, pack_manifest(id), ((_packs[id] as Dictionary)["model"] as PackedScene).instantiate() as Node3D)
+		var model: PackedScene = (_packs[id] as Dictionary)["model"] as PackedScene
+		if model == null:
+			PackVisualFit.apply_base(car, pack_manifest(id))
+		else:
+			PackVisualFit.apply(car, pack_manifest(id), model.instantiate() as Node3D)
 	return car
 
 

@@ -14,7 +14,8 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
   `position_history.gd` (`PositionHistory`) — prediction/authority-follow, 100 ms playout, rewind; `world_clock.gd` (`WorldClock`, slow-mo-scaled Host clock on the Guest).
 - `face_cam_stream.gd` (`FaceCamStream`) — low-priority 2P Face-Cam stream + adaptive FPS (T-026b).
 - `match_session.gd` (`MatchSession`, T-022/T-023) + `session_handshake.gd` (`SessionHandshake`) — handshake, Host arena, session tuning, rematch;
-  T-023: `set_car`/`set_ready`, `auto_start` + `lobby_gate.gd` (`LobbyGate`) Nearby bandwidth gate.
+  T-023: `set_car`/`set_ready`, `auto_start` + `lobby_gate.gd` (`LobbyGate`) Nearby bandwidth gate;
+  `lobby_pack_sync.gd` (`LobbyPackSync`, T-027c): `pack_spec`, peer stand-in, background download, `pack_hash`.
 - `net_battle.gd` (`NetBattle`, T-022) — launches the networked Best-of-3 `BattleScene` on the Host
   arena from `match_start`, wires Host/Guest sessions + Guest input + Face-Cam; `match_finished`.
 - `net_link.gd` (`NetLink`, `diagnostics()`) + `net_permission_gate.gd` (`NetPermissionGate`) — shared 2P transport/perm layer.
@@ -37,7 +38,7 @@ lobby (ADR 0004, 0012). Multiplayer talks only to `MatchTransport`; net nodes us
   `PositionHistory`: `record(slot, pos, now_ms)`, `sample(slot, ago_ms) -> Vector3`, `clear()`.
 - `MatchSession`: `setup(...)`, `set_arena(id)` (Host), `set_car(id)`, `set_ready(on)`, `auto_start`,
   `optimizing`/`peer_optimizing`, `start_match()`, `vote_rematch()`, `teardown()`; signals `lobby_ready`,
-  `lobby_changed`, `match_starting`, `rejected`, `peer_left`, `rematch_ready`. Handshake on `peer_connected`.
+  `lobby_changed`, `match_starting`, `rejected`, `peer_left`, `rematch_ready`. `packs.peer_vehicle(peer_car)` = car to show; `packs.resume()` after a match.
 - `NetBattle`: `launch(parent, transport, is_host, match_start)`, `teardown()`, `battle`,
   `host_session`, `guest_session`; signal `match_finished(winner, host_wins, guest_wins)`.
 - `NetLink` (child node, polls itself): `host(nick, port) -> {lan, nearby}`, `scan()`, `join_lan(ip,

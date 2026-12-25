@@ -40,7 +40,7 @@
 ## Public API
 - `VehicleRegistry.instantiate(id, paint_slot) -> ChassisPhysics` (preferred), `ids()`, `has(id)`,
   `ref_id(id)`, `tuning_prefix(id)`, `special_id(id)`, `special_charges(id)`, `name_key(id)`;
-  packs (`pack.<id>`): `base_id(id)`, `is_pack`, `pack_ids()` (`ids()` = roster only),
+  packs (`pack.<id>`): `base_id(id)`, `is_pack`, `pack_ids()` (`ids()` = roster only; no 2P `@peer` cars),
   `pack_manifest(id)`, `pack_dir(id)`, `register_pack` / `unregister_pack`.
   `PaintTrim.color(slot)`. Crusher jaws: `CrusherJaws.bind(authority, slot)` (by `CompactorSpecial`).
 - Instance `PrototypeCarInfo.SCENE`; set `Visual.paint_slot` (0 = P1, 1 = P2) before adding it;

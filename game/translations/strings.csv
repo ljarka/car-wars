@@ -245,6 +245,9 @@ LOBBY_HELP,HELP,POMOC
 LOBBY_IP_HINT,Host IP (emulator: 10.0.2.2),IP Hosta (emulator: 10.0.2.2)
 LOBBY_REJECT_UPDATE,Update the app on both phones,Zaktualizuj grę na obu telefonach
 LOBBY_REJECT_SESSION,Tuning mismatch — update the app on both phones,Niezgodne ustawienia — zaktualizuj grę na obu telefonach
+LOBBY_REJECT_PACK,The downloaded cars do not match — download them again on both phones,Pobrane auta się nie zgadzają — pobierzcie je ponownie na obu telefonach
+LOBBY_PACK_DOWNLOADING,Downloading this car… %d%%,Pobieram to auto… %d%%
+LOBBY_PACK_FALLBACK,Shown with a stand-in body — same driving and weapons,Zastępczy wygląd — jazda i broń bez zmian
 LOBBY_PEER_LEFT,Opponent left the lobby,Przeciwnik opuścił lobby
 NET_CONNECTION_DEGRADED,Connection degraded,Połączenie pogorszone
 LOBBY_OEM_BT_OFF,Bluetooth is off — Nearby discovery needs Bluetooth.,Bluetooth jest wyłączony — wykrywanie Nearby wymaga Bluetooth.

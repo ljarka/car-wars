@@ -11,7 +11,8 @@
 ## pre-start), `set_car(id)` / `set_ready(on)` (both peers, T-023 lobby), `start_match() -> Dictionary`
 ## (Host), `vote_rematch()`, `teardown()`; vars `is_host`, `local_car`, `peer_car`, `arena_id`,
 ## `match_id`, `lobby_complete`, `host_ready`, `guest_ready`, `auto_start`, `optimizing`,
-## `peer_optimizing`; signals `lobby_ready(peer_car, arena_id)`, `lobby_changed()`,
+## `peer_optimizing`, `packs` (`LobbyPackSync`, T-027c: `peer_car` is the wire id,
+## `packs.peer_vehicle(peer_car)` the car to show; `match_starting` already carries that one); signals `lobby_ready(peer_car, arena_id)`, `lobby_changed()`,
 ## `match_starting(match_start)`, `rejected(reason)`, `peer_left()`, `rematch_ready()`.
 ## `auto_start` (T-023 lobby): both READY + the Nearby bandwidth gate open (`LobbyGate`, §2) →
 ## the Host sends `match_start` automatically; `optimizing` replicates to the Guest in `lobby_state`.
@@ -36,6 +37,7 @@ var guest_ready: bool = false
 var auto_start: bool = false
 var optimizing: bool = false
 var peer_optimizing: bool = false
+var packs: LobbyPackSync = LobbyPackSync.new()
 
 var _transport: MatchTransport = null
 var _player_name: String = "Player"
@@ -46,6 +48,11 @@ var _peer_voted: bool = false
 var _gate: LobbyGate = LobbyGate.new()
 
 
+func _init() -> void:
+	add_child(packs)
+	packs.state_changed.connect(func() -> void: lobby_changed.emit())
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -54,7 +61,8 @@ func setup(transport: MatchTransport, p_is_host: bool, p_local_car: String,
 		p_arena_id: String, p_player_name: String = "Player") -> void:
 	_transport = transport
 	is_host = p_is_host
-	local_car = p_local_car
+	local_car = LobbyPackSync.playable(p_local_car)
+	packs.set_local(local_car)
 	arena_id = p_arena_id
 	_player_name = p_player_name
 	transport.packet_received.connect(_on_packet)
@@ -73,17 +81,8 @@ func _on_peer_connected(_peer_id: String) -> void:
 	_send_lobby_state()
 
 
-## Nearby only (§2): the upgrade timer starts at `peer_connected`; duck-typed so the base
-## `MatchTransport` interface stays free of Nearby specifics (LAN/loopback = gate inactive).
 func _arm_gate() -> void:
-	if _transport == null or _transport.transport_name() != "nearby":
-		return
-	_gate.arm(RealClock.now_ms(), Tuning.get_float("net.nearby_upgrade_wait_s"))
-	var q: Variant = _transport.get("bandwidth_quality")
-	if q != null:
-		_gate.set_quality(int(q))
-	if _transport.has_signal("bandwidth_changed") and not _transport.is_connected("bandwidth_changed", _on_bandwidth):
-		_transport.connect("bandwidth_changed", _on_bandwidth)
+	_gate.arm_for(_transport, _on_bandwidth)
 
 
 func _on_bandwidth(quality: int) -> void:
@@ -94,11 +93,15 @@ func _on_bandwidth(quality: int) -> void:
 		_maybe_start()
 
 
-## T-023 lobby: either peer may pick any roster car before the match (mirror matches allowed).
+## T-023 lobby: either peer may pick any car before the match (mirror matches allowed); a vehicle
+## pack travels as `pack_spec` (T-027c).
 func set_car(p_car_id: String) -> void:
-	if _started or p_car_id == "" or p_car_id == local_car:
+	if _started or p_car_id == "":
 		return
-	local_car = p_car_id
+	var next: String = LobbyPackSync.playable(p_car_id)
+	if not packs.set_local(next) and next == local_car:
+		return
+	local_car = next
 	_send_lobby_state()
 	lobby_changed.emit()
 
@@ -162,12 +165,13 @@ func start_match() -> Dictionary:
 	optimizing = false
 	if _gate.active and _gate.quality < LobbyGate.QUALITY_HIGH and FlightLog != null:
 		FlightLog.note(FlightRecorder.Category.NET, "started_without_wifi_upgrade quality=%d" % _gate.quality)
-	var built: Dictionary = SessionHandshake.build_match_start(arena_id, local_car, peer_car)
+	var built: Dictionary = SessionHandshake.build_match_start(arena_id, local_car, peer_car, packs)
 	var msg: Dictionary = built["msg"] as Dictionary
 	match_id = str(msg["match_id"])
 	_transport.send_reliable(built["bytes"] as PackedByteArray)
 	Tuning.begin_session(msg["tuning_diff"] as Dictionary)  # Host: identical values, `sim` read-only
-	match_starting.emit(msg)
+	packs.pause()
+	match_starting.emit(packs.localize(msg, true))
 	return msg
 
 
@@ -188,10 +192,9 @@ func teardown() -> void:
 			_transport.peer_disconnected.disconnect(_on_peer_disconnected)
 		if _transport.peer_connected.is_connected(_on_peer_connected):
 			_transport.peer_connected.disconnect(_on_peer_connected)
-		if _transport.has_signal("bandwidth_changed") and _transport.is_connected("bandwidth_changed", _on_bandwidth):
-			_transport.disconnect("bandwidth_changed", _on_bandwidth)
+		_gate.disarm(_transport, _on_bandwidth)
+	packs.teardown()
 	_transport = null
-	_gate.active = false
 
 
 func _send_hello() -> void:
@@ -202,7 +205,7 @@ func _send_lobby_state() -> void:
 	var hc: String = local_car if is_host else peer_car
 	var gc: String = peer_car if is_host else local_car
 	_transport.send_reliable(NetCodecReliable.encode_lobby_state(hc, gc, arena_id,
-		host_ready, guest_ready, optimizing))
+		host_ready, guest_ready, optimizing, packs.local_spec))
 
 
 func _on_packet(bytes: PackedByteArray, reliable: bool) -> void:
@@ -230,8 +233,7 @@ func _on_packet(bytes: PackedByteArray, reliable: bool) -> void:
 func _on_hello(msg: Dictionary) -> void:
 	var reason: String = SessionHandshake.validate_hello(msg)
 	if reason != "":
-		_transport.send_reliable(NetCodecReliable.encode_reject(reason))
-		rejected.emit(reason)
+		_reject(reason)
 		return
 	_peer_hello_ok = true
 	_check_lobby()
@@ -239,6 +241,9 @@ func _on_hello(msg: Dictionary) -> void:
 
 func _on_lobby_state(msg: Dictionary) -> void:
 	peer_car = str(msg["guest_car"]) if is_host else str(msg["host_car"])
+	if not packs.accept_peer(peer_car, msg.get("pack_spec")):
+		_reject("incompatible_vehicle_pack")
+		return
 	if is_host:
 		guest_ready = bool(msg["guest_ready"])
 	else:
@@ -253,16 +258,20 @@ func _on_lobby_state(msg: Dictionary) -> void:
 func _on_match_start(msg: Dictionary) -> void:
 	if is_host or _started:
 		return
-	var problems: PackedStringArray = Tuning.begin_session(msg["tuning_diff"] as Dictionary)
-	if not problems.is_empty() or Tuning.config.sim_config_hash() != str(msg["sim_config_hash"]):
-		Tuning.end_session()
-		_transport.send_reliable(NetCodecReliable.encode_reject("incompatible_session_tuning"))
-		rejected.emit("incompatible_session_tuning")
+	var reason: String = SessionHandshake.accept_match_start(msg, packs)
+	if reason != "":
+		_reject(reason)
 		return
 	_started = true
 	match_id = str(msg["match_id"])
 	arena_id = str(msg["arena"])
-	match_starting.emit(msg)
+	packs.pause()
+	match_starting.emit(packs.localize(msg, false))
+
+
+func _reject(reason: String) -> void:
+	_transport.send_reliable(NetCodecReliable.encode_reject(reason))
+	rejected.emit(reason)
 
 
 func _check_lobby() -> void:
