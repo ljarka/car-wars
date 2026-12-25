@@ -177,6 +177,11 @@ def on_lake(x, z):
     return (x / (LAKE[0] / 2 + 3)) ** 2 + (z / (LAKE[1] / 2 + 3)) ** 2 < 1.0
 
 
+def at_start_camera(x, z):
+    """Chase camera of a car on the spawn: 6.5 m behind it, two cars side by side in co-op."""
+    return any(math.hypot(x - cx, z - 68.5) < 6.5 for cx in (-2.6, 0.0, 2.6))
+
+
 planted = 0
 for _ in range(4000):
     if planted >= 40:
@@ -184,9 +189,13 @@ for _ in range(4000):
     x, z = rnd.uniform(-77, 77), rnd.uniform(4, 77)
     if on_lake(x, z) or any(math.hypot(x - bx, z - bz) < r for bx, bz, r in blocks):
         continue
-    both(piece, x, z, rnd.uniform(0, 360), name=rnd.choice(("snow_pine_a", "snow_pine_b")),
-         scale=rnd.uniform(0.8, 1.15), keep=3.4)
+    turn, pine = rnd.uniform(0, 360), rnd.choice(("snow_pine_a", "snow_pine_b"))
+    scale = rnd.uniform(0.8, 1.15)
     planted += 1
+    if at_start_camera(x, z):                  # skipped after the draws: every other tree stays put
+        blocks += [(x, z, 3.4), (-x, -z, 3.4)]
+        continue
+    both(piece, x, z, turn, name=pine, scale=scale, keep=3.4)
 
 # --- Slopes outside, with forest -----------------------------------------------------------
 HILLS = []

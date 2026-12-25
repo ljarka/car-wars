@@ -109,6 +109,25 @@ func test_car_on_the_roof_slides_off() -> void:
 			"slid off the roof: %s" % _cars[0].global_position)
 
 
+func test_cars_on_the_bridges_are_left_alone() -> void:
+	_train_hits.clear()
+	for x: float in [-48.0, -44.0, 44.0, 48.0]:
+		_add_car(["crusher", "viper", "bruiser", "interceptor"][_cars.size()], Vector3(x, 6.2, signf(x)), 0.0)
+	_train.setup(_cars, _hulls)
+	await await_physics_frames(60)
+	var rest: Array[Vector3] = []
+	for car: ChassisPhysics in _cars:
+		rest.append(car.global_position)
+		assert_true(car.global_position.y > 5.0, "on the deck: %s" % car.global_position)
+	for pass_index: int in 2:
+		_start_before_pass(pass_index, 0.1)
+		await await_physics_frames(60 * 13)
+		for i: int in _cars.size():
+			assert_true(_cars[i].global_position.distance_to(rest[i]) < 0.5,
+					"pass %d, stays on the bridge: %s -> %s" % [pass_index, rest[i], _cars[i].global_position])
+	assert_eq(_train_hits, {}, "no train hits on the bridge")
+
+
 ## Clock so that pass `pass_index` (0 = towards +X) starts `lead_s` from now.
 func _start_before_pass(pass_index: int, lead_s: float) -> void:
 	var s: TrainSchedule = _train.schedule
