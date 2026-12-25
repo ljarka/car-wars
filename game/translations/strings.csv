@@ -60,6 +60,7 @@ ARENA_SCRAPYARD_RING,Scrapyard Ring,Złomowisko
 ARENA_ROOFTOP_HELIPAD,Rooftop Helipad,Dach Wieżowca
 ARENA_PRAIRIE_FARM,Prairie Farm,Farma na Prerii
 ARENA_FROST_PASS,Frost Pass,Mroźna Przełęcz
+ARENA_PARADISE_ISLAND,Paradise Island,Rajska Wyspa
 HUD_P1,YOU,TY
 HUD_P2,TARGET,CEL
 HUD_EMPTY,EMPTY,PUSTO
@@ -214,6 +215,7 @@ ARENA_DESC_SCRAPYARD_RING,Sunken pit with 4 ramps · raised boost-pad ring,Zagł
 ARENA_DESC_ROOFTOP_HELIPAD,Dusk skyscraper roof · breakable guardrails · drop-off hazard,Dach wieżowca o zmierzchu · łamliwe barierki · przepaść
 ARENA_DESC_PRAIRIE_FARM,Drive-through barns · shallow ponds · 70s Midwest farm,Przejezdne stodoły · płytkie stawy · farma z lat 70.
 ARENA_DESC_FROST_PASS,Frozen lake · railway bridges · snowy alpine pass,Zamarznięte jezioro · mosty nad torami · śnieżna przełęcz
+ARENA_DESC_PARADISE_ISLAND,Turquoise lagoon · waterfalls · shipwreck on a desert island,Turkusowa laguna · wodospady · wrak na bezludnej wyspie
 PAUSE_CONTROLS,Controls ▸,Sterowanie ▸
 CONTROLS_TITLE,Change controls,Zmiana sterowania
 CONTROLS_BACK,◂ Back,◂ Wstecz

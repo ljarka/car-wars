@@ -18,7 +18,10 @@ static func build(parent: Node3D, layout: Dictionary, pack_dir: String = "") -> 
 	parent.add_child(root)
 	var ground: Dictionary = layout.get("ground", {"size_m": 400.0, "material": "ground"})
 	var gs: float = float(ground.get("size_m", 400.0))
-	_box(root, "Ground", Vector3(0.0, -0.5, 0.0), Vector3(gs, 1.0, gs), 0.0, str(ground.get("material", "ground")))
+	if ground.has("heightmap"):
+		HeightmapGround.build(root, ground)
+	else:
+		_box(root, "Ground", Vector3(0.0, -0.5, 0.0), Vector3(gs, 1.0, gs), 0.0, str(ground.get("material", "ground")))
 	var terrain := Node3D.new()
 	terrain.name = "Terrain"
 	root.add_child(terrain)

@@ -4,6 +4,17 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-060 Paradise Island arena (2026-12-25)
+
+- `arena:paradise_island`: hill with two waterfalls (Golden Crate on top), palm groves, two stone
+  arches, a shipwreck in two halves, a shallow lagoon closed by a reef. Nothing man-made but wreckage.
+- New `ground.heightmap` in `layout.json` (`HeightmapGround`): one EXR gives collision, terrain mesh
+  and the water depth in `ocean.gdshader`. `Ocean` extends `WaterZone`: same `driving.water_*` rules.
+- `_shape.py` is the one height function: change it, then run `make_layout.py` and
+  `build-assets.sh island_terrain`.
+- Tests: `test_paradise_island.gd`, `test_loopback_paradise_island.gd`, all-arenas and bot audit.
+  Not checked: frame rate on a real phone (the sea covers much of the screen).
+
 ## Whole-game review fixes (2026-12-25)
 
 - Rooftop: a car that fell off came back on the nearest spawn even when another car stood there; the

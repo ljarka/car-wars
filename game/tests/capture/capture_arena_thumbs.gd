@@ -1,4 +1,5 @@
-## Renders clean car-eye-level 640x360 PNG previews (no cars) for every ArenaRegistry arena.
+## Renders clean car-eye-level 640x360 PNG previews (no cars) for every ArenaRegistry arena
+## (`-- --only=<id>` renders just one).
 extends Node
 
 const SHOTS: Array = [
@@ -7,6 +8,7 @@ const SHOTS: Array = [
 	{"id": ArenaRegistry.ROOFTOP_HELIPAD, "pos": Vector3(-26.0, 5.5, 30.0), "look": Vector3(2.0, 1.6, -4.0)},
 	{"id": ArenaRegistry.PRAIRIE_FARM, "pos": Vector3(24.0, 5.0, 32.0), "look": Vector3(-6.0, 2.4, -6.0)},
 	{"id": ArenaRegistry.FROST_PASS, "pos": Vector3(20.0, 4.6, 20.0), "look": Vector3(46.0, 4.2, -6.0)},
+	{"id": ArenaRegistry.PARADISE_ISLAND, "pos": Vector3(55.0, 4.2, -57.0), "look": Vector3(63.0, 1.6, -34.0)},
 	# T-034: the sandbox's own test field (its script stripped: no cars, HUD or pause menu).
 	{"id": "sandbox", "pos": Vector3(-22.0, 7.0, 34.0), "look": Vector3(0.0, 1.0, -4.0)},
 ]
@@ -15,7 +17,10 @@ const TEST_FIELD_SCENE: String = "res://arenas/sandbox/sandbox.tscn"
 
 func _ready() -> void:
 	var out_dir: String = ProjectSettings.globalize_path("res://assets/generated/textures")
+	var only: String = ""
 	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=")
 		if arg.begins_with("--out-dir="):
 			out_dir = arg.trim_prefix("--out-dir=")
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -27,6 +32,8 @@ func _ready() -> void:
 
 	for spec: Dictionary in SHOTS:
 		var id: String = str(spec["id"])
+		if only != "" and id != only:
+			continue
 		var arena: Node3D = _instantiate(id)
 		add_child(arena)
 		cam.look_at_from_position(spec["pos"] as Vector3, spec["look"] as Vector3, Vector3.UP)

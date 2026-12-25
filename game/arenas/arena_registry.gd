@@ -2,7 +2,7 @@
 ## and name key. `missions_only` arenas (T-055) stay out of `ids()` (battle Arena Select) and are
 ## listed in `all_ids()`. Runtime arena packs (T-056a) register dynamically into `_packs`.
 ## Public (static): `DESERT_CANYON`, `SCRAPYARD_RING`, `ROOFTOP_HELIPAD`, `PRAIRIE_FARM`,
-## `FROST_PASS`, `EDUCATION_TOWN`, `ids(include_packs := true)`, `all_ids()`, `pack_ids()`,
+## `FROST_PASS`, `PARADISE_ISLAND`, `EDUCATION_TOWN`, `ids(include_packs := true)`, `all_ids()`, `pack_ids()`,
 ## `is_missions_only(id)`, `is_pack(id)`, `pack_manifest(id)`, `pack_dir(id)`, `register_pack`,
 ## `unregister_pack`, `instantiate(id) -> Node3D`, `has(id)`, `ref_id(id)`, `layout_path(id)`,
 ## `scene_path(id)`, `name_key(id)`, `load_layout(id) -> Dictionary`.
@@ -14,6 +14,7 @@ const SCRAPYARD_RING: String = "scrapyard_ring"
 const ROOFTOP_HELIPAD: String = "rooftop_helipad"
 const PRAIRIE_FARM: String = "prairie_farm"
 const FROST_PASS: String = "frost_pass"
+const PARADISE_ISLAND: String = "paradise_island"
 const EDUCATION_TOWN: String = "education_town"
 const PACK_SCENE: String = "res://arenas/pack/pack_arena.tscn"
 const ENTRIES: Dictionary = {
@@ -27,6 +28,8 @@ const ENTRIES: Dictionary = {
 		"scene": "res://arenas/prairie_farm/prairie_farm.tscn", "name": "ARENA_PRAIRIE_FARM"},
 	"frost_pass": {"ref": "arena:frost_pass", "layout": "res://arenas/frost_pass/layout.json",
 		"scene": "res://arenas/frost_pass/frost_pass.tscn", "name": "ARENA_FROST_PASS"},
+	"paradise_island": {"ref": "arena:paradise_island", "layout": "res://arenas/paradise_island/layout.json",
+		"scene": "res://arenas/paradise_island/paradise_island.tscn", "name": "ARENA_PARADISE_ISLAND"},
 	"education_town": {"ref": "arena:education_town", "layout": "res://arenas/education_town/layout.json",
 		"scene": "res://arenas/education_town/education_town.tscn", "name": "ARENA_EDUCATION_TOWN",
 		"missions_only": true, "has_missions": true},

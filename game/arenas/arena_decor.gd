@@ -37,6 +37,10 @@ const SCENERY_COLLIDERS: Dictionary = {
 	"alpine_kit/chalet.glb": ["box", Vector3(8.4, 7.6, 7.6), Vector3(0.0, 3.8, 0.0)],
 	"alpine_kit/station.glb": ["box", Vector3(20.0, 6.0, 9.0), Vector3(0.0, 3.0, 0.0)],
 	"alpine_kit/crossing_signal.glb": ["cyl", 0.14, 3.8, Vector3(0.0, 1.9, 0.0)],
+	"island_kit/palm_a.glb": ["cyl", 0.34, 5.0, Vector3(0.0, 2.5, 0.0)],
+	"island_kit/palm_b.glb": ["cyl", 0.34, 4.0, Vector3(0.0, 2.0, 0.0)],
+	"island_kit/palm_c.glb": ["cyl", 0.30, 4.0, Vector3(0.0, 2.0, 0.0)],
+	"island_kit/shore_rock.glb": ["cyl", 1.8, 2.2, Vector3(0.1, 0.9, 0.0)],
 	"kenney_racing-kit/billboard.glb": ["box", Vector3(1.0, 1.0, 0.45), Vector3(0.44, 0.5, -0.2)],
 	"kenney_racing-kit/lightPostLarge.glb": ["cyl", 0.12, 0.8, Vector3(0.0, 0.4, 0.03)],
 	"kenney_racing-kit/lightPostModern.glb": ["cyl", 0.08, 0.78, Vector3(0.0, 0.39, 0.05)],
@@ -208,7 +212,7 @@ static func _find_collider_shapes(path: String) -> Array:
 static func _is_light_scenery(path: String) -> bool:
 	return _has_any(path, ["bush_", "desert_bush", "planter_bush", "ranch_fence", "hay_bale",
 		"pole_line", "saguaro_", "solar-panel", "lightPost", "grass_tuft", "wildflower_",
-		"desert_scrub", "rock_cluster", "reed_clump"])
+		"desert_scrub", "rock_cluster", "reed_clump", "jungle_bush", "/fern.glb", "beach_grass"])
 
 
 static func _is_detail_scenery(path: String) -> bool:

@@ -41,6 +41,10 @@ author is credited on the in-game Credits panel (`game/ui/credits_panel.gd`, che
 | `generated/clouds/` | `tools/assets/clouds/generate.gd` (Godot, seeded): tileable painted cloud layers for the arena skies (T-040) | 2026-12-11 | CC0 1.0 |
 | `generated/alpine_kit/` | `tools/assets/alpine_kit/generate.py` (Blender 5.2.3, seeded): snowy pines, rock, snow bank, snowman, track, crossing sign, chalet, station, tunnel portal, bridge, steam engine, wagons | 2026-12-24 | CC0 1.0 |
 | `generated/skyline_frost/` | `tools/assets/skyline_frost/generate.py` (numpy in Blender 5.2.3, seeded): ray-cast alpine panorama | 2026-12-24 | CC0 1.0 |
+| `generated/island_kit/` | `tools/assets/island_kit/generate.py` (Blender 5.2.3, seeded): palms, bush, fern, beach grass, rocks, stone arch, sea stacks, shipwreck, plank ramp, drift log | 2026-12-25 | CC0 1.0 |
+| `generated/island_terrain/` | `tools/assets/island_terrain/generate.py` (numpy in Blender 5.2.3, seeded): island height map, ground mask, detail and ocean wave textures | 2026-12-25 | CC0 1.0 |
+| `generated/skyline_island/` | `tools/assets/skyline_island/generate.py` (numpy in Blender 5.2.3, seeded): tropical panorama with far islands and cumulus | 2026-12-25 | CC0 1.0 |
+| `generated/surf_sfx/` | `tools/assets/surf_sfx/generate.py` (numpy, synthesized): surf and waterfall loops | 2026-12-25 | CC0 1.0 |
 | `generated/train_sfx/` | `tools/assets/train_sfx/generate.gd` (Godot, synthesized): crossing bell, steam whistle, exhaust beats | 2026-12-24 | CC0 1.0 |
 | `generated/farm_kit/` | `tools/assets/farm_kit/generate.py` (Blender 5.2.3, seeded): barn, pond, silo, windmill, hay bale, ranch fence | 2026-11-30 | CC0 1.0 |
 | `generated/foliage/` | `tools/assets/foliage/generate.py` (Blender 5.2.3, seeded): oak tree, pine tree, green bush, desert sagebrush, joshua tree, rooftop planter bush | 2026-12-03 | CC0 1.0 |
