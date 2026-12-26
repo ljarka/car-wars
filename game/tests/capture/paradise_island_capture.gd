@@ -1,5 +1,5 @@
 ## Capture scene (T-060): Paradise Island — `wide`, `air`, `spawn` (chase camera at the start), `lagoon`
-## (wading along the beach), `falls`, `top` (view from the hill), `arch`, `wreck`, `beach`,
+## (wading along the beach), `falls`, `pool` (its foot), `sea` (open sea from a jump), `top` (view from the hill), `arch`, `wreck`, `beach`,
 ## `graph` (bot waypoints from above). Pick with the `CARWARS_SHOT` environment variable;
 ## a comma list renders each shot into `CARWARS_SHOT_DIR` in one run and quits.
 extends Node3D
@@ -8,6 +8,8 @@ const SHOTS: Dictionary = {
 	"wide": [Vector3(70.0, 34.0, 88.0), Vector3(0.0, 0.0, 0.0), 58.0],
 	"air": [Vector3(-150.0, 95.0, 150.0), Vector3(0.0, 0.0, 0.0), 55.0],
 	"falls": [Vector3(4.0, 2.4, 30.0), Vector3(-0.5, 2.3, 8.0), 60.0],
+	"pool": [Vector3(5.5, 2.6, 21.5), Vector3(-0.8, 1.0, 11.0), 60.0],
+	"sea": [Vector3(10.0, 9.0, 60.0), Vector3(60.0, 0.0, 160.0), 65.0],
 	"top": [Vector3(3.0, 8.4, 6.0), Vector3(26.0, 4.0, -50.0), 65.0],
 	"arch": [Vector3(36.5, 2.6, 19.0), Vector3(48.0, 3.0, 28.0), 62.0],
 	"wreck": [Vector3(33.0, 3.4, 79.0), Vector3(29.0, 2.4, 57.0), 62.0],
