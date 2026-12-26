@@ -4,6 +4,16 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-062 Paradise Island look fixes (2026-12-26)
+
+- Water takes no shadows of its own (`shadows_disabled`): the shadow lies on the sea bed, softened by
+  `sun_leak` in `island_ground.gdshader`. Before, it was drawn twice and turned bright blue.
+- Horizon: the `Ocean` mesh runs 200 km out and its shader holds it inside the camera's far plane, so
+  no grey band of sky-ground shows from above.
+- Open sea: bent texture coordinates and wind patches (one more texture tap) hide the repeating tile.
+- Waterfall: layered, lighter cliff; the sheet lands in the pool, white with sun behind it, foam spreads.
+- Draw calls unchanged (duel start 135 before and after, Godot's count). Not checked: a real phone.
+
 ## T-061 Fewer draw calls, same picture (2026-12-25)
 
 - Godot 4.8's mobile renderer issues one draw per mesh surface and never batches equal nodes; its

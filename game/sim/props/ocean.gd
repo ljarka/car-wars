@@ -13,8 +13,8 @@ const ZONE_DEPTH_M: float = 6.0
 const SEGMENTS: int = 120
 const NEAR_STEP_M: float = 3.0
 const NEAR_END_M: float = 105.0
-const FAR_GROWTH: float = 1.22
-const FAR_END_M: float = 1400.0
+const FAR_GROWTH: float = 1.3
+const FAR_END_M: float = 200000.0      # the horizon, also from a high camera
 
 @export_file("*.exr") var height_map: String = ""
 

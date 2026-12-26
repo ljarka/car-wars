@@ -7,32 +7,35 @@ const MATERIAL: String = "res://assets/look/waterfall.tres"
 const WIDTH_M: float = 3.4
 const SPRING_Z: float = 5.3
 const LIP := Vector2(6.7, 5.12)     # z, y of the edge
-const FOOT := Vector2(12.9, -0.62)
+const FOOT := Vector2(14.0, -0.62)
 const ACROSS: int = 4
 const FLOW_ROWS: int = 4
 const FALL_ROWS: int = 12
 const LOW_AMOUNT_RATIO: float = 0.5
 const MIST: Dictionary = {
 	"color": Color(1.0, 1.0, 1.0), "direction": Vector3(0.0, 1.0, 0.45), "spread": 50.0,
-	"initial_velocity_min": 0.5, "initial_velocity_max": 1.7, "gravity": Vector3(0.0, -0.5, 0.0),
+	"initial_velocity_min": 0.5, "initial_velocity_max": 2.1, "gravity": Vector3(0.0, -0.5, 0.0),
 	"scale_min": 0.9, "scale_max": 2.0, "angle_min": -180.0, "angle_max": 180.0,
 	"anim_speed_min": 1.0, "anim_speed_max": 1.0,
-	"ramp": [[0.0, Color(1.0, 1.0, 1.0, 0.0)], [0.25, Color(1.0, 1.0, 1.0, 0.30)], [1.0, Color(1.0, 1.0, 1.0, 0.0)]],
+	"ramp": [[0.0, Color(1.0, 1.0, 1.0, 0.0)], [0.25, Color(1.0, 1.0, 1.0, 0.42)], [1.0, Color(1.0, 1.0, 1.0, 0.0)]],
 }
 
 @onready var _mist: GPUParticles3D = $Mist
+var _length_m: float = 0.0
 
 
 func _ready() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Sheet"
 	mi.mesh = _sheet()
-	mi.material_override = load(MATERIAL) as Material
+	var mat: ShaderMaterial = load(MATERIAL) as ShaderMaterial
+	mat.set_shader_parameter(&"length_m", _length_m)
+	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	var process: ParticleProcessMaterial = ParticlePresets.build(MIST)
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = Vector3(WIDTH_M * 0.55, 0.1, 0.5)
+	process.emission_box_extents = Vector3(WIDTH_M * 0.6, 0.1, 0.7)
 	_mist.process_material = process
 	_mist.position = Vector3(0.0, FOOT.y + 0.2, FOOT.x)
 	_apply_quality()
@@ -57,6 +60,7 @@ func _sheet() -> ArrayMesh:
 			var bulge: float = sin(u * PI) * 0.25 * float(r) / float(path.size())
 			st.set_uv(Vector2(u, along))
 			st.add_vertex(Vector3((u - 0.5) * WIDTH_M, path[r].y, path[r].x + bulge))
+	_length_m = along
 	for r: int in path.size() - 1:
 		for c: int in ACROSS:
 			var i: int = r * (ACROSS + 1) + c
