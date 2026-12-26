@@ -36,7 +36,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
   tool on the owner's Mac), commit the output to `game/assets/generated/`, and inspect it with
   `capture-scene.sh`. `tools/assets/` and `game/assets/generated/` are always allowed for visual
   tasks from T-007c on (ADR 0016 item 6).
-- **Tags:** agents never push tags; "ready to tag vX" is a report to the owner (ADR 0010).
+- **Tags:** agents never push tags or start the Release workflow; "ready to tag vX" is a report to the owner (ADR 0010).
 - **Numbering:** `T-006`, `T-007`, `T-008`, `T-017` were split into `a`/`b`(/`c`) parts and
   `T-007c` and `T-013b` were added; an older reference to the bare number means all of its parts.
 - **Generated files:** commit the `.uid` / `.import` files Godot creates for new resources.

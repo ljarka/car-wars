@@ -1,17 +1,26 @@
-# Signed GitHub Release for Obtainium on every v* tag (ADR 0010, docs/release-and-obtainium.md §2.2).
-# Only the owner pushes tags. Needs secrets CARWARS_KEYSTORE_BASE64, CARWARS_KEY_ALIAS,
+# Signed GitHub Release for Obtainium (ADR 0010, docs/release-and-obtainium.md §2.2). Two triggers:
+# "Run workflow" on main with a version (works from a phone browser; the tag is created together with
+# the release, at the end), or a pushed v* tag. Only the owner starts releases. Needs secrets CARWARS_KEYSTORE_BASE64, CARWARS_KEY_ALIAS,
 # CARWARS_KEYSTORE_PASSWORD (+ optional CARWARS_DEBUG_KEYSTORE_BASE64).
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version, e.g. v1.16.0"
+        required: true
+        type: string
+
+run-name: Release ${{ inputs.version || github.ref_name }}
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -25,8 +34,26 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate tag
-        run: ./scripts/release-version.sh "$GITHUB_REF_NAME"
+      - name: Validate version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::Run this workflow on branch main, not on $GITHUB_REF_NAME"
+              exit 1
+            fi
+            # Phone keyboards add spaces and a capital V; a missing v is fine too.
+            tag="$(printf '%s' "$INPUT_VERSION" | tr -d '[:space:]')"
+            tag="v${tag#[vV]}"
+          fi
+          ./scripts/release-version.sh "$tag"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::$tag already exists, choose a higher version"
+            exit 1
+          fi
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Check signing secrets
         env:
@@ -81,12 +108,12 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.CARWARS_KEYSTORE_PASSWORD }}
         run: |
           . build/android-env.vars
-          ./scripts/export-release-apk.sh "$GITHUB_REF_NAME"
+          ./scripts/export-release-apk.sh "$RELEASE_TAG"
 
       - name: Release notes
         run: |
-          prev="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
-          range="${prev:+$prev..}$GITHUB_REF_NAME"
+          prev="$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)"
+          range="${prev:+$prev..}HEAD"
           {
             feats="$(git log --pretty='- %s' "$range" | grep -E '^- feat(\(.*\))?: ' || true)"
             fixes="$(git log --pretty='- %s' "$range" | grep -E '^- fix(\(.*\))?: ' || true)"
@@ -100,10 +127,10 @@ jobs:
       - name: Publish GitHub Release
         run: |
           pre=""
-          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          case "$RELEASE_TAG" in *-*) pre="--prerelease" ;; esac
           # shellcheck disable=SC2086
-          gh release create "$GITHUB_REF_NAME" "build/car-wars-$GITHUB_REF_NAME.apk" \
-            --title "Car Wars $GITHUB_REF_NAME" --notes-file build/release-notes.md $pre
+          gh release create "$RELEASE_TAG" "build/car-wars-$RELEASE_TAG.apk" \
+            --target "$(git rev-parse HEAD)" --title "Car Wars $RELEASE_TAG" --notes-file build/release-notes.md $pre
 
       - name: Remove keystore
         if: always()
