@@ -1,7 +1,8 @@
 # GitHub Actions CI/CD, Signed Releases & Obtainium Distribution
 
 **Car Wars** uses the same release and phone-update workflow proven in
-[Picfort](https://github.com/ljarka/Picfort): pushing a `v*` git tag builds a signed Android APK in
+[Picfort](https://github.com/ljarka/Picfort): starting a release (a button on GitHub, or a
+pushed `v*` git tag) builds a signed Android APK in
 GitHub Actions, publishes a GitHub Release with generated release notes, and lets **Obtainium** on
 every test/player phone install and update the game in 1 tap without losing local settings, stats,
 or `user://tuning_overrides.json` (ADR 0010).
@@ -41,13 +42,21 @@ Runs on `ubuntu-latest`:
 3. Uploads `car-wars-debug.apk` as a run artifact (package `io.carwars.game.debug`, "Car Wars DEV" —
    installs **next to** the Obtainium release instead of colliding with it).
 
-### 2.2 Signed Release for Obtainium (`release.yml` — `tags: ["v*"]`)
-1. **Trigger:** pushing a tag `vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-PRE.N` (e.g. `v0.1.0`,
-   `v0.2.0-beta.1`). Any other tag format fails the workflow.
+### 2.2 Signed Release for Obtainium (`release.yml` — "Run workflow" or `tags: ["v*"]`)
+1. **Trigger, either of:**
+   - **From a browser, also on a phone:** open
+     [Actions → Release](https://github.com/ljarka/car-wars/actions/workflows/release.yml), tap
+     **Run workflow**, keep branch `main`, type the version (`v1.16.0`) and confirm. It releases the
+     newest `main`. The tag is created together with the release as the last step, so a failed run
+     leaves nothing behind and can be started again. A version whose tag exists is refused.
+   - **From a computer:** pushing the tag.
+
+   The version is `vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-PRE.N` (e.g. `v0.1.0`,
+   `v0.2.0-beta.1`); any other format fails the workflow.
 2. **Same environment + full `./scripts/verify.sh`** (a release can never skip sim tests). The
    workflow declares `permissions: contents: write`, checks out with `fetch-depth: 0` (tags and
    history for the notes and the version-code check) and passes `GH_TOKEN: ${{ github.token }}` to
-   every `gh` call. Tags are pushed by the owner only.
+   every `gh` call. Only the owner starts releases.
 3. **Signing keystore from GitHub Secrets:** decodes `CARWARS_KEYSTORE_BASE64` into
    `$RUNNER_TEMP/release.jks` and exports Godot's CLI signing variables (never written to git):
    - `GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/release.jks"`
@@ -67,12 +76,12 @@ Runs on `ubuntu-latest`:
    for the export and restores it via `trap` (no committed diff; release keystore fields in
    `export_presets.cfg` stay empty so `GODOT_ANDROID_KEYSTORE_RELEASE_*` env vars always take
    effect), builds the plugin release `.aar`, runs
-   `godot --headless --path game --export-release "Android" "build/car-wars-${GITHUB_REF_NAME}.apk"`
+   `godot --headless --path game --export-release "Android" "build/car-wars-${RELEASE_TAG}.apk"`
    and verifies the signature with `apksigner verify`.
    Produces **one single signed APK asset** `car-wars-vX.Y.Z.apk` (`arm64-v8a` + `x86_64`).
 6. **Release notes & publish:** commits since the previous `v*` tag (`feat:` → `## ✨ New`,
    `fix:` → `## 🐛 Fixed`), plus `.github/release-upgrade-guide.md`;
-   `gh release create "$GITHUB_REF_NAME" build/car-wars-${GITHUB_REF_NAME}.apk` with
+   `gh release create "$RELEASE_TAG" build/car-wars-${RELEASE_TAG}.apk --target <built commit>` with
    `--prerelease` when the tag contains `-`.
 
 ## 3. One-Time Signing Secrets Setup (Owner, ~60 seconds)
@@ -102,7 +111,7 @@ gh secret set CARWARS_KEYSTORE_PASSWORD -R ljarka/car-wars
 3. *(Pre-MVP playtesting)* Enable **Include prereleases** if testing `-alpha.N` / `-beta.N` tags.
 4. Tap **Add** → **Install**.
 
-Whenever a new `v*` tag is pushed, Obtainium notifies the phone and upgrades **in place** in one tap —
+Whenever a new release is published, Obtainium notifies the phone and upgrades **in place** in one tap —
 preserving nickname, match stats, and active `TUNE` overrides.
 
 **Never** install a CI/local debug APK expecting it to replace the release: it is a separate app

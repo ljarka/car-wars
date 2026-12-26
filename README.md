@@ -43,7 +43,7 @@ no router required.
 
 ## Install & Update (Obtainium)
 
-Signed APKs are built by GitHub Actions on every `v*` tag and published to
+Signed APKs are built by GitHub Actions for every release and published to
 [GitHub Releases](https://github.com/ljarka/car-wars/releases):
 
 1. Open **[Obtainium](https://github.com/ImranR98/Obtainium)** on each Android phone → **Add App**.

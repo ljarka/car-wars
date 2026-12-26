@@ -16,6 +16,12 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
   Not checked: how hard it is for a person on a phone.
 - Tests: `test_tournament_progress.gd`, `test_tournament_flow.gd`; capture `tournament_capture.tscn`.
 
+## Release from a phone browser (2026-12-26)
+
+- `release.yml` can be started by hand (Actions → Release → Run workflow, version typed in); it
+  releases the newest `main` and creates the tag with the release. Pushing a `v*` tag still works.
+- Not checked: a real run; GitHub shows the button only once this is on `main`.
+
 ## T-062 Paradise Island look fixes (2026-12-26)
 
 - Water takes no shadows of its own (`shadows_disabled`): the shadow lies on the sea bed, softened by
