@@ -4,6 +4,12 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Release from a phone browser (2026-12-26)
+
+- `release.yml` can be started by hand (Actions → Release → Run workflow, version typed in); it
+  releases the newest `main` and creates the tag with the release. Pushing a `v*` tag still works.
+- Not checked: a real run; GitHub shows the button only once this is on `main`.
+
 ## T-062 Paradise Island look fixes (2026-12-26)
 
 - Water takes no shadows of its own (`shadows_disabled`): the shadow lies on the sea bed, softened by
