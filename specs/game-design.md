@@ -20,6 +20,7 @@ arenas, HUD, debug telemetry, and match rules specification for **Car Wars** (Go
 ```
 Title Screen (Nickname + Stats + Quick Debug toggle)
   ├── Solo vs. AI Bot (Easy / Normal / Hard) ──► Garage & Arena Select ──┐
+  ├── Tournament (Solo, §1.2) ──► Ladder of 5 fights ──► Battle ──► Results ──► Ladder
   └── 2P Wireless ──► 1-Tap Nearby / LAN List ──► Shared Lobby ──────────┼──► 3-2-1 Countdown
                       (Host advertises,           (Both pick any car,    │    (auto-zeros gyro)
                        Guest taps Host)            Host picks arena and  │           │
@@ -37,6 +38,23 @@ Title Screen (Nickname + Stats + Quick Debug toggle)
   infinite-ammo Machine Gun** (`wpn:machine_gun`) active and **0 secondary weapons**, **0 Special
   charges**, Boost meter full (`40` = one boost), throttle lever centred (`0` = brake & hold).
 - During the `3-2-1` countdown cars are frozen; gyro neutral is captured at `1`.
+
+### 1.2 Solo Tournament (T-063)
+Five Best-of-3 fights in a fixed order against named rivals; the last one is the boss.
+
+| Fight | Rival | Car | Arena | Bot |
+|---|---|---|---|---|
+| 1 | Rookie | Nova | Desert Canyon | Easy |
+| 2 | Cobra | Viper | Prairie Farm | Normal |
+| 3 | Shadow | Interceptor | Paradise Island | Normal |
+| 4 | Ram | Bruiser | Rooftop Helipad | Hard |
+| 5 (final) | Scrap King | Crusher, golden paint | Scrapyard Ring | Hard, HP x `bot.boss_hp_mult` |
+
+- Any car, and it can change between fights: the tournament locks and unlocks nothing.
+- A lost, drawn or abandoned fight is tried again, as often as needed.
+- Stars per won fight: 3, minus 1 when a round was not won, minus 1 when it took more than one try.
+- Record: the finished run with the most stars, then the shortest fighting time (lost tries count).
+- The run is saved after every fight and continues after the game is closed.
 
 ## 2. Controls Specification (Landscape Only)
 

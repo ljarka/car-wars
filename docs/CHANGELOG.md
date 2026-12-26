@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-063 Solo tournament (2026-12-26)
+
+- Title -> TOURNAMENT: a ladder of five fights with stars, a boss with more HP in golden paint, a
+  record (stars, then time) and a run that is saved between sessions. Rules: game-design §1.2.
+- `TournamentProgress` (core, inside `profile.json`), `TournamentFlow` (ladder + navigation, kept out
+  of `SceneRouter`), `TournamentScreen`; `ResultsScreen.show_tournament(stars)`.
+- `BattleScene.foe_hp_scale` / `quit_handler`, `DamageHull.hp_scale`, `MatchController.fought_s`.
+- Difficulty checked bot against bot with all five cars: a Normal bot in the player's seat won 5, 4, 3
+  and 1 of 5 matches in fights 1-4, and 2 of 6 against the boss at HP x1.2 (small samples).
+  Not checked: how hard it is for a person on a phone.
+- Tests: `test_tournament_progress.gd`, `test_tournament_flow.gd`; capture `tournament_capture.tscn`.
+
 ## T-062 Paradise Island look fixes (2026-12-26)
 
 - Water takes no shadows of its own (`shadows_disabled`): the shadow lies on the sea bed, softened by

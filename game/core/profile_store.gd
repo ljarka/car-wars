@@ -32,6 +32,8 @@ var losses: int = 0
 ## T-054 Mission Mode: best stars per mission id (0..3) and the adaptive math level (1..4).
 var mission_stars: Dictionary = {}
 var learn_level: int = 1
+## T-063 Solo tournament: the run in progress and the best finished one.
+var tournament: TournamentProgress = TournamentProgress.new()
 var recovered_from_corruption: bool = false
 var last_error: String = ""
 
@@ -60,6 +62,7 @@ func reset_defaults() -> void:
 	losses = 0
 	mission_stars = {}
 	learn_level = 1
+	tournament = TournamentProgress.new()
 
 
 func load_from_disk() -> bool:
@@ -119,6 +122,7 @@ func to_dict() -> Dictionary:
 		"losses": maxi(0, losses),
 		"mission_stars": mission_stars.duplicate(),
 		"learn_level": clampi(learn_level, 1, 4),
+		"tournament": tournament.to_dict(),
 	}
 
 
@@ -143,6 +147,10 @@ func from_dict(d: Dictionary) -> void:
 		for k: Variant in ms:
 			mission_stars[str(k)] = clampi(int(ms[k]), 0, 3)
 	learn_level = clampi(int(d.get("learn_level", 1)), 1, 4)
+	tournament = TournamentProgress.new()
+	var run: Variant = d.get("tournament", {})
+	if run is Dictionary:
+		tournament.from_dict(run as Dictionary)
 
 
 func record_match(won: bool) -> void:

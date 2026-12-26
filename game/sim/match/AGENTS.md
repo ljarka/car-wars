@@ -24,7 +24,7 @@ Authoritative Best-of-3 match loop and pure round rules (T-017a, specs/game-desi
 - `Teams` (static): `is_coop(count)`, `team_of`, `are_allies`, `ally_slot`, `team_hp`, `aim_target`,
   `nearest_enemy`, `spawn_points(base, count)`. Wins / winner / `total_damage` index = team, not slot.
 - `MatchController`: `Phase`, `phase`, `round_index`, `round_time_left_s`, `countdown_left_s`,
-  `host_wins`, `guest_wins`, `match_winner`, `total_damage`, `sudden_death`; `setup(cars, combat,
+  `host_wins`, `guest_wins`, `match_winner`, `total_damage`, `sudden_death`, `fought_s`; `setup(cars, combat,
   meters, spawns, controller, camera, authority)`, `teardown()`, `start_match(match_id)`,
   `start_from_net(match_start)`, `is_cars_frozen()`, `set_paused(on, is_networked)`; signals
   `phase_changed`, `countdown_tick`, `round_started`, `round_ended`, `match_finished`.

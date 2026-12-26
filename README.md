@@ -56,7 +56,7 @@ Full CI/signing details: [docs/release-and-obtainium.md](docs/release-and-obtain
 
 - **1-Tap Local Wireless 2P Duels:** Two Android phones in the same room pair over Google Nearby
   Connections (`P2P_POINT_TO_POINT` via Bluetooth/BLE with Wi-Fi Direct upgrade) with zero router/hotspot, plus LAN/UDP
-  mode for desktop, emulator (join by IP) & shared Wi-Fi, and **Solo vs. AI Bot** (`Easy / Normal / Hard`).
+  mode for desktop, emulator (join by IP) & shared Wi-Fi, and **Solo vs. AI Bot** (`Easy / Normal / Hard`, or a five-fight tournament with a boss).
 - **Six Arenas & Sandbox:** Desert Canyon, Scrapyard Ring, Rooftop Helipad, Prairie Farm (drive-through
   barns, ponds) and Warsaw Bemowo (panel blocks, drive-in underground car park, roll-up doors,
   conveyor belts, a car lift to a tower roof). The Sandbox drives any car on any arena.

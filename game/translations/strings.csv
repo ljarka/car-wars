@@ -351,3 +351,28 @@ HUD_BOT,BOT,BOT
 HUD_BOTS,BOTS,BOTY
 HUD_PARTNER_KO,PARTNER DOWN!,PARTNER ROZBITY!
 HUD_WATCHING_PARTNER,Your car is wrecked – cheer for your partner!,Twoje auto rozbite – kibicuj partnerowi!
+TITLE_TOURNAMENT,TOURNAMENT,TURNIEJ
+TOUR_TITLE,TOURNAMENT,TURNIEJ
+TOUR_WON_TITLE,YOU WON THE TOURNAMENT!,WYGRYWASZ TURNIEJ!
+TOUR_RECORD,Record: %d / %d ★ · %s,Rekord: %d / %d ★ · %s
+TOUR_STATUS,Stars: %d / %d   ·   Fighting time: %s,Gwiazdki: %d / %d   ·   Czas walk: %s
+TOUR_NEW_RECORD,NEW RECORD!,NOWY REKORD!
+TOUR_HINT,"3 stars: win every round on the first try. A lost round or another try costs one star each.","3 gwiazdki: wygraj wszystkie rundy za pierwszym razem. Stracona runda i kolejna próba kosztują po jednej gwiazdce."
+TOUR_CHANGE_CAR,%s · CHANGE CAR,%s · ZMIEŃ AUTO
+TOUR_PICK_CAR,TAKE THIS CAR ▸,WYBIERZ TO AUTO ▸
+TOUR_RESTART,START OVER,OD NOWA
+TOUR_RESTART_SURE,REALLY START OVER?,NA PEWNO OD NOWA?
+TOUR_NEW,NEW TOURNAMENT ▸,NOWY TURNIEJ ▸
+TOUR_FIGHT,FIGHT %d ▸,WALKA %d ▸
+TOUR_FIGHT_NUMBER,FIGHT %d,WALKA %d
+TOUR_FINAL,FINAL,FINAŁ
+TOUR_BOSS,Boss,Boss
+TOUR_FOE_1,Rookie,Świeżak
+TOUR_FOE_2,Cobra,Kobra
+TOUR_FOE_3,Shadow,Cień
+TOUR_FOE_4,Ram,Taran
+TOUR_FOE_5,SCRAP KING,KRÓL ZŁOMU
+TOUR_NEXT,NEXT ▸,DALEJ ▸
+TOUR_TRY_AGAIN,TRY AGAIN,JESZCZE RAZ
+TOUR_TO_LADDER,TO THE LADDER,DO DRABINKI
+TOUR_LOST_HINT,No fight is final: try again as often as you like,"Nic straconego: próbuj, ile razy chcesz"
