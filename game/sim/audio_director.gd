@@ -8,9 +8,7 @@
 class_name AudioDirector
 extends Node
 
-const HIT_HEAVY_DMG: int = 20
 const EXPLOSION_DB: float = -2.0
-const KO_DB: float = 2.0
 const SILENT_DRIVER: String = "Dummy"
 const IMPACT_HEAVY_SPEED_MPS: float = 12.0
 const IMPACT_MIN_DB: float = -10.0
@@ -18,9 +16,12 @@ const IMPACT_MAX_DB: float = 0.0
 const ONESHOT_POOL_SIZE: int = 12
 
 var impacts_played: int = 0
-var hits_played: int = 0
-var explosions_played: int = 0
-var kos_played: int = 0
+var hits_played: int:
+	get: return _voices.hits_played
+var explosions_played: int:
+	get: return _voices.explosions_played
+var kos_played: int:
+	get: return _voices.kos_played
 var incoming_beeps_played: int = 0
 var denied_played: int = 0
 
@@ -33,10 +34,9 @@ var _reader_cb: Callable = Callable()
 var _engine: AudioStreamPlayer = AudioStreamPlayer.new()
 var _boost: AudioStreamPlayer = AudioStreamPlayer.new()
 var _music: AudioStreamPlayer = AudioStreamPlayer.new()
-var _ko_player: AudioStreamPlayer = AudioStreamPlayer.new()
 var _impact_light_players: Array[AudioStreamPlayer] = []
 var _impact_heavy_players: Array[AudioStreamPlayer] = []
-var _explosion_players: Array[AudioStreamPlayer] = []
+var _voices: CombatVoices = CombatVoices.new()
 var _oneshot_pool: Array[AudioStreamPlayer] = []
 var _oneshot_cursor: int = 0
 var _streams: Dictionary = {}
@@ -50,12 +50,14 @@ func _ready() -> void:
 	_engine_vehicle = "prototype"
 	_boost.stream = AudioCatalog.load_stream(AudioCatalog.BOOST_IGNITE)
 	_sync_music_track()
-	_ko_player.stream = AudioCatalog.load_stream(AudioCatalog.KO_BOOM)
-	for p: AudioStreamPlayer in [_engine, _boost, _music, _ko_player]:
+	for p: AudioStreamPlayer in [_engine, _boost, _music]:
 		add_child(p)
 	_fill_pool(AudioCatalog.IMPACT_LIGHT, _impact_light_players)
 	_fill_pool(AudioCatalog.IMPACT_HEAVY, _impact_heavy_players)
-	_fill_pool(AudioCatalog.EXPLOSIONS, _explosion_players)
+	for path: String in AudioCatalog.HIT_TICKS:
+		_stream(path)
+	add_child(_voices)
+	_voices.setup(_slot, Teams.PLAYERS, _play_oneshot, _audible)
 	for _i: int in ONESHOT_POOL_SIZE:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -73,11 +75,13 @@ func _exit_tree() -> void:
 	_disconnect_car()
 	for p: AudioStreamPlayer in _all_players():
 		p.stop()
+	_voices.stop_all()
 	AudioServer.playback_speed_scale = 1.0
 
 
 ## Engine, suspension, water splash and impact sounds follow `car`; boost follows `slot`.
-func follow(car: ChassisPhysics, slot: int) -> void:
+func follow(car: ChassisPhysics, slot: int, car_count: int = Teams.PLAYERS) -> void:
+	_voices.setup(slot, car_count, _play_oneshot, _audible)
 	_disconnect_car()
 	_car = car
 	_slot = slot
@@ -130,6 +134,7 @@ func _process(delta: float) -> void:
 	_music.volume_db = Tuning.get_float("audio.music_volume_db") + duck
 	for p: AudioStreamPlayer in _all_players():
 		p.stream_paused = paused
+	_voices.step(Engine.time_scale, paused)
 	if paused:
 		return
 	if _mix.step_incoming(real_dt, Tuning.get_float("audio.incoming_beep_interval_s")):
@@ -153,20 +158,25 @@ func _process(delta: float) -> void:
 
 
 func _on_sim_event(kind: StringName, data: Dictionary) -> void:
+	_voices.note(kind, data)
+	var at: Vector3 = data.get("pos", data.get("origin", Vector3.ZERO)) as Vector3
 	var shot: Dictionary = AudioCatalog.event_oneshot(kind, data, _rng)
 	if not shot.is_empty():
-		_play_oneshot(str(shot["path"]), float(shot["db"]), float(shot["pitch"]))
+		if int(data.get("player_slot", -1)) == _slot or not (data.has("pos") or data.has("origin")):
+			_play_oneshot(str(shot["path"]), float(shot["db"]), float(shot["pitch"]))
+		else:
+			_voices.play(str(shot["path"]), at, float(shot["db"]), float(shot["pitch"]))
 		if kind == &"weapon_fired" and int(data.get("weapon_id", 0)) == WeaponRegistry.SKY_MORTAR \
 				and int(data.get("player_slot", -1)) != _slot:
 			_mix.trigger_mortar_warning(Tuning.get_float("weapons.sky_mortar_warning_s"))
 		return
 	match kind:
 		&"hit_confirmed", &"prop_hit":
-			_on_hit(data)
+			_voices.hit(data)
 		&"projectile_exploded":
-			_play_explosion(EXPLOSION_DB - 4.0)
+			_voices.explosion(at, EXPLOSION_DB - 1.0)
 		&"prop_destroyed":
-			_play_explosion(EXPLOSION_DB - 1.0)
+			_voices.explosion(at, EXPLOSION_DB + 1.0)
 		&"boost_denied", &"special_denied":
 			if data.has("player_slot") and data["player_slot"] is int and int(data["player_slot"]) == _slot:
 				denied_played += 1
@@ -179,40 +189,6 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 				_boost.volume_db = Tuning.get_float("audio.boost_volume_db")
 				if _audible:
 					_boost.play()
-
-
-func _on_hit(data: Dictionary) -> void:
-	var sfx_db: float = Tuning.get_float("audio.sfx_volume_db")
-	if int(data.get("hp_after", 1)) <= 0:
-		kos_played += 1
-		_ko_player.volume_db = KO_DB + sfx_db
-		if _audible:
-			_ko_player.play()
-		_play_explosion(EXPLOSION_DB)
-		return
-	if str(data.get("source", "")) == "ram":
-		return
-	var dmg: int = int(data.get("dmg", 0))
-	var pool: Array[AudioStreamPlayer] = _impact_heavy_players if dmg >= HIT_HEAVY_DMG else _impact_light_players
-	if pool.is_empty():
-		return
-	var player: AudioStreamPlayer = pool[_rng.randi_range(0, pool.size() - 1)]
-	player.volume_db = lerpf(IMPACT_MIN_DB, IMPACT_MAX_DB, clampf(float(dmg) / 30.0, 0.0, 1.0)) + sfx_db
-	player.pitch_scale = _rng.randf_range(0.95, 1.1)
-	hits_played += 1
-	if _audible:
-		player.play()
-
-
-func _play_explosion(volume_db: float) -> void:
-	if _explosion_players.is_empty():
-		return
-	var player: AudioStreamPlayer = _explosion_players[_rng.randi_range(0, _explosion_players.size() - 1)]
-	player.volume_db = volume_db + Tuning.get_float("audio.sfx_volume_db")
-	player.pitch_scale = _rng.randf_range(0.9, 1.05)
-	explosions_played += 1
-	if _audible:
-		player.play()
 
 
 func _on_impact(speed_mps: float) -> void:
@@ -231,9 +207,7 @@ func _on_impact(speed_mps: float) -> void:
 func _play_oneshot(path: String, volume_db: float, pitch: float) -> void:
 	if path.is_empty() or not _audible or _oneshot_pool.is_empty():
 		return
-	if not _streams.has(path):
-		_streams[path] = AudioCatalog.load_stream(path)
-	var stream: AudioStream = _streams[path] as AudioStream
+	var stream: AudioStream = _stream(path)
 	if stream == null:
 		return
 	var p: AudioStreamPlayer = _oneshot_pool[_oneshot_cursor % _oneshot_pool.size()]
@@ -242,6 +216,12 @@ func _play_oneshot(path: String, volume_db: float, pitch: float) -> void:
 	p.volume_db = volume_db + Tuning.get_float("audio.sfx_volume_db")
 	p.pitch_scale = pitch
 	p.play()
+
+
+func _stream(path: String) -> AudioStream:
+	if not _streams.has(path):
+		_streams[path] = AudioCatalog.load_stream(path)
+	return _streams[path] as AudioStream
 
 
 func _fill_pool(paths: PackedStringArray, out: Array[AudioStreamPlayer]) -> void:
@@ -253,10 +233,9 @@ func _fill_pool(paths: PackedStringArray, out: Array[AudioStreamPlayer]) -> void
 
 
 func _all_players() -> Array[AudioStreamPlayer]:
-	var all: Array[AudioStreamPlayer] = [_engine, _boost, _music, _ko_player]
+	var all: Array[AudioStreamPlayer] = [_engine, _boost, _music]
 	all.append_array(_impact_light_players)
 	all.append_array(_impact_heavy_players)
-	all.append_array(_explosion_players)
 	all.append_array(_oneshot_pool)
 	return all
 

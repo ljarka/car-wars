@@ -160,6 +160,7 @@ SETTINGS_TILT_WIDE,Wide (45°),Szeroka (45°)
 SETTINGS_AUDIO_SFX,Sound effects,Efekty dźwiękowe
 SETTINGS_AUDIO_MUSIC,Music,Muzyka
 SETTINGS_HAPTICS,Haptics,Wibracje
+SETTINGS_CAMERA_SHAKE,Camera shake,Wstrząsy kamery
 SETTINGS_QUALITY,Graphics quality,Jakość grafiki
 SETTINGS_QUALITY_AUTO,Auto,Auto
 SETTINGS_QUALITY_HIGH,High,Wysoka

@@ -42,6 +42,14 @@ const SPARKS: Dictionary = {
 }
 
 
+## Hits on a car (T-067): bigger and faster than the jaw sparks, readable from 10-20 m on a phone.
+const HIT_SPARKS: Dictionary = {
+	"emission_shape": ParticleProcessMaterial.EMISSION_SHAPE_SPHERE, "emission_sphere_radius": 0.12,
+	"direction": Vector3(0, 1, 0), "spread": 85.0, "initial_velocity_min": 5.0,
+	"initial_velocity_max": 12.0, "gravity": Vector3(0, -14, 0), "scale_min": 0.5, "scale_max": 1.6,
+}
+
+
 static func damage_overlay(tint: Color, rough: float, uv_scale: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -59,7 +67,7 @@ static func build_emitters(parent: Node) -> Array[GPUParticles3D]:
 		_emitter(parent, "GreySmoke", SMOKE_TEX, 1.6, 14, 2.0, GREY_SMOKE, false),
 		_emitter(parent, "BlackSmoke", SMOKE_TEX, 1.8, 16, 2.2, BLACK_SMOKE, false),
 		_emitter(parent, "Flames", FIRE_TEX, 1.1, 14, 0.7, FLAMES, true),
-		_emitter(parent, "Sparks", "", 0.08, 16, 0.5, SPARKS, true),
+		_emitter(parent, "Sparks", "", 0.36, 16, 0.4, HIT_SPARKS, true),
 	]
 
 

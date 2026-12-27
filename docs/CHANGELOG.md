@@ -4,6 +4,17 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-067 Combat feel (2026-12-27)
+
+- Blasts shake the camera by distance and own hits by damage (`CombatShake`); before, only the sandbox demo
+  did. Settings → Camera shake turns all shake off. Fireball starts 0.8 m lower, on the car.
+- Own shots that land: bigger sparks, an X marker and a metal tick (CC0 Kenney). A red arc points to the attacker.
+- Shots, hits and blasts of others are positioned (`CombatVoices`), no longer cut each other off; limiter on Master.
+- KO: crack and torn metal over the bass boom, at normal pitch in slow-mo (the boom has little above 400 Hz).
+- Bot fights before / after: blasts within 12 m that shook the camera 5 of 62 -> 33 of 33; clipped moments in
+  about 50 s 23 -> 0. No new network field: co-op attackers are inferred from who fired what.
+- Not checked: a real phone (loudness numbers come from a speaker model), frame rate.
+
 ## Release from a phone browser (2026-12-26)
 
 - `release.yml` can be started by hand (Actions → Release → Run workflow, version typed in); it

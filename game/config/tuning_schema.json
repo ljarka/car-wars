@@ -638,6 +638,7 @@
     "label_en": "Shake decay",
     "label_pl": "Zanikanie wstrząsów"
   },
+  "camera.shake_enabled": {"type": "bool", "unit": "", "label_en": "Camera shake", "label_pl": "Wstrząsy kamery"},
   "camera.collision_margin_m": {
     "type": "float",
     "min": 0.0,
@@ -1241,6 +1242,7 @@
     "label_en": "Combat SFX volume",
     "label_pl": "Głośność efektów walki"
   },
+  "audio.near_distance_m": {"type": "float", "min": 2.0, "max": 60.0, "step": 1.0, "unit": "m", "label_en": "Full combat volume up to", "label_pl": "Pełna głośność walki do"},
   "audio.slowmo_music_duck_db": {
     "type": "float",
     "min": -24.0,
@@ -1337,6 +1339,9 @@
     "label_en": "Explosion camera shake",
     "label_pl": "Wstrząs kamery przy wybuchu"
   },
+  "vfx.explosion_shake_radius_m": {"type": "float", "min": 5.0, "max": 80.0, "step": 1.0, "unit": "m", "label_en": "Explosion shake reach", "label_pl": "Zasięg wstrząsu od wybuchu"},
+  "vfx.hit_trauma": {"type": "float", "min": 0.0, "max": 1.0, "step": 0.05, "unit": "", "label_en": "Camera shake when hit", "label_pl": "Wstrząs kamery po trafieniu"},
+  "vfx.hit_direction_s": {"type": "float", "min": 0.2, "max": 3.0, "step": 0.1, "unit": "s", "label_en": "Hit direction arc time", "label_pl": "Czas znacznika kierunku trafienia"},
   "vfx.explosion_flash_energy": {
     "type": "float",
     "min": 0.0,

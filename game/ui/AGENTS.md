@@ -11,7 +11,7 @@ Menus, HUD (`ui/hud/`), `DBG`, `TUNE`, Pause, Garage, Vehicle Library, 2P Lobby.
 - `hud/battle_hud.tscn` + `.gd` (`BattleHud`, `hud:battle`, T-017b) — full Battle HUD: mirrored HP
   bars with delayed drain + flash, timer & round pips, weapon card + pickup pop, Golden Special
   button (charge pips, pulse, rect → `TouchZones`), `DriveControls`, `FaceCamPip` (2P: opponent first, tap flips), `EdgeArrow`
-  (`hud/edge_arrow.gd`), `hud/coop_hud.gd` (`CoopHud`, T-059: partner bar, car tags), `INCOMING!` warning, countdown/KO banners. Driven by `sim_event`/snapshots.
+  (`hud/edge_arrow.gd`), `hud/coop_hud.gd` (`CoopHud`, T-059: partner bar, car tags), `hud/hit_feedback.gd` (`HitFeedback`, T-067: hit marker + red arc to the attacker, added by `BattleScene`), `INCOMING!` warning, countdown/KO banners. Driven by `sim_event`/snapshots.
 - `pause_menu.tscn` + `.gd` (`PauseMenu`, `ui:pause`, T-017b) — Resume, Controls ▸ (submenu page),
   `TUNE`, `COPY FOR AI`, Music toggle/track, Quit; overlay-only in 2P.
 - `controls_submenu.tscn` + `.gd` (`ControlsSubmenu`) — "Change controls" page (Pause + Sandbox):

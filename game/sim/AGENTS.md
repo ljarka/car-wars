@@ -5,10 +5,10 @@ Authoritative simulation: `Authority` (+ snapshot hooks), `HapticsDirector`, aud
 damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, control modes).
 
 ## Files
-- `chase_camera.gd` (`ChaseCamera`); autoloads `authority.gd` (`Authority`, ADR 0015),
+- `chase_camera.gd` (`ChaseCamera`) + `combat_shake.gd` (`CombatShake`, T-067: blasts by distance, own hits by damage); autoloads `authority.gd` (`Authority`, ADR 0015),
   `flight_log.gd` (`FlightLog`), `haptics_director.gd` (`HapticsDirector`).
 - `dummy_driver.gd` (`DummyDriver`), `audio_director.gd` (`AudioDirector`) + `audio_mix.gd` (`AudioMix`) + `audio_catalog.gd`
-  (`AudioCatalog`: ElevenLabs engines, weapons, Specials, impacts, alarms, music; slow-mo ducking/pitch).
+  (`AudioCatalog`: ElevenLabs engines, weapons, Specials, impacts, alarms, music; slow-mo ducking/pitch) + `combat_voices.gd` (`CombatVoices`, T-067: positioned shots / blasts, hit ticks, KO crack); `hit_attribution.gd` (`HitAttribution`: who hit whom, presentation only). Master limiter: `default_bus_layout.tres`.
 - `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) + `weapon_pod_rack.gd` (`WeaponPodRack`) — HP, infinite built-in MG + 3-slot inventory (all carried pods visible simultaneously) & Special slot.
 - T-012: autoload `slow_mo_director.gd` (`SlowMoDirector`); `damage_vfx.gd` (`DamageVfx`: hit flash,
   smoke / flames by HP share), `wreck.gd` (`Wreck`: blackened chassis, 4 wheels + 3–5 scrap,
@@ -28,7 +28,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
 - `FlightLog`: `recorder` (`FlightRecorder`), `note(category, text)`, `attach_input(controller)`;
   fed by `Authority.sim_event`, stale drops (`[NET]`) and engine errors (`[ERR]`).
 - `ChaseCamera` (`Node3D`): `target` (Node3D; a `ChassisPhysics` enables the Boost FOV kick),
-  `add_trauma(amount 0..1)`, `snap()`, `camera` (`Camera3D` child, made current). Follows the
+  `add_trauma(amount 0..1)`, `raise_trauma(amount)` (strongest wins; `camera.shake_enabled` = Settings switch), `snap()`, `camera` (`Camera3D` child, made current). Follows the
   target's interpolated transform; physics interpolation OFF; collision ray (mask `world`,
   excluding the car) + smoothing in `_process` with **unscaled** delta (real-time during
   slow-mo). Live `camera.*`. Slow-mo: look swings to the focus (`focus_blend()`), KO trauma.
@@ -48,7 +48,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
   `Wreck`: `active`, `trigger()`, `restore()`, `active_debris()`, static `car_meshes(car)`.
 - Props contract (T-014): blast Specials call `apply_prop_damage(amount, source)` on `destructible_props` in radius (authority; none is valid).
 - `DummyDriver.new(mode)`: `mode`, `next_input(car, sim_delta)`.
-- `AudioDirector`: `follow(car, slot)`, `engine_pitch()`, `is_boost_active()`, `music_duck_db()`,
+- `AudioDirector`: `follow(car, slot, car_count)`, `engine_pitch()`, `is_boost_active()`, `music_duck_db()`,
   `set_incoming_warning(on)`; counters `impacts_played`, `hits_played`, `explosions_played`, `kos_played`, `incoming_beeps_played`, `denied_played`.
 
 ## Tests

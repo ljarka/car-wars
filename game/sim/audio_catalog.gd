@@ -33,6 +33,19 @@ const IMPACT_HEAVY: PackedStringArray = [
 	SFX_DIR + "impact_heavy_0.mp3",
 	SFX_DIR + "impact_heavy_1.mp3",
 ]
+## Own shots that hit (T-067): bright metal ticks (CC0 Kenney), clear over the gun on a phone speaker.
+const HIT_TICKS: PackedStringArray = [
+	"res://assets/kenney_impact-sounds/impactMetal_light_000.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_light_001.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_light_002.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_light_003.ogg",
+	"res://assets/kenney_impact-sounds/impactMetal_light_004.ogg",
+]
+## `KO_BOOM` is nearly all bass, which a phone speaker cannot play: a crack and torn metal on top.
+const KO_LAYERS: Dictionary = {
+	SFX_DIR + "explosion_0.mp3": 1.0,
+	SFX_DIR + "impact_heavy_1.mp3": 0.0,
+}
 const SUSPENSION: PackedStringArray = [
 	SFX_DIR + "suspension_land_0.mp3",
 	SFX_DIR + "suspension_land_1.mp3",

@@ -1,6 +1,6 @@
 ## Settings Screen (`ui:settings`, T-019, specs/game-design.md §1, §10).
 ## Edits ProfileStore fields and writes local TuningConfig keys (`controls.tilt_enabled`,
-## `controls.gyro_max_tilt_deg`, `controls.debug_gestures`, `audio.music_enabled`,
+## `controls.gyro_max_tilt_deg`, `camera.shake_enabled`, `controls.debug_gestures`, `audio.music_enabled`,
 ## `haptics.master_strength`) with zero duplication. All strings via `tr()`. Credits overlay (T-036).
 class_name SettingsScreen
 extends Control
@@ -49,6 +49,7 @@ func _build_rows() -> void:
 	_add_row(_left_col, "nickname", "SETTINGS_NICKNAME", _nick_edit)
 	_add_button_row(_left_col, "tilt_on", "SETTINGS_TILT_STEER", _toggle_tilt)
 	_add_button_row(_left_col, "tilt_preset", "SETTINGS_TILT_PRESET", _cycle_tilt_preset)
+	_add_button_row(_left_col, "shake", "SETTINGS_CAMERA_SHAKE", _toggle_shake)
 	_add_button_row(_left_col, "quality", "SETTINGS_QUALITY", _cycle_quality)
 	_add_button_row(_left_col, "language", "SETTINGS_LANGUAGE", _cycle_language)
 
@@ -101,6 +102,7 @@ func refresh_labels() -> void:
 	_set_btn("tilt_on", _on_off(Tuning.get_bool("controls.tilt_enabled")))
 	var preset: String = ProfileStore.tilt_preset_of(Tuning.config)
 	_set_btn("tilt_preset", _tilt_label(preset))
+	_set_btn("shake", _on_off(Tuning.get_bool("camera.shake_enabled")))
 	_set_btn("quality", _quality_label(profile.quality_preset))
 	_set_btn("language", _lang_label(profile.language))
 	_set_btn("sfx", _on_off(profile.audio_sfx))
@@ -164,6 +166,12 @@ func _cycle_tilt_preset() -> void:
 	var idx: int = ProfileStore.TILT_PRESETS.find(cur)
 	var next: String = ProfileStore.TILT_PRESETS[(idx + 1) % ProfileStore.TILT_PRESETS.size()]
 	ProfileStore.apply_tilt_preset(Tuning.config, next)
+	Tuning.save_now()
+	refresh_labels()
+
+
+func _toggle_shake() -> void:
+	Tuning.set_value("camera.shake_enabled", not Tuning.get_bool("camera.shake_enabled"))
 	Tuning.save_now()
 	refresh_labels()
 
