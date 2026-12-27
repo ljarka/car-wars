@@ -2,10 +2,12 @@
 ## Specials, realistic body impacts, suspension landings, water splash, guardrails, explosions,
 ## pickups and 1970s funk-rock arena music (`tools/assets/sfx/generate_elevenlabs.py`).
 ## Public (static): `engine_for(vehicle_id)` (a vehicle pack sounds like its base car), `weapon_for(weapon_id)`, `special_for(ref_id)`,
-## `load_stream(path, loop)`, plus path constants.
+## `load_stream(path, loop)`, `set_sfx_enabled(on)` (Settings switch: mutes the SFX bus), plus path constants.
 class_name AudioCatalog
 extends RefCounted
 
+## Every sound player except the music sits on this bus (`default_bus_layout.tres`).
+const SFX_BUS: StringName = &"SFX"
 const SFX_DIR: String = "res://assets/generated/sfx/"
 const MUSIC_TRACKS: PackedStringArray = [
 	SFX_DIR + "music_arena.mp3",
@@ -134,6 +136,10 @@ static func event_oneshot(kind: StringName, data: Dictionary, rng: RandomNumberG
 			if pkind == "hay_bale":
 				return {"path": IMPACT_LIGHT[0], "db": -5.0, "pitch": rng.randf_range(1.25, 1.42)}
 	return {}
+
+
+static func set_sfx_enabled(on: bool) -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(SFX_BUS), not on)
 
 
 static func load_stream(path: String, loop: bool = false) -> AudioStream:

@@ -4,6 +4,12 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## Sound effects switch works (2026-12-27)
+
+- Settings → Sound effects was only saved, nothing read it. All sounds except the music (engine, weapons,
+  trains, surf, garage) now play on an `SFX` bus that the switch mutes, at once and after a restart.
+- Players who had turned it off earlier will now really hear no effects. The music has its own switch.
+
 ## T-067 Combat feel (2026-12-27)
 
 - Blasts shake the camera by distance and own hits by damage (`CombatShake`); before, only the sandbox demo

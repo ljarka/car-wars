@@ -46,6 +46,7 @@ var _next: int = 0
 func _ready() -> void:
 	for i: int in POOL_SIZE:
 		var p := AudioStreamPlayer3D.new()
+		p.bus = AudioCatalog.SFX_BUS
 		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 		p.attenuation_filter_cutoff_hz = NO_FILTER_HZ
 		p.max_distance = MAX_DISTANCE_M
@@ -54,6 +55,7 @@ func _ready() -> void:
 		_voices.append(p)
 	for path: String in [AudioCatalog.KO_BOOM] + AudioCatalog.KO_LAYERS.keys():
 		var k := AudioStreamPlayer.new()
+		k.bus = AudioCatalog.SFX_BUS
 		k.stream = _stream(path)
 		add_child(k)
 		_ko[path] = k

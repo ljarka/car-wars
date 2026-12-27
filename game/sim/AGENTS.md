@@ -8,7 +8,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
 - `chase_camera.gd` (`ChaseCamera`) + `combat_shake.gd` (`CombatShake`, T-067: blasts by distance, own hits by damage); autoloads `authority.gd` (`Authority`, ADR 0015),
   `flight_log.gd` (`FlightLog`), `haptics_director.gd` (`HapticsDirector`).
 - `dummy_driver.gd` (`DummyDriver`), `audio_director.gd` (`AudioDirector`) + `audio_mix.gd` (`AudioMix`) + `audio_catalog.gd`
-  (`AudioCatalog`: ElevenLabs engines, weapons, Specials, impacts, alarms, music; slow-mo ducking/pitch) + `combat_voices.gd` (`CombatVoices`, T-067: positioned shots / blasts, hit ticks, KO crack); `hit_attribution.gd` (`HitAttribution`: who hit whom, presentation only). Master limiter: `default_bus_layout.tres`.
+  (`AudioCatalog`: ElevenLabs engines, weapons, Specials, impacts, alarms, music; slow-mo ducking/pitch) + `combat_voices.gd` (`CombatVoices`, T-067: positioned shots / blasts, hit ticks, KO crack); `hit_attribution.gd` (`HitAttribution`: who hit whom, presentation only). Master limiter + `SFX` bus: `default_bus_layout.tres`; every new sound player except music sets `bus = AudioCatalog.SFX_BUS` (Settings mutes it).
 - `damage_hull.gd` (`DamageHull`), `weapon_loadout.gd` (`WeaponLoadout`) + `weapon_pod_rack.gd` (`WeaponPodRack`) — HP, infinite built-in MG + 3-slot inventory (all carried pods visible simultaneously) & Special slot.
 - T-012: autoload `slow_mo_director.gd` (`SlowMoDirector`); `damage_vfx.gd` (`DamageVfx`: hit flash,
   smoke / flames by HP share), `wreck.gd` (`Wreck`: blackened chassis, 4 wheels + 3–5 scrap,

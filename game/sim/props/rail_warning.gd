@@ -29,6 +29,7 @@ func _ready() -> void:
 	_build_line()
 	for x: float in [-35.0, 35.0]:
 		var bell := AudioStreamPlayer3D.new()
+		bell.bus = AudioCatalog.SFX_BUS
 		bell.stream = AudioCatalog.load_stream(BELL, true)
 		bell.unit_size = 14.0
 		bell.max_distance = 140.0

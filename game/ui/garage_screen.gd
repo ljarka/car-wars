@@ -64,6 +64,7 @@ var _last_spawned_id: String = ""
 func _ready() -> void:
 	_apply_safe_area()
 	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.bus = AudioCatalog.SFX_BUS
 	add_child(_sfx_player)
 	_back_wall_mat = GarageDropAnim.build_room_walls(_garage_room)
 	turntable_drag = GarageTurntableDrag.new(_turntable)

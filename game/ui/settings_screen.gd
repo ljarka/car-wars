@@ -195,6 +195,7 @@ func _cycle_language() -> void:
 
 func _toggle_sfx() -> void:
 	profile.audio_sfx = not profile.audio_sfx
+	AudioCatalog.set_sfx_enabled(profile.audio_sfx)
 	profile.save()
 	refresh_labels()
 

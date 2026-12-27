@@ -15,10 +15,12 @@ var _falls: Array[AudioStreamPlayer3D] = []
 
 func _ready() -> void:
 	_surf = AudioStreamPlayer.new()
+	_surf.bus = AudioCatalog.SFX_BUS
 	_surf.stream = AudioCatalog.load_stream(SURF, true)
 	add_child(_surf)
 	for side: float in [1.0, -1.0]:
 		var p := AudioStreamPlayer3D.new()
+		p.bus = AudioCatalog.SFX_BUS
 		p.stream = AudioCatalog.load_stream(FALL, true)
 		p.position = FALL_AT * Vector3(1.0, 1.0, side)
 		p.unit_size = 7.0

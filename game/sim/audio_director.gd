@@ -62,6 +62,9 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_oneshot_pool.append(p)
+	for p: AudioStreamPlayer in _all_players():
+		if p != _music:
+			p.bus = AudioCatalog.SFX_BUS
 	Authority.sim_event.connect(_on_sim_event)
 	_reader_cb = Callable(self, "_read_snapshot")
 	Authority.register_snapshot_reader(_reader_cb)
