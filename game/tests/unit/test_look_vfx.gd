@@ -104,6 +104,24 @@ func test_cloud_layer_drifts_through_a_global() -> void:
 	look.queue_free()
 
 
+## T-064: ground reads one detail axis and the arena picks the picture; thinner haze at car height.
+func test_ground_detail_follows_the_arena_palette() -> void:
+	for id: String in ["ground", "grass", "concrete"]:
+		var mat: ShaderMaterial = load(LayoutSchema.MATERIALS[id]) as ShaderMaterial
+		assert_eq(mat.shader.resource_path, "res://assets/look/ground_surface.gdshader", "%s shader" % id)
+		assert_true(mat.get_shader_parameter(&"detail") is Texture2D, "%s has close-up detail" % id)
+	for pal_name: String in ["sandbox", "farm", "scrapyard", "rooftop", "frost", "island", "warsaw", "funfair"]:
+		var pal: LookPalette = load("res://assets/look/%s_palette.tres" % pal_name) as LookPalette
+		var w: Vector3 = pal.ground_detail
+		assert_near(w.x + w.y + w.z, 1.0, 0.001, "%s: weights add up to 1" % pal_name)
+	var look: ArenaLook = ArenaLook.new()
+	look.base_environment = load(ENV)
+	look.palette = load("res://assets/look/farm_palette.tres")
+	add_child(look)
+	assert_true((look.globals[&"look_ground_detail"] as Vector3).y > 0.5, "farm ground is grass")
+	look.queue_free()
+
+
 ## T-038: phones draw shadows in one cascade over 55 m (each caster once); desktop keeps two.
 func test_mobile_shadows_use_one_short_cascade() -> void:
 	OS.set_environment("CARWARS_MOBILE_SHADOWS", "1")

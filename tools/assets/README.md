@@ -11,7 +11,7 @@ Run locally (macOS) with `./scripts/build-assets.sh [name...]`; CI and `verify.s
 ## Generators
 | Name | Tool | Output |
 |---|---|---|
-| `textures` | Godot `generate.gd` | `surface_noise.png`, `smoke_flipbook.png`, `fire_flipbook.png` (4x4), `flash.png`, `scorch.png`, `skid.png`, `blob_shadow.png` |
+| `textures` | Godot `generate.gd` | `surface_noise.png`, `ground_detail.png` (R soil, G grass, B concrete), `smoke_flipbook.png`, `fire_flipbook.png` (4x4), `flash.png`, `scorch.png`, `skid.png`, `blob_shadow.png` |
 | `rock_mesa` | Blender `generate.py` | `rock_mesa.glb` (~8 m wide, 4 m tall) |
 | `ramp` | Blender `generate.py` | `ramp.glb` (matches `arenas/prefabs/ramp.tscn`) |
 | `wall` | Blender `generate.py` | `wall.glb` (matches `arenas/prefabs/wall.tscn`) |

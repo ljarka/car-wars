@@ -7,6 +7,7 @@ extends RefCounted
 
 const LAYER_WORLD: int = 1
 const PLAYABLE_COLLIDER_BOUND_M: float = 84.0
+const DETAIL_TEX: String = "res://assets/generated/textures/ground_detail.png"
 const NOISE_TEX: String = "res://assets/generated/textures/surface_noise.png"
 const ROAD_SHADER: String = "res://assets/look/road_surface.gdshader"
 ## Road strip heights over the ground: lift + idx * step, capped below `PickupPad.BASE_HEIGHT_M`.
@@ -149,6 +150,8 @@ static func _road_materials() -> Dictionary:
 	var dirt := _road_mat(shader, noise, Color(0.41, 0.31, 0.20), Color(0.55, 0.44, 0.30), Color(0.22, 0.16, 0.10), 0.78, 0.32, 0.96)
 	var asphalt := _road_mat(shader, noise, Color(0.21, 0.21, 0.22), Color(0.35, 0.34, 0.33), Color(0.08, 0.08, 0.09), 0.68, 0.65, 0.92)
 	var snow := _road_mat(shader, noise, Color(0.70, 0.76, 0.84), Color(0.80, 0.86, 0.93), Color(0.52, 0.58, 0.66), 0.6, 0.12, 0.85)
+	asphalt.set_shader_parameter(&"detail_mix", Vector3(0.0, 0.0, 1.0))
+	snow.set_shader_parameter(&"detail_mix", Vector3(0.0, 0.0, 1.0))
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.52, 0.1)
 	glow.emission_enabled = true
@@ -162,7 +165,7 @@ static func _road_mat(shader: Shader, noise: Texture2D, base: Color, worn: Color
 	var m := ShaderMaterial.new()
 	m.shader = shader
 	var params: Dictionary = {
-		&"noise_tex": noise, &"base_color": base, &"worn_color": worn, &"crack_color": crack,
+		&"noise_tex": noise, &"detail_tex": load(DETAIL_TEX), &"base_color": base, &"worn_color": worn, &"crack_color": crack,
 		&"wear_amount": wear, &"crack_strength": cstr, &"roughness_val": rough,
 	}
 	for k: StringName in params:

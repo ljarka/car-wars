@@ -93,7 +93,8 @@ func apply(p: LookPalette) -> void:
 	sun.light_energy = p.sun_energy
 	sun.rotation_degrees = Vector3(-p.sun_elevation_deg, p.sun_azimuth_deg, 0.0)
 	globals = {&"look_surface_0": p.surface_0, &"look_surface_1": p.surface_1,
-		&"look_surface_2": p.surface_2, &"look_surface_3": p.surface_3, &"look_accent": p.accent}
+		&"look_surface_2": p.surface_2, &"look_surface_3": p.surface_3, &"look_accent": p.accent,
+		&"look_ground_detail": p.ground_detail}
 	for key: StringName in globals:
 		RenderingServer.global_shader_parameter_set(key, globals[key])
 	ParticlePresets.dust_tint = p.dust_tint
