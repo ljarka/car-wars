@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bw3kge02yydsp"
-path="res://.godot/imported/station_station_baked.png-f8bcc6260f719878f34e7cfcb83cbaa9.ctex"
+path.s3tc="res://.godot/imported/station_station_baked.png-f8bcc6260f719878f34e7cfcb83cbaa9.s3tc.ctex"
+path.etc2="res://.godot/imported/station_station_baked.png-f8bcc6260f719878f34e7cfcb83cbaa9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9a24920939f2a291462972e6359941c9"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generated/alpine_kit/station_station_baked.png"
-dest_files=["res://.godot/imported/station_station_baked.png-f8bcc6260f719878f34e7cfcb83cbaa9.ctex"]
+dest_files=["res://.godot/imported/station_station_baked.png-f8bcc6260f719878f34e7cfcb83cbaa9.s3tc.ctex", "res://.godot/imported/station_station_baked.png-f8bcc6260f719878f34e7cfcb83cbaa9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

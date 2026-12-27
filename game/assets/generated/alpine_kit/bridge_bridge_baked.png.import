@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vtnrk32ocpth"
-path="res://.godot/imported/bridge_bridge_baked.png-d10203dd04d59679bc1a23bf0cbc8e0c.ctex"
+path.s3tc="res://.godot/imported/bridge_bridge_baked.png-d10203dd04d59679bc1a23bf0cbc8e0c.s3tc.ctex"
+path.etc2="res://.godot/imported/bridge_bridge_baked.png-d10203dd04d59679bc1a23bf0cbc8e0c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "36b2cef9bf3bed539184745f9786f5b8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generated/alpine_kit/bridge_bridge_baked.png"
-dest_files=["res://.godot/imported/bridge_bridge_baked.png-d10203dd04d59679bc1a23bf0cbc8e0c.ctex"]
+dest_files=["res://.godot/imported/bridge_bridge_baked.png-d10203dd04d59679bc1a23bf0cbc8e0c.s3tc.ctex", "res://.godot/imported/bridge_bridge_baked.png-d10203dd04d59679bc1a23bf0cbc8e0c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

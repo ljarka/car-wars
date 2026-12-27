@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-066 Compressed model textures (2026-12-27)
+
+- 63 textures that Godot extracted from models (`compress/mode=0`: raw RGBA in GPU memory) now use
+  VRAM compression (`mode=2`: ETC2 on phones). Godot's editor makes this switch when a texture is first
+  drawn in it; a headless import never does. Import settings only: no picture, model or code changed.
+- Texture memory in a battle, whole game, from the renderer: Frost Pass 136 -> 106 MB, Prairie Farm
+  124 -> 103 MB (measured with S3TC, the desktop twin of ETC2 with the same size per pixel).
+- Imported files grow from 14.0 to 16.7 MB, so expect the APK to grow by up to about 3 MB.
+- Left as they are: palettes without mipmaps (`colormap.png`), clouds, sea and island maps, skylines, UI.
+- `test_texture_compression.gd` fails when a new model texture is not compressed.
+- Look: `docs/screenshots/t066/` (after = the ETC2 data). Not checked: a real phone (FPS, loading time).
+
 ## Release from a phone browser (2026-12-26)
 
 - `release.yml` can be started by hand (Actions → Release → Run workflow, version typed in); it

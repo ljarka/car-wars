@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7jujjcaowwr4"
-path="res://.godot/imported/car_03_Image_6.jpg-f0e747eb342813f6e79c473eaefb0ef8.ctex"
+path.s3tc="res://.godot/imported/car_03_Image_6.jpg-f0e747eb342813f6e79c473eaefb0ef8.s3tc.ctex"
+path.etc2="res://.godot/imported/car_03_Image_6.jpg-f0e747eb342813f6e79c473eaefb0ef8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "549787dea6c096f14b5b5f6cf6697ae3"
@@ -14,12 +16,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/sketchfab_cars/car_03_Image_6.jpg"
-dest_files=["res://.godot/imported/car_03_Image_6.jpg-f0e747eb342813f6e79c473eaefb0ef8.ctex"]
+dest_files=["res://.godot/imported/car_03_Image_6.jpg-f0e747eb342813f6e79c473eaefb0ef8.s3tc.ctex", "res://.godot/imported/car_03_Image_6.jpg-f0e747eb342813f6e79c473eaefb0ef8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +31,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
