@@ -30,10 +30,12 @@ func _ready() -> void:
 	_build_portal(0.0, true, Color(0.14, 0.78, 0.28), "RURA · WARP")
 	_build_portal(_length, false, Color(1.0, 0.72, 0.12), "RURA · WARP")
 	_slide_sfx = AudioStreamPlayer.new()
+	_slide_sfx.bus = AudioCatalog.SFX_BUS
 	_slide_sfx.stream = AudioCatalog.load_stream(AudioCatalog.BOOST_IGNITE, true)
 	_slide_sfx.volume_db = -3.0
 	add_child(_slide_sfx)
 	_portal_sfx = AudioStreamPlayer.new()
+	_portal_sfx.bus = AudioCatalog.SFX_BUS
 	_portal_sfx.volume_db = -2.0
 	add_child(_portal_sfx)
 

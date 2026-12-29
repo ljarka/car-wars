@@ -70,6 +70,7 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.follow(_car, 0)
 	_ring_sfx = AudioStreamPlayer.new()
+	_ring_sfx.bus = AudioCatalog.SFX_BUS
 	_ring_sfx.stream = AudioCatalog.load_stream(AudioCatalog.PICKUP_CRATE)
 	add_child(_ring_sfx)
 	_car.landed.connect(func(v: float) -> void:

@@ -91,7 +91,7 @@ func _ready() -> void:
 	controller.look_dragged.connect(camera.orbit)
 	_audio = AudioDirector.new()
 	add_child(_audio)
-	_audio.follow(_cars[PLAYER_SLOT], PLAYER_SLOT)
+	_audio.follow(_cars[PLAYER_SLOT], PLAYER_SLOT, _cars.size())
 	for car: ChassisPhysics in _cars:
 		car.landed.connect(func(v: float) -> void:
 			if car == camera.target:
@@ -124,6 +124,10 @@ func _ready() -> void:
 	hud = (load(HUD_SCENE) as PackedScene).instantiate()
 	add_child(hud)
 	hud.call("bind", self)
+	var hits := HitFeedback.new()
+	hits.name = "HitFeedback"
+	hud.get_node("Root").add_child(hits)
+	hits.setup(camera.camera, _cars, local_slot, auth)
 	DebugOverlay.attach_input(controller)
 	DebugOverlay.extra_snapshot = _debug_snapshot
 	_connect_pause()
@@ -167,7 +171,7 @@ func boost_meter(slot: int) -> BoostMeter:
 ## T-023: the Guest's engine audio follows its own car (slot 1), not the Host's.
 func follow_audio(slot: int) -> void:
 	if _audio != null and slot >= 0 and slot < _cars.size():
-		_audio.follow(_cars[slot], slot)
+		_audio.follow(_cars[slot], slot, _cars.size())
 
 
 func set_paused(on: bool) -> void:

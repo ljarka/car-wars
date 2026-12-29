@@ -5,7 +5,7 @@
 ## Look-around: while the target is (nearly) stopped, `orbit(relative_px)` swings the camera around
 ## it (drag right = the car turns right under the finger); once it moves again the orbit eases
 ## back behind the car. Public: `target` (Node3D; a ChassisPhysics enables the boost FOV),
-## `add_trauma(amount)`, `snap()` (jump to the follow pose), `camera` (the Camera3D child),
+## `add_trauma(amount)`, `raise_trauma(amount)`, `snap()` (jump to the follow pose), `camera` (the Camera3D child),
 ## `orbit(relative)`, `can_orbit()`, `orbit_yaw_deg` / `orbit_pitch_deg` (0 = classic chase).
 ## Slow-mo (T-012): on `SlowMoDirector.started` the look point swings toward the focus (wreck /
 ## impact) by `camera.slowmo_focus_weight` for the real-time window; a KO adds `vfx.ko_trauma`.
@@ -42,6 +42,9 @@ func _ready() -> void:
 	camera.far = CAMERA_FAR_M
 	camera.fov = Tuning.get_float("camera.base_fov_deg")
 	add_child(camera)
+	var shake := CombatShake.new()
+	add_child(shake)
+	shake.setup(self)
 	SlowMoDirector.started.connect(_on_slow_mo_started)
 	SlowMoDirector.ended.connect(_on_slow_mo_ended)
 
@@ -82,6 +85,11 @@ func _on_slow_mo_ended(_reason: StringName) -> void:
 ## Adds screen-shake trauma (0..1, squared for the offset), decays in real time.
 func add_trauma(amount: float) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
+
+
+## Like `add_trauma`, but blasts and hits of one moment do not pile up: the strongest one counts.
+func raise_trauma(amount: float) -> void:
+	_trauma = maxf(_trauma, clampf(amount, 0.0, 1.0))
 
 
 func snap() -> void:
@@ -197,4 +205,6 @@ func _update_fov(real_delta: float) -> void:
 func _update_shake(real_delta: float) -> void:
 	_trauma = maxf(0.0, _trauma - Tuning.get_float("camera.trauma_decay_per_s") * real_delta)
 	var amount: float = _trauma * _trauma * Tuning.get_float("camera.shake_intensity")
+	if not Tuning.get_bool("camera.shake_enabled"):
+		amount = 0.0
 	camera.position = Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0), 0.0) * amount

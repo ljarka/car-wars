@@ -432,6 +432,8 @@ flags) — no cheating physics. It navigates the arena's waypoint graph and swit
   60/120 Hz while the simulation itself is slowed.
 - **Situational Awareness (No Minimap):** off-screen enemy edge arrow (with distance) + flashing
   `INCOMING!` / `RAKIETA!` warning when a Homing Missile, Swarm Storm, or Sky Mortar targets you.
+- **Combat feedback (T-067):** marker where the own shot landed + metal tick; red arc toward whoever hit you;
+  blasts shake the camera by distance (switch in Settings); shots and blasts fade with distance and pan.
 - **HUD Layout:** top: HP bars mirrored left / right of the timer (fighting-game style, each drains
   toward its outer edge) + round pips + Pause; bottom-left **Golden Special Button** + Standard
   Weapon card; bottom-right throttle slider whose knob is the Boost meter; thin tilt gauge

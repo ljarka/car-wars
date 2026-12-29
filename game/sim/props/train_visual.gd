@@ -149,6 +149,7 @@ func _build_headlight() -> void:
 
 func _player(sound: String, loop: bool, size: float) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
+	p.bus = AudioCatalog.SFX_BUS
 	p.stream = AudioCatalog.load_stream(SFX % sound, loop)
 	p.unit_size = size
 	p.max_distance = 260.0

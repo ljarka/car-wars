@@ -128,6 +128,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-063 Solo tournament: five fights and a boss](T-063-solo-tournament.md) | owner request | `game/ui/`, `game/core/` | done (Claude Code, 2026-12-26; waiting for owner: difficulty check on a phone) |
 | [T-064 Vivid colours, sharp ground](T-064-vivid-colours-sharp-ground.md) | owner request | `game/assets/look/`, `game/arenas/arena_decor.gd`, `tools/assets/textures/` | done (Claude Code, 2026-12-27; waiting for owner: phone look and FPS check) |
 | [T-066 Compressed model textures](T-066-compressed-model-textures.md) | owner request | `game/assets/**/*.import`, `game/tests/unit/` | done (Claude Code, 2026-12-27; waiting for owner: phone FPS check) |
+| [T-067 Combat feel: hits, blasts, sound](T-067-combat-feel.md) | owner request | `game/sim/`, `game/ui/hud/` | done (Claude Code, 2026-12-27; waiting for owner: phone listening and look check) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 
