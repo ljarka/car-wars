@@ -19,6 +19,7 @@ var _opponent_rounds: int = 1
 var _damage_dealt: int = 340
 var _career_wins: int = 1
 var _career_losses: int = 0
+var _tournament_stars: int = -1  # -1 = not a tournament fight
 
 @onready var _safe: MarginContainer = $Safe
 @onready var _outcome_lbl: Label = $Safe/Center/Card/Box/OutcomeLabel
@@ -57,6 +58,13 @@ func configure(winner_slot: int, player_slot: int, host_wins: int, guest_wins: i
 		refresh_labels()
 
 
+## T-063: a tournament fight. Won: its stars and one button on to the ladder; else try again.
+func show_tournament(stars: int) -> void:
+	_tournament_stars = stars
+	if is_node_ready():
+		refresh_labels()
+
+
 func refresh_labels() -> void:
 	if _outcome > 0:
 		_outcome_lbl.text = tr("RESULTS_VICTORY")
@@ -72,6 +80,15 @@ func refresh_labels() -> void:
 	_record_lbl.text = tr("RESULTS_RECORD") % [_career_wins, _career_losses]
 	_rematch_btn.text = tr("RESULTS_REMATCH")
 	_back_btn.text = tr("RESULTS_BACK")
+	if _tournament_stars >= 0:
+		var won: bool = _outcome > 0
+		_rematch_btn.visible = not won
+		_rematch_btn.text = tr("TOUR_TRY_AGAIN")
+		if won:
+			_back_btn.add_theme_stylebox_override("normal", _rematch_btn.get_theme_stylebox("normal"))
+		_back_btn.text = tr("TOUR_NEXT" if won else "TOUR_TO_LADDER")
+		_record_lbl.text = TournamentScreen.stars_text(_tournament_stars) if won else tr("TOUR_LOST_HINT")
+		_record_lbl.add_theme_font_size_override("font_size", 56 if won else 24)
 
 
 func _notification(what: int) -> void:

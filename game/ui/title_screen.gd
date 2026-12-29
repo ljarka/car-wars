@@ -14,6 +14,7 @@ signal multiplayer_pressed
 signal settings_pressed
 signal sandbox_pressed
 signal missions_pressed
+signal tournament_pressed
 
 var profile: ProfileStore = null
 
@@ -24,6 +25,7 @@ var profile: ProfileStore = null
 @onready var _title_lbl: Label = $Safe/VBox/Center/Card/CardBox/TitleLabel
 @onready var _tagline_lbl: Label = $Safe/VBox/Center/Card/CardBox/TaglineLabel
 @onready var _solo_btn: Button = $Safe/VBox/Center/Card/CardBox/SoloBtn
+@onready var _tournament_btn: Button = $Safe/VBox/Center/Card/CardBox/TournamentBtn
 @onready var _mp_btn: Button = $Safe/VBox/Center/Card/CardBox/MultiplayerBtn
 @onready var _settings_btn: Button = $Safe/VBox/Center/Card/CardBox/SettingsBtn
 @onready var _sandbox_btn: Button = $Safe/VBox/Center/Card/CardBox/SandboxBtn
@@ -36,6 +38,7 @@ func _ready() -> void:
 		profile.apply_locale()
 	_apply_safe_area()
 	_solo_btn.pressed.connect(func() -> void: solo_pressed.emit())
+	_tournament_btn.pressed.connect(func() -> void: tournament_pressed.emit())
 	_mp_btn.pressed.connect(func() -> void: multiplayer_pressed.emit())
 	_settings_btn.pressed.connect(func() -> void: settings_pressed.emit())
 	_sandbox_btn.pressed.connect(func() -> void: sandbox_pressed.emit())
@@ -59,6 +62,7 @@ func refresh_labels() -> void:
 	_title_lbl.text = tr("TITLE_GAME")
 	_tagline_lbl.text = tr("TITLE_TAGLINE")
 	_solo_btn.text = tr("TITLE_SOLO")
+	_tournament_btn.text = tr("TITLE_TOURNAMENT")
 	_mp_btn.text = tr("TITLE_2P")
 	_settings_btn.text = tr("TITLE_SETTINGS")
 	_sandbox_btn.text = tr("TITLE_SANDBOX")

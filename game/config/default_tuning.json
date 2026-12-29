@@ -119,6 +119,7 @@
   "bot.dummy_speed_scale": 0.45,
   "bot.stuck_s": 2.0,
   "bot.repair_hp_ratio": 0.4,
+  "bot.boss_hp_mult": 1.2,
   "bot.easy.reaction_s": 0.6,
   "bot.easy.aim_noise_deg": 12.0,
   "bot.easy.special_chance": 0.15,

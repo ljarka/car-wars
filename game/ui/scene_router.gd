@@ -23,6 +23,8 @@ var selected_arena: String = ArenaRegistry.DESERT_CANYON
 var selected_mission_arena: String = ArenaRegistry.EDUCATION_TOWN
 var selected_difficulty: int = BotBrain.Difficulty.NORMAL
 var current_screen: Node = null
+## T-063: Title -> TOURNAMENT ladder and its fights.
+var tournament: TournamentFlow = TournamentFlow.new(self)
 
 var _host_parent: Node = null
 var _last_seed: int = 0
@@ -237,6 +239,7 @@ func _wire_title(scr: TitleScreen) -> void:
 	scr.multiplayer_pressed.connect(func() -> void: call_deferred("goto_multiplayer"))
 	scr.settings_pressed.connect(func() -> void: call_deferred("goto_settings"))
 	scr.sandbox_pressed.connect(func() -> void: call_deferred("goto_sandbox_garage"))
+	scr.tournament_pressed.connect(func() -> void: tournament.goto_ladder.call_deferred())
 	scr.missions_pressed.connect(func() -> void: call_deferred("goto_missions_garage"))
 
 

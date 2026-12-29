@@ -5,7 +5,7 @@
 ## `match_seed`, `auto_start`, `is_networked`, `spawn_points`, `arena`, `controller`, `camera`,
 ## `combat`, `match_controller`, `hud`, `configure(...)`, `get_car(slot)`,
 ## `bot_vehicles` (T-059, set before `add_child`: co-op, the bots in slots 2+), `local_slot`,
-## `is_coop()`, `car_count()`, `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `set_paused(on)`.
+## `foe_hp_scale`, `quit_handler` (T-063), `is_coop()`, `car_count()`, `set_car_driver(slot, driver)`, `get_driver(slot)`, `boost_meter(slot)`, `set_paused(on)`.
 class_name BattleScene
 extends Node3D
 
@@ -36,6 +36,9 @@ var bots: Array[BotBrain] = []
 var bot_vehicles: PackedStringArray = PackedStringArray()
 ## The player on this phone: its camera, HUD and audio (2P Guest: 1).
 var local_slot: int = PLAYER_SLOT
+## T-063, set before `add_child`: HP multiplier of the solo rival; what Pause -> Quit does (else Title).
+var foe_hp_scale: float = 1.0
+var quit_handler: Callable = Callable()
 
 var _cars: Array[ChassisPhysics] = []
 var _drivers: Array[Object] = []
@@ -103,6 +106,7 @@ func _ready() -> void:
 	combat.setup(_cars, _meters, ArenaBuilder.pad_specs(layout), match_seed, auth,
 			ArenaBuilder.prop_specs(layout))
 	combat.set_spawn_points(spawn_points)
+	combat.hulls[TARGET_SLOT].hp_scale = foe_hp_scale
 	for slot: int in range(Teams.PLAYERS if is_coop() else TARGET_SLOT, _cars.size()):
 		var bot := BotBrain.new()
 		bot.setup(slot, _cars[PLAYER_SLOT], combat, ArenaBuilder.waypoints(layout),
@@ -255,7 +259,10 @@ func _connect_pause() -> void:
 		set_paused(false))
 	_pause.quit_requested.connect(func() -> void:
 		set_paused(false)
-		SceneRouter.call_deferred("goto_title"))
+		if quit_handler.is_valid():
+			quit_handler.call()
+		else:
+			SceneRouter.call_deferred("goto_title"))
 
 
 func _debug_snapshot() -> Dictionary:

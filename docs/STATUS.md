@@ -1,6 +1,6 @@
 # Car Wars — Status
 
-Updated: 2026-12-25 · Keep this file **short (< 120 lines)**: current state only. Finished-task
+Updated: 2026-12-26 · Keep this file **short (< 120 lines)**: current state only. Finished-task
 hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
@@ -15,7 +15,7 @@ What the game has today: 4 combat cars + Nova (`prototype`), 6 arenas (Desert Ca
 Ring, Rooftop Helipad, Prairie Farm, Frost Pass, Paradise Island (T-060)) + sandbox, 5 weapons + 5 Specials, smashable hay bales &
 barrels, slow-mo, Best-of-3 vs. tactical AI bot (Easy/Normal/Hard), Title / Settings / Garage 3D /
 Arena Select / Results, EN+PL, 2P over LAN + Nearby with a 1-tap Shared Lobby (connect-first, then
-pick car & arena), 2P duel or both players together against two bots (T-059), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
+pick car & arena), Solo tournament of five fights with a boss (T-063), 2P duel or both players together against two bots (T-059), `DBG` / `COPY FOR AI`, `TUNE`, crash reports, ElevenLabs SFX + music (ADR 0022),
 Face-Cam PiP (optional).
 
 **Next: vehicle packs (ADR 0023, `T-027a`–`T-028b`).** Cars downloaded from the owner's curated
@@ -69,6 +69,7 @@ None of these blocks T-024; record the result here (and drop the line) when done
   setting, FPS on Warsaw at scale 0.8: `./scripts/export-ios.sh --install`.
 - **Frost Pass (T-057, T-058)** — FPS on a phone, best while the train passes; how slippery the lake
   feels (`TUNE`: `driving.ice_*`); train frequency, speed, damage, loudness (`TUNE`: `train.*`).
+- **Tournament (T-063)** — is the difficulty right, above all the boss (`bot.boss_hp_mult`)?
 - **Vivid colours, sharp ground (T-064)** — `DBG` GPU ms / FPS before and after; does the ground shimmer while driving.
 - **Fewer draw calls (T-061)** — `DBG` GPU ms / FPS on the same arena before and after the update.
 - **Compressed model textures (T-066)** — `DBG` GPU ms / FPS on Frost Pass before and after; car paint up close.

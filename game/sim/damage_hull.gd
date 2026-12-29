@@ -4,7 +4,7 @@
 ## Public: `slot`, `hp`, `max_hp`, `invulnerable`, `setup(car, slot)`, `teardown()`,
 ## `apply_damage(amount, source, hit_pos)`, `queue_aggregated_damage(amount, source, hit_pos)`,
 ## `heal(amount)`, `set_hp(value)`, `set_invulnerable(duration_s)`, `is_alive()`, `reset_round()`,
-## `allies` (T-059: rams by these cars do no damage), signal `hp_changed(slot, hp, max_hp)`. `exclusive_source` (T-013): when set, only damage with that
+## `allies` (T-059: rams by these cars do no damage), `hp_scale`, signal `hp_changed(slot, hp, max_hp)`. `exclusive_source` (T-013): when set, only damage with that
 ## `source` lands (a car held in the Compactor is immune to everything else).
 class_name DamageHull
 extends Node
@@ -17,6 +17,8 @@ var max_hp: int = 100
 var invulnerable: bool = false
 var exclusive_source: String = ""
 var allies: Array[ChassisPhysics] = []
+## T-063: multiplies the car's max HP (tournament boss); applied from the next `reset_round()`.
+var hp_scale: float = 1.0
 
 var _car: ChassisPhysics = null
 var _invuln_left_s: float = 0.0
@@ -79,7 +81,7 @@ func reset_round() -> void:
 	if _auth == null or not _auth.require(&"set_hp"):
 		return
 	var vid: String = _car.vehicle_id if _car != null else "prototype"
-	max_hp = Tuning.get_int("vehicles.%s.max_hp" % vid)
+	max_hp = roundi(Tuning.get_int("vehicles.%s.max_hp" % vid) * hp_scale)
 	hp = max_hp
 	invulnerable = false
 	exclusive_source = ""

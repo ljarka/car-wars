@@ -15,7 +15,7 @@ profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singl
 - `sim_event_schema.gd` (`SimEventSchema`), `snapshot_state.gd` (`SnapshotState`) — ADR 0015,
   **shared append-only**; `flight_recorder.gd` (`FlightRecorder`) — docs/debug-protocol.md §3.
 - `net_codec.gd`, `net_codec_{input,snapshot,reliable,facecam}.gd`; `face_cam_mode.gd` (`FaceCamMode`).
-- `aim_assist.gd` (T-010 cones), `mortar_math.gd` (T-011); `profile_store.gd` (`ProfileStore`, T-019);
+- `aim_assist.gd` (T-010 cones), `mortar_math.gd` (T-011); `profile_store.gd` (`ProfileStore`, T-019), `tournament_progress.gd` (`TournamentProgress`, T-063: `record_win/record_loss/restart`, stars, record);
   `qr_reed_solomon.gd` (`QrReedSolomon`) + `qr_encoder.gd` (`QrEncoder`, ISO 18004 V1–14 ECC M).
 
 ## Public API

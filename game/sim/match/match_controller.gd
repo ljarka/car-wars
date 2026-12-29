@@ -5,7 +5,7 @@
 ## Results are per team (`Teams`, T-059): winner / `total_damage` index 0 = Host or both players in
 ## co-op, 1 = Guest or the bots; a co-op round ends when one whole team is wrecked.
 ## Public: `Phase`, `phase`, `round_index`, `round_time_left_s`, `countdown_left_s`,
-## `host_wins`, `guest_wins`, `match_winner`, `total_damage`, `sudden_death`, `setup(...)`,
+## `host_wins`, `guest_wins`, `match_winner`, `total_damage`, `sudden_death`, `fought_s`, `setup(...)`,
 ## `teardown()`, `start_match(match_id)`, `start_from_net(match_start)`, `is_cars_frozen()`,
 ## `set_paused(on, is_networked)`.
 class_name MatchController
@@ -31,6 +31,7 @@ var guest_wins: int = 0
 var match_winner: int = RoundRules.DRAW
 var total_damage: PackedInt32Array = PackedInt32Array([0, 0])
 var sudden_death: bool = false
+var fought_s: float = 0.0  # sim time spent fighting, all rounds (T-063)
 
 var _cars: Array[ChassisPhysics] = []
 var _combat: CombatRig = null
@@ -184,6 +185,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _combat == null or _combat.hulls.size() < 2:
 		return
+	fought_s += delta
 	var hp0: Vector2i = Teams.team_hp(0, _combat.hulls)
 	var hp1: Vector2i = Teams.team_hp(1, _combat.hulls)
 	var ko: Dictionary = RoundRules.ko_winner(hp0.x, hp1.x)
