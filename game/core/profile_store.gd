@@ -26,6 +26,8 @@ var audio_music: bool = true
 var haptics_enabled: bool = true
 var debug_overlay: bool = false
 var quality_preset: String = "auto"
+## T-068: single graphics options changed on top of the preset (`GraphicsOptions`); empty = plain preset.
+var graphics: Dictionary = {}
 var language: String = "auto"
 var wins: int = 0
 var losses: int = 0
@@ -57,6 +59,7 @@ func reset_defaults() -> void:
 	haptics_enabled = true
 	debug_overlay = false
 	quality_preset = "auto"
+	graphics = {}
 	language = "auto"
 	wins = 0
 	losses = 0
@@ -117,6 +120,7 @@ func to_dict() -> Dictionary:
 		"haptics_enabled": haptics_enabled,
 		"debug_overlay": debug_overlay,
 		"quality_preset": quality_preset if quality_preset in QUALITY_PRESETS else "auto",
+		"graphics": GraphicsOptions.sanitize(graphics),
 		"language": language if language in LANGUAGES else "auto",
 		"wins": maxi(0, wins),
 		"losses": maxi(0, losses),
@@ -137,6 +141,7 @@ func from_dict(d: Dictionary) -> void:
 	debug_overlay = bool(d.get("debug_overlay", false))
 	var q: String = str(d.get("quality_preset", "auto")).to_lower()
 	quality_preset = q if q in QUALITY_PRESETS else "auto"
+	graphics = GraphicsOptions.sanitize(d.get("graphics"))
 	var lang: String = str(d.get("language", "auto")).to_lower()
 	language = lang if lang in LANGUAGES else "auto"
 	wins = maxi(0, int(d.get("wins", 0)))
@@ -221,23 +226,24 @@ static func apply_tilt_preset(tuning: TuningConfig, preset: String) -> void:
 	tuning.set_value("controls.gyro_max_tilt_deg", float(TILT_DEGREES[key]))
 
 
-## 3D render scale per Graphics quality preset on phones (T-038); "auto" keeps the project's
-## Android default (`rendering/scaling_3d/scale.android`, 0.6 since T-042: on the owner's phone
-## 0.75 -> 0.6 took Warsaw from ~40 to 54-59 FPS). Desktop always renders at 1.0.
-const QUALITY_SCALE_3D: Dictionary = {"high": 0.9, "low": 0.5}
+## The options in force: the preset with the player's own changes on top.
+func graphics_values() -> Dictionary:
+	return GraphicsOptions.resolve(quality_preset, graphics)
 
 
-## Applies the Graphics quality preset (T-038; it used to be saved but never read): Low turns
-## sun shadows + glow off (`vfx.low_quality`) and lowers the 3D render scale on phones.
-## `set_low_flag` = false at boot so a `TUNE` override of `vfx.low_quality` is kept.
-func apply_quality(tuning: TuningConfig, root: Viewport, set_low_flag: bool) -> void:
-	if tuning != null and (set_low_flag or quality_preset == "low"):
-		tuning.set_value("vfx.low_quality", quality_preset == "low")
-	if root == null:
-		return
-	var base: float = float(ProjectSettings.get_setting_with_override("rendering/scaling_3d/scale"))
-	var mobile: bool = OS.has_feature("android") or OS.has_feature("ios")
-	root.scaling_3d_scale = float(QUALITY_SCALE_3D.get(quality_preset, base)) if mobile else base
+## Changes one option; a value equal to the preset's is not a change.
+func set_graphics(key: String, value: Variant) -> void:
+	graphics.erase(key)
+	if graphics_values()[key] != value:
+		graphics[key] = value
+
+
+## Applies the graphics options (T-038, T-068): sun shadows, glow and particle counts through local
+## `vfx.*` keys, render scale and edge smoothing on `root`. `set_flags` = false at boot so that a
+## `TUNE` override of the `vfx.*` keys is kept while the player is on a plain Auto / High.
+func apply_quality(tuning: TuningConfig, root: Viewport, set_flags: bool) -> void:
+	var own: bool = quality_preset == "low" or not graphics.is_empty()
+	GraphicsOptions.apply(graphics_values(), tuning, root, set_flags or own)
 
 
 static func apply_tilt_enabled(tuning: TuningConfig, on: bool) -> void:

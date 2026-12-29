@@ -148,6 +148,8 @@
   "audio.slowmo_music_duck_db": -10.0,
   "audio.incoming_beep_interval_s": 0.42,
   "vfx.low_quality": false,
+  "vfx.sun_shadows": true,
+  "vfx.glow": true,
   "vfx.dust_min_speed_mps": 4.0,
   "vfx.brake_light_decel_mps2": 5.0,
   "vfx.skid_min_speed_mps": 6.0,

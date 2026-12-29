@@ -1,7 +1,7 @@
 ## Applies the shared look to an arena (ADR 0016 item 1): duplicates `world_environment_base.tres`,
 ## recolours sky / fog / ambient from a `LookPalette`, sets the `look_*` global shader uniforms
-## read by `world_surface.gdshader`, and creates the one shadowed sun. `vfx.low_quality` turns
-## sun shadows and glow off (Low preset). Arena scenes contain one `ArenaLook` node.
+## read by `world_surface.gdshader`, and creates the one shadowed sun. `vfx.sun_shadows`
+## and `vfx.glow` switch them (Settings -> Graphics). Arena scenes contain one `ArenaLook` node.
 ## The sky is `look_sky.gdshader` (procedural gradient + optional painted horizon panorama from
 ## `LookPalette.skyline`, T-038; drifting cloud layer from `LookPalette.clouds`, T-040). Public:
 ## `base_environment`, `palette`, `apply(palette)`, `environment`, `sky_material`, `sun`,
@@ -115,11 +115,10 @@ static func _mobile() -> bool:
 
 
 func _apply_quality() -> void:
-	var low: bool = Tuning.get_bool("vfx.low_quality")
-	sun.shadow_enabled = not low
-	environment.glow_enabled = not low
+	sun.shadow_enabled = Tuning.get_bool("vfx.sun_shadows")
+	environment.glow_enabled = Tuning.get_bool("vfx.glow")
 
 
 func _on_tuning_changed(key: String, _value: Variant) -> void:
-	if key == "vfx.low_quality":
+	if key == "vfx.sun_shadows" or key == "vfx.glow":
 		_apply_quality()
