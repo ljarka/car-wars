@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1c6awg7t1fas"
-path="res://.godot/imported/tunnel_portal_tunnel_portal_baked.png-38ca12890e85bb1172a94d94768b9732.ctex"
+path.s3tc="res://.godot/imported/tunnel_portal_tunnel_portal_baked.png-38ca12890e85bb1172a94d94768b9732.s3tc.ctex"
+path.etc2="res://.godot/imported/tunnel_portal_tunnel_portal_baked.png-38ca12890e85bb1172a94d94768b9732.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7fbc678d88d52a96dd30f3ec7e1827ec"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generated/alpine_kit/tunnel_portal_tunnel_portal_baked.png"
-dest_files=["res://.godot/imported/tunnel_portal_tunnel_portal_baked.png-38ca12890e85bb1172a94d94768b9732.ctex"]
+dest_files=["res://.godot/imported/tunnel_portal_tunnel_portal_baked.png-38ca12890e85bb1172a94d94768b9732.s3tc.ctex", "res://.godot/imported/tunnel_portal_tunnel_portal_baked.png-38ca12890e85bb1172a94d94768b9732.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

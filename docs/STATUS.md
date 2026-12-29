@@ -70,6 +70,7 @@ None of these blocks T-024; record the result here (and drop the line) when done
 - **Frost Pass (T-057, T-058)** — FPS on a phone, best while the train passes; how slippery the lake
   feels (`TUNE`: `driving.ice_*`); train frequency, speed, damage, loudness (`TUNE`: `train.*`).
 - **Fewer draw calls (T-061)** — `DBG` GPU ms / FPS on the same arena before and after the update.
+- **Compressed model textures (T-066)** — `DBG` GPU ms / FPS on Frost Pass before and after; car paint up close.
 - **Feel checks** — T-007a tilt in both landscape sides; T-010/T-011 weapons; T-012 KO slow-mo and
   smoke; T-013 Crusher grab; T-014 the three Specials; throttle slider (ADR 0018).
 

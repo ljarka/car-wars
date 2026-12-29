@@ -28,11 +28,13 @@ particle flipbooks, `generated/` (outputs of `tools/assets/`), `LICENSE-ASSETS.m
   **Kit scales differ** (racing/industrial are miniature): set the scale per kit in the scene.
 - `kenney_impact-sounds/`, `kenney_sci-fi-sounds/` (lasers, explosions, engines),
   `kenney_interface-sounds/` — `.ogg` SFX.
+- Textures that Godot extracts from a new `.glb`: set `compress/mode=2` in their `.import`, re-import (T-066).
 - Each kit keeps its `License.txt`; GLBs reference `Textures/colormap.png` — keep it beside them.
 
 ## Public API
 - `res://assets/icon.svg`, `res://assets/kenney_<kit>/<model>.glb|.ogg`.
 
 ## Tests
+- `test_texture_compression.gd`: model textures are VRAM-compressed.
 - Loaded by the runner's load check; looks verified with `capture-scene.sh`
   (`res://tests/capture/kenney_preview.tscn` shows the 4 cars + props).

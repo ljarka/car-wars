@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djbug55ostw54"
-path="res://.godot/imported/locomotive_locomotive_baked.png-73270b758450a24549f2a350ef1d05e3.ctex"
+path.s3tc="res://.godot/imported/locomotive_locomotive_baked.png-73270b758450a24549f2a350ef1d05e3.s3tc.ctex"
+path.etc2="res://.godot/imported/locomotive_locomotive_baked.png-73270b758450a24549f2a350ef1d05e3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "25300ddce96d7519c1058b812290d231"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generated/alpine_kit/locomotive_locomotive_baked.png"
-dest_files=["res://.godot/imported/locomotive_locomotive_baked.png-73270b758450a24549f2a350ef1d05e3.ctex"]
+dest_files=["res://.godot/imported/locomotive_locomotive_baked.png-73270b758450a24549f2a350ef1d05e3.s3tc.ctex", "res://.godot/imported/locomotive_locomotive_baked.png-73270b758450a24549f2a350ef1d05e3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

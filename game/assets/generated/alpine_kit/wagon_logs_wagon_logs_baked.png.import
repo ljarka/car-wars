@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4bxy8qbnsgdo"
-path="res://.godot/imported/wagon_logs_wagon_logs_baked.png-217920a35b6dedbb5e32301d88bcd395.ctex"
+path.s3tc="res://.godot/imported/wagon_logs_wagon_logs_baked.png-217920a35b6dedbb5e32301d88bcd395.s3tc.ctex"
+path.etc2="res://.godot/imported/wagon_logs_wagon_logs_baked.png-217920a35b6dedbb5e32301d88bcd395.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0c4fb02c37ac06475432a5060bd7f854"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generated/alpine_kit/wagon_logs_wagon_logs_baked.png"
-dest_files=["res://.godot/imported/wagon_logs_wagon_logs_baked.png-217920a35b6dedbb5e32301d88bcd395.ctex"]
+dest_files=["res://.godot/imported/wagon_logs_wagon_logs_baked.png-217920a35b6dedbb5e32301d88bcd395.s3tc.ctex", "res://.godot/imported/wagon_logs_wagon_logs_baked.png-217920a35b6dedbb5e32301d88bcd395.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxe5m8nj6soou"
-path="res://.godot/imported/wagon_tank_wagon_tank_baked.png-08865d99fbbd9860b9912a049222e4a4.ctex"
+path.s3tc="res://.godot/imported/wagon_tank_wagon_tank_baked.png-08865d99fbbd9860b9912a049222e4a4.s3tc.ctex"
+path.etc2="res://.godot/imported/wagon_tank_wagon_tank_baked.png-08865d99fbbd9860b9912a049222e4a4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e7c0b15cef513e4dffcaa1ee25acb45a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generated/alpine_kit/wagon_tank_wagon_tank_baked.png"
-dest_files=["res://.godot/imported/wagon_tank_wagon_tank_baked.png-08865d99fbbd9860b9912a049222e4a4.ctex"]
+dest_files=["res://.godot/imported/wagon_tank_wagon_tank_baked.png-08865d99fbbd9860b9912a049222e4a4.s3tc.ctex", "res://.godot/imported/wagon_tank_wagon_tank_baked.png-08865d99fbbd9860b9912a049222e4a4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
