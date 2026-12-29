@@ -71,6 +71,7 @@ None of these blocks T-024; record the result here (and drop the line) when done
   feels (`TUNE`: `driving.ice_*`); train frequency, speed, damage, loudness (`TUNE`: `train.*`).
 - **Tournament (T-063)** — is the difficulty right, above all the boss (`bot.boss_hp_mult`)?
 - **Vivid colours, sharp ground (T-064)** — `DBG` GPU ms / FPS before and after; does the ground shimmer while driving.
+- **Graphics settings (T-068)** — FPS / GPU ms in `DBG` with smooth edges off and on, shadows off and on.
 - **Fewer draw calls (T-061)** — `DBG` GPU ms / FPS on the same arena before and after the update.
 - **Compressed model textures (T-066)** — `DBG` GPU ms / FPS on Frost Pass before and after; car paint up close.
 - **Combat feel (T-067)** — phone speaker loudness (hits, blasts, KO crack), shake, and FPS.

@@ -1,7 +1,7 @@
 ## Settings Screen (`ui:settings`, T-019, specs/game-design.md §1, §10).
 ## Edits ProfileStore fields and writes local TuningConfig keys (`controls.tilt_enabled`,
 ## `controls.gyro_max_tilt_deg`, `camera.shake_enabled`, `controls.debug_gestures`, `audio.music_enabled`,
-## `haptics.master_strength`) with zero duplication. All strings via `tr()`. Credits overlay (T-036).
+## `haptics.master_strength`) with zero duplication. All strings via `tr()`. Overlays: Credits (T-036), Graphics (T-068).
 class_name SettingsScreen
 extends Control
 
@@ -21,6 +21,7 @@ var _labels: Dictionary = {}
 var _buttons: Dictionary = {}
 var _nick_edit: LineEdit = null
 var _credits: CreditsPanel = null
+var _graphics: GraphicsPanel = null
 
 
 func _ready() -> void:
@@ -50,7 +51,7 @@ func _build_rows() -> void:
 	_add_button_row(_left_col, "tilt_on", "SETTINGS_TILT_STEER", _toggle_tilt)
 	_add_button_row(_left_col, "tilt_preset", "SETTINGS_TILT_PRESET", _cycle_tilt_preset)
 	_add_button_row(_left_col, "shake", "SETTINGS_CAMERA_SHAKE", _toggle_shake)
-	_add_button_row(_left_col, "quality", "SETTINGS_QUALITY", _cycle_quality)
+	_add_button_row(_left_col, "graphics", "GRAPHICS_TITLE", open_graphics)
 	_add_button_row(_left_col, "language", "SETTINGS_LANGUAGE", _cycle_language)
 
 	_add_button_row(_right_col, "sfx", "SETTINGS_AUDIO_SFX", _toggle_sfx)
@@ -63,6 +64,11 @@ func _build_rows() -> void:
 	_credits.name = "Credits"
 	_credits.visible = false
 	add_child(_credits)
+	_graphics = GraphicsPanel.new()
+	_graphics.name = "Graphics"
+	_graphics.visible = false
+	_graphics.closed.connect(refresh_labels)
+	add_child(_graphics)
 
 
 func _add_button_row(col: VBoxContainer, id: String, label_key: String, cb: Callable) -> void:
@@ -103,7 +109,7 @@ func refresh_labels() -> void:
 	var preset: String = ProfileStore.tilt_preset_of(Tuning.config)
 	_set_btn("tilt_preset", _tilt_label(preset))
 	_set_btn("shake", _on_off(Tuning.get_bool("camera.shake_enabled")))
-	_set_btn("quality", _quality_label(profile.quality_preset))
+	_set_btn("graphics", GraphicsPanel.preset_label(profile) + " ▸")
 	_set_btn("language", _lang_label(profile.language))
 	_set_btn("sfx", _on_off(profile.audio_sfx))
 	_set_btn("music", _on_off(profile.audio_music))
@@ -129,14 +135,6 @@ func _tilt_label(preset: String) -> String:
 	if preset == "wide":
 		return tr("SETTINGS_TILT_WIDE")
 	return tr("SETTINGS_TILT_NORMAL")
-
-
-func _quality_label(q: String) -> String:
-	if q == "high":
-		return tr("SETTINGS_QUALITY_HIGH")
-	if q == "low":
-		return tr("SETTINGS_QUALITY_LOW")
-	return tr("SETTINGS_QUALITY_AUTO")
 
 
 func _lang_label(lang: String) -> String:
@@ -173,15 +171,6 @@ func _cycle_tilt_preset() -> void:
 func _toggle_shake() -> void:
 	Tuning.set_value("camera.shake_enabled", not Tuning.get_bool("camera.shake_enabled"))
 	Tuning.save_now()
-	refresh_labels()
-
-
-func _cycle_quality() -> void:
-	var idx: int = ProfileStore.QUALITY_PRESETS.find(profile.quality_preset)
-	profile.quality_preset = ProfileStore.QUALITY_PRESETS[(idx + 1) % ProfileStore.QUALITY_PRESETS.size()]
-	profile.apply_quality(Tuning.config, get_tree().root, true)
-	Tuning.save_now()
-	profile.save()
 	refresh_labels()
 
 
@@ -228,6 +217,16 @@ func _toggle_dbg_gestures() -> void:
 	refresh_labels()
 
 
+## Opens the Graphics overlay (T-068).
+func open_graphics() -> void:
+	if _graphics != null and profile != null:
+		_graphics.open(profile)
+
+
+func graphics_panel() -> GraphicsPanel:
+	return _graphics
+
+
 ## Opens the Credits overlay (CC BY authors, ADR 0003).
 func open_credits() -> void:
 	if _credits != null:
@@ -241,6 +240,9 @@ func credits_panel() -> CreditsPanel:
 func _on_back() -> void:
 	if _credits != null and _credits.visible:
 		_credits.close()
+		return
+	if _graphics != null and _graphics.visible:
+		_graphics.close()
 		return
 	if profile != null:
 		profile.save()

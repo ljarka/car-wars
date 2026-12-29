@@ -8,7 +8,7 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `world_environment_base.tres` — shared sky, fog, glow, filmic tonemapping.
 - `look_palette.gd` (`LookPalette`) + `sandbox_palette.tres`, `sandbox_palette_low_sun.tres`.
 - `arena_look.gd` (`ArenaLook`) — duplicates base env, applies palette, sets `look_*` shader
-  globals, toggles sun shadow & glow on `vfx.low_quality` (Settings → Graphics quality Low, T-038);
+  globals, toggles sun shadow & glow on `vfx.sun_shadows` / `vfx.glow` (Settings → Graphics, T-068);
   phones: one shadow cascade over 55 m.
 - `world_surface.gdshader` + `surface_{metal,rock,ramp,accent}.tres`.
 - `ground_surface.gdshader` + `surface_{ground,grass,concrete}.tres` (T-064) — close-up detail from `ground_detail.png`; `LookPalette.ground_detail` = the arena's mix.

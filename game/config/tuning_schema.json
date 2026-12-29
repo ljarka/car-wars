@@ -1273,8 +1273,20 @@
   "vfx.low_quality": {
     "type": "bool",
     "unit": "",
-    "label_en": "Low quality effects (Low preset)",
-    "label_pl": "Efekty niskiej jakości (preset Low)"
+    "label_en": "Fewer particles (Low preset)",
+    "label_pl": "Mniej cząstek (preset Low)"
+  },
+  "vfx.sun_shadows": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Sun shadows",
+    "label_pl": "Cienie od słońca"
+  },
+  "vfx.glow": {
+    "type": "bool",
+    "unit": "",
+    "label_en": "Glow",
+    "label_pl": "Poświata"
   },
   "vfx.dust_min_speed_mps": {
     "type": "float",

@@ -4,6 +4,14 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-068 Graphics settings (2026-12-27)
+
+- Settings -> `Graphics` replaces the single quality row: preset (Auto / High / Low), resolution
+  50-100 %, shadows, smooth edges (4x MSAA), glow, full effects. Applied and saved at once
+  (`GraphicsOptions`, `ProfileStore.graphics`, `GraphicsPanel`). Changing one option shows "Custom".
+- New local keys `vfx.sun_shadows`, `vfx.glow`; `vfx.low_quality` now only halves particles.
+- The presets look as before; smooth edges are off in all of them. Not checked: a real phone (FPS cost of each option).
+
 ## Sound effects switch works (2026-12-27)
 
 - Settings → Sound effects was only saved, nothing read it. All sounds except the music (engine, weapons,

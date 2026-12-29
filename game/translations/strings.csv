@@ -165,6 +165,19 @@ SETTINGS_QUALITY,Graphics quality,Jakość grafiki
 SETTINGS_QUALITY_AUTO,Auto,Auto
 SETTINGS_QUALITY_HIGH,High,Wysoka
 SETTINGS_QUALITY_LOW,Low,Niska
+SETTINGS_QUALITY_CUSTOM,Custom,Własna
+GRAPHICS_TITLE,Graphics,Grafika
+GRAPHICS_PRESET_HINT,Sets all the options below at once,Ustawia naraz wszystkie opcje poniżej
+GRAPHICS_SCALE,Resolution,Rozdzielczość
+GRAPHICS_SCALE_HINT,Lower is smoother but blurrier,Niższa daje płynniejszą grę i mniej ostry obraz
+GRAPHICS_SHADOWS,Shadows,Cienie
+GRAPHICS_SHADOWS_HINT,The game runs faster without them,Bez nich gra działa płynniej
+GRAPHICS_SMOOTH,Smooth edges,Gładsze krawędzie
+GRAPHICS_SMOOTH_HINT,Removes jagged edges on cars and fences,Usuwa schodki na autach i płotach
+GRAPHICS_GLOW,Glow,Poświata
+GRAPHICS_GLOW_HINT,Soft light around fire and lamps,Miękkie światło wokół ognia i lamp
+GRAPHICS_EFFECTS,Full effects,Pełne efekty
+GRAPHICS_EFFECTS_HINT,Turn off for less smoke and dust,Po wyłączeniu jest mniej dymu i kurzu
 SETTINGS_LANGUAGE,Language,Język
 SETTINGS_LANG_AUTO,Auto,Auto
 SETTINGS_LANG_EN,English,English
