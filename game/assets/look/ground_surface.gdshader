@@ -11,8 +11,8 @@ global uniform vec3 look_ground_detail;  // LookPalette.ground_detail: which cha
 
 // 0 = palette ground, 1 = palette concrete.
 uniform int surface_slot : hint_range(0, 1) = 0;
-uniform sampler2D noise : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
-uniform sampler2D detail : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D detail : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 detail_mix = vec3(0.0);  // fixed channel weights; zero = the arena's
 uniform float detail_scale = 0.2;
 uniform float detail_strength = 0.9;

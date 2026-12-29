@@ -4,8 +4,8 @@ render_mode blend_mix, depth_draw_never, cull_back;
 uniform vec3 base_color : source_color = vec3(0.42, 0.32, 0.21);
 uniform vec3 worn_color : source_color = vec3(0.56, 0.45, 0.31);
 uniform vec3 crack_color : source_color = vec3(0.14, 0.11, 0.08);
-uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
-uniform sampler2D detail_tex : repeat_enable, filter_linear_mipmap;  // ground_detail.png (T-064)
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D detail_tex : repeat_enable, filter_linear_mipmap_anisotropic;  // ground_detail.png (T-064)
 uniform vec3 detail_mix = vec3(1.0, 0.0, 0.0);
 uniform float wear_amount : hint_range(0.0, 1.0) = 0.65;
 uniform float crack_strength : hint_range(0.0, 1.0) = 0.45;
