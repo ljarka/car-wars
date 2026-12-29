@@ -34,7 +34,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	profile = ProfileStore.load_default()
 	profile.apply_locale()
-	profile.apply_quality(Tuning.config, get_tree().root, false)
+	profile.apply_quality(Tuning.config, get_tree().root, false, Tuning.set_value)
 	AudioCatalog.set_sfx_enabled(profile.audio_sfx)
 	_load_vehicle_packs()
 	_load_arena_packs()

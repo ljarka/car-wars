@@ -114,7 +114,14 @@ static func _mobile() -> bool:
 	return OS.has_feature("mobile") or OS.get_environment("CARWARS_MOBILE_SHADOWS") == "1"
 
 
+func _exit_tree() -> void:
+	if Tuning.tuning_changed.is_connected(_on_tuning_changed):
+		Tuning.tuning_changed.disconnect(_on_tuning_changed)
+
+
 func _apply_quality() -> void:
+	if sun == null or environment == null:
+		return
 	sun.shadow_enabled = Tuning.get_bool("vfx.sun_shadows")
 	environment.glow_enabled = Tuning.get_bool("vfx.glow")
 

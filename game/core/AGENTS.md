@@ -56,4 +56,4 @@ profile). **Purity rule:** never reference scene-tree classes, `Engine.get_singl
 - `QrEncoder`: `encode(text) -> {size, version, modules}`, `to_image(text, module_px, quiet_modules) -> Image`.
 
 ## Tests
-- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`, `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`, `test_mortar_math.gd`, `test_profile_and_i18n.gd`, `test_library_qr.gd`.
+- `tests/unit/test_tuning_config.gd`, `test_throttle.gd`, `test_clocks.gd`, `test_input_controls.gd`, `test_sim_events.gd`, `test_flight_recorder.gd`, `test_authority_hooks.gd`, `test_aim_assist.gd`, `test_mortar_math.gd`, `test_profile_and_i18n.gd`, `test_graphics_options.gd`, `test_library_qr.gd`.

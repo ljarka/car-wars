@@ -18,6 +18,7 @@ const ROWS: Dictionary = {
 
 var profile: ProfileStore = null
 var buttons: Dictionary = {}
+var _margin: MarginContainer = null
 var _title: Label = null
 var _close_btn: Button = null
 var _texts: Dictionary = {}
@@ -30,15 +31,12 @@ func _ready() -> void:
 	dim.color = Color(0.03, 0.02, 0.02, 0.94)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 90)
-	for side: String in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
-	add_child(margin)
+	_margin = MarginContainer.new()
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin)
+	_apply_safe_area()
 	var panel := PanelContainer.new()
-	margin.add_child(panel)
+	_margin.add_child(panel)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
 	panel.add_child(vbox)
@@ -101,7 +99,7 @@ func _on_pressed(id: String) -> void:
 		profile.set_graphics("scale", GraphicsOptions.next_scale(float(now["scale"])))
 	else:
 		profile.set_graphics(id, not bool(now[id]))
-	profile.apply_quality(Tuning.config, get_tree().root, true)
+	profile.apply_quality(Tuning.config, get_tree().root, true, Tuning.set_value)
 	Tuning.save_now()
 	profile.save()
 	refresh_labels()
@@ -144,3 +142,20 @@ func _button(cb: Callable) -> Button:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		refresh_labels()
+	elif what == NOTIFICATION_RESIZED and is_node_ready():
+		_apply_safe_area()
+
+
+func _apply_safe_area() -> void:
+	if _margin == null:
+		return
+	var vp: Vector2 = get_viewport_rect().size
+	var sa: Rect2i = DisplayServer.get_display_safe_area()
+	var left: int = maxi(90, sa.position.x)
+	var top: int = maxi(28, sa.position.y)
+	var right: int = maxi(90, int(vp.x) - sa.end.x) if sa.size.x > 0 else 90
+	var bottom: int = maxi(28, int(vp.y) - sa.end.y) if sa.size.y > 0 else 28
+	_margin.add_theme_constant_override("margin_left", left)
+	_margin.add_theme_constant_override("margin_top", top)
+	_margin.add_theme_constant_override("margin_right", right)
+	_margin.add_theme_constant_override("margin_bottom", bottom)

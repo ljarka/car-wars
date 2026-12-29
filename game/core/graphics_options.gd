@@ -1,7 +1,8 @@
 ## Graphics options (T-068, Settings -> Graphics): what each quality preset means, the player's own
 ## changes on top of it, and applying the result. `values` = {scale, shadows, glow, effects, smooth}.
-## Public (static): `PRESETS`, `SCALES`, `base_scale()`, `resolve(preset, overrides)`,
-## `sanitize(raw)`, `next_scale(now)`, `apply(values, tuning, root, set_flags)`.
+## Public (static): `PRESETS`, `SCALES`, `SWITCHES`, `base_scale()`, `resolve(preset, overrides)`,
+## `sanitize(raw)`, `values_equal(key, a, b)`, `next_scale(now)`,
+## `apply(values, tuning, root, set_flags, flag_setter)`.
 class_name GraphicsOptions
 extends RefCounted
 
@@ -44,6 +45,12 @@ static func sanitize(raw: Variant) -> Dictionary:
 	return out
 
 
+static func values_equal(key: String, a: Variant, b: Variant) -> bool:
+	if key == "scale":
+		return is_equal_approx(float(a), float(b))
+	return bool(a) == bool(b)
+
+
 static func next_scale(now: float) -> float:
 	for s: float in SCALES:
 		if s > now + 0.001:
@@ -51,11 +58,19 @@ static func next_scale(now: float) -> float:
 	return SCALES[0]
 
 
-static func apply(values: Dictionary, tuning: TuningConfig, root: Viewport, set_flags: bool) -> void:
-	if tuning != null and set_flags:
-		tuning.set_value("vfx.low_quality", not bool(values["effects"]))
-		tuning.set_value("vfx.sun_shadows", bool(values["shadows"]))
-		tuning.set_value("vfx.glow", bool(values["glow"]))
+static func apply(values: Dictionary, tuning: TuningConfig, root: Viewport, set_flags: bool,
+		flag_setter: Callable = Callable()) -> void:
+	if set_flags and (tuning != null or flag_setter.is_valid()):
+		var flags: Dictionary = {
+			"vfx.low_quality": not bool(values["effects"]),
+			"vfx.sun_shadows": bool(values["shadows"]),
+			"vfx.glow": bool(values["glow"]),
+		}
+		for key: String in flags:
+			if flag_setter.is_valid():
+				flag_setter.call(key, flags[key])
+			elif tuning != null:
+				tuning.set_value(key, flags[key])
 	if root != null:
 		root.scaling_3d_scale = float(values["scale"])
 		root.msaa_3d = Viewport.MSAA_4X if bool(values["smooth"]) else Viewport.MSAA_DISABLED

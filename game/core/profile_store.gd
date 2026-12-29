@@ -141,7 +141,10 @@ func from_dict(d: Dictionary) -> void:
 	debug_overlay = bool(d.get("debug_overlay", false))
 	var q: String = str(d.get("quality_preset", "auto")).to_lower()
 	quality_preset = q if q in QUALITY_PRESETS else "auto"
-	graphics = GraphicsOptions.sanitize(d.get("graphics"))
+	graphics = {}
+	var clean_gfx: Dictionary = GraphicsOptions.sanitize(d.get("graphics"))
+	for gk: String in clean_gfx:
+		set_graphics(gk, clean_gfx[gk])
 	var lang: String = str(d.get("language", "auto")).to_lower()
 	language = lang if lang in LANGUAGES else "auto"
 	wins = maxi(0, int(d.get("wins", 0)))
@@ -231,19 +234,25 @@ func graphics_values() -> Dictionary:
 	return GraphicsOptions.resolve(quality_preset, graphics)
 
 
-## Changes one option; a value equal to the preset's is not a change.
+## Changes one option; unknown keys are ignored, values are sanitized, and a value equal to the
+## preset's is not stored as a change.
 func set_graphics(key: String, value: Variant) -> void:
+	var clean: Dictionary = GraphicsOptions.sanitize({key: value})
+	if not clean.has(key):
+		return
 	graphics.erase(key)
-	if graphics_values()[key] != value:
-		graphics[key] = value
+	var base: Variant = graphics_values()[key]
+	if not GraphicsOptions.values_equal(key, base, clean[key]):
+		graphics[key] = clean[key]
 
 
 ## Applies the graphics options (T-038, T-068): sun shadows, glow and particle counts through local
 ## `vfx.*` keys, render scale and edge smoothing on `root`. `set_flags` = false at boot so that a
 ## `TUNE` override of the `vfx.*` keys is kept while the player is on a plain Auto / High.
-func apply_quality(tuning: TuningConfig, root: Viewport, set_flags: bool) -> void:
+func apply_quality(tuning: TuningConfig, root: Viewport, set_flags: bool,
+		flag_setter: Callable = Callable()) -> void:
 	var own: bool = quality_preset == "low" or not graphics.is_empty()
-	GraphicsOptions.apply(graphics_values(), tuning, root, set_flags or own)
+	GraphicsOptions.apply(graphics_values(), tuning, root, set_flags or own, flag_setter)
 
 
 static func apply_tilt_enabled(tuning: TuningConfig, on: bool) -> void:
