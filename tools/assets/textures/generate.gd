@@ -1,10 +1,13 @@
 ## Deterministic texture generator (T-007c, ADR 0016 item 6). Run through
 ## `./scripts/build-assets.sh textures` (pinned Godot, headless):
 ##   godot --headless --path game -s <this file> -- <out_dir>
-## Writes: surface_noise.png (tileable detail for world_surface.gdshader), smoke/fire flipbooks
+## Writes: surface_noise.png (tileable detail for world_surface.gdshader), ground_detail.png
+## (T-064: R soil with pebbles, G grass blades, B cracked concrete; tileable), smoke/fire flipbooks
 ## (4x4 frames), flash.png, scorch.png, skid.png, blob_shadow.png, UI slider grabber + toggle
 ## icons. Fixed seeds -> identical bytes.
 extends SceneTree
+
+const GroundDetail: GDScript = preload("ground_detail.gd")
 
 const SEED: int = 7031
 const FRAMES: int = 4  # flipbook grid FRAMES x FRAMES
@@ -23,6 +26,7 @@ func _init() -> void:
 	var out: String = args[0]
 	DirAccess.make_dir_recursive_absolute(out)
 	_save(_surface_noise(), out, "surface_noise.png")
+	_save(GroundDetail.build(SEED), out, "ground_detail.png")
 	_save(_flipbook(false), out, "smoke_flipbook.png")
 	_save(_flipbook(true), out, "fire_flipbook.png")
 	_save(_radial(128, 2.2, Color(1, 0.95, 0.8), false), out, "flash.png")

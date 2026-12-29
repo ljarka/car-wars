@@ -16,6 +16,17 @@ current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 - `test_texture_compression.gd` fails when a new model texture is not compressed.
 - Look: `docs/screenshots/t066/` (after = the ETC2 data). Not checked: a real phone (FPS, loading time).
 
+## T-064 Vivid colours, sharp ground (2026-12-27)
+
+- Haze: the height fog laid ~10 % (Farm, Desert) and ~5 % (Scrapyard) of pale colour over everything
+  near the ground, also right in front of the camera. Now 1-2 %; sun, sky, ground and rock colours
+  retuned per palette. Paradise Island keeps its T-062 look. Warsaw: haze and ground only, not captured (it is a pack).
+- `ground_surface.gdshader` for `ground`, `grass`, `concrete`: one detail axis per pixel instead of
+  three. Texture reads per pixel: ground 7 -> 5, concrete 4 -> 3, roads 3 -> 3 (same draw calls).
+- New `ground_detail.png` (1024 px, R pebbles, G grass, B cracked concrete; `ground_detail.gd` in
+  `tools/assets/textures/`). `LookPalette.ground_detail` picks the mix for the arena's ground.
+- Look: `docs/screenshots/t064/`. Not checked: a real phone (FPS, texture shimmer while driving).
+
 ## Release from a phone browser (2026-12-26)
 
 - `release.yml` can be started by hand (Actions → Release → Run workflow, version typed in); it

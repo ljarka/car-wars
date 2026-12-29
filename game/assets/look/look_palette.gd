@@ -1,5 +1,5 @@
 ## Arena palette resource (ADR 0016 item 1): the only per-arena look data. Sky, fog, sun and the
-## surface colours that `world_surface.gdshader` reads through global shader uniforms
+## surface colours that `world_surface.gdshader` and `ground_surface.gdshader` read through global shader uniforms
 ## (`look_surface_0..3`, `look_accent`, declared in `project.godot` `[shader_globals]`).
 ## Applied by `ArenaLook`. Public: the exported colours / numbers below.
 class_name LookPalette
@@ -47,6 +47,9 @@ extends Resource
 @export var surface_2: Color = Color(0.68, 0.45, 0.3)
 @export var surface_3: Color = Color(0.36, 0.4, 0.48)
 @export var accent: Color = Color(1.0, 0.62, 0.12)
+## Close-up picture of the ground (`ground_detail.png`), weights that add up to 1:
+## x soil with pebbles, y grass, z concrete.
+@export var ground_detail: Vector3 = Vector3(1.0, 0.0, 0.0)
 @export_group("Wheels")
 ## Colour of the dust (or snow) the tyres kick up (`CarVfx`); > 1 brightens the grey smoke sprite to white.
 @export var dust_tint: Color = Color(0.82, 0.58, 0.4)

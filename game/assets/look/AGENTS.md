@@ -10,7 +10,8 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `arena_look.gd` (`ArenaLook`) — duplicates base env, applies palette, sets `look_*` shader
   globals, toggles sun shadow & glow on `vfx.low_quality` (Settings → Graphics quality Low, T-038);
   phones: one shadow cascade over 55 m.
-- `world_surface.gdshader` + `surface_{ground,concrete,metal,rock,ramp,accent}.tres`.
+- `world_surface.gdshader` + `surface_{metal,rock,ramp,accent}.tres`.
+- `ground_surface.gdshader` + `surface_{ground,grass,concrete}.tres` (T-064) — close-up detail from `ground_detail.png`; `LookPalette.ground_detail` = the arena's mix.
 - `farm_palette.tres` — Prairie Farm (ADR 0017): late-afternoon sky, grass/dirt ground.
 - `scrapyard_palette.tres`, `rooftop_palette.tres` — Scrapyard Ring (hazy industrial) & Rooftop Helipad (dusk skyline, T-016).
 - `water_surface.gdshader` + `water_surface.tres` — shallow pond (scrolling-noise ripples, fresnel
