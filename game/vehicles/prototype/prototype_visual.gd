@@ -3,8 +3,8 @@
 ## wheels from the forward speed, and holds the P1/P2 paint slot (`set_paint`). Visual only — no
 ## physics. Model content constants (wheel radius, node and material names) describe the roster
 ## `.glb` (`tools/assets/roster/`, Kenney car-kit space: `body` + `wheel-*`, wheel radius 0.3).
-## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (so the
-## `BlobShadow` decal, mask 1, never lands on the car itself), `taillight` glows on hard braking
+## Look (T-007c, ADR 0016): rim/fresnel term on the paint, car meshes on render layer 2 (apart
+## from the world, layer 1), `taillight` glows on hard braking
 ## (`vfx.brake_light_decel_mps2`), reverse lights glow while reversing (< -0.5 m/s) and turn
 ## signals blink with the steer (`lamp_rig.gd`, T-030 / T-031). Front wheels steer
 ## (`vfx.wheel_steer_max_deg` / `_response`); PUPPET cars estimate steer and speed from transforms.
