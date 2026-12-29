@@ -164,6 +164,7 @@ static func _road_materials() -> Dictionary:
 static func _road_mat(shader: Shader, noise: Texture2D, base: Color, worn: Color, crack: Color, wear: float, cstr: float, rough: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = shader
+	m.render_priority = -1  # under the cars' contact shadows
 	var params: Dictionary = {
 		&"noise_tex": noise, &"detail_tex": load(DETAIL_TEX), &"base_color": base, &"worn_color": worn, &"crack_color": crack,
 		&"wear_amount": wear, &"crack_strength": cstr, &"roughness_val": rough,

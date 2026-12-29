@@ -174,7 +174,7 @@ func _make_body(body_name: String, mesh: Mesh, mass_kg: float, shape: Shape3D) -
 	var mi := MeshInstance3D.new()
 	mi.name = "Look"
 	mi.mesh = mesh
-	mi.layers = 2  # car render layer: blob shadows / scorch decals skip it
+	mi.layers = 2  # car render layer
 	b.add_child(mi)
 	if shape is CylinderShape3D:  # wheel axle along local X, like the model's wheels
 		cs.rotation = Vector3(0.0, 0.0, PI * 0.5)

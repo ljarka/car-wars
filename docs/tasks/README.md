@@ -130,6 +130,7 @@ header, and implement it.** Keep every `.gd`/`.kt` ≤ 300 lines and `.tscn`/`.t
 | [T-066 Compressed model textures](T-066-compressed-model-textures.md) | owner request | `game/assets/**/*.import`, `game/tests/unit/` | done (Claude Code, 2026-12-27; waiting for owner: phone FPS check) |
 | [T-067 Combat feel: hits, blasts, sound](T-067-combat-feel.md) | owner request | `game/sim/`, `game/ui/hud/` | done (Claude Code, 2026-12-27; waiting for owner: phone listening and look check) |
 | [T-068 Graphics settings](T-068-graphics-settings.md) | owner request | `game/core/graphics_options.gd`, `game/ui/graphics_panel.gd`, `game/ui/settings_screen.gd` | done (Claude Code, 2026-12-27; waiting for owner: phone check) |
+| [T-069 Cheaper contact shadow under cars](T-069-cheaper-contact-shadow.md) | owner request | `game/assets/look/`, `game/ui/garage_screen.gd` | done (Claude Code, 2026-12-29; waiting for owner: phone FPS check) |
 | [T-028a Chassis type registry & N-wheel suspension (no behaviour change)](T-028a-chassis-types-and-n-wheel-suspension.md) | 7.4 | `game/sim/chassis/` | queued (after T-027a) |
 | [T-028b First new chassis type (hover / tank / motorbike)](T-028b-first-new-chassis-type.md) | 7.5 | `game/sim/chassis/` | queued (after T-028a); waiting for owner: which type |
 

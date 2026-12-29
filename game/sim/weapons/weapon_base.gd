@@ -166,7 +166,7 @@ static func _is_damageable_hit(hit: Dictionary, enemies: Dictionary) -> bool:
 
 ## Pod helper: instances a generated weapon pod (`assets/generated/weapons/<file>.glb`, built by
 ## `tools/assets/weapons`; base plate at y = 0 rests on the mount, barrels face -Z) on the car
-## render layer (the blob-shadow decal never lands on it).
+## render layer.
 ## A pod whose model has a `spin` node also gets a `PodSpinner` child named `Spinner`.
 static func load_pod(pod_name: String, glb_file: String) -> Node3D:
 	var scene: PackedScene = load(POD_DIR + glb_file) as PackedScene

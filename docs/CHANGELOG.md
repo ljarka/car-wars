@@ -4,6 +4,18 @@ Per-task hand-off notes, newest first (moved out of `docs/STATUS.md` on 2026-12-
 Append a section here when a task or owner request is finished; `STATUS.md` keeps only the
 current state. Release tags: `git tag`; commits: `git log --grep "T-XXX"`.
 
+## T-069 Cheaper contact shadow under cars (2026-12-29)
+
+- The soft patch under a car was a `Decal`. One that touches the ground switches the whole ground mesh to
+  the renderer's decal shader, in every frame. It is now one unlit quad (`ContactShadow`) laid on the ground
+  by four rays per car; same texture, size, darkness and fade in the air. Checked in the renderer: the
+  ground draws with the plain shader now. Sun shadows are unchanged.
+- Roads and the frozen lake draw before it (`render_priority` -1). In shallow sea water the patch now lies
+  over the water, not under it.
+- The garage turntable has no collision: `garage_screen.gd` hands it over as `floor_node`.
+- Look: `docs/screenshots/t069/` (posed cars on a ramp and in the air: 165 pixels of 737,000 differ, by at
+  most 10 of 255). Not checked: a real phone (FPS).
+
 ## T-068 Graphics settings (2026-12-27)
 
 - Settings -> `Graphics` replaces the single quality row: preset (Auto / High / Low), resolution
