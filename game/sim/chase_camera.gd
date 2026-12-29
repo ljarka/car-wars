@@ -22,8 +22,14 @@ const CORNER_LIFT_M: float = 2.6
 @export var target: Node3D = null
 
 var camera: Camera3D
+var local_slot: int = -1:
+	set(v):
+		local_slot = v
+		if _shake != null:
+			_shake.set_local_slot(v)
 var orbit_yaw_deg: float = 0.0
 var orbit_pitch_deg: float = 0.0
+var _shake: CombatShake = null
 var _trauma: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _snap_next: bool = true
@@ -42,9 +48,9 @@ func _ready() -> void:
 	camera.far = CAMERA_FAR_M
 	camera.fov = Tuning.get_float("camera.base_fov_deg")
 	add_child(camera)
-	var shake := CombatShake.new()
-	add_child(shake)
-	shake.setup(self)
+	_shake = CombatShake.new()
+	add_child(_shake)
+	_shake.setup(self, local_slot)
 	SlowMoDirector.started.connect(_on_slow_mo_started)
 	SlowMoDirector.ended.connect(_on_slow_mo_ended)
 

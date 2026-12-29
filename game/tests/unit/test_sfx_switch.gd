@@ -2,7 +2,9 @@
 extends TestCase
 
 const TEST_PROFILE: String = "user://test_sfx_switch.json"
-const SOURCE_DIRS: PackedStringArray = ["res://sim", "res://ui", "res://arenas", "res://missions", "res://core"]
+const SOURCE_DIRS: PackedStringArray = [
+	"res://sim", "res://ui", "res://arenas", "res://missions", "res://core", "res://vehicles", "res://net",
+]
 
 
 func after_each() -> void:

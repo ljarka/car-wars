@@ -2,7 +2,7 @@
 ## (`vfx.explosion_trauma` inside `FULL_SHARE` of `vfx.explosion_shake_radius_m`, fading to 0 at its
 ## edge) and a hit on the local car by its damage (`vfx.hit_trauma`). Child of `ChaseCamera`; reacts
 ## to `Authority.sim_event` only, so Solo, Host and Guest feel the same.
-## Public: `setup(camera)`, static `blast_trauma(dist_m, radius_m, peak)`, `hit_trauma(dmg, peak)`.
+## Public: `setup(camera, local_slot)`, `set_local_slot(slot)`, static `blast_trauma(dist_m, radius_m, peak)`, `hit_trauma(dmg, peak)`.
 class_name CombatShake
 extends Node
 
@@ -13,11 +13,17 @@ const SMALL_BLAST: float = 0.6
 const QUIET_PROPS: PackedStringArray = ["guardrail", "lamp_post", "hay_bale"]
 
 var _camera: ChaseCamera = null
+var _local_slot: int = -1
 
 
-func setup(camera: ChaseCamera) -> void:
+func setup(camera: ChaseCamera, local_slot: int = -1) -> void:
 	_camera = camera
+	_local_slot = local_slot
 	Authority.sim_event.connect(_on_sim_event)
+
+
+func set_local_slot(slot: int) -> void:
+	_local_slot = slot
 
 
 func _exit_tree() -> void:
@@ -47,7 +53,8 @@ func _on_sim_event(kind: StringName, data: Dictionary) -> void:
 			if not QUIET_PROPS.has(str(data.get("kind", ""))):
 				_blast(data, peak)
 		&"hit_confirmed":
-			if int(data.get("target", -1)) == Authority.local_slot and int(data.get("hp_after", 1)) > 0:
+			var slot: int = _local_slot if _local_slot >= 0 else Authority.local_slot
+			if int(data.get("target", -1)) == slot and int(data.get("hp_after", 1)) > 0:
 				_camera.raise_trauma(hit_trauma(int(data.get("dmg", 0)), Tuning.get_float("vfx.hit_trauma")))
 
 

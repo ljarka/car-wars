@@ -69,6 +69,13 @@ func test_blast_shake_fades_with_distance_and_can_be_switched_off() -> void:
 	Tuning.set_value("camera.shake_enabled", false)
 	cam._update_shake(0.01)
 	assert_eq(cam.camera.position, Vector3.ZERO, "switch turns every shake off")
+	Tuning.set_value("camera.shake_enabled", true)
+	cam._trauma = 0.0
+	cam.local_slot = 1
+	Authority.emit(&"hit_confirmed", _hit(0, HULL, 30))
+	assert_eq(cam._trauma, 0.0, "explicit local_slot ignores hits on slot 0")
+	Authority.emit(&"hit_confirmed", _hit(1, HULL, 30))
+	assert_near(cam._trauma, Tuning.get_float("vfx.hit_trauma"), 0.001, "explicit local_slot shakes on slot 1")
 	cam.queue_free()
 	car.queue_free()
 

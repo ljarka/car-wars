@@ -1,6 +1,6 @@
 # Car Wars — Status
 
-Updated: 2026-12-26 · Keep this file **short (< 120 lines)**: current state only. Finished-task
+Updated: 2026-12-29 · Keep this file **short (< 120 lines)**: current state only. Finished-task
 hand-off notes go to [CHANGELOG.md](CHANGELOG.md) (newest first).
 
 ## Current Phase
@@ -73,6 +73,7 @@ None of these blocks T-024; record the result here (and drop the line) when done
 - **Vivid colours, sharp ground (T-064)** — `DBG` GPU ms / FPS before and after; does the ground shimmer while driving.
 - **Fewer draw calls (T-061)** — `DBG` GPU ms / FPS on the same arena before and after the update.
 - **Compressed model textures (T-066)** — `DBG` GPU ms / FPS on Frost Pass before and after; car paint up close.
+- **Combat feel (T-067)** — phone speaker loudness (hits, blasts, KO crack), shake, and FPS.
 - **Feel checks** — T-007a tilt in both landscape sides; T-010/T-011 weapons; T-012 KO slow-mo and
   smoke; T-013 Crusher grab; T-014 the three Specials; throttle slider (ADR 0018).
 

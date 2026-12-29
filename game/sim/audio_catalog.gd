@@ -139,7 +139,9 @@ static func event_oneshot(kind: StringName, data: Dictionary, rng: RandomNumberG
 
 
 static func set_sfx_enabled(on: bool) -> void:
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(SFX_BUS), not on)
+	var idx: int = AudioServer.get_bus_index(SFX_BUS)
+	if idx >= 0:
+		AudioServer.set_bus_mute(idx, not on)
 
 
 static func load_stream(path: String, loop: bool = false) -> AudioStream:

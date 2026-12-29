@@ -157,6 +157,7 @@ func test_strings_csv_has_100_percent_en_and_pl_coverage() -> void:
 	var check_keys: PackedStringArray = PackedStringArray([
 		"TITLE_SOLO", "TITLE_2P", "SETTINGS_TITLE", "RESULTS_REMATCH",
 		"SPC_COMPACTOR", "SPC_SWARM_STORM", "NET_REJECT_FULL", "NET_DISCONNECT_TIMEOUT",
+		"TITLE_TOURNAMENT", "TOUR_TITLE", "TOUR_LOST_HINT", "SETTINGS_CAMERA_SHAKE",
 	])
 	for loc: String in ["en", "pl"]:
 		TranslationServer.set_locale(loc)

@@ -9,11 +9,10 @@ extends RefCounted
 
 const COMPACTOR: String = "compactor"
 const RAM: String = "ram"
-## Older shots are forgotten: longer than the slowest weapon needs (a mine can lie for 25 s).
-const MEMORY: int = 48
 
-## Newest last: `{"slot": int, "source": String, "aim": Vector3}`.
-var _shots: Array[Dictionary] = []
+## Per-source map of `{slot: int -> aim: Vector3}` so rapid fire on one weapon never evicts a mine
+## or mortar placed earlier in the round.
+var _shots: Dictionary = {}
 
 
 func reset() -> void:
@@ -47,18 +46,15 @@ func attacker(hit: Dictionary, cars: int) -> int:
 		return -1
 	if not Teams.is_coop(cars):
 		return 1 - target
+	var by_slot: Dictionary = _shots.get(source, {}) as Dictionary
 	var pos: Vector3 = hit.get("pos", Vector3.ZERO) as Vector3
 	var best: int = -1
 	var best_d: float = INF
-	var seen: Dictionary = {}
-	for i: int in range(_shots.size() - 1, -1, -1):
-		var s: Dictionary = _shots[i]
-		var slot: int = int(s["slot"])
-		if str(s["source"]) != source or seen.has(slot) \
-				or Teams.team_of(slot, cars) == Teams.team_of(target, cars):
+	for slot_v: Variant in by_slot.keys():
+		var slot: int = int(slot_v)
+		if Teams.team_of(slot, cars) == Teams.team_of(target, cars):
 			continue
-		seen[slot] = true  # only the newest shot of each car
-		var d: float = (s["aim"] as Vector3).distance_to(pos)
+		var d: float = (by_slot[slot] as Vector3).distance_to(pos)
 		if d < best_d:
 			best_d = d
 			best = slot
@@ -66,6 +62,8 @@ func attacker(hit: Dictionary, cars: int) -> int:
 
 
 func _remember(slot: int, source: String, aim: Vector3) -> void:
-	_shots.append({"slot": slot, "source": source, "aim": aim})
-	if _shots.size() > MEMORY:
-		_shots.pop_front()
+	if slot < 0 or source.is_empty():
+		return
+	if not _shots.has(source):
+		_shots[source] = {}
+	(_shots[source] as Dictionary)[slot] = aim

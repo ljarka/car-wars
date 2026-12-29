@@ -87,6 +87,7 @@ func _ready() -> void:
 	set_car_driver(PLAYER_SLOT, LocalInputDriver.new(controller))
 	camera = ChaseCamera.new()
 	camera.target = _cars[PLAYER_SLOT]
+	camera.local_slot = local_slot
 	add_child(camera)
 	controller.look_dragged.connect(camera.orbit)
 	_audio = AudioDirector.new()

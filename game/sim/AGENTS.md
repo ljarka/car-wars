@@ -27,7 +27,7 @@ damage presentation, chase camera. Physics rules: ADR 0002 (time scale, layers, 
   APIs (`check-boundaries.sh` rule 11).
 - `FlightLog`: `recorder` (`FlightRecorder`), `note(category, text)`, `attach_input(controller)`;
   fed by `Authority.sim_event`, stale drops (`[NET]`) and engine errors (`[ERR]`).
-- `ChaseCamera` (`Node3D`): `target` (Node3D; a `ChassisPhysics` enables the Boost FOV kick),
+- `ChaseCamera` (`Node3D`): `target` (Node3D; a `ChassisPhysics` enables the Boost FOV kick), `local_slot`,
   `add_trauma(amount 0..1)`, `raise_trauma(amount)` (strongest wins; `camera.shake_enabled` = Settings switch), `snap()`, `camera` (`Camera3D` child, made current). Follows the
   target's interpolated transform; physics interpolation OFF; collision ray (mask `world`,
   excluding the car) + smoothing in `_process` with **unscaled** delta (real-time during
