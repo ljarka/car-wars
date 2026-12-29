@@ -35,6 +35,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Tuning.tuning_changed.is_connected(_on_tuning_changed):
+		Tuning.tuning_changed.disconnect(_on_tuning_changed)
 	_surf.stop()
 	for p: AudioStreamPlayer3D in _falls:
 		p.stop()

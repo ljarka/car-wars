@@ -27,7 +27,7 @@ func _ready() -> void:
 	col.shape = shape
 	col.position.y = -ZONE_DEPTH_M * 0.5
 	add_child(col)
-	var mat: ShaderMaterial = load(MATERIAL) as ShaderMaterial
+	var mat: ShaderMaterial = (load(MATERIAL) as ShaderMaterial).duplicate() as ShaderMaterial
 	var heights: Image = HeightmapGround.load_heights(height_map)
 	mat.set_shader_parameter(&"height_map", HeightmapGround.texture(height_map))
 	mat.set_shader_parameter(&"map_half_m", HeightmapGround.half_size_m(heights))

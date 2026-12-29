@@ -25,7 +25,7 @@ static func build(root: Node3D, ground: Dictionary) -> StaticBody3D:
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	body.add_child(col)
-	var mat: ShaderMaterial = load(LayoutSchema.MATERIALS[str(ground["material"])]) as ShaderMaterial
+	var mat: ShaderMaterial = (load(LayoutSchema.MATERIALS[str(ground["material"])]) as ShaderMaterial).duplicate() as ShaderMaterial
 	mat.set_shader_parameter(&"height_map", texture(path))
 	mat.set_shader_parameter(&"map_half_m", half_size_m(heights))
 	_add_chunks(body, half_size_m(heights), shape.get_min_height(), shape.get_max_height(), mat)
