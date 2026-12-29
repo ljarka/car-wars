@@ -151,7 +151,9 @@ func _spawn_preview(id: String, drop_in: bool = false) -> void:
 	var visual: Node = car.get_node_or_null("Visual")
 	if visual != null:
 		visual.set_process(false)
-		(visual.get_node("BlobShadow") as ContactShadow).floor_node = _turntable
+		var shadow: ContactShadow = visual.get_node_or_null("BlobShadow") as ContactShadow
+		if shadow != null:
+			shadow.floor_node = _turntable
 	var ride_h: float = float(visual.call("ride_height")) if (visual != null and visual.has_method("ride_height")) else 0.55
 	var base_y: float = ride_h + 0.02
 	car.position = Vector3(0.0, base_y, 0.0)

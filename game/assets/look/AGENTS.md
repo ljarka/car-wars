@@ -24,13 +24,16 @@ Shared visual identity (ADR 0016 item 1): base environment, per-arena `LookPalet
 - `look_sky.gdshader` (T-038) — arena sky: procedural gradient + sun glow + painted horizon panorama
   (`LookPalette.skyline`, `generated/skyline/*_skyline.png`; Warsaw: `generated/skyline_warsaw/`, T-046), not in the radiance pass. World
   surfaces multiply by baked vertex-colour AO (`world_surface.gdshader`, T-038).
-- `blob_shadow.tscn` (`ContactShadow`, T-069) — contact shadow under a car: one unlit quad laid on the ground by rays.
-  Never a `Decal`: one that touches the ground makes all of it run the costlier decal shader.
+- `blob_shadow.tscn` + `contact_shadow.gd` (`ContactShadow`) + `contact_shadow.gdshader` (T-069) —
+  contact shadow under a car: one unlit quad laid on the ground by rays (never a `Decal`, which
+  would switch the whole ground mesh to the costlier decal shader).
 
 ## Public API
 - `ArenaLook`: `@export var base_environment: Environment`, `@export var palette: LookPalette`,
   `apply(p: LookPalette)`, `environment`, `sun`, `globals`.
 - `LookPalette`: sky/fog/sun/surface_0..3/accent colour properties.
+- `ContactShadow`: `floor_node: Node3D` (optional collisionless floor), `strength() -> float`.
 
 ## Tests
 - `tests/unit/test_look_vfx.gd::test_arena_look_sets_palette_globals_and_low_preset`.
+- `tests/unit/test_contact_shadow.gd`.

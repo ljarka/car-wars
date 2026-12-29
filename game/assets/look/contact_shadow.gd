@@ -13,34 +13,47 @@ const FADE_POWER: float = 0.6
 const RAY_SPREAD: float = 0.35    # ray distance from the centre, as a share of the size
 const MIN_SLOPE_DOT: float = 0.3  # a steeper surface is a wall beside the car
 const WORLD_MASK: int = 1
+const CORNERS: Array[Vector2] = [
+	Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0),
+]
 
 var floor_node: Node3D = null
 
 var _strength: float = 0.0
+var _query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 
 @onready var _quad: MeshInstance3D = $Quad
 
 
 func _ready() -> void:
 	_quad.top_level = true
+	_quad.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_quad.visible = false
+	_query.collision_mask = WORLD_MASK
 	process_priority = 1  # after the car's own visuals
 
 
 func _process(_delta: float) -> void:
-	var up: Vector3 = global_basis.y.normalized()
-	var ground: Plane = _ground_plane(up)
+	if not is_visible_in_tree():
+		_strength = 0.0
+		_quad.visible = false
+		return
+	var has_floor: bool = floor_node != null and is_instance_valid(floor_node)
+	var xf: Transform3D = global_transform if has_floor else get_global_transform_interpolated()
+	var up: Vector3 = xf.basis.y.normalized()
+	var ground: Plane = _ground_plane(xf, up, has_floor)
+	var up_dot: float = ground.normal.dot(up)
 	var gap: float = REACH_M
-	if ground.normal != Vector3.ZERO:
-		gap = ground.distance_to(global_position) / ground.normal.dot(up)
+	if up_dot >= MIN_SLOPE_DOT:
+		gap = ground.distance_to(xf.origin) / up_dot
 	_strength = pow(maxf(1.0 - absf(gap) / REACH_M, 0.0), FADE_POWER)
-	_quad.visible = _strength > 0.0 and is_visible_in_tree()
+	_quad.visible = _strength > 0.0
 	if not _quad.visible:
 		return
 	# The car's own axes, slid along `up` onto the ground plane.
-	var x: Vector3 = _on_plane(global_basis.x, up, ground.normal)
-	var z: Vector3 = _on_plane(global_basis.z, up, ground.normal)
-	_quad.global_transform = Transform3D(Basis(x, ground.normal, z), global_position - up * gap)
+	var x: Vector3 = _on_plane(xf.basis.x, up, ground.normal, up_dot)
+	var z: Vector3 = _on_plane(xf.basis.z, up, ground.normal, up_dot)
+	_quad.global_transform = Transform3D(Basis(x, ground.normal, z), xf.origin - up * gap)
 	_quad.set_instance_shader_parameter(&"strength", _strength)
 
 
@@ -49,23 +62,26 @@ func strength() -> float:
 	return _strength
 
 
-func _on_plane(axis: Vector3, up: Vector3, normal: Vector3) -> Vector3:
-	return axis - up * (axis.dot(normal) / up.dot(normal))
+func _on_plane(axis: Vector3, up: Vector3, normal: Vector3, up_dot: float) -> Vector3:
+	return axis - up * (axis.dot(normal) / up_dot)
 
 
 ## Zero normal = no ground in reach.
-func _ground_plane(up: Vector3) -> Plane:
-	if floor_node != null:
+func _ground_plane(xf: Transform3D, up: Vector3, has_floor: bool) -> Plane:
+	if has_floor:
 		return Plane(floor_node.global_basis.y.normalized(), floor_node.global_position)
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var world: World3D = get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return Plane(Vector3.ZERO, 0.0)
+	var space: PhysicsDirectSpaceState3D = world.direct_space_state
 	var normal: Vector3 = Vector3.ZERO
 	var point: Vector3 = Vector3.ZERO
 	var hits: int = 0
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var at: Vector3 = to_global(Vector3(corner.x * SIZE.x, 0.0, corner.y * SIZE.y) * RAY_SPREAD)
-		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-				at + up * REACH_M, at - up * REACH_M, WORLD_MASK)
-		var hit: Dictionary = space.intersect_ray(query)
+	for corner: Vector2 in CORNERS:
+		var at: Vector3 = xf * (Vector3(corner.x * SIZE.x, 0.0, corner.y * SIZE.y) * RAY_SPREAD)
+		_query.from = at + up * REACH_M
+		_query.to = at - up * REACH_M
+		var hit: Dictionary = space.intersect_ray(_query)
 		if hit.is_empty() or (hit["normal"] as Vector3).dot(up) < MIN_SLOPE_DOT:
 			continue
 		normal += hit["normal"] as Vector3

@@ -69,8 +69,22 @@ func test_garage_floor_needs_no_collision_and_no_car_uses_a_decal() -> void:
 	shadow.floor_node = turntable
 	shadow._process(0.0)
 	assert_true(shadow.strength() > 0.95, "shadow on the turntable")
-	shadow.free()
+	assert_eq((shadow.get_node("Quad") as Node3D).physics_interpolation_mode,
+			Node.PHYSICS_INTERPOLATION_MODE_OFF, "top-level quad disables physics interpolation")
+	shadow.rotation_degrees.z = 90.0
+	shadow._process(0.0)
+	assert_eq(shadow.strength(), 0.0, "no shadow when sideways on floor_node")
+	assert_false((shadow.get_node("Quad") as MeshInstance3D).visible, "quad hidden when sideways")
+	shadow.rotation_degrees = Vector3.ZERO
+	shadow.visible = false
+	shadow._process(0.0)
+	assert_eq(shadow.strength(), 0.0, "hidden shadow skips raycasts and zeroes strength")
+	assert_false((shadow.get_node("Quad") as MeshInstance3D).visible, "hidden shadow hides quad")
+	shadow.visible = true
 	turntable.free()
+	shadow._process(0.0)
+	assert_eq(shadow.strength(), 0.0, "freed floor_node handled cleanly")
+	shadow.free()
 	for id: String in VehicleRegistry.ids():
 		var car: Node = VehicleRegistry.instantiate(id, 0)
 		assert_true(car.get_node("Visual/BlobShadow") is ContactShadow, id + " has a contact shadow")
