@@ -85,7 +85,8 @@ func refresh_labels() -> void:
 		_rematch_btn.visible = not won
 		_rematch_btn.text = tr("TOUR_TRY_AGAIN")
 		if won:
-			_back_btn.add_theme_stylebox_override("normal", _rematch_btn.get_theme_stylebox("normal"))
+			for state: String in ["normal", "hover", "pressed"]:
+				_back_btn.add_theme_stylebox_override(state, _rematch_btn.get_theme_stylebox(state))
 		_back_btn.text = tr("TOUR_NEXT" if won else "TOUR_TO_LADDER")
 		_record_lbl.text = TournamentScreen.stars_text(_tournament_stars) if won else tr("TOUR_LOST_HINT")
 		_record_lbl.add_theme_font_size_override("font_size", 56 if won else 24)
