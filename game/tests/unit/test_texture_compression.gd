@@ -19,6 +19,9 @@ func test_model_textures_are_vram_compressed() -> void:
 			continue
 		checked += 1
 		assert_eq(int(cfg.get_value("params", "compress/mode", 0)), VRAM_COMPRESSED, path)
+		var meta: Dictionary = cfg.get_value("remap", "metadata", {})
+		assert_true(bool(meta.get("vram_texture", false)), path + " vram_texture")
+		assert_true(cfg.has_section_key("remap", "path.etc2"), path + " path.etc2")
 	assert_true(checked > 60, "found the model textures")
 
 
